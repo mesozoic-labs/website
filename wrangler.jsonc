@@ -4,11 +4,15 @@
   // The Worker in the Cloudflare dashboard must have the same name.
   "name": "mesozoic-labs",
   "compatibility_date": "2026-12-17",
+  "main": "./worker/videos.ts",
   "assets": {
     "directory": "./build",
     // Pages have addresses without a slash at the end, as in docusaurus.config.ts. With a slash, visitors are sent on.
     "html_handling": "drop-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    // Only the videos go through the program above.
+    "binding": "ASSETS",
+    "run_worker_first": ["/videos/*.mp4"]
   },
   // The test address, and one for each branch.
   "workers_dev": true,

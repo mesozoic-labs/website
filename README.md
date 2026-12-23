@@ -56,7 +56,7 @@ node scripts/pull-labs-data.mjs --check   # compare the copy with the recorded c
 
 ## Publishing
 
-[Cloudflare](https://developers.cloudflare.com/workers/ci-cd/builds/) publishes the site. It watches this repository, runs `npm run build` and `npx wrangler deploy` for every push to `main`, and gives every other branch a preview address of its own. [wrangler.jsonc](wrangler.jsonc) says what it publishes, and [static/_headers](static/_headers) how long browsers keep the files. If a build fails, the site stays as it was.
+[Cloudflare](https://developers.cloudflare.com/workers/ci-cd/builds/) publishes the site. It watches this repository, runs `npm run build` and `npx wrangler deploy` for every push to `main`, and gives every other branch a preview address of its own. [wrangler.jsonc](wrangler.jsonc) says what it publishes, and [static/_headers](static/_headers) how long browsers keep the files. [worker/videos.ts](worker/videos.ts) lets browsers jump inside the videos, which turning an animal needs. If a build fails, the site stays as it was.
 
 GitHub Actions runs the checks, but Cloudflare doesn't wait for them. Merge a pull request only when they are green.
 
