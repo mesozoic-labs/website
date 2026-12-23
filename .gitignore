@@ -1,0 +1,18 @@
+# Dependencies and build output
+node_modules/
+/build/
+/.docusaurus/
+/.cache-loader/
+/.wrangler/
+/test-results/
+
+# Local settings
+.env
+.env.local
+.dev.vars*
+
+# Editors and macOS
+.vscode/
+.idea/
+*.swp
+.DS_Store

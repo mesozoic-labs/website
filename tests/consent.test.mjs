@@ -15,6 +15,7 @@ const DENY_ALL = {
   analytics_storage: 'denied',
 };
 
+const {SITE_REPOSITORY} = load('data/siteRepository.ts');
 const buildTime = load('components/CookieConsent/headScript.ts', {
   './consent': load('components/CookieConsent/consent.ts'),
 });
@@ -93,21 +94,29 @@ const GA_COOKIES = [
   ['theme', ''],
 ];
 
-test('measurementIdFor: env var, else production only in upstream Actions, else none', () => {
+test('measurementIdFor: env var, else production only when Cloudflare builds main, else none', () => {
   const {measurementIdFor, PRODUCTION_MEASUREMENT_ID} = buildTime;
-  const upstreamActions = {GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY: 'mesozoic-labs/mesozoic-labs'};
+  // What Cloudflare sets for a build: https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#default-variables
+  const main = {CI: 'true', WORKERS_CI: '1', WORKERS_CI_BRANCH: 'main'};
+  assert.equal(measurementIdFor(main), PRODUCTION_MEASUREMENT_ID);
+  assert.equal(measurementIdFor({...main, GA_MEASUREMENT_ID: ''}), PRODUCTION_MEASUREMENT_ID);
+  assert.equal(measurementIdFor({...main, GA_MEASUREMENT_ID: 'G-OTHER'}), 'G-OTHER');
   assert.equal(measurementIdFor({GA_MEASUREMENT_ID: 'G-OTHER'}), 'G-OTHER');
-  assert.equal(measurementIdFor({GA_MEASUREMENT_ID: 'G-OTHER', ...upstreamActions}), 'G-OTHER');
-  assert.equal(measurementIdFor(upstreamActions), PRODUCTION_MEASUREMENT_ID);
-  // An unset Actions secret arrives as an empty string.
-  assert.equal(measurementIdFor({GA_MEASUREMENT_ID: '', ...upstreamActions}), PRODUCTION_MEASUREMENT_ID);
-  assert.equal(measurementIdFor({GA_MEASUREMENT_ID: ''}), null);
-  // A codespace of the upstream repository sets GITHUB_REPOSITORY but not GITHUB_ACTIONS.
-  assert.equal(measurementIdFor({GITHUB_REPOSITORY: 'mesozoic-labs/mesozoic-labs'}), null);
-  assert.equal(measurementIdFor({GITHUB_ACTIONS: 'false', GITHUB_REPOSITORY: 'mesozoic-labs/mesozoic-labs'}), null);
-  assert.equal(measurementIdFor({GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY: 'someone/mesozoic-labs'}), null);
-  assert.equal(measurementIdFor({GITHUB_ACTIONS: 'true'}), null);
-  assert.equal(measurementIdFor({}), null);
+  for (const [label, env] of [
+    ['a preview of a branch', {...main, WORKERS_CI_BRANCH: 'new-page'}],
+    ['a branch with main in its name', {...main, WORKERS_CI_BRANCH: 'main-menu'}],
+    ['a Cloudflare build without a branch', {CI: 'true', WORKERS_CI: '1'}],
+    ['GitHub Actions on main', {CI: 'true', GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY: SITE_REPOSITORY, GITHUB_REF_NAME: 'main'}],
+    ['a local build', {}],
+    ['an empty GA_MEASUREMENT_ID', {GA_MEASUREMENT_ID: ''}],
+  ]) {
+    assert.equal(measurementIdFor(env), null, label);
+  }
+});
+
+test('the site names its own repository', {skip: process.env.GITHUB_ACTIONS !== 'true'}, () => {
+  // The links to edit a page and to the recordings are made from this name.
+  assert.equal(SITE_REPOSITORY.toLowerCase(), process.env.GITHUB_REPOSITORY.toLowerCase(), 'src/data/siteRepository.ts');
 });
 
 for (const [label, options] of [

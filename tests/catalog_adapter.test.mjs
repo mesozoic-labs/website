@@ -47,6 +47,7 @@ function animalPage(data, slug) {
     '@site/src/components/SharePreview': nothing,
     '@site/src/components/SpeciesVideoSection/descriptions': load('components/SpeciesVideoSection/descriptions.ts'),
     '@site/src/data/animals': load('data/animals.ts', {'./species': data}),
+    '@site/src/data/siteRepository': load('data/siteRepository.ts'),
     '@site/src/data/species': data,
     './AnimalHeader': {AnimalHeader: () => null},
     './BrachiosaurusEvidence': nothing,

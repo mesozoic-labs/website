@@ -2,11 +2,14 @@ import {themes as prismThemes, type PrismTheme} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import {consentHeadScript, measurementIdFor} from './src/components/CookieConsent/headScript';
+import {SITE_REPOSITORY} from './src/data/siteRepository';
 
 // Google Analytics measurement ID, or null for a build without analytics:
-// GA_MEASUREMENT_ID if set, else the production ID only in the upstream
-// repository's GitHub Actions (see measurementIdFor).
+// GA_MEASUREMENT_ID if set, else the production ID only when Cloudflare
+// builds the main branch (see measurementIdFor).
 const GA_MEASUREMENT_ID = measurementIdFor(process.env);
+
+const editUrl = `https://github.com/${SITE_REPOSITORY}/tree/main/`;
 
 // Retain the Prism presets' syntax groups, replacing low-contrast token colors.
 function codeTheme(theme: PrismTheme, colors: Record<string, string>): PrismTheme {
@@ -28,10 +31,7 @@ const config: Config = {
   url: 'https://mesozoiclabs.com',
   baseUrl: '/',
 
-  // GitHub Pages config
-  organizationName: 'mesozoic-labs',
-  projectName: 'mesozoic-labs',
-  deploymentBranch: 'gh-pages',
+  // wrangler.jsonc treats addresses the same way.
   trailingSlash: false,
 
   onBrokenLinks: 'throw',
@@ -72,7 +72,7 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
-          editUrl: 'https://github.com/mesozoic-labs/mesozoic-labs/tree/main/website/',
+          editUrl,
         },
         blog: {
           showReadingTime: true,
@@ -80,7 +80,7 @@ const config: Config = {
             type: ['rss', 'atom'],
             xslt: true,
           },
-          editUrl: 'https://github.com/mesozoic-labs/mesozoic-labs/tree/main/website/',
+          editUrl,
         },
         theme: {
           customCss: './src/css/custom.css',

@@ -305,9 +305,11 @@ The check also confirms that every implemented model is represented in the
 manifest and that all declared configs, notebooks, videos, and summaries are
 valid.
 
-The model's animal page also needs a still image and a rotating view, which
-the generator does not make: the still is
-`website/static/img/animals/<species>-<embodiment>.webp`, and
-`python -m tools.render_turntables <species>-<embodiment>` renders
-the view from the model's MJCF into `website/static/videos/turntables/`.
-`npm test` in `website/` fails for a catalog model without them.
+This website copies the catalog from `media/`, as its README explains. The
+model's animal page also needs a still image and a rotating view, which the
+generator does not make: the still is
+`static/img/animals/<species>-<embodiment>.webp` in the website repository.
+With that repository checked out next to this one,
+`python -m tools.render_turntables <species>-<embodiment>` renders the view
+from the model's MJCF into its `static/videos/turntables/`. The website's
+`npm test` fails for a catalog model without them.
