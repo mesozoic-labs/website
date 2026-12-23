@@ -73,6 +73,22 @@ test('filters keep focus and announce results, manual turns pause rotation', asy
   await expect(card.locator('video')).toHaveJSProperty('paused', true);
 });
 
+test('arrow buttons turn an animal by mouse', {tag: '@safari'}, async ({page}) => {
+  for (const path of ['/animals', '/animals/tyrannosaurus_rex']) {
+    await visit(page, path);
+    const turn = page.getByRole('button', {name: /^Turn .+ left$/}).first();
+    const view = page.getByRole('status').filter({hasText: 'starting view'});
+    // Safari once drew the video over the buttons, so clicks opened the animal instead.
+    await turn.click();
+    await expect(view).toHaveCount(1);
+    const first = await view.textContent();
+    // With reduced motion, the video replaces the picture only after the first turn.
+    await turn.click();
+    await expect(view).not.toHaveText(first);
+    await expect(page).toHaveURL(path);
+  }
+});
+
 test('mobile menu and table of contents expose their state', async ({page}) => {
   await page.setViewportSize({width: 320, height: 640});
   await visit(page, '/docs');

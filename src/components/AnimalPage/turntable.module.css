@@ -30,7 +30,9 @@
 .turntable > div:first-child,
 .arrows { grid-area: 1 / 1; }
 
+/* Safari gives a video a layer of its own and paints it over neighbors that have none. */
 .arrows {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-self: end;

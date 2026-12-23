@@ -17,7 +17,7 @@ Before you open a pull request, run the checks that the [workflow](.github/workf
 
 ```sh
 npm run build        # type check, unit tests, build, checks of the built pages, packing for Cloudflare
-npm run test:a11y    # needs a browser, see ACCESSIBILITY.md
+npm run test:a11y    # needs two browsers, see ACCESSIBILITY.md
 ```
 
 `npx tsc --noEmit` runs only the type check and `npm test` only the unit tests. `npm run serve` shows the built site, and `npx cf dev` shows it the way Cloudflare serves it. [ACCESSIBILITY.md](ACCESSIBILITY.md) lists the browser tests and the checks to make by hand.
