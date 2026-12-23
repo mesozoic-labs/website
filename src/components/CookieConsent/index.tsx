@@ -24,8 +24,8 @@ export function CookieConsentProvider({children}: {children: React.ReactNode}) {
 
 export default function CookieConsent() {
   const dismiss = useContext(DismissBanner);
-  // The buttons do nothing until React has loaded.
-  const ready = useIsBrowser();
+  // The buttons do nothing until React has loaded. Without autoComplete, Firefox enables them early after a reload.
+  const button = {type: 'button', autoComplete: 'off', disabled: !useIsBrowser()} as const;
   if (!dismiss) return null;
 
   function choose(accept: boolean) {
@@ -44,8 +44,8 @@ export default function CookieConsent() {
           <Link to="/docs/privacy">Privacy policy</Link>
         </p>
         <div className={styles.buttonContainer}>
-          <button type="button" disabled={!ready} onClick={() => choose(false)} aria-label="Decline cookies">Decline</button>
-          <button type="button" disabled={!ready} onClick={() => choose(true)} aria-label="Accept cookies">Accept</button>
+          <button {...button} onClick={() => choose(false)} aria-label="Decline cookies">Decline</button>
+          <button {...button} onClick={() => choose(true)} aria-label="Accept cookies">Accept</button>
         </div>
       </div>
     </section>

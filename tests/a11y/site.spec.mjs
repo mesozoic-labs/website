@@ -14,7 +14,7 @@ async function visit(page, path) {
   await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true', {timeout: 15_000});
 }
 
-/** The cookie question is only in builds with analytics (see ACCESSIBILITY.md). */
+/** The cookie question shows only in builds with analytics (see ACCESSIBILITY.md). */
 async function requireAnalytics(page) {
   const measurementId = await page.evaluate(() => window.mzAnalytics?.id);
   if (process.env.CI) expect(measurementId).toBe('G-A11YTEST');
@@ -171,6 +171,12 @@ test('the cookie question is there from the start and moves nothing', async ({pa
   release();
   await expect(decline).toBeEnabled();
   expect(await heading.boundingBox()).toEqual(position);
+  // Once answered, it stays away even before the scripts run.
+  await decline.click();
+  await page.route('**/assets/js/*', route => route.abort());
+  await page.goto('/');
+  await expect(heading).toBeVisible();
+  await expect(decline).toBeHidden();
 });
 
 test('cookie preferences dismiss and reopen by keyboard', async ({page}) => {
