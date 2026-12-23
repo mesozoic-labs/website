@@ -54,6 +54,8 @@ jobs:
       - name: Test website
         run: npm test
 
+      # Starts with the two checks above once more (prebuild in package.json). Cloudflare
+      # runs only this command, so there they keep bad code from being published.
       - name: Build website
         run: npm run build
         env:

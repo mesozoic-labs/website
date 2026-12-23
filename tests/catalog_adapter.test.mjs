@@ -147,7 +147,8 @@ test('an animal page names stages and results by the catalog’s own identity', 
   assert.ok(html.includes('PPO · 2026-03-15 · current model · verified</p>'));
   assert.ok(html.includes('<strong>0.90 (provisional, 1 of 2 seeds)</strong> Seeds clean at all six headings LCB95'));
   assert.ok(html.includes('/blob/main/' + RESULTS[1].summary_path));
-  assert.ok(!animalPage(adapt(), 'tyrannosaurus_rex').includes('Published run'));
+  const unpublished = adapt((_, find) => { find('tyrannosaurus_rex').historical_results = []; });
+  assert.ok(!animalPage(unpublished, 'tyrannosaurus_rex').includes('Published run'));
   // The rows are keyed by the stage ID, and nothing on the page uses the old numbers or the old headline.
   assert.match(PAGE, /key=\{stage\.id\}/);
   assert.doesNotMatch(PAGE, /stage\.number/);
