@@ -6,7 +6,7 @@
     "docusaurus": "docusaurus",
     "start": "docusaurus start",
     "build": "docusaurus build",
-    "postbuild": "node --test tests/built/*.test.mjs",
+    "postbuild": "node --test tests/built/*.test.mjs && cf build",
     "swizzle": "docusaurus swizzle",
     "clear": "docusaurus clear",
     "serve": "docusaurus serve",
@@ -34,6 +34,7 @@
     "@types/react-dom": "^18.3.7",
     "@types/three": "^0.187.0",
     "axe-core": "^4.14.1",
+    "cf": "1.3.0",
     "typescript": "~5.9.3",
     "wrangler": "4.177.0"
   },

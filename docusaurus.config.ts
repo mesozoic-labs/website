@@ -31,7 +31,7 @@ const config: Config = {
   url: 'https://mesozoiclabs.com',
   baseUrl: '/',
 
-  // wrangler.jsonc treats addresses the same way.
+  // cloudflare.config.ts treats addresses the same way.
   trailingSlash: false,
 
   onBrokenLinks: 'throw',

@@ -1,7 +1,7 @@
 /**
  * Browsers ask for a part of a video when they jump inside it. Cloudflare's file server always answers with the whole
  * file, so animals jumped back to the start when a visitor turned them, and Safari may not play a video at all.
- * This program sends the part. It runs only for the videos (run_worker_first in wrangler.jsonc).
+ * This program sends the part. It runs only for the videos (runWorkerFirst in cloudflare.config.ts).
  */
 interface Env {
   ASSETS: {fetch(request: Request): Promise<Response>};

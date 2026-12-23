@@ -18,11 +18,11 @@ Before you open a pull request, run the checks that the [workflow](.github/workf
 ```sh
 npx tsc --noEmit
 npm test
-npm run build        # also checks the built pages
+npm run build        # also checks the built pages and packs them for Cloudflare
 npm run test:a11y    # needs a browser, see ACCESSIBILITY.md
 ```
 
-`npm run serve` shows the built site, and `npx wrangler dev` shows it the way Cloudflare serves it. [ACCESSIBILITY.md](ACCESSIBILITY.md) lists the browser tests and the checks to make by hand.
+`npm run serve` shows the built site, and `npx cf dev` shows it the way Cloudflare serves it. [ACCESSIBILITY.md](ACCESSIBILITY.md) lists the browser tests and the checks to make by hand.
 
 ## Where the data comes from
 
@@ -56,7 +56,17 @@ node scripts/pull-labs-data.mjs --check   # compare the copy with the recorded c
 
 ## Publishing
 
-[Cloudflare](https://developers.cloudflare.com/workers/ci-cd/builds/) publishes the site. It watches this repository, runs `npm run build` and `npx wrangler deploy` for every push to `main`, and gives every other branch a preview address of its own. [wrangler.jsonc](wrangler.jsonc) says what it publishes, and [static/_headers](static/_headers) how long browsers keep the files. [worker/videos.ts](worker/videos.ts) lets browsers jump inside the videos, which turning an animal needs. If a build fails, the site stays as it was.
+[Cloudflare](https://developers.cloudflare.com/workers/ci-cd/builds/) publishes the site. It watches this repository and runs `npm run build` for every push. Then it publishes `main` and gives every other branch a preview address of its own. [cloudflare.config.ts](cloudflare.config.ts) says what it publishes, and [static/_headers](static/_headers) how long browsers keep the files. [worker/videos.ts](worker/videos.ts) lets browsers jump inside the videos, which turning an animal needs. If a build fails, the site stays as it was.
+
+The Worker needs these commands, under **Settings > Build**:
+
+| Setting | Command |
+|---|---|
+| Build command | `npm run build` |
+| Deploy command | `npx cf deploy --prebuilt --force` |
+| Preview command | `npx cf previews deploy` |
+
+Without `--force`, `cf` refuses to publish after someone changed the Worker in the dashboard. With it, the settings in this repository win. The domain isn't one of them, so it stays.
 
 GitHub Actions runs the checks, but Cloudflare doesn't wait for them. Merge a pull request only when they are green.
 
