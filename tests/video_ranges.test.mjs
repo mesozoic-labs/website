@@ -1,8 +1,7 @@
 // The program that lets browsers jump inside a video on Cloudflare (worker/videos.ts).
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import ts from 'typescript';
+import config from '../cloudflare.config.ts';
 import worker from '../worker/videos.ts';
 
 const VIDEO = '0123456789';
@@ -72,9 +71,6 @@ test('a missing or unchanged file is passed on as it is', async () => {
 });
 
 test('it runs for the videos and nothing else', () => {
-  const text = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
-  const {config, error} = ts.parseConfigFileTextToJson('wrangler.jsonc', text);
-  assert.equal(error, undefined);
-  assert.equal(config.main, './worker/videos.ts');
-  assert.deepEqual(config.assets.run_worker_first, ['/videos/*.mp4']);
+  assert.equal(config.worker.entrypoint, './worker/videos.ts');
+  assert.deepEqual(config.worker.assets.runWorkerFirst, ['/videos/*.mp4']);
 });

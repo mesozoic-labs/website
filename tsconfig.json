@@ -13,5 +13,5 @@
     "noUncheckedSideEffectImports": true,
     "skipLibCheck": true
   },
-  "include": ["src/", "worker/", "docs/", "blog/", "docusaurus.config.ts", "sidebars.ts"]
+  "include": ["src/", "worker/", "docs/", "blog/", "docusaurus.config.ts", "sidebars.ts", "cloudflare.config.ts", "wrangler.config.ts"]
 }
