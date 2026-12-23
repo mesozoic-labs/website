@@ -338,7 +338,9 @@ reason naming it:
    record bound the reuse to; at most eight records are followed and a
    record pointing back at a run already on the path is refused (D-A23);
 2. that directory carries a `gate_verdict.json` that passed, hashes both
-   files of its handoff pair, and judged this node's id;
+   files of its handoff pair, and judged this node's id. A verdict is refused
+   until re-judged when its own record shows a reward or length floor judged
+   without a measurement of the handoff;
 3. the verdict's `task_sha256` equals the fingerprint derived from the
    current stage config — exact equality, the same check `resume_same_stage`
    applies;
@@ -424,7 +426,10 @@ A complete bundle is immutable.
 
 Reward gates require the recorded evaluation seed and episode count plus
 `evaluation_selected.csv` bound to the selected policy and normalization
-file by SHA-256. Hold v2, six-heading and command gates use the saved panel
+file by SHA-256. The tool refuses a directory without that file, because
+in-training evaluations do not measure the handoff. The notebook writes it
+when it evaluates a stage.
+Hold v2, six-heading and command gates use the saved panel
 rows for the matching checkpoint pair. Hold v1 reports cannot identify
 that pair and recovery needs a fresh panel. Use the notebook to measure
 these stages under the current gate.
@@ -753,8 +758,13 @@ one), and it writes into its own `--output-dir` — by default
 `logs/<species>/<embodiment>/<stage_dir>_<timestamp>/` under the repository
 root — not into a `<run>/01_hold/`
 layout. A hand-chained ladder therefore cannot be passed as `--trunk-from`
-until each stage directory has been re-judged from its recorded evidence
-with the backfill tool above.
+until each stage directory has been judged. The backfill tool above cannot
+do this from `train` output alone, because `train` saves only averages in
+`metrics.json`, not the evidence files the tool reads. The notebook cannot
+open these directories. Judge each stage from Python with
+`environments.shared.reporting`: measure the handoff with
+`evaluate_stage_checkpoints`, then pass its results to
+`generate_stage_artifacts` as `stage_results`.
 
 A same-stage periodic PPO checkpoint keeps the cumulative step count and
 learning schedule. Choose the destination according to the history you need.
@@ -978,7 +988,7 @@ thresholds. That one fact decides what an edit does to a trunked run:
 |---|---|---|
 | Algorithm block (`[ppo]`, `[sac]`, `warmup_` / `ramp_` shaping) | unchanged | Reuses the old certified checkpoint unless the node is the run's target or `--retrain-from` / `retrain_from` covers it. The reuse prints a warning naming the differing keys (`ppo.learning_rate`, `shaping.warmup_timesteps`) and pointing at the retrain knob — never a refusal. |
 | Environment block (`[env]`, pushes, plant) | changes | Rule 3 refuses the old checkpoint; the node and everything below it retrain. Older checkpoints stay valid in the runs that certified them. |
-| Gate thresholds | unchanged | Rule 7 refuses the old verdict, naming the thresholds that differ (`gate_sha256` no longer matches). Re-judge the directory under the current gate — the notebook JUDGE branch / `generate_stage_artifacts`, or `backfill_gate_verdict.py --force --gate current` for a `reward_and_length/v1` directory with bound evaluation rows; until then a trunked run trains the node itself. A run whose bundle is `complete` is never re-judged in place, so for its verdict the trunked run's training is the only route. |
+| Gate thresholds | unchanged | Rule 7 refuses the old verdict, naming the thresholds that differ (`gate_sha256` no longer matches). Re-judge the directory under the current gate — the notebook JUDGE branch / `generate_stage_artifacts`, or `backfill_gate_verdict.py --force --gate current` for a `reward_and_length/v1` directory that holds a bound `evaluation_selected.csv`; until then a trunked run trains the node itself. A run whose bundle is `complete` is never re-judged in place, so for its verdict the trunked run's training is the only route. |
 
 Two variants of one node are two runs: writing into a stage directory that
 already records a node is refused, so give each variant a fresh
