@@ -14,6 +14,13 @@ async function visit(page, path) {
   await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true', {timeout: 15_000});
 }
 
+/** The cookie question is only in builds with analytics (see ACCESSIBILITY.md). */
+async function requireAnalytics(page) {
+  const measurementId = await page.evaluate(() => window.mzAnalytics?.id);
+  if (process.env.CI) expect(measurementId).toBe('G-A11YTEST');
+  else test.skip(!measurementId, 'Analytics are disabled in this build');
+}
+
 async function audit(page) {
   await page.addScriptTag({path: axePath});
   // While the dark colors still fade in, axe would compare the light theme's text with the dark background.
@@ -145,11 +152,30 @@ test('3D explorer has single-pointer controls and restores focus', async ({page}
   await expect(open).toBeFocused();
 });
 
+test('the cookie question is there from the start and moves nothing', async ({page}) => {
+  // Hold the scripts back, as a slow connection does.
+  let release;
+  const released = new Promise(resolve => { release = resolve; });
+  await page.route('**/assets/js/*', async route => {
+    await released;
+    await route.continue();
+  });
+  await page.goto('/', {waitUntil: 'commit'});
+  await page.getByRole('contentinfo').waitFor();
+  await requireAnalytics(page);
+  const decline = page.getByRole('button', {name: 'Decline cookies'});
+  await expect(decline).toBeVisible();
+  await expect(decline).toBeDisabled();
+  const heading = page.getByRole('heading', {level: 1});
+  const position = await heading.boundingBox();
+  release();
+  await expect(decline).toBeEnabled();
+  expect(await heading.boundingBox()).toEqual(position);
+});
+
 test('cookie preferences dismiss and reopen by keyboard', async ({page}) => {
   await visit(page, '/docs/privacy');
-  const measurementId = await page.evaluate(() => window.mzAnalytics?.id);
-  if (process.env.CI) expect(measurementId).toBe('G-A11YTEST');
-  else test.skip(!measurementId, 'Analytics are disabled in this build');
+  await requireAnalytics(page);
   const decline = page.getByRole('button', {name: 'Decline cookies'});
   await decline.press('Enter');
   await expect(page.getByRole('link', {name: 'Skip to main content'})).toBeFocused();

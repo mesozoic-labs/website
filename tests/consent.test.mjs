@@ -42,6 +42,7 @@ function browser({analytics = true, stored, storageThrows = false, hostname = 'w
   const jar = new Set(cookies.map(([name, domain]) => `${name}|${domain}`));
   const cookieWrites = [];
   const scripts = [];
+  const marks = [];
   const tasks = [];
   const frames = [];
   const tick = () => {
@@ -51,6 +52,7 @@ function browser({analytics = true, stored, storageThrows = false, hostname = 'w
   };
   const document = {
     title: 'Home',
+    documentElement: {setAttribute: (name) => marks.push(name)},
     head: {appendChild: (element) => scripts.push(element)},
     createElement: (tagName) => ({tagName}),
     get cookie() {
@@ -82,7 +84,7 @@ function browser({analytics = true, stored, storageThrows = false, hostname = 'w
   }
   const consent = load('components/CookieConsent/consent.ts', {}, context);
   const commands = () => JSON.parse(JSON.stringify((window.dataLayer ?? []).map((args) => Array.from(args))));
-  return {window, context, consent, store, jar, cookieWrites, scripts, frames, tick, commands};
+  return {window, context, consent, store, jar, cookieWrites, scripts, marks, frames, tick, commands};
 }
 
 const GA_COOKIES = [
@@ -119,13 +121,16 @@ test('the site names its own repository', {skip: process.env.GITHUB_ACTIONS !== 
   assert.equal(SITE_REPOSITORY.toLowerCase(), process.env.GITHUB_REPOSITORY.toLowerCase(), 'src/data/siteRepository.ts');
 });
 
-for (const [label, options] of [
-  ['no stored choice', {}],
-  ['a stored refusal', {stored: 'denied'}],
-  ['blocked storage', {storageThrows: true}],
+for (const [label, options, asks] of [
+  ['no stored choice', {}, true],
+  ['a stored refusal', {stored: 'denied'}, false],
+  ['blocked storage', {storageThrows: true}, true],
 ]) {
-  test(`head script with ${label}: all signals denied, gtag.js not loaded`, () => {
+  test(`head script with ${label}: all signals denied, gtag.js not loaded, ${asks ? 'asks' : 'does not ask'}`, () => {
     const page = browser(options);
+    // The banner's stylesheet shows it only with this mark. React must agree, or the banner would vanish after a moment.
+    assert.deepEqual(page.marks, asks ? ['data-ask-cookies'] : []);
+    assert.equal(page.consent.readStoredConsent() === null, asks);
     assert.deepEqual(page.commands(), [['consent', 'default', DENY_ALL]]);
     assert.equal(page.scripts.length, 0);
     assert.equal(page.consent.isAnalyticsEnabled(), true);
@@ -144,6 +149,7 @@ test('head script with a stored acceptance loads gtag.js at startup', () => {
   assert.equal(page.scripts.length, 1);
   assert.equal(page.scripts[0].src, `https://www.googletagmanager.com/gtag/js?id=${ID}`);
   assert.equal(page.scripts[0].async, true);
+  assert.deepEqual(page.marks, [], 'the banner must stay hidden');
   assert.equal(page.consent.isAnalyticsActive(), true);
 });
 
