@@ -63,7 +63,7 @@ test('models retain the physical scales documented by the source studies', () =>
     'triceratops-concept': 1.5,
     'triceratops_horridus-robot': 1.2,
     'tyrannosaurus_rex-anatomical': 2.557,
-    'velociraptor_mongoliensis-anatomical': 1.736,
+    'velociraptor_mongoliensis-anatomical': 1.696,
   };
   for (const [key, length] of Object.entries(referenceLengths)) {
     assert.ok(Math.abs(dimensions[key].length / length - 1) < 0.1, `${key} should span about ${length} m`);

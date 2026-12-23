@@ -221,8 +221,13 @@ and `leg_home_pose_tolerance` 0.05 (0.5 and 0.20 before). The velociraptor
 env has none of the T. rex options (no lean term, settled leg target,
 stagger or centre-of-pressure band), so the port is the four keys and the
 leg term. Its committed map,
-`configs/velociraptor_mongoliensis/anatomical/mirror_map.json`, is
-byte-identical to the one the screens trained with.
+`configs/velociraptor_mongoliensis/anatomical/mirror_map.json`, pairs the
+same entries with the same signs as the one the screens trained with.
+
+The recipe was chosen on physics r6 and carries over unchanged to r7, the
+body with the proportions of an adult (decision D-D86, 2026-12-23). No hold
+has been trained on r7 yet. The runs described below trained on r6 or
+earlier, and r7 refuses their checkpoints.
 
 Under stock PPO the velociraptor hold certified only near-statue checkpoints
 of 50k to 300k steps, and the 11M-step finals of the 2026-12-13 pair failed
@@ -233,8 +238,9 @@ seeds; the same leg term without the mirror loss did not. The screens trained
 on a branch and were judged on an older version of the gate, so only seeds
 trained on this config count. The critic phase is optional on this stage. The first certification seed on this config trained with it off
 (`CRITIC_PHASE = False`) and certified on 2026-12-16, a late checkpoint at
-10.2M steps, so the second seed trains with it off too (decision D-D83):
-replication pairs runs by their recipe digest (`run.hyperparameters_sha256`). The locomote stage pays the hold's leg term on
+10.2M steps. It no longer counts on r7, so two new seeds are needed. Train both
+with the critic phase off (decision D-D83), because replication pairs runs by
+their recipe digest (`run.hyperparameters_sha256`). The locomote stage pays the hold's leg term on
 its stand episodes (decision D-D62) and trains stock PPO from the hold; launch
 it with `CRITIC_PHASE = False`, since the switch writes `critic_phase` into
 every chain node whose reward reads the step count (decision D-D83), which

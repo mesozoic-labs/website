@@ -278,7 +278,7 @@ model uses the `walk` profile for Locomote and the `follow` profile for Follow
 Direction. Both sets of thresholds are provisional. Since decision D-D64 the gate's in-tolerance test, like
 the reward, reads the stage's tracking window at a moving command, and at a
 command it matches every reference walk in the repository clears the
-in-tolerance fraction and the speed ratio: the Brachiosaurus and
+in-tolerance fraction and the speed ratio: the Velociraptor, Brachiosaurus and
 Dibothrosuchus references pass the whole locomote gate there, and the T-Rex and
 Allosaurus fail `heading_settle`, on their scripted starts. (At the
 Velociraptor's and Dibothrosuchus' matched commands, which lie inside the
