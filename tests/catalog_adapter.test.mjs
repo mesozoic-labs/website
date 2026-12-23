@@ -96,7 +96,9 @@ test('each Raw type of the adapter declares exactly the fields the catalog has',
 });
 
 test('a model page shows the pass criteria of its stages as the catalog words them', () => {
-  const data = adapt((_, find) => { find('triceratops_horridus', 'robot').stages[0].pass_criteria = 'Published gate description'; });
+  const data = adapt((_, find) => {
+    Object.assign(find('triceratops_horridus', 'robot').stages[0], {label: '1', title: 'Hold', pass_criteria: 'Published gate description'});
+  });
   const {SpeciesStages} = catalogTables(data);
   const html = renderToStaticMarkup(createElement(SpeciesStages, {species: data.requireModel('triceratops_horridus', 'robot')}));
   assert.ok(html.includes('<strong>1 — Hold:</strong> Published gate description</li>'));
@@ -126,10 +128,14 @@ test('the Runs column counts runs and seeds in the words of the mesozoic-labs ca
 test('an animal page names stages and results by the catalog’s own identity', () => {
   const data = adapt((_, find) => {
     const rex = find('tyrannosaurus_rex');
+    // Made-up names and recordings, because the catalog's own ones can change with every data update.
+    const recording = {path: '/videos/made-up.mp4', algorithm: 'PPO', backend: 'stable-baselines3', backend_version: null,
+      repository_commit: null, model_hash: null, config_hash: null};
+    Object.assign(rex.stages.find(stage => stage.id === 'hold'), {label: '1', title: 'Hold',
+      video: {...recording, model_revision_status: 'historical', verification_status: 'unverified'}});
     // Recover has an ID and a label but no stage number.
-    const recover = rex.stages.find(stage => stage.id === 'recover');
-    assert.equal(recover.number, null);
-    recover.video = {...rex.stages.find(stage => stage.id === 'hold').video, model_revision_status: 'current', verification_status: 'verified'};
+    Object.assign(rex.stages.find(stage => stage.id === 'recover'), {number: null, label: 'recover', title: 'Recover',
+      video: {...recording, model_revision_status: 'current', verification_status: 'verified'}});
     // The primary deliverable is the second one, so a page that takes the first is caught.
     const result = structuredClone(RESULTS[1]);
     result.deliverables.reverse();
