@@ -151,7 +151,6 @@ export function SpeciesStages({species}: {species: Species}): React.JSX.Element 
             <th scope="col">Warm-start from</th>
             <th scope="col">Objective</th>
             <th scope="col">SB3 configured budget</th>
-            <th scope="col">Stage pass criteria</th>
           </tr>
         </thead>
         <tbody>
@@ -162,11 +161,16 @@ export function SpeciesStages({species}: {species: Species}): React.JSX.Element 
               <td>{formatWarmStart(stage, headings)}</td>
               <td>{stage.description}</td>
               <td>{formatMillions(stage.timesteps)}</td>
-              <td>{stage.passCriteria}</td>
             </tr>
           ))}
         </tbody>
       </table>
+      <h3>Stage pass criteria</h3>
+      <ul>
+        {species.stages.map((stage) => (
+          <li key={stage.id}><strong>{stageHeading(stage)}:</strong> {stage.passCriteria}</li>
+        ))}
+      </ul>
       <h3>Backend-specific task-success semantics</h3>
       <ul>
         {species.successMetrics.map((metric) => (

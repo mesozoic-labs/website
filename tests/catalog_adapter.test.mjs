@@ -99,7 +99,7 @@ test('a model page shows the pass criteria of its stages as the catalog words th
   const data = adapt((_, find) => { find('triceratops_horridus', 'robot').stages[0].pass_criteria = 'Published gate description'; });
   const {SpeciesStages} = catalogTables(data);
   const html = renderToStaticMarkup(createElement(SpeciesStages, {species: data.requireModel('triceratops_horridus', 'robot')}));
-  assert.ok(html.includes('<td>Published gate description</td>'));
+  assert.ok(html.includes('<strong>1 — Hold:</strong> Published gate description</li>'));
   // The adapter refuses a catalog with an empty criterion.
   assert.throws(() => adapt(catalog => { catalog.models[0].stages[0].pass_criteria = ' '; }), /missing pass criteria/);
 });
