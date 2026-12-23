@@ -1,0 +1,78 @@
+name: Model data from mesozoic-labs
+
+# Copies new model data into this repository and opens a pull request with it. Run it from the Actions tab
+# whenever you want the newest data; it also looks once a week. It needs one setting of the organization and
+# of this repository: Settings > Actions > General > Allow GitHub Actions to create and approve pull requests.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * 1"
+  pull_request:
+    paths:
+      - "labs-data.json"
+      - "src/data/species.generated.json"
+      - "src/data/studies/**"
+      - "docs/models/*/img/*"
+      - "static/videos/*"
+      - "static/img/posters/*"
+      - "scripts/pull-labs-data.mjs"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: labs-data-${{ github.ref }}
+
+env:
+  LABS: https://github.com/mesozoic-labs/mesozoic-labs.git
+
+jobs:
+  # A pull request that changes the copies must take them from the commit it records.
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Compare the copies with mesozoic-labs
+        run: |
+          git clone --quiet --filter=blob:none --no-checkout "$LABS" ../mesozoic-labs
+          node scripts/pull-labs-data.mjs --check
+
+  update:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Open a pull request with the newest data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Never overwrite an open pull request: somebody may have added the pages that its data needs.
+          if [ "$(gh pr list --head labs-data --state open --json number --jq length)" != "0" ]; then
+            echo "::notice::The last data pull request is still open. Merge or close it, then run this again."
+            exit 0
+          fi
+          git clone --quiet --filter=blob:none --no-checkout "$LABS" ../mesozoic-labs
+          node scripts/pull-labs-data.mjs
+          git add --all
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --force-create labs-data
+          git commit --quiet --message "Update the model data from mesozoic-labs"
+          git push --force origin labs-data
+          gh pr create --base main --head labs-data --title "Update the model data from mesozoic-labs" \
+            --body "The newest species catalog, videos, trials and figures. If a check fails, a page here still describes the old data. Press \"Approve workflows to run\" to start the checks."

@@ -3,11 +3,11 @@ import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {StudyRecording} from '@site/src/components/AnimalPage/MovementStudy';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
 import {STEGOSAURUS} from '@site/src/data/animals';
+import {siteFile} from '@site/src/data/siteRepository';
 import {posterFor} from '@site/src/data/species';
 import pageStyles from './stegosaurus.module.css';
 
-const repository = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/main';
-const study = repository + '/examples/stegosaurus_stenops/README.md';
+const study = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/stegosaurus_stenops/README.md';
 const walk = '/videos/stegosaurus_stenops_anatomical_reference_walk.mp4';
 
 export default function StegosaurusPage() {
@@ -40,7 +40,7 @@ export default function StegosaurusPage() {
               poster: posterFor(walk),
               label: 'Stegosaurus walking on level ground with a timeline of foot contact',
               caption: 'Each bar shows when that foot carried weight over the previous three seconds.',
-              source: repository + '/website/static' + walk,
+              source: siteFile('/static' + walk),
             }} />
             <div>
               <p id="walk-description">Watch the right hindfoot touch down, followed by the right forefoot. The left pair repeats the sequence. In the steady part of the simulation, three or four feet carried weight at every sample.</p>

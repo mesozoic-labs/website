@@ -8,7 +8,6 @@
     "build": "docusaurus build",
     "postbuild": "node --test tests/built/*.test.mjs",
     "swizzle": "docusaurus swizzle",
-    "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",
     "serve": "docusaurus serve",
     "test": "node --test tests/*.test.mjs",
@@ -35,7 +34,8 @@
     "@types/react-dom": "^18.3.7",
     "@types/three": "^0.187.0",
     "axe-core": "^4.14.1",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "wrangler": "4.177.0"
   },
   "overrides": {
     "@docusaurus/core": {
@@ -65,6 +65,6 @@
     ]
   },
   "engines": {
-    "node": "^20.19.0 || >=22.0.0"
+    "node": ">=22.19.0"
   }
 }

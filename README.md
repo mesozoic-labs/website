@@ -1,0 +1,69 @@
+# Mesozoic Labs website
+
+The source of [mesozoiclabs.com](https://mesozoiclabs.com): the animal collection with its 3D explorer, the build journal and the documentation of the training models. It is a [Docusaurus](https://docusaurus.io) site with [three.js](https://threejs.org) for the 3D views.
+
+The simulations and training code are in [mesozoic-labs](https://github.com/mesozoic-labs/mesozoic-labs).
+
+## Run it
+
+You need Node 24 (22.19 or later also works).
+
+```sh
+npm ci
+npm start            # local site that reloads as you edit
+```
+
+Before you open a pull request, run the checks that the [workflow](.github/workflows/checks.yml) runs:
+
+```sh
+npx tsc --noEmit
+npm test
+npm run build        # also checks the built pages
+npm run test:a11y    # needs a browser, see ACCESSIBILITY.md
+```
+
+`npm run serve` shows the built site, and `npx wrangler dev` shows it the way Cloudflare serves it. [ACCESSIBILITY.md](ACCESSIBILITY.md) lists the browser tests and the checks to make by hand.
+
+## Where the data comes from
+
+| What | Where it is here | Where it comes from |
+|---|---|---|
+| Model facts, stages and pass criteria | `src/data/species.generated.json` | The species catalog of mesozoic-labs |
+| Training videos and their first frames | `static/videos/*_ppo_*.mp4`, `static/img/posters/` | mesozoic-labs |
+| Walk videos | `static/videos/*_reference_walk.mp4`, `static/img/posters/` | The `render_review` scripts of mesozoic-labs |
+| Rotating views and cards | `static/videos/turntables/`, `static/img/animals/` | `render_turntables.py` in mesozoic-labs |
+| 3D models and their sizes | `static/models/`, `src/data/modelDimensions.generated.json` | `export_specimens.py` in mesozoic-labs |
+| Octopus trials | `src/data/studies/` | `examples/` in mesozoic-labs |
+| Footfall and anatomy figures | `docs/models/*/img/` | mesozoic-labs, as listed in `scripts/pull-labs-data.mjs` |
+| Text, page layout and other figures | `docs/`, `blog/`, `src/`, `static/img/` | Written here |
+
+Don't edit the generated files by hand. [SOURCES.md](static/img/animals/SOURCES.md) records how each picture was made.
+
+### Refresh the data from mesozoic-labs
+
+A copy of the catalog, the training videos, the octopus trials and three figures is committed here, so building the site never needs mesozoic-labs. `labs-data.json` records which commit the copy comes from.
+
+Run the workflow **Model data from mesozoic-labs** from the Actions tab. It opens a pull request when something changed. It also looks once a week. Its checks start when you press **Approve workflows to run**. If a check fails, a page here still describes the old data: add the change to the same pull request.
+
+It needs one setting, first in the organization and then in this repository: **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**.
+
+To do the same by hand, with mesozoic-labs checked out next to this repository:
+
+```sh
+node scripts/pull-labs-data.mjs           # copy its current commit
+node scripts/pull-labs-data.mjs --check   # compare the copy with the recorded commit
+```
+
+## Publishing
+
+[Cloudflare](https://developers.cloudflare.com/workers/ci-cd/builds/) publishes the site. It watches this repository, runs `npm run build` and `npx wrangler deploy` for every push to `main`, and gives every other branch a preview address of its own. [wrangler.jsonc](wrangler.jsonc) says what it publishes, and [static/_headers](static/_headers) how long browsers keep the files. [worker/videos.ts](worker/videos.ts) lets browsers jump inside the videos, which turning an animal needs. If a build fails, the site stays as it was.
+
+GitHub Actions runs the checks, but Cloudflare doesn't wait for them. Merge a pull request only when they are green.
+
+To go back to the version before, open the Worker `mesozoic-labs` in the Cloudflare dashboard, go to **Deployments**, select the three dots of that version and **Rollback**. Then repair `main`, because the next push publishes it again.
+
+Visitors are counted with Google Analytics, and only after they accept cookies. Only Cloudflare's builds of `main` count visits. To use another Google Analytics property, set `GA_MEASUREMENT_ID` in the Worker under **Settings > Build > Build variables and secrets**.
+
+## License
+
+[MIT](LICENSE)

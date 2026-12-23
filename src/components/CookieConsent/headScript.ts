@@ -7,21 +7,19 @@
 import {CONSENT_STORAGE_KEY} from './consent';
 
 export const PRODUCTION_MEASUREMENT_ID = 'G-GGSQ47QSJN';
-export const UPSTREAM_REPOSITORY = 'mesozoic-labs/mesozoic-labs';
 
 /**
- * GA_MEASUREMENT_ID when set (an empty value, which an unset Actions secret
- * gives, counts as unset); otherwise the production property, but only for
- * a build in the upstream repository's GitHub Actions; otherwise null, so
- * local, dev and fork builds load no analytics at all.  GITHUB_ACTIONS is
- * checked too because Codespaces also sets GITHUB_REPOSITORY.
+ * GA_MEASUREMENT_ID when set (an empty value counts as unset); otherwise the
+ * production property, but only when Cloudflare builds the main branch;
+ * otherwise null, so local builds, previews of other branches and GitHub's
+ * checks load no analytics at all.  Cloudflare sets both variables itself.
  */
 export function measurementIdFor(env: Record<string, string | undefined>): string | null {
   if (env.GA_MEASUREMENT_ID) {
     return env.GA_MEASUREMENT_ID;
   }
-  const upstreamActions = env.GITHUB_ACTIONS === 'true' && env.GITHUB_REPOSITORY === UPSTREAM_REPOSITORY;
-  return upstreamActions ? PRODUCTION_MEASUREMENT_ID : null;
+  const production = env.WORKERS_CI === '1' && env.WORKERS_CI_BRANCH === 'main';
+  return production ? PRODUCTION_MEASUREMENT_ID : null;
 }
 
 /**

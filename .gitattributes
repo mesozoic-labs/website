@@ -1,0 +1,11 @@
+# Store and check out text with LF on every system. Hashes of the data files depend on it.
+* text=auto eol=lf
+
+*.gif binary
+*.glb binary
+*.ico binary
+*.jpg binary
+*.mp4 binary
+*.png binary
+*.webp binary
+*.svg text

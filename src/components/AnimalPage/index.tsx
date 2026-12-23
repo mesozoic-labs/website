@@ -5,6 +5,7 @@ import Layout from '@theme/Layout';
 import SharePreview from '@site/src/components/SharePreview';
 import {trainingVideoDescription} from '@site/src/components/SpeciesVideoSection/descriptions';
 import {ANIMALS, animalModelImage, type Animal} from '@site/src/data/animals';
+import {siteFile} from '@site/src/data/siteRepository';
 import {headlineFor, posterFor, type Species} from '@site/src/data/species';
 import {AnimalHeader} from './AnimalHeader';
 import BrachiosaurusEvidence from './BrachiosaurusEvidence';
@@ -52,7 +53,7 @@ function MovementStudies({animal, model}: {animal: Animal; model: Species}) {
                   poster: posterFor(path),
                   label: `${model.name} simulation, stage ${stage.label}: ${stage.title} (silent video)`,
                   caption,
-                  source: REPO + '/blob/main/website/static' + path,
+                  source: siteFile('/static' + path),
                 } : undefined}
               />
             );

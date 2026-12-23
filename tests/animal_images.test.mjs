@@ -14,7 +14,7 @@ const {ANIMALS, animalModelImage} = load('data/animals.ts', {'./species': {ALL_M
 const TURNTABLE = readSource('components/AnimalPage/Turntable.tsx');
 const PAGE = readSource('components/AnimalPage/index.tsx');
 
-/** Whether the site serves `path` (a site path such as /img/animals/x.webp) from website/static/. */
+/** Whether the site serves `path` (a site path such as /img/animals/x.webp) from static/. */
 const served = (path) => existsSync(new URL(path.replace(/^\//, ''), STATIC));
 
 test('every model of the generated catalog has its still image', () => {
@@ -29,7 +29,7 @@ test('every model of the generated catalog has its still image', () => {
       'animalModelImage no longer names /img/animals/<species>-<embodiment>.webp: update this test and the ' +
         "'Adding an embodiment' checklist in CONTRIBUTING.md with it",
     );
-    assert.ok(served(image), `${model.species}/${model.embodiment} has no still image: add website/static${image}`);
+    assert.ok(served(image), `${model.species}/${model.embodiment} has no still image: add static${image}`);
   }
   // The model page shows the image animalModelImage names.
   assert.match(
@@ -55,7 +55,7 @@ test("every model and collection entry has its light and dark rotating views", (
     for (const suffix of ['.webp', '.mp4', '-dark.mp4']) {
       assert.ok(
         served(asset + suffix),
-        `${image} has no website/static${asset}${suffix}`,
+        `${image} has no static${asset}${suffix}`,
       );
     }
   }
@@ -67,11 +67,11 @@ test('every animal of the collection has its image', () => {
   assert.deepEqual(
     new Set(ANIMALS.filter((animal) => animal.models.length).map((animal) => animal.slug)),
     species,
-    "the animals with models in website/src/data/animals.ts are not the catalog's species: " +
+    "the animals with models in src/data/animals.ts are not the catalog's species: " +
       'give each species of configs/species_manifest.toml an ANIMALS entry',
   );
   for (const animal of ANIMALS) {
-    assert.ok(served(animal.image), `${animal.slug} has no image: add website/static${animal.image}`);
+    assert.ok(served(animal.image), `${animal.slug} has no image: add static${animal.image}`);
   }
 });
 

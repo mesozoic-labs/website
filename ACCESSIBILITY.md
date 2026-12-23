@@ -4,7 +4,7 @@ Use [WCAG 2.2 Level AA](https://www.w3.org/TR/WCAG22/) as the target for changes
 
 ## Run the browser tests
 
-From `website/` with Node 24, run the following commands.
+From the folder that holds this file, with Node 24, run the following commands.
 
 ```sh
 npm ci
@@ -27,7 +27,7 @@ Site pull requests run seven interactions in each viewport. After building with 
 CI=true npm run test:a11y -- --forbid-only --grep-invert @scan
 ```
 
-The [Pages workflow](../.github/workflows/deploy.yml) runs the full suite nightly at 04:37 UTC, including all routes tagged `@scan`. Both runs require the test analytics ID and fail on skipped cases. The 3D explorer has a two-minute timeout for software WebGL. Only pushes to `main` and manual runs on `main` upload and deploy a production build.
+The [checks](.github/workflows/checks.yml) run the full suite nightly at 04:37 UTC, including all routes tagged `@scan`. Both runs require the test analytics ID and fail on skipped cases. The 3D explorer has a two-minute timeout for software WebGL.
 
 ## Manual checks
 
