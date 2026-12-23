@@ -48,6 +48,7 @@
   line-height: 1;
   border-radius: 50%;
   pointer-events: auto;
+  touch-action: manipulation;
 }
 
 .surface {
