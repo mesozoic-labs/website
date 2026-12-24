@@ -44,6 +44,9 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
     'src/data/species.generated.json': catalog('old'),
     'static/videos/old.mp4': 'old',
     'static/videos/walk.mp4': 'made here',
+    'static/exhibits/bird/exhibit.json': '{}',
+    'static/exhibits/robot/exhibit.json': '{"source": "environments/robot.xml"}',
+    'static/exhibits/robot/designs/2026-01-02.xml': 'an older design',
   });
   const labs = join(root, 'labs');
   const git = (...args) => execFileSync('git', ['-C', labs, '-c', 'user.name=test', '-c', 'user.email=test@example.invalid',
@@ -59,10 +62,15 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
     'environments/allosaurus_fragilis/data/footfalls.png': 'steps',
     'docs/reviews/tyrannosaurus_rex_2026_12/anatomy.png': 'legs',
     'docs/reviews/tyrannosaurus_rex_2026_12/footfalls.png': 'steps',
+    'environments/robot.xml': 'a new design',
   });
   git('init', '--quiet');
   git('add', '.');
+  process.env.GIT_COMMITTER_DATE = '2026-03-04T12:00:00Z';
   git('commit', '--quiet', '--message', 'Data');
+  process.env.GIT_COMMITTER_DATE = '2026-05-06T12:00:00Z';
+  git('commit', '--quiet', '--allow-empty', '--message', 'Something else');
+  delete process.env.GIT_COMMITTER_DATE;
   const here = path => readFileSync(join(root, path), 'utf8');
 
   assert.match((await run()).output, /is not a checkout of mesozoic-labs/);
@@ -77,6 +85,8 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
   assert.equal(JSON.parse(here('labs-data.json')).commit, git('rev-parse', 'HEAD'));
   assert.ok(!existsSync(join(root, 'static/videos/old.mp4')), 'a video that left the catalog must go');
   assert.equal(here('static/videos/walk.mp4'), 'made here');
+  assert.equal(here('static/exhibits/robot/designs/2026-03-04.xml'), 'a new design', 'a robot gets the day of its last change');
+  assert.equal(here('static/exhibits/robot/designs/2026-01-02.xml'), 'an older design');
 
   assert.equal((await run('--check', '--from', labs)).code, 0);
   write(root, {'src/data/species.generated.json': catalog()});

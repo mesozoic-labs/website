@@ -15,6 +15,7 @@ on:
       - "docs/models/*/img/*"
       - "static/videos/*"
       - "static/img/posters/*"
+      - "static/exhibits/*/designs/*"
       - "scripts/pull-labs-data.mjs"
 
 permissions:
@@ -75,4 +76,4 @@ jobs:
           git commit --quiet --message "Update the model data from mesozoic-labs"
           git push --force origin labs-data
           gh pr create --base main --head labs-data --title "Update the model data from mesozoic-labs" \
-            --body "The newest species catalog, videos, trials and figures. If a check fails, a page here still describes the old data. Press \"Approve workflows to run\" to start the checks."
+            --body "The newest species catalog, videos, trials, figures and robot designs. If a check fails, a page here still describes the old data. Press \"Approve workflows to run\" to start the checks."

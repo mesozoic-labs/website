@@ -1,6 +1,6 @@
 # Mesozoic Labs website
 
-The source of [mesozoiclabs.com](https://mesozoiclabs.com): the animal collection with its 3D explorer, the build journal and the documentation of the training models. It is a [Docusaurus](https://docusaurus.io) site with [three.js](https://threejs.org) for the 3D views.
+The source of [mesozoiclabs.com](https://mesozoiclabs.com): the animal collection with its 3D explorer, 3D models to play with, the build journal and the documentation of the training models. It is a [Docusaurus](https://docusaurus.io) site with [three.js](https://threejs.org) for the 3D views.
 
 The simulations and training code are in [mesozoic-labs](https://github.com/mesozoic-labs/mesozoic-labs).
 
@@ -31,6 +31,7 @@ npm run test:a11y    # needs two browsers, see ACCESSIBILITY.md
 | Walk videos | `static/videos/*_reference_walk.mp4`, `static/img/posters/` | The `render_review` scripts of mesozoic-labs |
 | Rotating views and cards | `static/videos/turntables/`, `static/img/animals/` | `render_turntables.py` in mesozoic-labs |
 | 3D models and their sizes | `static/models/`, `src/data/modelDimensions.generated.json` | `export_specimens.py` in mesozoic-labs |
+| Animals and robots to play with | `static/exhibits/` | mesozoic-skins and mesozoic-labs, [see below](#add-an-animal-or-a-robot-to-play) |
 | Octopus trials | `src/data/studies/` | `examples/` in mesozoic-labs |
 | Footfall and anatomy figures | `docs/models/*/img/` | mesozoic-labs, as listed in `scripts/pull-labs-data.mjs` |
 | Text, page layout and other figures | `docs/`, `blog/`, `src/`, `static/img/` | Written here |
@@ -51,6 +52,37 @@ To do the same by hand, with mesozoic-labs checked out next to this repository:
 node scripts/pull-labs-data.mjs           # copy its current commit
 node scripts/pull-labs-data.mjs --check   # compare the copy with the recorded commit
 ```
+
+### Add an animal or a robot to Play
+
+Every folder in `static/exhibits/` is a page under `/play` that asks one question. To add one, add a folder. The page, the row of questions at its top and the link on the animal's own page then appear by themselves.
+
+`toy` in `exhibit.json` sets the kind of question. With `balance`, an animal loses its tail and falls. With `push`, visitors push a robot over.
+
+| File in the folder | What it holds | Who makes it |
+|---|---|---|
+| `exhibit.json` | The texts and their sources | You. [types.ts](src/components/PlayPage/types.ts) explains each entry |
+| `model.glb`, `body.json` | An animal, what its parts weigh and where its feet are | `scripts/export-exhibit.mjs` |
+| `designs/2026-12-11.xml` | A robot, named after the day its file last changed in mesozoic-labs | The weekly job above |
+| `skin.glb` | A robot's skin, if it has one | `scripts/export-exhibit.mjs` |
+| `poster.webp`, `poster-dark.webp`, `share.jpg` | Still pictures: what visitors see until the 3D model is there, and the preview of a shared link | `scripts/exhibit-pictures.mjs` |
+
+**A more detailed version of an animal.** Export it into the same folder again, then take its pictures again:
+
+```sh
+node scripts/export-exhibit.mjs ../mesozoic-skins/tyrannosaurus_rex/adult.xml static/exhibits/tyrannosaurus_rex
+node scripts/exhibit-pictures.mjs tyrannosaurus_rex
+```
+
+However detailed the model is, the export keeps about 50,000 triangles, so that the page loads quickly on a phone. The top of the script lists the options that change this.
+
+**A new animal.** Export its MuJoCo model from mesozoic-skins or mesozoic-labs into a new folder, as above. Copy `exhibit.json` from the T. rex and change its texts. `npm start` shows the new page. Take its pictures last.
+
+**A new version of a robot.** Its `exhibit.json` names its file in mesozoic-labs as `source`. When that file changes, the weekly job adds it as another design and opens a pull request. Visitors can then compare the designs. Delete the older ones you no longer want to show.
+
+**A new robot.** Copy `exhibit.json` from the Triceratops robot and change its texts and `source`. Copy the robot's MuJoCo file into `designs/`. Take its pictures last. This works for a robot that is described in a single file and whose motors hold it up. A file that names other files, such as meshes, can't be shown yet.
+
+`npm test` checks every folder. It says, for example, if an animal can't stand, if a robot falls over by itself or if a skin doesn't fit a new design. [SOURCES.md](static/exhibits/SOURCES.md) records how each model was made.
 
 ## Publishing
 
