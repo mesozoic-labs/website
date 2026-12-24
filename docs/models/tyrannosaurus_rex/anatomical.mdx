@@ -25,8 +25,8 @@ Since policy interface r14 the T-Rex's observation reads no world heading: the p
 ## Curriculum
 
 The T-Rex manifest (`configs/tyrannosaurus_rex/anatomical/stages.toml`, schema
-`mesozoic.stage-manifest/v2`) declares three nodes and three recipes — hold,
-recover and locomote — every one of them a published deliverable:
+`mesozoic.stage-manifest/v2`) declares four nodes and four recipes — hold,
+recover, locomote and follow — every one of them a published deliverable:
 
 1. **`hold`** (recipe `hold`; root, historical stage 1) — settle from a
    randomized spawn and hold a stable upright pose; gated on physical hold
@@ -61,10 +61,14 @@ recover and locomote — every one of them a published deliverable:
    the plan is to re-declare it as `recover` by a manifest edit once a
    recover run passes the frozen gate (plan assumption A2) — nothing
    re-parents it on its own.
+4. **`follow_direction`** (recipe `follow`; `warm_start_from = "locomote"`; no
+   legacy number, addressed by id) — continues the locomote checkpoint on flat
+   ground under changing commands. See
+   [Behavior Recipes](/docs/training/recipes).
 
 The head-contact "bite" hunt that followed the locomote stage (`behavior`, recipe
-`hunt`, historical stage 3) was removed by decision D-D59, so the chain ends
-at locomote and `BEHAVIOR = "hunt"` is refused naming `"locomote"`. Its reward,
+`hunt`, historical stage 3) was removed by decision D-D59, and
+`BEHAVIOR = "hunt"` is refused naming `"locomote"`. Its reward,
 termination and constructor arguments are gone from the environment, and since
 physics r12 and policy interface r17 (the same decision) so are the prey
 sphere, its observation channels and the 0.2 kg head-contact box the bite

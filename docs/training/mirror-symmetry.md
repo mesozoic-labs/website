@@ -17,7 +17,7 @@ as leaning onto the edge of one foot or holding one ankle more bent than the
 other, and the T. rex hold runs of 2026 did exactly that. Mirror-symmetric
 training adds the missing knowledge. It is an option, **off by default**: only
 a stage config that writes its keys turns it on (today the T. rex and
-velociraptor Hold stages, and the T. rex Recover, which inherits its Hold's),
+velociraptor Hold stages, and their Recover stages, which inherit the keys),
 and with its keys absent training is stock PPO, bit for bit.
 
 ## The mirror map
