@@ -61,8 +61,12 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
     'examples/nanaimoteuthis_haggarti/validation.json': '{}',
     'examples/nanaimoteuthis_haggarti/swim.gif': 'swim',
     'environments/allosaurus_fragilis/data/footfalls.png': 'steps',
+    'docs/reviews/triceratops_horridus_2026_12/anatomy.png': 'horns',
+    'docs/reviews/triceratops_horridus_2026_12/footfalls.png': 'steps',
     'docs/reviews/tyrannosaurus_rex_2026_12/anatomy.png': 'legs',
     'docs/reviews/tyrannosaurus_rex_2026_12/footfalls.png': 'steps',
+    'docs/reviews/velociraptor_mongoliensis_2026_12/anatomy.png': 'wings',
+    'docs/reviews/velociraptor_mongoliensis_2026_12/footfalls.png': 'steps',
   });
   const on = (day, ...args) => { process.env.GIT_COMMITTER_DATE = `${day}T12:00:00Z`; git(...args); delete process.env.GIT_COMMITTER_DATE; };
   git('init', '--quiet');
@@ -84,7 +88,9 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
   assert.equal(here('static/videos/new.mp4'), 'video');
   assert.equal(here('static/img/posters/new.jpg'), 'poster');
   assert.equal(here('src/data/studies/keuppia_levante/arm.gif'), 'arm');
+  assert.equal(here('docs/models/triceratops_horridus/img/anatomy.png'), 'horns');
   assert.equal(here('docs/models/tyrannosaurus_rex/img/anatomy.png'), 'legs');
+  assert.equal(here('docs/models/velociraptor_mongoliensis/img/anatomy.png'), 'wings');
   assert.equal(JSON.parse(here('labs-data.json')).commit, git('rev-parse', 'HEAD'));
   assert.ok(!existsSync(join(root, 'static/videos/old.mp4')), 'a video that left the catalog must go');
   assert.equal(here('static/videos/walk.mp4'), 'made here');

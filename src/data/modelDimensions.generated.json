@@ -30,9 +30,9 @@
     "width": 0.355744
   },
   "nanaimoteuthis_haggarti-anatomical": {
-    "height": 2.75694,
-    "length": 8.001487,
-    "width": 3.0
+    "height": 1.087156,
+    "length": 7.981978,
+    "width": 3.28
   },
   "stegosaurus_stenops-anatomical": {
     "height": 2.7272,
@@ -45,9 +45,9 @@
     "width": 0.3475
   },
   "triceratops-anatomical": {
-    "height": 2.955322,
-    "length": 7.186175,
-    "width": 1.78418
+    "height": 2.617195,
+    "length": 7.139115,
+    "width": 1.643048
   },
   "triceratops-concept": {
     "height": 0.75,
@@ -65,8 +65,8 @@
     "width": 0.329834
   },
   "velociraptor_mongoliensis-anatomical": {
-    "height": 0.793141,
-    "length": 1.793156,
-    "width": 0.26524
+    "height": 0.726735,
+    "length": 1.695681,
+    "width": 0.238114
   }
 }

@@ -14,19 +14,19 @@ export const MODEL = requireModel('tyrannosaurus_rex', 'anatomical');
 
 # T-Rex Model
 
-This 85.6 kg simulation models an adult *Tyrannosaurus rex* the size of “Sue” (FMNH PR 2081) at 21% scale. Its hip stands 0.625 m above the floor at home. The animal is 2.556 m long from snout to tail tip, which is 12.17 m at life size. A broad posterior skull, two-fingered forelimbs and tapering tail follow the simulated skeleton. Each foot rests on a plantar pad and three independently hinged toes. The smaller first digit sits above the floor.
+This 85.6 kg simulation models an adult *Tyrannosaurus rex* the size of “Sue” (FMNH PR 2081) at 21% scale. In its standing pose the hip is 0.625 m above the floor. The animal is 2.556 m long from snout to tail tip, which is 12.17 m at life size. A broad posterior skull, two-fingered forelimbs and tapering tail follow the simulated skeleton. Each foot rests on a plantar pad and three independently hinged toes. The smaller first digit sits above the floor.
 
 Since policy interface r14 the T-Rex's observation reads no world heading: the policy sees the direction of gravity in its own body frame and its velocity relative to the way it faces, so turning the whole scene changes nothing it observes. Since policy interface r17 (decision D-D59) it reads no prey either, as the prey has left the scene. T-Rex trains on Stable-Baselines3 only.
 
-**The locomote stage.** Since decision D-D62 the `locomote` node follows a live command, the first stage that does; the hold and recover stages run no command. Each locomote episode draws one request at reset and holds it for its whole 10 s: a forward cruise at 0.445-0.89 m/s along a heading up to 15° (0.26 rad) off the spawn heading, or, in about 15% of episodes, an exactly zero command that asks the animal to stand still. A Gaussian tracking term on the commanded velocity and yaw rate (weight 2.5) replaces the forward, heading and sideways terms; on a zero command a stand block (26 weights, the standing lean, foot stagger and center-of-pressure terms among them) pays the hold's reward weights, so zero means stand still rather than march in place; and the commanded speeds ramp from a quarter of their end values to the full range over the first 2M training steps. The locomote stage is judged after training on its `command_tracking/v1` panel (the cruise family's survival and success bounds, the stand family's hold, and the biped gait clause with its flight cap), on the checkpoint the gate's own statistic chose on a separate selection panel. Its bars are provisional, and no controller has yet passed the committed panel (decision D-D62 (16)). Because a walk sways within its stride, a moving command is scored on the trailing mean of the last 0.92 s, about one stride (decision D-D64): at a command it matches (0.586 m/s) the reference walk reads tracking quality 0.88 (0.31 a step on its own), clears the in-tolerance fraction and the speed ratio, and fails the heading settle on every episode, on its scripted slow start. The later follow nodes will widen this distribution as the locomote stage's exact continuation.
+**The locomote stage.** Since decision D-D62 the `locomote` node follows a live command, the first stage that does; the hold and recover stages run no command. Each locomote episode draws one request at reset and holds it for its whole 10 s: a forward cruise at 0.445-0.89 m/s along a heading up to 15° (0.26 rad) off the spawn heading, or, in about 15% of episodes, an exactly zero command that asks the animal to stand still. A Gaussian tracking term on the commanded velocity and yaw rate (weight 2.5) replaces the forward, heading and sideways terms; on a zero command a stand block (26 weights, the standing lean, foot stagger and center-of-pressure terms among them) pays the hold's reward weights, so zero means stand still rather than march in place; and the commanded speeds ramp from a quarter of their end values to the full range over the first 2M training steps. The locomote stage is judged after training on its `command_tracking/v1` panel (the cruise family's survival and success bounds, the stand family's hold, and the biped gait clause with its flight cap), on the checkpoint the gate's own statistic chose on a separate selection panel. Its bars are provisional, and no controller has yet passed the committed panel (decision D-D62 (16)). Because a walk sways within its stride, a moving command is scored on the trailing mean of the last 0.92 s, about one stride (decision D-D64): at a command it matches (0.586 m/s) the reference walk reads tracking quality 0.88 (0.31 a step on its own), clears the in-tolerance fraction and the speed ratio, and fails the heading settle on every episode, on its scripted slow start. The `follow` stage starts from this checkpoint and widens the commands to changing headings and speeds, with stops and restarts.
 
 <SpeciesCatalog species={MODEL} />
 
 ## Curriculum
 
 The T-Rex manifest (`configs/tyrannosaurus_rex/anatomical/stages.toml`, schema
-`mesozoic.stage-manifest/v2`) declares three nodes and three recipes — hold,
-recover and locomote — every one of them a published deliverable:
+`mesozoic.stage-manifest/v2`) declares four nodes and four recipes — hold,
+recover, locomote and follow, each of them a behavior to train:
 
 1. **`hold`** (recipe `hold`; root, historical stage 1) — settle from a
    randomized spawn and hold a stable upright pose; gated on physical hold
@@ -61,10 +61,14 @@ recover and locomote — every one of them a published deliverable:
    the plan is to re-declare it as `recover` by a manifest edit once a
    recover run passes the frozen gate (plan assumption A2) — nothing
    re-parents it on its own.
+4. **`follow_direction`** (recipe `follow`; `warm_start_from = "locomote"`; no
+   legacy number, addressed by id) — continues the locomote checkpoint on flat
+   ground under changing commands. See
+   [Behavior Recipes](/docs/training/recipes).
 
 The head-contact "bite" hunt that followed the locomote stage (`behavior`, recipe
-`hunt`, historical stage 3) was removed by decision D-D59, so the chain ends
-at locomote and `BEHAVIOR = "hunt"` is refused naming `"locomote"`. Its reward,
+`hunt`, historical stage 3) was removed by decision D-D59, and
+`BEHAVIOR = "hunt"` is refused naming `"locomote"`. Its reward,
 termination and constructor arguments are gone from the environment, and since
 physics r12 and policy interface r17 (the same decision) so are the prey
 sphere, its observation channels and the 0.2 kg head-contact box the bite
@@ -100,7 +104,7 @@ parent, and the video cards below are keyed by stage id. See
 
 The skin of a finished adult sculpture covers the simulated skeleton at 21% scale. It is 2.556 m long, 0.330 m wide and 0.804 m high, and follows the broad ribcage, neck and five tail bodies as the animal moves. The three proximal tail bodies articulate, while the distal pair moves together. The pelvis settles level. The head and neck servos control carriage and the short arms carry two visible fingers apiece.
 
-The hip and knee turn about centers 0.236 m apart, and the knee and ankle about centers 0.237 m apart. At home the knee has a 139° interior angle and the ankle stands about 0.183 m above the floor. In quiet standing the plantar pads carry 69% of the weight and the toes 31%. Digit III projects farthest, digit IV turns slightly farther outward than digit II turns inward, and the small medial hallux sits above the weight-bearing toes. Each foot's load signal combines the plantar pad and three digital touch sensors.
+The hip and knee turn about centers 0.236 m apart, and the knee and ankle about centers 0.237 m apart. In the standing pose the knee has a 139° interior angle and the ankle stands about 0.183 m above the floor. In quiet standing the plantar pads carry 69% of the weight and the toes 31%. Digit III projects farthest, digit IV turns slightly farther outward than digit II turns inward, and the small medial hallux sits above the weight-bearing toes. Each foot's load signal combines the plantar pad and three digital touch sensors.
 
 ![At the same scale, the previous T. rex stands 0.877 m high at the hip on long slender legs and the revised model stands 0.625 m high on shorter, thicker ones. The revised model has mottled brown skin, a deep head on a level neck and shorter toes with dark claws.](./img/anatomy.png)
 
