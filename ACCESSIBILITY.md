@@ -8,20 +8,20 @@ From the folder that holds this file, with Node 24, run the following commands.
 
 ```sh
 npm ci
-npx playwright install chromium
+npx playwright install chromium webkit
 GA_MEASUREMENT_ID=G-A11YTEST npm run build
 npm run test:a11y
 ```
 
-With an existing Chromium installation, set `CHROMIUM_PATH` to its executable and omit the browser installation step. The example build uses a placeholder measurement ID so the cookie prompt appears. The tests decline analytics. A local build without a measurement ID skips the cookie test.
+With an existing Chromium installation, set `CHROMIUM_PATH` to its executable and install only `webkit`. The example build uses a placeholder measurement ID so the cookie prompt appears. The tests decline analytics. A local build without a measurement ID skips the cookie tests.
 
-Playwright starts a local server for the built files on port 4173. It checks every generated HTML route and several alternative animal views in light mode at 1280 pixels and dark mode at 320 pixels with reduced motion. It runs axe-core’s WCAG A and AA rules and best-practice checks, checks for page-level horizontal scrolling, and exercises keyboard navigation, the animal filters, rotation controls, tables, code wrapping and the 3D explorer. The interactive explorer test needs WebGL 2.
+Playwright starts a local server for the built files on port 4173. It checks every generated HTML route and several alternative animal views in light mode at 1280 pixels and dark mode at 320 pixels with reduced motion. It runs axe-core’s WCAG A and AA rules and best-practice checks, checks for page-level horizontal scrolling, and exercises keyboard navigation, the animal filters, rotation controls, tables, code wrapping and the 3D explorer. The interactive explorer test needs WebGL 2. These tests use Chromium. The one that clicks the rotation controls also runs in WebKit, Safari's engine, which once hid them behind the video.
 
 To focus on one flow, use a test title or route, for example `npm run test:a11y -- --grep "3D explorer"`.
 
 ## Continuous integration
 
-Site pull requests run seven interactions in each viewport. After building with the placeholder ID above, reproduce that selection with
+Site pull requests run nine interactions in each viewport, and one of them also in WebKit. After building with the placeholder ID above, reproduce that selection with
 
 ```sh
 CI=true npm run test:a11y -- --forbid-only --grep-invert @scan

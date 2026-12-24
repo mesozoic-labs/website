@@ -1,14 +1,16 @@
 import React, {createContext, useContext, useEffect, useState} from 'react';
 import Link from '@docusaurus/Link';
+import useIsBrowser from '@docusaurus/useIsBrowser';
 import styles from './styles.module.css';
 import {acceptAnalytics, declineAnalytics, isAnalyticsEnabled, readStoredConsent} from './consent';
 
 const DismissBanner = createContext<(() => void) | null>(null);
 
 // Keep dismissal across route changes even when browser storage is blocked.
-// The head script still handles the initial consent state before React loads.
+// The banner is in the HTML of every page. Until React loads, the head script
+// decides whether it shows (see headScript.ts and styles.module.css).
 export function CookieConsentProvider({children}: {children: React.ReactNode}) {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(true);
   useEffect(() => {
     setVisible(isAnalyticsEnabled() && readStoredConsent() === null);
   }, []);
@@ -22,6 +24,8 @@ export function CookieConsentProvider({children}: {children: React.ReactNode}) {
 
 export default function CookieConsent() {
   const dismiss = useContext(DismissBanner);
+  // The buttons do nothing until React has loaded. Without autoComplete, Firefox enables them early after a reload.
+  const button = {type: 'button', autoComplete: 'off', disabled: !useIsBrowser()} as const;
   if (!dismiss) return null;
 
   function choose(accept: boolean) {
@@ -40,8 +44,8 @@ export default function CookieConsent() {
           <Link to="/docs/privacy">Privacy policy</Link>
         </p>
         <div className={styles.buttonContainer}>
-          <button type="button" onClick={() => choose(false)} aria-label="Decline cookies">Decline</button>
-          <button type="button" onClick={() => choose(true)} aria-label="Accept cookies">Accept</button>
+          <button {...button} onClick={() => choose(false)} aria-label="Decline cookies">Decline</button>
+          <button {...button} onClick={() => choose(true)} aria-label="Accept cookies">Accept</button>
         </div>
       </div>
     </section>

@@ -14,6 +14,13 @@ async function visit(page, path) {
   await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true', {timeout: 15_000});
 }
 
+/** The cookie question shows only in builds with analytics (see ACCESSIBILITY.md). */
+async function requireAnalytics(page) {
+  const measurementId = await page.evaluate(() => window.mzAnalytics?.id);
+  if (process.env.CI) expect(measurementId).toBe('G-A11YTEST');
+  else test.skip(!measurementId, 'Analytics are disabled in this build');
+}
+
 async function audit(page) {
   await page.addScriptTag({path: axePath});
   // While the dark colors still fade in, axe would compare the light theme's text with the dark background.
@@ -73,6 +80,19 @@ test('filters keep focus and announce results, manual turns pause rotation', asy
   await expect(card.locator('video')).toHaveJSProperty('paused', true);
 });
 
+test('arrow buttons turn an animal by mouse', {tag: '@safari'}, async ({page}) => {
+  for (const path of ['/animals', '/animals/tyrannosaurus_rex']) {
+    await visit(page, path);
+    const turn = page.getByRole('button', {name: /^Turn .+ left$/}).first();
+    // Safari once drew the video over the buttons, so clicks opened the animal instead.
+    await turn.click();
+    // With reduced motion, the video replaces the picture only after the first turn.
+    await turn.click();
+    await expect(page.getByRole('status').filter({hasText: 'starting view'})).toHaveCount(1);
+    await expect(page).toHaveURL(path);
+  }
+});
+
 test('mobile menu and table of contents expose their state', async ({page}) => {
   await page.setViewportSize({width: 320, height: 640});
   await visit(page, '/docs');
@@ -129,11 +149,36 @@ test('3D explorer has single-pointer controls and restores focus', async ({page}
   await expect(open).toBeFocused();
 });
 
+test('the cookie question is there from the start and moves nothing', async ({page}) => {
+  // Hold the scripts back, as a slow connection does.
+  let release;
+  const released = new Promise(resolve => { release = resolve; });
+  await page.route('**/assets/js/*', async route => {
+    await released;
+    await route.continue();
+  });
+  await page.goto('/', {waitUntil: 'commit'});
+  await page.getByRole('contentinfo').waitFor();
+  await requireAnalytics(page);
+  const decline = page.getByRole('button', {name: 'Decline cookies'});
+  await expect(decline).toBeVisible();
+  await expect(decline).toBeDisabled();
+  const heading = page.getByRole('heading', {level: 1});
+  const position = await heading.boundingBox();
+  release();
+  await expect(decline).toBeEnabled();
+  expect(await heading.boundingBox()).toEqual(position);
+  // Once answered, it stays away even before the scripts run.
+  await decline.click();
+  await page.route('**/assets/js/*', route => route.abort());
+  await page.goto('/');
+  await expect(heading).toBeVisible();
+  await expect(decline).toBeHidden();
+});
+
 test('cookie preferences dismiss and reopen by keyboard', async ({page}) => {
   await visit(page, '/docs/privacy');
-  const measurementId = await page.evaluate(() => window.mzAnalytics?.id);
-  if (process.env.CI) expect(measurementId).toBe('G-A11YTEST');
-  else test.skip(!measurementId, 'Analytics are disabled in this build');
+  await requireAnalytics(page);
   const decline = page.getByRole('button', {name: 'Decline cookies'});
   await decline.press('Enter');
   await expect(page.getByRole('link', {name: 'Skip to main content'})).toBeFocused();

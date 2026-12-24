@@ -13,14 +13,18 @@ const models = CATALOG.models.map(({species, embodiment}) => `${species}/${embod
 const speciesIds = [...new Set(CATALOG.models.map(model => model.species))];
 const pascal = id => id.split('_').map(word => word[0].toUpperCase() + word.slice(1)).join('');
 
-for (const {species, embodiment} of CATALOG.models) {
+for (const {species, embodiment, display_name: name} of CATALOG.models) {
   test(`the ${species} ${embodiment} page shows its catalog entry`, () => {
     const page = read(`docs/models/${species}/${embodiment}.mdx`);
     assert.ok(page.includes("import SpeciesCatalog from '@site/src/components/SpeciesCatalog';"));
     assert.ok(page.includes(`requireModel('${species}', '${embodiment}')`));
     assert.ok(page.includes('<SpeciesCatalog species={'));
+    const frontMatter = page.split('---', 2)[1];
     // The README and the catalog page of mesozoic-labs link to /docs/models/<species>/<embodiment>.
-    assert.doesNotMatch(page.split('---', 2)[1], /slug:/);
+    assert.doesNotMatch(frontMatter, /slug:/);
+    // Without these, browser tabs, search results and the previous/next links say only "anatomical" or "robot".
+    assert.ok(frontMatter.includes(`\ntitle: ${name}\n`), `title: ${name}`);
+    assert.ok(frontMatter.includes(`\npagination_label: ${name}\n`), `pagination_label: ${name}`);
   });
 }
 

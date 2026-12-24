@@ -31,6 +31,10 @@ export function measurementIdFor(env: Record<string, string | undefined>): strin
  * banner through window.mzAnalytics.grant().  Only analytics_storage is
  * ever granted; the ad signals stay denied.  ./consent.ts handles decline
  * and reset.
+ *
+ * Without a stored choice it also marks <html> with data-ask-cookies.  The
+ * banner is part of every page and hidden without that mark, so it shows
+ * from the first paint and never pushes the page down later.
  */
 export function consentHeadScript(measurementId: string): string {
   return (
@@ -56,6 +60,7 @@ export function consentHeadScript(measurementId: string): string {
     '}};' +
     `var stored=null;try{stored=localStorage.getItem(${JSON.stringify(CONSENT_STORAGE_KEY)});}catch(e){}` +
     "if(stored==='granted'){mz.grant();}" +
+    "else if(stored!=='denied'){document.documentElement.setAttribute('data-ask-cookies','');}" +
     '})();'
   );
 }

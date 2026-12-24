@@ -5,6 +5,9 @@
   color: var(--museum-ink);
 }
 
+/* The head script sets this mark before the first paint when there is no stored choice. */
+html:not([data-ask-cookies]) .cookieBanner { display: none; }
+
 .bannerContent {
   max-width: 76rem;
   margin-inline: auto;
@@ -50,7 +53,12 @@
   cursor: pointer;
 }
 
-.buttonContainer button:hover {
+.buttonContainer button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.buttonContainer button:enabled:hover {
   background: var(--museum-green);
   color: var(--museum-paper);
 }
