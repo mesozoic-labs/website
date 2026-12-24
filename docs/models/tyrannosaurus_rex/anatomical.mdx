@@ -14,7 +14,7 @@ export const MODEL = requireModel('tyrannosaurus_rex', 'anatomical');
 
 # T-Rex Model
 
-This 85.6 kg simulation models an adult *Tyrannosaurus rex* the size of “Sue” (FMNH PR 2081) at 21% scale. Its hip stands 0.625 m above the floor at home. The animal is 2.556 m long from snout to tail tip, which is 12.17 m at life size. A broad posterior skull, two-fingered forelimbs and tapering tail follow the simulated skeleton. Each foot rests on a plantar pad and three independently hinged toes. The smaller first digit sits above the floor.
+This 85.6 kg simulation models an adult *Tyrannosaurus rex* the size of “Sue” (FMNH PR 2081) at 21% scale. In its standing pose the hip is 0.625 m above the floor. The animal is 2.556 m long from snout to tail tip, which is 12.17 m at life size. A broad posterior skull, two-fingered forelimbs and tapering tail follow the simulated skeleton. Each foot rests on a plantar pad and three independently hinged toes. The smaller first digit sits above the floor.
 
 Since policy interface r14 the T-Rex's observation reads no world heading: the policy sees the direction of gravity in its own body frame and its velocity relative to the way it faces, so turning the whole scene changes nothing it observes. Since policy interface r17 (decision D-D59) it reads no prey either, as the prey has left the scene. T-Rex trains on Stable-Baselines3 only.
 
@@ -26,7 +26,7 @@ Since policy interface r14 the T-Rex's observation reads no world heading: the p
 
 The T-Rex manifest (`configs/tyrannosaurus_rex/anatomical/stages.toml`, schema
 `mesozoic.stage-manifest/v2`) declares four nodes and four recipes — hold,
-recover, locomote and follow — every one of them a published deliverable:
+recover, locomote and follow, each of them a behavior to train:
 
 1. **`hold`** (recipe `hold`; root, historical stage 1) — settle from a
    randomized spawn and hold a stable upright pose; gated on physical hold
@@ -104,7 +104,7 @@ parent, and the video cards below are keyed by stage id. See
 
 The skin of a finished adult sculpture covers the simulated skeleton at 21% scale. It is 2.556 m long, 0.330 m wide and 0.804 m high, and follows the broad ribcage, neck and five tail bodies as the animal moves. The three proximal tail bodies articulate, while the distal pair moves together. The pelvis settles level. The head and neck servos control carriage and the short arms carry two visible fingers apiece.
 
-The hip and knee turn about centers 0.236 m apart, and the knee and ankle about centers 0.237 m apart. At home the knee has a 139° interior angle and the ankle stands about 0.183 m above the floor. In quiet standing the plantar pads carry 69% of the weight and the toes 31%. Digit III projects farthest, digit IV turns slightly farther outward than digit II turns inward, and the small medial hallux sits above the weight-bearing toes. Each foot's load signal combines the plantar pad and three digital touch sensors.
+The hip and knee turn about centers 0.236 m apart, and the knee and ankle about centers 0.237 m apart. In the standing pose the knee has a 139° interior angle and the ankle stands about 0.183 m above the floor. In quiet standing the plantar pads carry 69% of the weight and the toes 31%. Digit III projects farthest, digit IV turns slightly farther outward than digit II turns inward, and the small medial hallux sits above the weight-bearing toes. Each foot's load signal combines the plantar pad and three digital touch sensors.
 
 ![At the same scale, the previous T. rex stands 0.877 m high at the hip on long slender legs and the revised model stands 0.625 m high on shorter, thicker ones. The revised model has mottled brown skin, a deep head on a level neck and shorter toes with dark claws.](./img/anatomy.png)
 
