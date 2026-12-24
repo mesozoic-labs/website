@@ -26,8 +26,10 @@ every model's does, and its hold training starts at a small action noise (std 0.
 command, the statue (the model on its zero action) stands to the end of 40 episodes out of 40. With 0.12 it stands
 through 31 of them and with 0.15 through 7. Velociraptor trains on Stable-Baselines3 only.
 
-Physics r7 (decision D-D86, 2026-12-23) gives the model the evidence-based proportions of the adult specimen
-IGM 100/986. The hips of physics r6 stood 24% higher. Its legs followed two bone lengths that are most likely misprints
+Physics r7 (decision D-D86, 2026-12-23) gives the model the evidence-based proportions of an adult the size of the
+specimen IGM 100/986. Its leg bones and most of its foot and tail bones are those of that skeleton, and its skull is
+that of MPC-D 100/25. The other parts are estimated from other specimens and close relatives. The hips of physics r6
+stood 24% higher. Its legs followed two bone lengths that are most likely misprints
 ([the fossil page](/docs/fossil-record/velociraptor_mongoliensis) explains them), and it used whole bones as the
 distances between joints. The mass stays at 15 kg. Lengths in the stage configs scale by 0.805 and speeds by its square
 root, which lowers the top cruise from 2.1 to 1.88 m/s. The 67 observations and 17 actions keep their order. Policy
@@ -46,11 +48,11 @@ only holds its pose.
 
 ## Anatomy
 
-The feathered skin follows the simulated skeleton. It is 1.696 m long, 0.239 m wide and 0.723 m high. A script in the mesozoic-labs repository builds it on the model's joints, around a body outline estimated from the bones. No feathers, skin or colors of *Velociraptor* are preserved. A forearm bone from the same rocks, published as *Velociraptor*, has knobs where large wing feathers were anchored, and the preserved wings of relatives set the length of the quills. The colors and the shapes of the body feathers are choices.
+The feathered skin follows the simulated skeleton. It is 1.696 m long, 0.238 m wide and 0.727 m high. A script in the mesozoic-labs repository builds it on the model's joints, around a body outline estimated from the bones. No feathers, skin or colors of *Velociraptor* are preserved. A forearm bone from the same rocks has knobs where large wing feathers were anchored. It was published as *Velociraptor* and is now reported to belong to a close relative. The preserved wings of other relatives set the length of the quills. The depth of the coat, 1 to 18 mm, the colors and the shapes of the body feathers are choices.
 
 The hip and knee turn about centers 0.168 m apart, and the knee and ankle about centers 0.228 m apart. At home the knee has a 112° interior angle and the ankle stands about 0.115 m above the floor. In quiet standing the pads carry 33% of the weight and the toes 67%. Digits III and IV share the ground load with the pad at their base. The small first toe hangs low on the inner side of the foot.
 
-![At the same scale, the previous Velociraptor stands 0.549 m high at the hip on long, bare legs and the revised model stands 0.442 m high on shorter, more bent ones. The revised model has a coat of brown feathers over a pale belly, folded wings with dark bars and larger, more curved claws.](./img/anatomy.png)
+![At the same scale, the previous Velociraptor stands 0.549 m high at the hip on long, bare legs and the revised model stands 0.442 m high on shorter, more bent ones. The revised model has a deeper coat of feathers, brown above and pale below, folded wings with dark bars and larger, more curved claws.](./img/anatomy.png)
 
 - **Torso** - Level trunk (dorsal torso, low belly and ribcage capsules), 9.25 of the animal's 15 kg
 - **Neck and head** - Separate neck and skull bodies with neck pitch, neck yaw and head pitch servos, which hold the head up at the standing pose; the neck does not collide, the skull does
@@ -78,7 +80,7 @@ After each training stage the `eval` command reports:
 
 ![Thirteen alternating Velociraptor landings form a regular zigzag. The force traces overlap briefly at each transfer, with each foot bearing up to about 1.4 body weights.](./img/footfalls.png)
 
-The controller is a script that tests the body, and no trained policy moves the animal in this film. The walk is slow and wide. Measurements of living ground birds suggest about 0.93 m/s for a calm walk at this hip height ([Bishop and others, 2018](https://doi.org/10.1371/journal.pone.0192172)). Successive landings were a median 7.3 cm apart forward and 11.7 cm across, and the angle from one step to the next was 64°. A trackway of a related animal in Korea has 175°, with each foot almost in front of the other ([Kim and others, 2018](https://doi.org/10.1038/s41598-018-35289-4)). The model stands with its middle toes 120 mm apart. Set to 100 mm or 80 mm, it fell in all 16 trials of this walk. The pads carried 30% of the vertical impulse and the two walking toes of each foot shared 70%.
+The controller is a script that tests the body, and no trained policy moves the animal in this film. The walk is slow and wide. Our fit to measurements of living ground birds ([Bishop and others, 2018](https://doi.org/10.1371/journal.pone.0192172)) suggests about 0.93 m/s for a calm walk at this hip height. Successive landings were a median 7.3 cm apart forward and 11.7 cm across, and the angle from one step to the next was 64°. A trackway of a related animal in Korea has 175°, with each foot almost in front of the other ([Kim and others, 2018](https://doi.org/10.1038/s41598-018-35289-4)). The model stands with its middle toes 120 mm apart. Set to 100 mm or 80 mm, it fell in all 16 trials of this walk. The pads carried 30% of the vertical impulse and the two walking toes of each foot shared 70%.
 
 ## Historical training videos
 
@@ -105,7 +107,7 @@ python -m environments.shared.train --species velociraptor_mongoliensis --embodi
 # The advancing stages (hold, locomote) in manifest order
 python -m environments.shared.train --species velociraptor_mongoliensis --embodiment anatomical curriculum --algorithm ppo
 
-# Reuse an earlier run's certified hold; train locomote in a fresh directory
+# Reuse the certified hold of an earlier run on physics r7; train locomote in a fresh directory
 python -m environments.shared.train --species velociraptor_mongoliensis --embodiment anatomical curriculum --algorithm ppo \
   --trunk-from logs/<earlier_run> --output-dir logs/<new_run>
 ```

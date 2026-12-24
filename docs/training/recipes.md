@@ -608,9 +608,9 @@ identifies both the gate used during training and the one recorded in the
 verdict. A later judgement may change the gate. Publication checks the
 evidence against the recorded judgement.
 
-**Locomote on a hold trunk.** Suppose that run `20261211_150000` certified
-hold for the Velociraptor under PPO on the current plant. In a fresh session, select
-`BEHAVIOR = "locomote"` and set `TRUNK_FROM = "20261211_150000"`.
+**Locomote on a hold trunk.** Suppose that a run `<hold_run>` certified hold
+for the Velociraptor under PPO on the current plant. In a fresh session, select
+`BEHAVIOR = "locomote"` and set `TRUNK_FROM = "<hold_run>"`.
 
 The chain is `hold -> locomote`. The loop reuses the trunk's hold if
 its verdict passed, its task digest and plant match, and it entered from no
