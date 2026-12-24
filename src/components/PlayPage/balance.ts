@@ -62,6 +62,11 @@ export class Animal {
   get #trunk() { return this.#part(this.facts.bodies[0].name); }
   /** Only an animal on two legs can stand up straighter without lifting its front feet. */
   get canTilt() { return this.facts.legs.length === 2; }
+  /** How far forward it reaches as it is drawn now. */
+  get reach() {
+    const spot = new Vector3();
+    return Math.max(...this.facts.edge.map(({body, at}) => spot.fromArray(at).applyMatrix4(this.#part(body).matrixWorld).x));
+  }
 
   #pose({tail, head, tilt}: Build) {
     this.#part(this.facts.tail).scale.set(1, 1, 1).setComponent(this.#along, Math.max(0.02, tail));

@@ -72,6 +72,8 @@ export async function createBalanceToy(stage: Stage, exhibit: Exhibit, folder: s
     if (stage.calm.matches) animal.finish();
     return result;
   }
+  // There is a little more room in front, for the fall.
+  const centre = (size.front + size.back) / 2 + 0.05 * length, width = 1.2 * length;
   const toy: BalanceToy = {
     canTilt: animal.canTilt,
     set(build) {
@@ -87,14 +89,16 @@ export async function createBalanceToy(stage: Stage, exhibit: Exhibit, folder: s
       begin = null;
       const moves = marks.visible && animal.advance(seconds);
       mark();
+      // With a bigger head or its body tilted up, it falls farther forward than the view reaches. So the view moves along.
+      stage.follow(Math.max(0, animal.reach - centre - 0.45 * width), 0);
       if (shown && (animal.down || !moves)) { shown(); shown = null; }
       return moves;
     },
     dispose() { mixer.stopAllAction(); },
   };
-  // There is a little more room in front, for the fall. Beside a small animal, the person has to fit in as well, from head to
-  // foot, and the feet stay clear of the buttons at the bottom.
+  // Beside a small animal, the person has to fit in as well, from head to foot, and the feet stay clear of the buttons at the
+  // bottom.
   const [y, tall] = height < 1.7 ? [0.58, 2.32] : [0.48 * height, 1.3 * height];
-  stage.show(toy, {yaw: 0, pitch: 4, x: (size.front + size.back) / 2 + 0.05 * length, y, z: 0, width: 1.2 * length, height: tall, below: 0, middle: 0.48 * height});
+  stage.show(toy, {yaw: 0, pitch: 4, x: centre, y, z: 0, width, height: tall, below: 0, middle: 0.48 * height});
   return toy;
 }
