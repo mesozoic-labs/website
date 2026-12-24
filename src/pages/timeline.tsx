@@ -56,11 +56,11 @@ const recorded: Milestone[] = [
 
 const planned: Milestone[] = [
   {
-    id: 'foreleg-bench-test', when: 'Next', category: 'Planned bench test',
-    title: 'Measure one Triceratops foreleg',
-    description: 'A single-leg test rig would let the lab measure turning force, speed, heat and the delay between a command and the motor’s response. Those measurements can be checked against the simulation before assembling four legs.',
-    href: hardwareNotes + 'PARTS_AND_COSTS.md#first-purchases-planned',
-    linkText: 'Read the planned bench purchases',
+    id: 'motor-bench-test', when: 'Next', category: 'Planned bench test',
+    title: 'Measure two motors on a table',
+    description: 'The robot needs two types of motor. A simple table-top rig would let the lab measure one of each: how late it answers a command, how much turning force it can hold and how it behaves at speed. Those measurements can be checked against the simulation before the lab builds one hind leg.',
+    href: 'https://github.com/mesozoic-labs/triceratops-robot/blob/main/hardware/triceratops_build/README.md',
+    linkText: 'Read the build overview',
   },
   {
     id: 'triceratops-hardware-walk', when: 'Q3 2027', category: 'Hardware target',
@@ -105,7 +105,7 @@ export default function Timeline() {
         <header className={styles.intro}>
           <div>
             <h1>Project timeline</h1>
-            <p>The lab has tested its 60 cm Triceratops in simulation. Before building all four legs, the next step is to measure how one physical foreleg responds under load.</p>
+            <p>The lab has tested its 60 cm Triceratops in simulation. Before it builds a leg, the next step is to measure two motors on a table.</p>
             <nav className={styles.jump} aria-label="Timeline sections">
               <a href="#recorded">Recorded milestones</a>
               <a href="#planned">Hardware plans</a>

@@ -23,8 +23,8 @@ export const triceratopsVersions: RobotVersionList = [
     caption: 'Simulation still · Standing on capsule soles, 22 November 2026',
     darkPlate: true,
     facts: [
-      {label: 'Target mass', value: 'About 12 kg. The model shown has a simulated mass of 12.7 kg.'},
-      {label: 'Next physical test', value: 'One foreleg on the bench.'},
+      {label: 'Weight', value: '15.5 kg in the newest simulation, from December. The November model shown here weighs 12.7 kg.'},
+      {label: 'Next physical test', value: 'Two motors on a table, then one hind leg.'},
     ],
     source: {label: 'See the capsule-sole model and render notes', href: capsuleRenderNotes},
     studies: [

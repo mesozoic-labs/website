@@ -17,7 +17,7 @@ export default function Collaborate() {
         </section>
         <section>
           <h2>What can we test in simulation?</h2>
-          <p>The 60 cm Triceratops is our first planned robot build. We’ve tested it on level ground and ramps in simulation. Next, we plan to measure the response of one physical foreleg under load.</p>
+          <p>The 60 cm Triceratops is our first planned robot build. We’ve tested it on level ground and ramps in simulation. Next, we plan to measure two of its motors on a table.</p>
           <Link to="/#journal">See the walking trial results</Link>
         </section>
         <section>
