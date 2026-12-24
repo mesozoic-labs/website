@@ -3,6 +3,7 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import Layout from '@theme/Layout';
+import {useQuestions} from '@site/src/components/PlayPage/links';
 import SharePreview from '@site/src/components/SharePreview';
 import {capsuleRenderNotes, capsuleSideImage} from '@site/src/data/triceratops';
 import styles from './index.module.css';
@@ -72,7 +73,7 @@ function TriceratopsStudy() {
             alt="Side view of the simulated Triceratops robot standing on rounded capsule soles, with a horned head and open chassis"
           />
           <figcaption>
-            Current design · 60 cm at the frill · <a href={capsuleRenderNotes}>22 November capsule feet</a>
+            Design of 22 November · 60 cm at the frill · <a href={capsuleRenderNotes}>Capsule feet</a>
           </figcaption>
         </figure>
         <figure>
@@ -97,6 +98,7 @@ function TriceratopsStudy() {
 }
 
 export default function Home(): React.JSX.Element {
+  const [first] = useQuestions();
   return (
     <Layout
       title="Building robots inspired by Mesozoic animals"
@@ -112,6 +114,7 @@ export default function Home(): React.JSX.Element {
               <Link className={styles.primary} to="/animals/triceratops">Follow the Triceratops build</Link>
               <Link className={styles.textLink} to="/collaborate">Collaborate with us</Link>
             </div>
+            <p className={styles.play}>Until it’s built, you can play with our models: <Link to={`/play/${first.id}`}>{first.question}</Link></p>
           </div>
         </header>
 
@@ -164,7 +167,7 @@ export default function Home(): React.JSX.Element {
           </section>
           <section aria-labelledby="roadmap">
             <SectionHeading id="roadmap">Build roadmap</SectionHeading>
-            <p>The next hardware test is a single Triceratops foreleg on the bench. The target for a walking demonstration of the 60 cm robot is Q3 2027.</p>
+            <p>The next hardware test measures two motors on a table. One hind leg of the Triceratops comes after that. The target for a walking demonstration of the 60 cm robot is Q3 2027.</p>
             <Link className={styles.textLink} to="/timeline">Explore the project timeline</Link>
           </section>
         </div>

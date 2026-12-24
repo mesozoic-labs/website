@@ -63,6 +63,9 @@
   margin-top: 1rem;
 }
 
+.page .play { margin-top: 1rem; }
+.play a { text-decoration: underline; text-underline-offset: .2em; }
+
 .primary {
   display: inline-block;
   padding: .625rem .9rem;

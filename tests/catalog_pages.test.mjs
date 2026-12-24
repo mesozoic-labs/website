@@ -28,6 +28,13 @@ for (const {species, embodiment, display_name: name} of CATALOG.models) {
   });
 }
 
+test('the pages name the weight of the newest robot', () => {
+  const {model} = CATALOG.models.find(({species, embodiment}) => species === 'triceratops_horridus' && embodiment === 'robot');
+  for (const path of ['src/data/triceratops.ts', 'docs/models/triceratops_horridus/robot.mdx']) {
+    assert.ok(read(path).includes(`${model.dynamic_mass_kg} kg`), `${path} doesn't name its weight, ${model.dynamic_mass_kg} kg.`);
+  }
+});
+
 test('Git tracks every model page', t => {
   // An ignore rule once hid new pages: they built here and were missing from the checkout that publishes the site.
   const {status, stdout} = spawnSync('git', ['ls-files', 'docs/models'], {cwd: fileURLToPath(SITE), encoding: 'utf8'});

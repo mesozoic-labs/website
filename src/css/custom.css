@@ -102,6 +102,7 @@ aside nav a[aria-current='page'],
 }
 
 .skip-link:focus-visible { transform: none; }
+@media print { .skip-link { display: none; } }
 
 .mobile-navigation {
   position: fixed;
@@ -145,6 +146,7 @@ aside nav a[aria-current='page'],
 }
 
 .footer__title { font-family: var(--museum-serif); font-size: 1.2rem; }
+.footer__link-item { max-width: 100%; } /* Large text wraps, so that the page doesn't scroll sideways. */
 .footer__copyright { font-size: 0.875rem; }
 
 .markdown h2 {

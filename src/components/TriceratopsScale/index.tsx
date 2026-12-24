@@ -59,7 +59,7 @@ export default function TriceratopsScale() {
           </p>
         </figcaption>
       </figure>
-      <Link className={styles.milestone} to="/timeline#foreleg-bench-test">Foreleg bench-test milestone</Link>
+      <Link className={styles.milestone} to="/timeline#motor-bench-test">Motor bench-test milestone</Link>
     </section>
   );
 }

@@ -64,7 +64,7 @@ const config: Config = {
 
   clientModules: ['./src/clientModules/accessibility.ts', './src/clientModules/gtag.ts'],
 
-  plugins: [require.resolve('./plugins/animal-pages.cjs')],
+  plugins: [require.resolve('./plugins/animal-pages.cjs'), require.resolve('./plugins/play-pages.cjs')],
 
   presets: [
     [
@@ -82,6 +82,8 @@ const config: Config = {
           },
           editUrl,
         },
+        // /play shows the first question, which also has an address of its own.
+        sitemap: {ignorePatterns: ['/play']},
         theme: {
           customCss: './src/css/custom.css',
         },
@@ -99,6 +101,7 @@ const config: Config = {
     navbar: {
       title: 'Mesozoic Labs',
       items: [
+        {to: '/play', label: 'Play', position: 'right'},
         {to: '/animals', label: 'Animals', position: 'right'},
         {href: '/#journal', label: 'Build journal', position: 'right'},
         {to: '/timeline', label: 'Timeline', position: 'right'},

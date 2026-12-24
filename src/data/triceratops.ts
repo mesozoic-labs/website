@@ -15,7 +15,7 @@ export const triceratopsVersions: RobotVersionList = [
     modelId: 'triceratops-60cm-capsule',
     label: '60 cm',
     name: 'Current design',
-    studyLabel: 'Current design · Capsule soles',
+    studyLabel: 'Design of 22 November · Capsule soles',
     title: 'The 60 cm Triceratops design',
     description: 'The selected design stands 60 cm at the frill and measures 1.2 m from horn tip to tail tip. On 22 November the lab selected rounded capsule soles. The walking and ramp results below used the preceding foot design. The Q3 2027 target is to assemble the four-legged robot and demonstrate a physical walk.',
     image: capsuleSideImage,
@@ -23,8 +23,8 @@ export const triceratopsVersions: RobotVersionList = [
     caption: 'Simulation still · Standing on capsule soles, 22 November 2026',
     darkPlate: true,
     facts: [
-      {label: 'Target mass', value: 'About 12 kg. The model shown has a simulated mass of 12.7 kg.'},
-      {label: 'Next physical test', value: 'One foreleg on the bench.'},
+      {label: 'Weight', value: '15.5 kg in the newest simulation, from December. The November model shown here weighs 12.7 kg.'},
+      {label: 'Next physical test', value: 'Two motors on a table, then one hind leg.'},
     ],
     source: {label: 'See the capsule-sole model and render notes', href: capsuleRenderNotes},
     studies: [
