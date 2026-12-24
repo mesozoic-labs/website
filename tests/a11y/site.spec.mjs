@@ -1,6 +1,7 @@
 // Run on the production build. See ACCESSIBILITY.md for setup and manual checks.
-import {readdirSync} from 'node:fs';
+import {readFileSync, readdirSync} from 'node:fs';
 import {createRequire} from 'node:module';
+import loadMujoco from '@mujoco/mujoco';
 import {test, expect} from '@playwright/test';
 import sharp from 'sharp';
 
@@ -167,9 +168,12 @@ test('the robot falls from a push, and visitors can help it up', {tag: '@safari'
   const skin = page.getByRole('button', {name: 'Show skin'}), other = page.getByRole('group', {name: 'Design'}).getByRole('button', {pressed: false});
   if (await skin.count()) await changes(view, skin);
   if (await other.count()) {
+    // The oldest design comes last. Its own file says how much it weighs, so the page can't only claim that it changed.
+    const folder = new URL('../../static/exhibits/triceratops_robot/designs/', import.meta.url), [oldest] = readdirSync(folder).sort();
+    const {body_mass: masses} = (await loadMujoco()).MjModel.from_xml_string(readFileSync(new URL(oldest, folder), 'utf8'));
     const name = await other.last().innerText();
     await other.last().press('Enter');
-    await says(`The ${name} weighs`);
+    await says(`The ${name} weighs ${Number(masses.reduce((sum, mass) => sum + mass, 0).toPrecision(4))} kg.`);
   }
   await audit(page);
 });

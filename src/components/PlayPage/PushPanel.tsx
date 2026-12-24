@@ -33,7 +33,7 @@ export default function PushPanel({exhibit}: {exhibit: Exhibit}) {
   const {toy, view} = useToy(exhibit, async (stage, folder, signal, progress) =>
     (await import('./pushToy')).createPushToy(stage, exhibit, folder, signal, progress, news => tell.current(news)));
   const [way, setWay] = useState<'side' | 'behind' | null>(null), [news, setNews] = useState<News | null>(null), [best, setBest] = useState(0);
-  const [design, setDesign] = useState(exhibit.designs[0]), [failed, setFailed] = useState(false), [skin, setSkin] = useState(true);
+  const [design, setDesign] = useState(exhibit.designs[0]), [failed, setFailed] = useState<typeof design | null>(null), [skin, setSkin] = useState(true);
   const [force, setForce] = useState(0), [tried, setTried] = useState(false), drawn = view.stage?.draws;
   tell.current = next => {
     setNews(next);
@@ -44,14 +44,14 @@ export default function PushPanel({exhibit}: {exhibit: Exhibit}) {
   // A push that was chosen before the robot was there comes as soon as it is. After a failure, a new robot starts afresh.
   useEffect(() => {
     if (!toy) return;
-    setForce(toy.force); setDesign(exhibit.designs[0]); setSkin(true); setBest(0); setFailed(false);
+    setForce(toy.force); setDesign(exhibit.designs[0]); setSkin(true); setBest(0); setFailed(null);
     if (way) toy.push(toy.force, way);
   }, [toy]);
 
   function push(from: 'side' | 'behind') { setWay(from); toy?.push(force, from); }
   async function use(next: typeof design) {
-    setFailed(false);
-    try { if (await toy!.use(next)) { setDesign(next); setBest(0); } } catch (error) { console.error(error); setFailed(true); }
+    setFailed(null);
+    try { if (await toy!.use(next)) { setDesign(next); setBest(0); } } catch (error) { console.error(error); setFailed(next); }
   }
   return (
     <>
@@ -84,7 +84,7 @@ export default function PushPanel({exhibit}: {exhibit: Exhibit}) {
                 </div>
               </>
             )}
-            <p role="status">{failed ? 'That design didn’t load. Please try again.' : `The ${design.name} weighs ${kg(toy.robot.mass)}.`}</p>
+            <p role="status">{failed && failed !== design ? 'That design didn’t load. Please try again.' : `The ${design.name} weighs ${kg(toy.robot.mass)}.`}</p>
             {exhibit.about && <p>{exhibit.about}</p>}
           </>
         )}

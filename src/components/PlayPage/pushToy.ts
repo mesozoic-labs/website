@@ -227,8 +227,8 @@ export async function createPushToy(
 
   function push(newtons: number, way: Way, touch?: NonNullable<ReturnType<Figure['touch']>>) {
     const {robot} = figure;
-    // If it still tips over from the last push, it starts afresh. Otherwise the page would blame the new push for the fall.
-    if (robot.fallen || robot.tilt > 2) robot.reset();
+    // Every push meets a robot that stands still. Otherwise the page would blame it for a fall that began with the push before.
+    if (robot.fallen || robot.watching || robot.tilt > 2) robot.reset(!robot.fallen);
     robot.push(newtons, way, touch);
     arrow.aim(touch?.point ?? robot.data.xipos.subarray(3 * robot.trunk, 3 * robot.trunk + 3), robot.pushing!, newtons);
     pointed = time + 0.45; awake = AWAKE;
@@ -290,7 +290,9 @@ export async function createPushToy(
     const touch = ray ? figure.touch(ray) : figure.facing(camera);
     if (touch) push(toy.force, 'touch', touch);
   };
-  // The person has to fit in as well, from head to foot. In a taller window the robot stays clear of the buttons at the bottom.
-  stage.show(toy, {yaw: 32, pitch: 8, x: middle.x, y: size.y, z: middle.z, width: 1.9 * size.x, height: 4 * size.y, below: 1, middle: size.y / 2});
+  // The person has to fit in as well, from head to foot, also beside a small robot. In a taller window the robot stays clear
+  // of the buttons at the bottom.
+  const tall = Math.max(size.y, 0.58);
+  stage.show(toy, {yaw: 32, pitch: 8, x: middle.x, y: tall, z: middle.z, width: 1.9 * size.x, height: 4 * tall, below: 1, middle: size.y / 2});
   return toy;
 }

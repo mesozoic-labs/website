@@ -109,6 +109,9 @@ for (const exhibit of exhibits) {
           return robot;
         };
         assert.ok(!after(0).fallen && robot.resting, `${design.file}: it has to stand still on its own.`);
+        const stands = robot.height;
+        robot.reset();
+        assert.ok(stands > 0.8 * robot.height, `${design.file}: its motors have to hold it up, and its file has to start it on the ground. It sinks from ${robot.height.toFixed(2)} to ${stands.toFixed(2)} m.`);
         assert.ok(robot.stance.length > 0 && robot.stance.width > 0, `${design.file}: its feet have to touch the ground.`);
         assert.ok(after(most, 'side').outcome.fell, `${design.file}: the hardest push, ${most} N from the side, has to tip it over.`);
         assert.ok(!after(first, 'behind').outcome.fell, `${design.file}: the first push, ${first} N from behind, must not tip it over.`);

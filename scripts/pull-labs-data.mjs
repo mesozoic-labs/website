@@ -81,27 +81,32 @@ function main() {
   const recorded = JSON.parse(readFileSync(RECORD, 'utf8')).commit;
   if (options.check && !recorded) throw new Error('labs-data.json records no commit yet. Run this once without --check.');
   const commit = options.check ? recorded : git('rev-parse', 'HEAD').toString().trim();
-  const read = path => git('cat-file', 'blob', `${commit}:${path}`);
 
+  /** What a commit holds, and what is different here. */
+  const compare = commit => {
+    const read = path => git('cat-file', 'blob', `${commit}:${path}`), catalog = read('media/species.generated.json');
+    const files = new Map([[CATALOG, catalog]]);
+    for (const [here, there] of [...media(JSON.parse(catalog)), ...designs(git, commit, read), ...FILES]) files.set(here, read(there));
+
+    const changed = [...files].filter(([path, content]) => {
+      const target = join(SITE, path);
+      return !existsSync(target) || !readFileSync(target).equals(content);
+    });
+    const current = media(JSON.parse(readFileSync(join(SITE, CATALOG), 'utf8'))).map(([here]) => here);
+    const dropped = current.filter(path => !files.has(path) && existsSync(join(SITE, path)));
+    return {files, changed, dropped, list: [...changed.map(([path]) => path), ...dropped.map(path => `${path} (no longer in the catalog)`)]};
+  };
   // Read everything before writing anything, so a missing file leaves the site as it was.
-  const catalog = read('media/species.generated.json');
-  const files = new Map([[CATALOG, catalog]]);
-  for (const [here, there] of [...media(JSON.parse(catalog)), ...designs(git, commit, read), ...FILES]) files.set(here, read(there));
-
-  const changed = [...files].filter(([path, content]) => {
-    const target = join(SITE, path);
-    return !existsSync(target) || !readFileSync(target).equals(content);
-  });
-  const current = media(JSON.parse(readFileSync(join(SITE, CATALOG), 'utf8'))).map(([here]) => here);
-  const dropped = current.filter(path => !files.has(path) && existsSync(join(SITE, path)));
-  const list = [...changed.map(([path]) => path), ...dropped.map(path => `${path} (no longer in the catalog)`)];
+  const {files, changed, dropped, list} = compare(commit);
 
   if (options.check) {
     if (list.length) throw new Error(`These files differ from mesozoic-labs at ${commit}:\n  ${list.join('\n  ')}`);
     console.log(`${files.size} files match mesozoic-labs at ${commit}.`);
     return;
   }
-  if (!list.length && recorded) {
+  // A file that was changed and then changed back is right here, but the recorded commit may still hold the change.
+  const fits = commit => { try { return !compare(commit).list.length; } catch { return false; } };
+  if (!list.length && recorded && fits(recorded)) {
     console.log(`Nothing changed since ${recorded}.`);
     return;
   }

@@ -102,7 +102,18 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
   assert.equal((await run('--from', labs)).code, 0);
   assert.deepEqual(readdirSync(join(root, 'static/exhibits/robot/designs')), ['2026-01-02.xml', '2026-03-04.xml'], 'a comment makes no new design');
 
+  // README.md: a design that npm test refuses is deleted here. If the repair takes the change back, no file is new, but the commit is.
+  write(labs, {'environments/robot.xml': 'a broken design'});
+  on('2026-07-08', 'commit', '--quiet', '--all', '--message', 'Broken robot');
+  assert.equal((await run('--from', labs)).code, 0);
+  rmSync(join(root, 'static/exhibits/robot/designs/2026-07-08.xml'));
+  write(labs, {'environments/robot.xml': 'a new design'});
+  git('commit', '--quiet', '--all', '--message', 'Repaired robot');
+  assert.equal((await run('--from', labs)).code, 0);
+  assert.equal(JSON.parse(here('labs-data.json')).commit, git('rev-parse', 'HEAD'));
+
   assert.equal((await run('--check', '--from', labs)).code, 0);
+  assert.match((await run('--from', labs)).output, /Nothing changed/);
   write(root, {'src/data/species.generated.json': catalog()});
   const edited = await run('--check', '--from', labs);
   assert.equal(edited.code, 1);

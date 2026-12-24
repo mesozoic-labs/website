@@ -446,14 +446,14 @@ const text = facts => `{\n${Object.entries(facts).map(([key, value]) => ` ${JSON
 async function animal() {
   const loaded = read(source), file = join(dirname(source), 'walk.npz');
   stand(loaded, options.pose);
-  const places = skeleton(loaded), parts = pieces(loaded), {facts, lowest} = weigh(loaded, parts, places);
+  const places = skeleton(loaded), parts = pieces(loaded), {facts, lowest} = weigh(loaded, parts, places), [middle] = loaded.data.subtree_com;
   const stride = existsSync(file) ? walk(loaded, file, [...places.keys()]) : null;
   for (const place of places.values()) place.premultiply(new Matrix4().makeTranslation(0, 0, -lowest));
   if (stride) facts.walk = {length: stride.length, seconds: stride.seconds};
   await write(join(folder, 'model.glb'), loaded, parts, places, stride);
   writeFileSync(join(folder, 'body.json'), text(facts));
   const {size, feet, bodies} = facts, mass = bodies.reduce((total, part) => total + part.mass, 0);
-  console.log(`${join(folder, 'body.json')}: ${round(mass, 1).toLocaleString('en')} kg, ${round(size.front - size.back, 2)} m long, its feet reach from ${feet.back} to ${feet.front} m`);
+  console.log(`${join(folder, 'body.json')}: ${round(mass, 1).toLocaleString('en')} kg, ${round(size.front - size.back, 2)} m long, its feet reach from ${feet.back} to ${feet.front} m, its balance point is at ${round(middle)} m`);
 }
 
 async function robotSkin() {

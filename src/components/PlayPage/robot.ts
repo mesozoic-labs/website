@@ -35,6 +35,7 @@ export class Robot {
   time = 0;
   #mj: MainModule;
   #step: number;
+  #free: number;
   #steps = 0;
   #floor: number;
   #feet = new Set<number>();
@@ -48,6 +49,7 @@ export class Robot {
   #still = 0;
   #judge = 0;
   #start = [0, 0];
+  #ahead = 0;
   #offAt = Infinity;
 
   constructor(mj: MainModule, xml: string) {
@@ -58,7 +60,7 @@ export class Robot {
     this.#floor = Array.from({length: model.ngeom}, (_, i) => i)
       .findIndex(i => model.geom_bodyid[i] === 0 && model.geom_type[i] === mj.mjtGeom.mjGEOM_PLANE.value);
     if (free < 0 || this.#floor < 0) throw new Error('The model needs a robot that can move freely (a freejoint) and a flat floor (a plane).');
-    this.trunk = model.jnt_bodyid[free];
+    this.trunk = model.jnt_bodyid[free]; this.#free = model.jnt_qposadr[free];
     this.#motors = {gain: Float64Array.from(model.actuator_gainprm), bias: Float64Array.from(model.actuator_biasprm)};
     this.#neck = ['neck_yaw', 'neck_pitch'].map(name => {
       const joint = Array.from({length: model.njnt}, (_, i) => i).findIndex(i => model.jnt(i).name === name);
@@ -67,8 +69,9 @@ export class Robot {
       return {joint, at, rest: model.qpos_spring[at], body: model.jnt_bodyid[joint], now: 0, goal: 0};
     });
     this.#hold = this.#targets();
-    // Its feet are whatever touches the floor once it stands.
     this.reset();
+    this.#ahead = this.heading;
+    // Its feet are whatever touches the floor once it stands.
     this.advance(0.5);
     this.#feet = this.#touching(); this.#height = data.xpos[3 * this.trunk + 2];
     const spread = (axis: number) => {
@@ -89,9 +92,14 @@ export class Robot {
     return targets.map((_, i) => (model.actuator_biasprm[i * biases + 1] ? model.key_qpos[model.jnt_qposadr[model.actuator_trnid[2 * i]]] * model.actuator_gear[6 * i] : 0));
   }
 
-  reset() {
-    const {model, data} = this;
+  /** Puts it back on its feet: at its start, or where it is now and facing the same way. */
+  reset(here = false) {
+    const {model, data} = this, at = this.#free, place = this.place, turn = (this.heading - this.#ahead) / 2;
     if (model.nkey) this.#mj.mj_resetDataKeyframe(model, data, 0); else this.#mj.mj_resetData(model, data);
+    if (here) {
+      const [w, x, y, z] = data.qpos.subarray(at + 3, at + 7), cos = Math.cos(turn), sin = Math.sin(turn);
+      data.qpos.set([...place, data.qpos[at + 2], cos * w - sin * z, cos * x - sin * y, cos * y + sin * x, cos * z + sin * w], at);
+    }
     for (const joint of this.#neck) if (joint) { model.qpos_spring[joint.at] = joint.rest; joint.now = joint.goal = 0; }
     model.actuator_gainprm.set(this.#motors.gain); model.actuator_biasprm.set(this.#motors.bias);
     data.ctrl.set(this.#hold);

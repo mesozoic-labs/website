@@ -76,7 +76,7 @@ node scripts/export-exhibit.mjs ../mesozoic-skins/tyrannosaurus_rex/adult.xml st
 node scripts/exhibit-pictures.mjs tyrannosaurus_rex
 ```
 
-Then check the numbers in its `exhibit.json`, such as its weight and balance point, and the commit in [SOURCES.md](static/exhibits/SOURCES.md).
+The export prints its weight and how far its balance point is in front of the model's zero point, which in the T. rex is at its hips. Check that its `exhibit.json` still names the right numbers and [SOURCES.md](static/exhibits/SOURCES.md) the right commit.
 
 However detailed the model is, the export keeps about 50,000 triangles, so that the page loads quickly on a phone. The top of the script lists the options that change this.
 
