@@ -18,7 +18,7 @@ const speciesNotes: Record<string, Pick<Animal, 'habitat' | 'summary'>> = {
   },
   velociraptor_mongoliensis: {
     habitat: 'terrestrial',
-    summary: 'Balance on two feet and run, with the sickle claw on each foot held clear of the ground.',
+    summary: 'Stand and walk on two feet, with the sickle claw on each foot held clear of the ground.',
   },
   tyrannosaurus_rex: {
     habitat: 'terrestrial',
