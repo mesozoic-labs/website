@@ -107,7 +107,7 @@ The browser tests run only in GitHub Actions, and Cloudflare doesn't wait for th
 
 To go back to the version before, open the Worker `mesozoic-labs` in the Cloudflare dashboard, go to **Deployments**, select the three dots of that version and **Rollback**. Then repair `main`, because the next push publishes it again.
 
-Visitors are counted with Google Analytics, and only after they accept cookies. Only Cloudflare's builds of `main` count visits. To use another Google Analytics property, set `GA_MEASUREMENT_ID` in the Worker under **Settings > Build > Build variables and secrets**.
+Visitors are counted with Google Analytics, and only after they accept cookies. Only Cloudflare's builds of `main` count visits. To use another Google Analytics property, set `GA_MEASUREMENT_ID` in the Worker under **Settings > Build > Build variables and secrets**. Google's script counts page changes inside the site by itself. For that, **Page changes based on browser history events** has to stay on in the property, under **Admin > Data streams > the site > Enhanced measurement > Page views > Show advanced settings**. It is on by default.
 
 ## License
 

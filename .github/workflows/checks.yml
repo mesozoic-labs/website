@@ -74,4 +74,4 @@ jobs:
           # Run interactions on every site PR and add all page scans nightly.
           npm run test:a11y -- --forbid-only --reporter=list,json ${{ github.event_name == 'pull_request' && '--grep-invert @scan' || '' }}
           # Playwright normally treats skipped tests as a successful run.
-          jq -e '.stats.skipped == 0 and .stats.expected >= 25' "$PLAYWRIGHT_JSON_OUTPUT_FILE"
+          jq -e '.stats.skipped == 0 and .stats.expected >= 27' "$PLAYWRIGHT_JSON_OUTPUT_FILE"

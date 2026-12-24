@@ -272,6 +272,33 @@ test('cookie preferences dismiss and reopen by keyboard', async ({page}) => {
   await expect(decline).toBeInViewport({timeout: 15000});
 });
 
+test('Google alone counts the pages, and a reset stops it in every open tab', async ({page, context}) => {
+  // A stand-in for Google's script, so that nothing is counted. It sets a cookie as well.
+  await context.route('https://www.googletagmanager.com/**', route => route.fulfill({
+    contentType: 'text/javascript', body: "document.cookie = '_ga=test; Path=/'",
+  }));
+  await visit(page, '/');
+  await requireAnalytics(page);
+  await page.getByRole('button', {name: 'Accept cookies'}).click();
+  await expect.poll(() => page.evaluate(() => document.cookie)).toContain('_ga=test');
+  // Most visitors accepted on an earlier page.
+  await visit(page, '/');
+  await page.getByRole('link', {name: 'Follow the Triceratops build'}).click();
+  await expect(page).not.toHaveURL('/');
+
+  const policy = await context.newPage();
+  await visit(policy, '/docs/privacy');
+  await policy.getByRole('button', {name: 'Reset Cookie Preferences'}).click();
+  await expect(policy.getByRole('button', {name: 'Decline cookies'})).toBeEnabled({timeout: 15000});
+
+  // Google's script checks this switch before it records anything.
+  expect(await page.evaluate(() => window[`ga-disable-${window.mzAnalytics.id}`])).toBe(true);
+  expect(await context.cookies()).toEqual([]);
+  // It notices page changes by itself. Another command here would count them twice.
+  expect(await page.evaluate(() => window.dataLayer.map(([command]) => command)))
+    .toEqual(['consent', 'consent', 'js', 'config', 'consent']);
+});
+
 test('word wrapping reports whether it is active', async ({page}) => {
   await page.setViewportSize({width: 320, height: 640});
   await visit(page, '/docs/getting-started/quick-start');
