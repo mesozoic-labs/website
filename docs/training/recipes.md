@@ -74,11 +74,12 @@ ramp raises the training commands from a quarter of the end speeds over the
 first 2M steps. It is judged after training by the `walk` profile, whose
 bars are provisional (decision D-D62 (16)). Since decision D-D64 the
 tracking term and the gate score a moving command on a one-stride trailing
-mean (`[commands] tracking_window_s`), so at a command it matches every
-reference walk in the repository clears the in-tolerance fraction and the
-speed ratio (the T-Rex and Allosaurus fail `heading_settle` on their
-scripted starts), though no controller has yet passed a committed locomote
-panel. Its handoff is the pair the gate prefers, recorded in
+mean (`[commands] tracking_window_s`). At a command it matches, every
+reference walk in the repository clears the speed ratio. All of them clear the
+in-tolerance fraction too, except that the adult Triceratops walk misses it in
+2 of 20 cruise episodes. The T-Rex, Allosaurus and adult Triceratops walks fail
+`heading_settle` on their scripted starts, and no controller has yet passed a
+committed locomote panel. Its handoff is the pair the gate prefers, recorded in
 `handoff_choice.json`. The
 hold and recover stages run no command, and their task and gate digests did not
 move. Because a locomote node warm-starts from a hold with its command inputs
@@ -114,7 +115,8 @@ All nine legged models now use the six-heading hold test. The earlier
 (`hold_quality/v2`) used fixed evaluation seeds and chose the checkpoint
 by reward. Older `hold_quality/v1` and `reward_and_length/v1` runs chose by
 reward on fresh evaluation episodes. To qualify a compatible checkpoint
-under the current criteria, repeat selection and certification. Keep
+under the current criteria, repeat selection and certification. The adult
+Triceratops has a new body since physics r2 and accepts no earlier checkpoint. Keep
 `checkpoints/handoff_choice.json`, the selected checkpoint, its normalization
 file, `evaluation/hold_heading_report.json` and `evaluation/hold_heading_panel_selected.csv`
 together.

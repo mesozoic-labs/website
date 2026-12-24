@@ -58,7 +58,7 @@ test('models retain the physical scales documented by the source studies', () =>
     'dibothrosuchus_elaphros-anatomical': 1.296,
     'nanaimoteuthis_haggarti-anatomical': 8,
     'stegosaurus_stenops-anatomical': 5.79,
-    'triceratops-anatomical': 7.19,
+    'triceratops-anatomical': 7.14,
     'triceratops-60cm-capsule': 1.2,
     'triceratops-concept': 1.5,
     'triceratops_horridus-robot': 1.2,
@@ -79,10 +79,12 @@ test('models retain the physical scales documented by the source studies', () =>
 
 test('the rebuilt animals have the size of their training models', () => {
   // Meters in the reference pose. The Velociraptor's come from test_adult_proportions.py in mesozoic-labs.
-  // The earlier bodies were 1.793 x 0.793 x 0.265 and 8.001 x 2.757 x 3.000, which the 10% above lets pass.
+  // The earlier bodies were 1.793 x 0.793 x 0.265, 8.001 x 2.757 x 3.000 and 7.186 x 2.955 x 1.784. The 10% above lets
+  // their lengths pass.
   const rebuilt = {
     'velociraptor_mongoliensis-anatomical': {length: 1.696, height: 0.727, width: 0.238},
     'nanaimoteuthis_haggarti-anatomical': {length: 7.98, height: 1.09, width: 3.28},
+    'triceratops-anatomical': {length: 7.139, height: 2.617, width: 1.643},
   };
   for (const [key, size] of Object.entries(rebuilt)) {
     for (const [axis, meters] of Object.entries(size)) {
