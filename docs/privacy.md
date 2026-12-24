@@ -5,7 +5,7 @@ title: Privacy Policy
 
 # Privacy Policy
 
-Last updated: November 2026
+Last updated: December 2026
 
 ## Overview
 
@@ -100,7 +100,17 @@ Depending on your location, you may have the right to:
 
 ## Children's Privacy
 
-Our website is not directed at children under 13. We do not knowingly collect data from children.
+Our website is for a general audience, but children might visit it too, for example with their family or at school.
+Every page, including the [play pages](/play), works without analytics cookies, and nobody has to tell us their name or
+email address.
+
+If you are under 16, please choose **Decline** when the site asks about analytics cookies. We do not knowingly collect
+data from children, but we do not ask how old visitors are, so we cannot tell who is a child.
+
+If analytics cookies were already accepted in a browser used by someone under 16, open this page there and close our
+site in any other tabs. Then use the [Reset Cookie Preferences](#cookie-settings) button, and choose **Decline** when
+the site asks again. This stops Google Analytics and deletes its cookies, but not what it has already recorded. If you
+have questions, email [hello@findingtheta.com](mailto:hello@findingtheta.com).
 
 ## Changes to This Policy
 
