@@ -102,12 +102,13 @@ test('a guess takes the tail off, and the sliders change the animal', {tag: '@sa
   const guess = page.getByRole('button', {name: 'On its face'});
   await guess.press('Enter');
   await says('You guessed right. It falls on its face.');
+  const answer = page.getByRole('status').filter({hasText: 'You guessed right'}), first = await answer.innerText();
   await expect(guess).toHaveAttribute('aria-pressed', 'true');
   await expect(guess).toBeFocused();
   await page.getByRole('button', {name: 'Give the tail back'}).press('Enter');
   await says('It stands.');
   await page.getByRole('slider', {name: 'Tail length'}).press('Home');
-  await says('You guessed right. It falls on its face.');
+  await expect(answer, 'The answer must not depend on how the animal stood when the guess came.').toHaveText(first);
   await audit(page);
 });
 

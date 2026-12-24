@@ -5,8 +5,11 @@ import {GLTFLoader, type GLTF} from 'three/addons/loaders/GLTFLoader.js';
 import {makePerson} from '../SpecimenExplorer/references';
 import type {Toy} from './types';
 
-/** From where to look: 0 degrees shows the right side, 90 the face. The width and height, in metres, always fit in. */
-export interface View {yaw: number; pitch: number; x: number; y: number; z: number; width: number; height: number}
+/**
+ * From where to look: 0 degrees shows the right side, 90 the face. The width and height, in metres, always fit in.
+ * A taller window shows more. With 0 as `below`, half of that is above and half below. With 1, all of it is below.
+ */
+export interface View {yaw: number; pitch: number; x: number; y: number; z: number; width: number; height: number; below: number}
 export type Stage = ReturnType<typeof createStage>;
 
 const DEGREE = Math.PI / 180;
@@ -95,7 +98,7 @@ export function createStage(host: HTMLElement, label: string, onLost: () => void
   }
 
   // ---------- the camera ----------
-  const home: View = {yaw: 0, pitch: 4, x: 0, y: 1, z: 0, width: 4, height: 3};
+  const home: View = {yaw: 0, pitch: 4, x: 0, y: 1, z: 0, width: 4, height: 3, below: 0};
   const goal = {...home, zoom: 1}, eye = {...goal}, target = new THREE.Vector3();
   function aim(seconds: number) {
     const share = calm.matches ? 1 : 1 - Math.exp(-5 * seconds);
@@ -105,9 +108,9 @@ export function createStage(host: HTMLElement, label: string, onLost: () => void
       if (Math.abs(gap) < 0.002) { eye[key] = goal[key]; continue; }
       eye[key] += gap * share; moves = true;
     }
-    const far = Math.max(eye.width, eye.height * camera.aspect) / 2 / WIDE / eye.zoom;
+    const tall = Math.max(eye.height, eye.width / camera.aspect), far = tall * camera.aspect / 2 / WIDE / eye.zoom;
     const yaw = eye.yaw * DEGREE, pitch = eye.pitch * DEGREE;
-    target.set(eye.x, eye.y, eye.z);
+    target.set(eye.x, eye.y - eye.below * (tall - eye.height) / 2, eye.z);
     camera.position.set(far * Math.cos(pitch) * Math.sin(yaw), far * Math.sin(pitch), far * Math.cos(pitch) * Math.cos(yaw)).add(target);
     camera.position.y = Math.max(0.12, camera.position.y);
     camera.lookAt(target);

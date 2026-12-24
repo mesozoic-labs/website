@@ -8,8 +8,7 @@ import Viewer, {useToy} from './Viewer';
 
 const WAYS = [{way: 'side', says: 'From the side'}, {way: 'behind', says: 'From behind'}] as const;
 const cm = (metres: number) => `${Math.round(metres * 100)} cm`;
-/** Weights that visitors compare need one more digit than those they only read. */
-const kg = (mass: number) => `${mass.toFixed(mass < 100 ? 1 : 0)} kg`;
+const kg = (mass: number) => `${Number(mass.toPrecision(4))} kg`;
 
 interface News {watching: Push | null; outcome: Outcome | null; fallen: boolean}
 

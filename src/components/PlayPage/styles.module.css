@@ -135,12 +135,15 @@
   .panel { padding-top: 0; }
 }
 
-/* Phones on their side are low. The view gets the whole height, and the row of questions stands beside it. */
+/* Phones on their side are low. The view gets the whole height, and the row of questions stands beside it. The buttons are
+   lower, so that they don't hide a robot's feet. */
 @media (min-width: 600px) and (max-height: 500px) {
   .page { display: grid; grid-template: auto 1fr / minmax(0, 1fr) clamp(17rem, 34vw, 25rem); column-gap: clamp(1rem, 2.5vw, 2rem); align-items: start; }
   /* The build sorts these blocks its own way, so the two names decide which rule wins. */
   .page .exhibit { display: contents; }
   .page .view { grid-area: 1 / 1 / span 2; height: calc(100svh - var(--ifm-navbar-height) - 1.5rem); margin-block: .75rem; }
+  .page .tools { right: .3rem; bottom: .3rem; }
+  .page .tools button { min-height: 36px; }
   .questions, .panel { grid-column: 2; }
   .more, .credits { grid-column: 1 / -1; }
 }

@@ -65,20 +65,26 @@ export async function createBalanceToy(stage: Stage, exhibit: Exhibit, folder: s
     return rest > 0;
   }
 
-  let shown: (() => void) | null = null;
+  let begin: (() => void) | null = null, shown: (() => void) | null = null;
+  function change(build: Build) {
+    marks.visible = true;
+    const result = animal.set(build);
+    if (stage.calm.matches) animal.finish();
+    return result;
+  }
   const toy: BalanceToy = {
     canTilt: animal.canTilt,
     set(build) {
-      const result = animal.set(build), first = !marks.visible;
-      if (first) stop = Math.min(stop, time + STOPPING);
-      marks.visible = true;
-      if (stage.calm.matches) animal.finish();
       stage.wake();
-      return first && !stage.calm.matches ? new Promise(done => { shown = () => done(result); }) : Promise.resolve(result);
+      if (marks.visible) return Promise.resolve(change(build));
+      // The tail comes off once the animal has stopped. While it walks, its balance point moves a little with every step.
+      stop = Math.min(stop, time + STOPPING);
+      return new Promise(done => { begin = () => { const result = change(build); shown = () => done(result); }; });
     },
     advance(seconds) {
-      // The tail comes off once the animal has stopped.
       if (action && time < stop && arrive(seconds)) return true;
+      begin?.();
+      begin = null;
       const moves = marks.visible && animal.advance(seconds);
       mark();
       if (shown && (animal.down || !moves)) { shown(); shown = null; }
@@ -87,6 +93,6 @@ export async function createBalanceToy(stage: Stage, exhibit: Exhibit, folder: s
     dispose() { mixer.stopAllAction(); },
   };
   // There is a little more room in front, for the fall.
-  stage.show(toy, {yaw: 0, pitch: 4, x: (size.front + size.back) / 2 + 0.05 * length, y: 0.48 * height, z: 0, width: 1.2 * length, height: 1.3 * height});
+  stage.show(toy, {yaw: 0, pitch: 4, x: (size.front + size.back) / 2 + 0.05 * length, y: 0.48 * height, z: 0, width: 1.2 * length, height: 1.3 * height, below: 0});
   return toy;
 }

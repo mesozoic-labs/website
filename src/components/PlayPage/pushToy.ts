@@ -264,6 +264,7 @@ export async function createPushToy(
     const touch = figure.touch(ray);
     if (touch) push(toy.force, 'touch', touch);
   };
-  stage.show(toy, {yaw: 32, pitch: 8, x: middle.x, y: 0.95 * size.y, z: middle.z, width: 1.9 * size.x, height: 3 * size.y});
+  // The person has to fit in as well, from head to foot. In a taller window the robot stays clear of the buttons at the bottom.
+  stage.show(toy, {yaw: 32, pitch: 8, x: middle.x, y: 1.15 * size.y, z: middle.z, width: 1.9 * size.x, height: 3.4 * size.y, below: 1});
   return toy;
 }

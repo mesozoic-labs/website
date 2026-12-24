@@ -6,7 +6,7 @@
 //
 // It runs the site by itself for a moment. It needs a browser once: npx playwright install chromium
 import {spawn} from 'node:child_process';
-import {existsSync, readdirSync} from 'node:fs';
+import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {chromium} from '@playwright/test';
 import sharp from 'sharp';
@@ -44,13 +44,17 @@ async function take(name, colorScheme, width, height, hide) {
   await page.close();
   return sharp(picture);
 }
-const buttons = 'div:has(> [data-drawn]) > [role="group"]';
-await Promise.all(names.flatMap(name => [
-  // Square, because the page then cuts off the same strips above and below as the 3D view does.
-  take(name, 'light', 600, 600, 'div:has(> [data-drawn]) > :not([data-drawn])').then(picture => picture.webp({quality: 78, effort: 6}).toFile(folder(name) + 'poster.webp')),
-  take(name, 'dark', 600, 600, 'div:has(> [data-drawn]) > :not([data-drawn])').then(picture => picture.webp({quality: 78, effort: 6}).toFile(folder(name) + 'poster-dark.webp')),
-  take(name, 'light', 600, 315, buttons).then(picture => picture.jpeg({quality: 86, mozjpeg: true}).toFile(folder(name) + 'share.jpg')),
-]));
+// The page cuts off what doesn't fit into a window. An animal is as wide in every window, so its picture is square and loses
+// strips above and below. A robot is as tall in every window, so its picture is wide and loses strips at the sides.
+const WIDTHS = {balance: 600, push: 1000}, everything = 'div:has(> [data-drawn]) > :not([data-drawn])', buttons = 'div:has(> [data-drawn]) > [role="group"]';
+await Promise.all(names.flatMap(name => {
+  const width = WIDTHS[JSON.parse(readFileSync(folder(name) + 'exhibit.json', 'utf8')).toy], small = {quality: 78, effort: 6};
+  return [
+    take(name, 'light', width, 600, everything).then(picture => picture.webp(small).toFile(folder(name) + 'poster.webp')),
+    take(name, 'dark', width, 600, everything).then(picture => picture.webp(small).toFile(folder(name) + 'poster-dark.webp')),
+    take(name, 'light', 600, 315, buttons).then(picture => picture.jpeg({quality: 86, mozjpeg: true}).toFile(folder(name) + 'share.jpg')),
+  ];
+}));
 await browser.close();
 console.log(`Took the pictures of ${names.join(', ')}. Look at them before you commit them.`);
 process.exit();
