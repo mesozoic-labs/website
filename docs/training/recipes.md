@@ -25,7 +25,7 @@ already certified.
 | **Trunk** | The shared chain from hold to locomote. Recovery branches off hold. |
 | **Leaf** | A node with no children, such as `follow_direction` or `recover`. |
 | **Deliverable** | A node whose certified checkpoint is a published policy (`deliverable = true`). |
-| **Recipe** | A deliverable plus its ancestor chain, *derived* from the edges; the per-entry `recipe` label groups nodes under a behavior name. "hold" = hold alone, on every model; "recover" = hold → recover where a recover node exists; "locomote" = hold → locomote. "follow" = hold → locomote → follow_direction. |
+| **Recipe** | A deliverable plus its ancestor chain, *derived* from the edges; the per-entry `recipe` label groups nodes under a behavior name. "hold" = hold alone, on every model; "recover" = hold → recover; "locomote" = hold → locomote. "follow" = hold → locomote → follow_direction. |
 | **Certified** | A property of one checkpoint: the node's own gate passed *and* every ancestor's gate passed, with every piece of evidence hash-bound to the checkpoint it describes. |
 
 Decision D-D82 (2026-12-07) gave the behaviors and their nodes these role
@@ -74,11 +74,12 @@ ramp raises the training commands from a quarter of the end speeds over the
 first 2M steps. It is judged after training by the `walk` profile, whose
 bars are provisional (decision D-D62 (16)). Since decision D-D64 the
 tracking term and the gate score a moving command on a one-stride trailing
-mean (`[commands] tracking_window_s`), so at a command it matches every
-reference walk in the repository clears the in-tolerance fraction and the
-speed ratio (the T-Rex and Allosaurus fail `heading_settle` on their
-scripted starts), though no controller has yet passed a committed locomote
-panel. Its handoff is the pair the gate prefers, recorded in
+mean (`[commands] tracking_window_s`). At a command it matches, every
+reference walk in the repository clears the speed ratio. All of them clear the
+in-tolerance fraction too, except that the adult Triceratops walk misses it in
+2 of 20 cruise episodes. The T-Rex, Allosaurus and adult Triceratops walks fail
+`heading_settle` on their scripted starts, and no controller has yet passed a
+committed locomote panel. Its handoff is the pair the gate prefers, recorded in
 `handoff_choice.json`. The
 hold and recover stages run no command, and their task and gate digests did not
 move. Because a locomote node warm-starts from a hold with its command inputs
@@ -114,7 +115,8 @@ All nine legged models now use the six-heading hold test. The earlier
 (`hold_quality/v2`) used fixed evaluation seeds and chose the checkpoint
 by reward. Older `hold_quality/v1` and `reward_and_length/v1` runs chose by
 reward on fresh evaluation episodes. To qualify a compatible checkpoint
-under the current criteria, repeat selection and certification. Keep
+under the current criteria, repeat selection and certification. The adult
+Triceratops has a new body since physics r2 and accepts no earlier checkpoint. Keep
 `checkpoints/handoff_choice.json`, the selected checkpoint, its normalization
 file, `evaluation/hold_heading_report.json` and `evaluation/hold_heading_panel_selected.csv`
 together.
@@ -176,7 +178,7 @@ may equal a stage id only when it resolves to that very stage.
 
 Until decision D-D35 (2026-10-16) the
 recover node was labelled `stand` too, so `"stand"` resolved to it
-(the deepest `stand` deliverable) on those three models and trained hold
+(the deepest `stand` deliverable) on the T-Rex and both Compsognathus models and trained hold
 then push recovery there but hold alone elsewhere; the push-robust standing
 policy those three publish is now the `recover` deliverable. The hold node
 itself was labelled `stand` until decision D-D38 (2026-10-18) gave the
@@ -608,9 +610,9 @@ identifies both the gate used during training and the one recorded in the
 verdict. A later judgement may change the gate. Publication checks the
 evidence against the recorded judgement.
 
-**Locomote on a hold trunk.** An earlier run `20261211_150000` certified
-hold for the Velociraptor under PPO. In a fresh session, select
-`BEHAVIOR = "locomote"` and set `TRUNK_FROM = "20261211_150000"`.
+**Locomote on a hold trunk.** Suppose that a run `<hold_run>` certified hold
+for the Velociraptor under PPO on the current plant. In a fresh session, select
+`BEHAVIOR = "locomote"` and set `TRUNK_FROM = "<hold_run>"`.
 
 The chain is `hold -> locomote`. The loop reuses the trunk's hold if
 its verdict passed, its task digest and plant match, and it entered from no
@@ -623,8 +625,8 @@ panel. The run directory gains `ancestors/hold/`, the trained
 key), with `provenance.ancestors` carrying hold — certified through the
 trunk's verdict and still published by the trunk run.
 
-**Recover on the T-Rex.** `"recover"` resolves to `recover`, on the T-Rex
-and both Compsognathus models:
+**Recover on a hold trunk.** `"recover"` resolves to `recover` on every
+land model:
 
 ```python
 BEHAVIOR = "recover"
@@ -636,7 +638,7 @@ unless `"retrain_from": "hold"` or `RUN_KIND = "quick_test"`), then the recover 
 is frozen from the hold handoff, the recover node trains, the
 frozen panel is rolled, and the `recover_quality/v1` verdict is enforced
 exactly like any other node's. `BEHAVIOR = "hold"` trains the hold node
-alone, on these models as on every other. The old
+alone, on every model. The old
 `RUN_RECOVERY_STAGE` switch no longer exists.
 
 **Manual training.** Choose `MODE = "manual"` and set `STAGE_OVERRIDE` in

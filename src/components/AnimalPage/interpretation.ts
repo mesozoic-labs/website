@@ -87,16 +87,16 @@ export const INTERPRETATIONS: Record<string, Interpretation> = {
     classification: 'Late Cretaceous · Theropod',
     title: 'A claw held clear of the ground',
     anatomy: 'Each foot supports the body on a rounded pad and two toes. The sickle claw rides above them. The model can move that claw separately.',
-    alt: 'Feathered Velociraptor with a long, low snout, folded arms and a raised sickle claw on each foot',
+    alt: 'Feathered Velociraptor with a long, low snout, barred wings folded at its sides and a raised sickle claw on each foot',
     detailLabel: 'Tail control', detail: '4 actuators',
     studies: {
       hold: {title: 'Balance on two feet', description: 'The hold test checks how each foot bears weight when the same animal faces six different directions.'},
       locomote: {
         title: 'Place each foot',
-        description: 'Watch the two long toes land as the sickle claw stays raised. The bars show when each foot carries weight.',
+        description: 'Watch the two long toes land as the sickle claw stays raised. The two views show the same walk. The force readings under them track the transfer of weight through 38 alternating touchdowns in the final 12 seconds.',
         referenceRecording: {
           path: '/videos/velociraptor_mongoliensis_anatomical_reference_walk.mp4',
-          caption: 'Scripted reference walk · Level ground · Measured speed 0.258 m/s',
+          caption: 'Scripted reference walk · Level ground · Mean speed 0.231 m/s in the final 12 seconds',
           controllerPath: 'environments/velociraptor_mongoliensis/scripts/reference_walk.py',
         },
       },
@@ -165,9 +165,9 @@ export const INTERPRETATIONS: Record<string, Interpretation> = {
   },
   triceratops_horridus: {
     classification: 'Late Cretaceous · Ceratopsian',
-    title: 'An adult standing beneath its frill',
-    anatomy: 'The adult carries its beaked head and brow horns ahead of the shoulders. The forefeet angle outward and the broader hindfeet have four supporting digits.',
-    alt: 'Adult anatomical Triceratops with a frill and two long brow horns, standing on four legs',
+    title: 'Hips higher than the shoulders',
+    anatomy: 'The hip joints are 2.06 m above the ground and the shoulder joints 1.27 m. The back slopes down to a beaked head that the animal holds low. The forefeet angle outward, and the broader hindfeet have four supporting digits.',
+    alt: 'Adult anatomical Triceratops standing on four legs, with high hips and a low head that carries a frill and two long brow horns',
     detailLabel: 'Simulated mass', detail: '5,936 kg',
     robot: {
       title: 'Standing on four capsule soles',

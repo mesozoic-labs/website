@@ -135,7 +135,7 @@ publish policies with `deliverable = true`. Preserve the numbered stage IDs.
 
 Create `configs/<species>/<embodiment>/stages.toml` declaring the model's recipe graph:
 one `[[stages]]` entry per node, in an order where every parent precedes its
-children. The committed Velociraptor manifest is the two-node template:
+children. The committed Velociraptor manifest begins with these two nodes:
 
 ```toml
 schema = "mesozoic.stage-manifest/v2"
@@ -165,12 +165,14 @@ id must declare its `legacy_number`); `config` is the stage TOML filename;
 id-only stage; `warm_start_from` names an **earlier** entry (a self or forward
 reference is fatal); `deliverable = true` marks every node whose certified
 checkpoint is a published policy (a v2 manifest with no deliverable is fatal);
-and `recipe` is the behavior label (`hold`, `recover`, `locomote`), equal
-to a stage id only when it resolves to that stage (a label naming another
-stage's id is fatal). A model with a recover node uses the three-entry T-Rex
-layout, where `recover` (recipe `recover`, `warm_start_from = "hold"`, no
-legacy number) sits between hold and locomote; `hold` labels the hold
-node alone on every model (decisions D-D35, D-D38 and D-D82). `stand`, the hold
+and `recipe` is the behavior label (`hold`, `recover`, `locomote`, `follow`),
+equal to a stage id only when it resolves to that stage (a label naming another
+stage's id is fatal). Every committed manifest also declares `follow_direction`
+(recipe `follow`, `warm_start_from = "locomote"`) and `recover` (recipe
+`recover`, `warm_start_from = "hold"`), both without a legacy number, and the
+repository's tests require all four stages of every registered model. `hold`
+labels the hold node alone on every model (decisions D-D35, D-D38 and D-D82).
+`stand`, the hold
 label until D-D38, and `stance`, until D-D82, are refused at load, naming `hold`;
 `walk`, the locomote label until D-D82, naming `locomote`; and `hunt`, removed
 with the hunt nodes by decision D-D59, naming `locomote`. See [Behavior Recipes](/docs/training/recipes) for how the

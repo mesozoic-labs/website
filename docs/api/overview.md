@@ -38,7 +38,7 @@ a subclass of the species base class `<Species>Env` in `environments.<species>.b
 
 ## Velociraptor Environment
 
-The main environment for velociraptor hold and locomote training.
+The environment for training the Velociraptor to hold, recover, locomote and follow a direction.
 
 The hunt tasks (the velociraptor strike, the T-Rex head-contact bite, the
 Brachiosaurus food reach, the Dibothrosuchus snap) are gone: decision D-D59
