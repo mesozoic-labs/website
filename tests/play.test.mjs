@@ -119,10 +119,11 @@ for (const exhibit of exhibits) {
           robot.reset();
           robot.push(first, 'touch', {body: trunk, point: nose(), direction: [0, 1]});
           robot.advance(seconds);
-          const {place: [x, y], heading} = robot;
+          const {place: [x, y], heading, fallen} = robot;
           robot.push(first, 'behind');
           assert.ok(robot.data.qvel.every(speed => speed === 0), `${design.file}: a second push has to meet it standing still.`);
-          assert.ok(Math.hypot(robot.place[0] - x, robot.place[1] - y) < 1e-3 && Math.abs(robot.heading - heading) < 0.01, `${design.file}: a second push must not move or turn it first.`);
+          // A small robot may lie on the ground by now. Then it gets up at its start.
+          assert.ok(fallen || Math.hypot(robot.place[0] - x, robot.place[1] - y) < 1e-3 && Math.abs(robot.heading - heading) < 0.01, `${design.file}: a second push must not move or turn it first.`);
         }
         assert.ok(after(most, 'side').outcome.fell, `${design.file}: the hardest push, ${most} N from the side, has to tip it over.`);
         assert.ok(!after(first, 'behind').outcome.fell, `${design.file}: the first push, ${first} N from behind, must not tip it over.`);
