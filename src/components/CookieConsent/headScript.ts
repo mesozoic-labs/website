@@ -32,6 +32,10 @@ export function measurementIdFor(env: Record<string, string | undefined>): strin
  * ever granted; the ad signals stay denied.  ./consent.ts handles decline
  * and reset.
  *
+ * gtag.js asks window['ga-disable-<id>'] before it records anything.  The
+ * answer looks up the stored choice each time, so a Decline or Reset in any
+ * tab counts at once.  With blocked storage, the page's own choice counts.
+ *
  * Without a stored choice it also marks <html> with data-ask-cookies.  The
  * banner is part of every page and hidden without that mark, so it shows
  * from the first paint and never pushes the page down later.
@@ -47,7 +51,6 @@ export function consentHeadScript(measurementId: string): string {
     `var mz=window.mzAnalytics={id:${JSON.stringify(measurementId)},loaded:false,granted:false,` +
     'grant:function(){' +
     'mz.granted=true;' +
-    "if(mz.loaded){window['ga-disable-'+mz.id]=false;}" +
     "gtag('consent','update',{analytics_storage:'granted'});" +
     'if(mz.loaded){return;}' +
     'mz.loaded=true;' +
@@ -58,6 +61,9 @@ export function consentHeadScript(measurementId: string): string {
     "s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(mz.id);" +
     'document.head.appendChild(s);' +
     '}};' +
+    "Object.defineProperty(window,'ga-disable-'+mz.id,{get:function(){" +
+    `try{return !mz.granted||localStorage.getItem(${JSON.stringify(CONSENT_STORAGE_KEY)})!=='granted';}` +
+    'catch(e){return !mz.granted;}}});' +
     `var stored=null;try{stored=localStorage.getItem(${JSON.stringify(CONSENT_STORAGE_KEY)});}catch(e){}` +
     "if(stored==='granted'){mz.grant();}" +
     "else if(stored!=='denied'){document.documentElement.setAttribute('data-ask-cookies','');}" +

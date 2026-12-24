@@ -62,7 +62,7 @@ const config: Config = {
       ]
     : [],
 
-  clientModules: ['./src/clientModules/accessibility.ts', './src/clientModules/gtag.ts'],
+  clientModules: ['./src/clientModules/accessibility.ts'],
 
   plugins: [require.resolve('./plugins/animal-pages.cjs'), require.resolve('./plugins/play-pages.cjs')],
 
@@ -90,8 +90,10 @@ const config: Config = {
         // NOTE: the preset's `gtag` plugin is intentionally NOT used — it
         // loads gtag.js for every visitor and injects its gtag('config')
         // snippet before any siteConfig headTags.  GA is loaded manually
-        // above (headTags) only after consent, and SPA page views are sent
-        // by src/clientModules/gtag.ts.
+        // above (headTags) only after consent.  It counts page changes
+        // inside the site by itself, as long as a setting in the GA account
+        // stays on (see README.md), so a page_view sent from here would
+        // count them twice.
       } satisfies Preset.Options,
     ],
   ],
