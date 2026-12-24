@@ -15,7 +15,7 @@ type Make<T> = (stage: Stage, folder: string, signal: AbortSignal, tell: (part: 
 export function useToy<T extends Toy>(exhibit: Exhibit, make: Make<T>): {toy: T | null; view: View} {
   const host = useRef<HTMLDivElement>(null), folder = useBaseUrl(`/exhibits/${exhibit.id}/`), maker = useRef(make);
   const [phase, setPhase] = useState<Phase>('loading'), [progress, setProgress] = useState(0), [attempt, setAttempt] = useState(0);
-  const [there, setThere] = useState<{stage: Stage; toy: T} | null>(null);
+  const [there, setThere] = useState<{stage: Stage; toy: T} | null>(null), outdated = useRef(false);
   maker.current = make;
 
   useEffect(() => {
@@ -24,12 +24,16 @@ export function useToy<T extends Toy>(exhibit: Exhibit, make: Make<T>): {toy: T 
     const fail = (error?: unknown) => {
       if (signal.aborted) return;
       if (error) console.error(error);
+      // A program file that is gone means that a newer version of the site is out. Then only a new page helps, or after a second failure.
+      outdated.current = attempt > 0 || (error as Error | undefined)?.name === 'ChunkLoadError';
+      leaving.abort(); // Nothing of this attempt may still arrive.
       setThere(null); setPhase('failed');
     };
     (async () => {
       const {createStage} = await import('./stage');
       if (signal.aborted) return;
-      stage = createStage(host.current!, `${exhibit.picture} Use the arrow keys to look around, and plus and minus to move closer or farther away.`, fail);
+      const keys = `Use the arrow keys to look around, and plus and minus to move closer or farther away.${exhibit.toy === 'push' ? ' Enter pushes it away from you.' : ''}`;
+      stage = createStage(host.current!, `${exhibit.picture} ${keys}`, fail);
       const toy = await maker.current(stage, folder, signal, part => { if (!signal.aborted) setProgress(Math.floor(part * 100)); });
       if (signal.aborted) return;
       setThere({stage, toy}); setPhase('ready');
@@ -37,15 +41,15 @@ export function useToy<T extends Toy>(exhibit: Exhibit, make: Make<T>): {toy: T 
     return () => { leaving.abort(); stage?.dispose(); };
   }, [attempt, exhibit, folder]);
 
-  const retry = () => { setPhase('loading'); setProgress(0); setAttempt(attempt + 1); };
+  const retry = () => { if (outdated.current) { location.reload(); return; } setPhase('loading'); setProgress(0); setAttempt(attempt + 1); };
   return {toy: there?.toy ?? null, view: {host, stage: there?.stage ?? null, phase, progress, retry}};
 }
 
 export default function Viewer({exhibit, view: {host, stage, phase, progress, retry}}: {exhibit: Exhibit; view: View}) {
-  const folder = useBaseUrl(`/exhibits/${exhibit.id}/`), drawn = stage?.draws ?? false;
+  const folder = useBaseUrl(`/exhibits/${exhibit.id}/`), drawn = stage?.draws ?? false, box = useRef<HTMLDivElement>(null);
   const posters = {'--light': `url(${folder}poster.webp)`, '--dark': `url(${folder}poster-dark.webp)`} as CSSProperties;
   return (
-    <div className={styles.view}>
+    <div ref={box} className={styles.view} tabIndex={-1}>
       <div ref={host} className={styles.canvas} data-drawn={drawn} />
       <div className={styles.poster} style={posters} hidden={drawn} role="img" aria-label={exhibit.picture} />
       {exhibit.label && <p className={styles.label}>{exhibit.label}</p>}
@@ -56,13 +60,15 @@ export default function Viewer({exhibit, view: {host, stage, phase, progress, re
         </div>
       )}
       {phase === 'failed' && (
-        <div className={styles.note} role="alert">The 3D model didn’t load. <button type="button" onClick={retry}>Try again</button></div>
+        <div className={styles.note} role="alert">
+          The 3D model didn’t load. <button type="button" onClick={() => { box.current!.focus({preventScroll: true}); retry(); }}>Try again</button>
+        </div>
       )}
-      {phase === 'ready' && !drawn && <p className={styles.note} role="status">This browser can’t show 3D here, so the picture stays still. Everything else works.</p>}
+      {phase === 'ready' && !drawn && <p className={styles.note} role="status">This browser can’t show 3D here, so the picture stays still. The answers still work.</p>}
       {drawn && stage && (
         <div className={styles.tools} role="group" aria-label="Look around">
-          <Tool icon="left" label="Turn left" action={() => stage.turn(-20)} />
-          <Tool icon="right" label="Turn right" action={() => stage.turn(20)} />
+          <Tool icon="left" label="Turn left" action={() => stage.turn(20)} />
+          <Tool icon="right" label="Turn right" action={() => stage.turn(-20)} />
           <Tool icon="up" label="Look from higher up" action={() => stage.turn(0, 15)} />
           <Tool icon="down" label="Look from lower down" action={() => stage.turn(0, -15)} />
           <Tool icon="minus" label="Farther away" action={() => stage.zoom(1 / 1.3)} />

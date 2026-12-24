@@ -6,6 +6,8 @@ export interface Exhibit {
   toy: 'balance' | 'push';
   /** Short, for the row of links above the page. */
   name: string;
+  /** Its place in that row. The first one also opens at /play and stands on the home page. Without a number, it comes last. */
+  order?: number;
   /** The heading. It also stands as a link on other pages, so it has to make sense there. */
   question: string;
   /** What the picture shows, for people who cannot see it. */
@@ -49,6 +51,8 @@ export interface Result {
   /** How far the balance point is behind the tips of the toes and in front of the heels. Negative: beyond them. */
   behindToes: number;
   aheadOfHeels: number;
+  /** Its tail touches the ground, so it can't tilt up as far as asked. */
+  leans: boolean;
 }
 
 /** What the 3D view needs from an exhibit. */

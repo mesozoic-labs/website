@@ -22,10 +22,12 @@ export default function PlayPage({exhibit}: {exhibit: Exhibit}) {
       {/* The first question also opens at /play. Search engines should list only one of the two addresses. */}
       <Head><link rel="canonical" href={`${url}/play/${id}`} /></Head>
       <main className={styles.page}>
-        <nav className={styles.questions} aria-label="Questions">
-          {questions.map(other => <Link key={other.id} to={`/play/${other.id}`} aria-current={other.id === id ? 'page' : undefined}>{other.name}</Link>)}
-        </nav>
-        <div className={styles.exhibit}><Panel key={id} exhibit={exhibit} /></div>
+        <div className={styles.exhibit}>
+          <nav className={styles.questions} aria-label="Questions">
+            {questions.map(other => <Link key={other.id} to={`/play/${other.id}`} aria-current={other.id === id ? 'page' : undefined}>{other.name}</Link>)}
+          </nav>
+          <Panel key={id} exhibit={exhibit} />
+        </div>
         <div className={styles.more}>
           {next && (
             <section aria-labelledby="next">
@@ -37,17 +39,18 @@ export default function PlayPage({exhibit}: {exhibit: Exhibit}) {
           <section aria-labelledby="sure">
             <h2 id="sure">How sure are we?</h2>
             {sure.map(({text, source, link}) => <p key={text}>{text}{link && <> <a href={link}>{source}</a></>}</p>)}
-            {page && <p><Link to={page}>Read more about this model</Link></p>}
+            {page && <p><Link to={page}>Read more on its own page</Link></p>}
           </section>
           <section aria-labelledby="follow">
             <h2 id="follow">Follow the build</h2>
-            <p>We’re planning a real Triceratops robot, 60 cm tall. So far it exists only as a simulation. The next step is a test of two motors on a table, and we’ll write about it in our blog.</p>
-            <p>To hear about it, <a href="/blog/rss.xml">add our blog to a feed reader</a>, an app that shows you new posts. Or look at <Link to="/timeline">what’s planned</Link>.</p>
+            <p>We’re planning a real Triceratops robot, 60 cm tall. So far it exists only as a simulation. The next step is a test of two motors on a table. <Link to="/timeline">See what’s planned</Link>.</p>
+            <p>We’ll write about it in <Link to="/blog">our blog</Link>. To hear of new posts, add mesozoiclabs.com/blog/rss.xml to a feed reader, an app that shows them to you.</p>
             <p>Do you teach, or work in a museum? <Link to="/collaborate">Tell us what would help you</Link>.</p>
           </section>
         </div>
         <footer className={styles.credits}>
           {credits.map(({text, source, link}) => <p key={text}>{text} <a href={link}>{source}</a></p>)}
+          <p>3D files packed with meshoptimizer by Arseny Kapoulkine. <a href="/licenses/meshoptimizer.txt">MIT license</a></p>
         </footer>
       </main>
     </Layout>

@@ -4,8 +4,8 @@
   "name": "T. rex",
   "question": "Without its tail, which way does a T. rex fall?",
   "summary": "Guess first. Then a life-size T. rex loses its tail in 3D, and you see where its balance point goes.",
-  "picture": "A life-size Tyrannosaurus rex walks past a person. Its long, heavy tail balances its big head.",
-  "after": "Two legs are hard to balance on. Our first robot has four.",
+  "picture": "A life-size Tyrannosaurus rex beside a person.",
+  "after": "Two legs are hard to balance on. Our first robot will have four.",
   "page": "/animals/tyrannosaurus_rex",
   "sure": [
     {
@@ -14,7 +14,7 @@
       "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6387760/"
     },
     {
-      "text": "Published computer models put the balance point of adults 38 to 80 cm in front of the hips. Ours is 39 cm in front.",
+      "text": "Published computer models put the balance point 57 to 80 cm in front of the hips for Sue, and from 38 cm for other adults. Ours is 38 cm in front, at the back end of that range.",
       "source": "Hutchinson and others 2011, PLOS ONE",
       "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3192160/"
     },
@@ -22,7 +22,7 @@
       "text": "It falls as stiff as a statue. This is a simple calculation, not a full simulation. A living animal would take a step to catch itself."
     },
     {
-      "text": "It walks in at 1.28 metres a second, an easy pace worked out from how its tail bounced. Other methods give faster walks.",
+      "text": "It walks in at 1.28 metres a second, an easy pace worked out from a computer model of its bouncing tail. Other methods give faster walks.",
       "source": "van Bijlert and others 2021, Royal Society Open Science",
       "link": "https://doi.org/10.1098/rsos.201441"
     }

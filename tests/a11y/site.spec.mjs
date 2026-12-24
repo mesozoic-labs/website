@@ -93,15 +93,19 @@ test('arrow buttons turn an animal by mouse', {tag: '@safari'}, async ({page}) =
   }
 });
 
-test('a guess takes the tail off, and the sliders change the animal', {tag: '@safari'}, async ({page}) => {
+test('a guess takes the tail off, and the sliders change the animal', {tag: '@safari'}, async ({page, browserName}) => {
   // Software WebGL and the axe scan share CPU on hosted runners.
   test.setTimeout(120_000);
-  await visit(page, '/play');
+  await visit(page, '/play/tyrannosaurus_rex');
   const says = text => expect(page.getByRole('status').filter({hasText: text})).toBeVisible({timeout: 60_000});
   await says('Guess first');
+  // Chromium always has to draw in 3D. The answers also have to come in a browser that can't.
+  const draws = browserName === 'chromium' || await page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2')));
+  const view = page.locator('[data-drawn="true"] canvas'), before = draws && await view.screenshot();
   const guess = page.getByRole('button', {name: 'On its face'});
   await guess.press('Enter');
   await says('You guessed right. It falls on its face.');
+  if (draws) expect(before.equals(await view.screenshot()), 'The 3D view has to show the fall.').toBe(false);
   const answer = page.getByRole('status').filter({hasText: 'You guessed right'}), first = await answer.innerText();
   await expect(guess).toHaveAttribute('aria-pressed', 'true');
   await expect(guess).toBeFocused();
@@ -117,12 +121,17 @@ test('the robot falls from a push, and visitors can help it up', {tag: '@safari'
   await visit(page, '/play/triceratops_robot');
   const says = text => expect(page.getByRole('status').filter({hasText: text})).toBeVisible({timeout: 60_000});
   await expect(page.getByText('Simulation. Not built yet.')).toBeVisible();
-  await page.getByRole('button', {name: 'From the side'}).press('Enter');
+  const side = page.getByRole('button', {name: 'From the side'}), force = page.getByRole('slider', {name: 'How hard'});
+  await side.press('Enter');
+  // A new design may stay up at first. The hardest push from the side tips every robot over, and the gentlest from behind none.
+  await force.press('End');
+  await side.press('Enter');
   await says('It fell.');
   const help = page.getByRole('button', {name: 'Help it up'});
   await help.press('Enter');
   await says('It stands on its own.');
   await expect(help).toBeFocused();
+  await force.press('Home');
   await page.getByRole('button', {name: 'From behind'}).press('Enter');
   await says('stayed up');
   await audit(page);

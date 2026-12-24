@@ -29,7 +29,8 @@ for (let tries = 0; ; tries++) {
 const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader']});
 /** The first moment of an exhibit, in a window of the given size. Everything is drawn at twice that size. */
 async function take(name, colorScheme, width, height, hide) {
-  const page = await browser.newPage({viewport: {width: 1280, height: 900}, deviceScaleFactor: 2, colorScheme});
+  const page = await browser.newPage({viewport: {width: 1280, height: 900}, deviceScaleFactor: 2, colorScheme}), errors = [];
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   // The page's clock stands still, so that the exhibit waits at its first moment.
   await page.clock.install({time: 0});
   await page.clock.pauseAt(1000);
@@ -37,7 +38,9 @@ async function take(name, colorScheme, width, height, hide) {
   await page.addStyleTag({content: `
     div:has(> [data-drawn]) { position: fixed !important; inset: 0 auto auto 0 !important; width: ${width}px !important; height: ${height}px !important; margin: 0 !important; border-radius: 0 !important; z-index: 9999 !important; }
     ${hide} { visibility: hidden !important; }`});
-  await page.locator('[data-drawn="true"]').waitFor({timeout: 120_000});
+  const failed = page.locator('div:has(> [data-drawn]) > [role="alert"]');
+  await page.locator('[data-drawn="true"]').or(failed).first().waitFor({state: 'attached', timeout: 120_000});
+  if (await failed.count()) throw new Error(`The 3D model of ${name} didn’t load.\n${errors.join('\n')}`);
   await page.clock.runFor(100);
   await page.waitForTimeout(1500);
   const picture = await page.screenshot({clip: {x: 0, y: 0, width, height}});

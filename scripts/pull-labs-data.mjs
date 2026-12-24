@@ -40,13 +40,17 @@ function media(catalog) {
   });
 }
 
-/** The newest design of each robot under /play, named after the day its file last changed. Older designs stay. */
-function designs(git, commit) {
+/** The newest design of each robot under /play, named after the day its file last changed on the main branch. Older designs stay. */
+function designs(git, commit, read) {
   const root = join(SITE, 'static/exhibits'), names = existsSync(root) ? readdirSync(root) : [];
+  const withoutComments = file => file.toString().replace(/<!--[^]*?-->/g, '');
   return names.filter(name => existsSync(join(root, name, 'exhibit.json'))).flatMap(name => {
-    const {source} = JSON.parse(readFileSync(join(root, name, 'exhibit.json'), 'utf8'));
+    const {source} = JSON.parse(readFileSync(join(root, name, 'exhibit.json'), 'utf8')), folder = join(root, name, 'designs');
     if (!source) return [];
-    const day = git('log', '-1', '--format=%cs', commit, '--', source).toString().trim();
+    // A change of its comments alone makes no new design.
+    const newest = existsSync(folder) && readdirSync(folder).filter(file => file.endsWith('.xml')).sort().at(-1);
+    if (newest && withoutComments(readFileSync(join(folder, newest))) === withoutComments(read(source))) return [];
+    const day = git('log', '-1', '--first-parent', '--format=%cs', commit, '--', source).toString().trim();
     return [[`static/exhibits/${name}/designs/${day}.xml`, source]];
   });
 }
@@ -73,7 +77,7 @@ function main() {
   // Read everything before writing anything, so a missing file leaves the site as it was.
   const catalog = read('media/species.generated.json');
   const files = new Map([[CATALOG, catalog]]);
-  for (const [here, there] of [...media(JSON.parse(catalog)), ...designs(git, commit), ...FILES]) files.set(here, read(there));
+  for (const [here, there] of [...media(JSON.parse(catalog)), ...designs(git, commit, read), ...FILES]) files.set(here, read(there));
 
   const changed = [...files].filter(([path, content]) => {
     const target = join(SITE, path);

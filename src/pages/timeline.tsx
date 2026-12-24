@@ -58,7 +58,7 @@ const planned: Milestone[] = [
   {
     id: 'motor-bench-test', when: 'Next', category: 'Planned bench test',
     title: 'Measure two motors on a table',
-    description: 'The robot needs two types of motor. A simple table-top rig would let the lab measure one of each: how late it answers a command, how much turning force it can hold and how it behaves at speed. Those measurements can be checked against the simulation before the lab builds one hind leg.',
+    description: 'Its legs need two types of motor. A simple table-top rig would let the lab measure one of each: how late it answers a command, how much turning force it can hold and how it behaves at speed. Those measurements can be checked against the simulation before the lab builds one hind leg.',
     href: 'https://github.com/mesozoic-labs/triceratops-robot/blob/main/hardware/triceratops_build/README.md',
     linkText: 'Read the build overview',
   },

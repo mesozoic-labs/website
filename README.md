@@ -31,7 +31,7 @@ npm run test:a11y    # needs two browsers, see ACCESSIBILITY.md
 | Walk videos | `static/videos/*_reference_walk.mp4`, `static/img/posters/` | The `render_review` scripts of mesozoic-labs |
 | Rotating views and cards | `static/videos/turntables/`, `static/img/animals/` | `render_turntables.py` in mesozoic-labs |
 | 3D models and their sizes | `static/models/`, `src/data/modelDimensions.generated.json` | `export_specimens.py` in mesozoic-labs |
-| Animals and robots to play with | `static/exhibits/` | mesozoic-skins and mesozoic-labs, [see below](#add-an-animal-or-a-robot-to-play) |
+| Animals and robots to play with | `static/exhibits/` | mesozoic-skins, mesozoic-labs and triceratops-robot, [see below](#add-an-animal-or-a-robot-to-play) |
 | Octopus trials | `src/data/studies/` | `examples/` in mesozoic-labs |
 | Footfall and anatomy figures | `docs/models/*/img/` | mesozoic-labs, as listed in `scripts/pull-labs-data.mjs` |
 | Text, page layout and other figures | `docs/`, `blog/`, `src/`, `static/img/` | Written here |
@@ -40,9 +40,9 @@ Don't edit the generated files by hand. [SOURCES.md](static/img/animals/SOURCES.
 
 ### Refresh the data from mesozoic-labs
 
-A copy of the catalog, the training videos, the octopus trials and three figures is committed here, so building the site never needs mesozoic-labs. `labs-data.json` records which commit the copy comes from.
+A copy of the catalog, the training videos, the octopus trials, three figures and the robot designs under `/play` is committed here, so building the site never needs mesozoic-labs. `labs-data.json` records which commit the copy comes from.
 
-Run the workflow **Model data from mesozoic-labs** from the Actions tab. It opens a pull request when something changed. It also looks once a week. Its checks start when you press **Approve workflows to run**. If a check fails, a page here still describes the old data: add the change to the same pull request.
+Run the workflow **Model data from mesozoic-labs** from the Actions tab. It opens a pull request when something changed. It also looks once a week. Its checks start when you press **Approve workflows to run**. If a check fails, a page here still describes the old data: add the change to the same pull request. If `npm test` refuses a robot's new design, delete that design and take `source` out of the robot's `exhibit.json` until the robot is repaired in mesozoic-labs.
 
 It needs one setting, first in the organization and then in this repository: **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**.
 
@@ -67,6 +67,8 @@ Every folder in `static/exhibits/` is a page under `/play` that asks one questio
 | `skin.glb` | A robot's skin, if it has one | `scripts/export-exhibit.mjs` |
 | `poster.webp`, `poster-dark.webp`, `share.jpg` | Still pictures: what visitors see until the 3D model is there, and the preview of a shared link | `scripts/exhibit-pictures.mjs` |
 
+You need two things once: Git LFS before you clone mesozoic-skins, and a browser for the pictures (`npx playwright install chromium`).
+
 **A more detailed version of an animal.** Export it into the same folder again, then take its pictures again:
 
 ```sh
@@ -76,11 +78,11 @@ node scripts/exhibit-pictures.mjs tyrannosaurus_rex
 
 However detailed the model is, the export keeps about 50,000 triangles, so that the page loads quickly on a phone. The top of the script lists the options that change this.
 
-**A new animal.** Export its MuJoCo model from mesozoic-skins or mesozoic-labs into a new folder, as above. Copy `exhibit.json` from the T. rex and change its texts. `npm start` shows the new page. Take its pictures last.
+**A new animal.** Export its MuJoCo model from mesozoic-skins or mesozoic-labs into a new folder, as above. Copy `exhibit.json` from the T. rex, change its texts and remove `order`, so that the page comes last. `npm start` shows it. Take its pictures at the end.
 
-**A new version of a robot.** Its `exhibit.json` names its file in mesozoic-labs as `source`. When that file changes, the weekly job adds it as another design and opens a pull request. Visitors can then compare the designs. Delete the older ones you no longer want to show.
+**A new version of a robot.** Its `exhibit.json` names its file in mesozoic-labs as `source`. When that file changes, the weekly job adds it as another design and opens a pull request. Visitors can then compare the designs. If the new one looks different, take the pictures again. Delete the older ones you no longer want to show.
 
-**A new robot.** Copy `exhibit.json` from the Triceratops robot and change its texts and `source`. Copy the robot's MuJoCo file into `designs/`. Take its pictures last. This works for a robot that is described in a single file and whose motors hold it up. A file that names other files, such as meshes, can't be shown yet.
+**A new robot.** Copy `exhibit.json` from the Triceratops robot, change its texts and `source`, and remove `order`. Once the robot's file is on the main branch of mesozoic-labs, `node scripts/pull-labs-data.mjs` copies it into `designs/`, together with all other new data. Take the pictures at the end. This works for a robot that is described in a single file and whose motors hold it up. A file that names other files, such as meshes, can't be shown yet.
 
 `npm test` checks every folder. It says, for example, if an animal can't stand, if a robot falls over by itself or if a skin doesn't fit a new design. [SOURCES.md](static/exhibits/SOURCES.md) records how each model was made.
 

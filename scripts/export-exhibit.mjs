@@ -16,7 +16,7 @@
 //
 // No Blender or Python is needed.
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
-import {basename, dirname, join} from 'node:path';
+import {dirname, join} from 'node:path';
 import {parseArgs} from 'node:util';
 import {inflateRawSync} from 'node:zlib';
 import loadMujoco from '@mujoco/mujoco';
@@ -26,15 +26,23 @@ import {Color, Matrix3, Matrix4, Quaternion, SRGBColorSpace, Vector3} from 'thre
 // The page draws robots with the same code, so both show a model in the same way.
 import {chooseColor, isVisible, placeAt, shapeOf} from '../src/components/PlayPage/shapes.ts';
 
-const {values: options, positionals: [source, folder]} = parseArgs({allowPositionals: true, options: {
-  triangles: {type: 'string', default: '50000'},
-  texture: {type: 'string', default: '2048'},
-  pose: {type: 'string'},
-  tail: {type: 'string'},
-  head: {type: 'string'},
-  onto: {type: 'string'},
-  rename: {type: 'string', default: ''},
-}});
+let options, source, folder;
+try {
+  ({values: options, positionals: [source, folder]} = parseArgs({allowPositionals: true, options: {
+    triangles: {type: 'string', default: '50000'},
+    texture: {type: 'string', default: '2048'},
+    pose: {type: 'string'},
+    tail: {type: 'string'},
+    head: {type: 'string'},
+    onto: {type: 'string'},
+    rename: {type: 'string', default: ''},
+  }}));
+  for (const name of ['triangles', 'texture']) if (!(options[name] > 0)) throw new Error(`--${name} needs a number above zero.`);
+  if (!folder) throw new Error('Name a model and a folder: node scripts/export-exhibit.mjs MODEL.xml static/exhibits/NAME');
+} catch (error) {
+  console.error(`${error.message}\nThe top of scripts/export-exhibit.mjs explains the options.`);
+  process.exit(1);
+}
 const round = (value, digits = 4) => Number(value.toFixed(digits));
 
 // ---------- reading the model ----------
@@ -43,17 +51,17 @@ const mj = await loadMujoco();
 /** Loads a model file together with the files it names. */
 function read(file) {
   const files = new mj.MjVFS(), missing = [];
-  (function add(path) {
-    const xml = readFileSync(join(dirname(file), path), 'utf8');
-    const place = name => xml.match(new RegExp(`<compiler[^>]*\\b${name}="([^"]*)"`))?.[1] ?? '';
-    for (const [, tag, name] of xml.matchAll(/<(\w+)\b[^>]*?\bfile="([^"]+)"/g)) {
-      const part = join(tag === 'include' ? '' : tag === 'mesh' ? place('meshdir') || place('assetdir')
-        : tag === 'texture' ? place('texturedir') || place('assetdir') : place('assetdir'), name);
-      if (!existsSync(join(dirname(file), part))) { missing.push(part); continue; }
-      files.addBuffer(part, readFileSync(join(dirname(file), part)));
-      if (tag === 'include') add(part);
-    }
-  })(basename(file));
+  const add = path => {
+    if (!existsSync(join(dirname(file), path))) { missing.push(path); return ''; }
+    const content = readFileSync(join(dirname(file), path));
+    files.addBuffer(path, content);
+    return content.toString();
+  };
+  // The text of an included file counts as if it stood in the first one.
+  const whole = text => text.replace(/<!--[^]*?-->/g, '').replace(/<include\b[^>]*?\bfile="([^"]+)"[^>]*>/g, (_, path) => whole(add(path)));
+  const xml = whole(readFileSync(file, 'utf8')), place = name => [...xml.matchAll(new RegExp(`<compiler\\b[^>]*\\b${name}="([^"]*)"`, 'g'))].at(-1)?.[1];
+  const parts = Array.from(xml.matchAll(/<(\w+)\b[^>]*?\bfile="([^"]+)"/g), ([, tag, name]) => join(place(tag + 'dir') || place('assetdir') || '', name));
+  for (const path of new Set(parts)) add(path);
   if (missing.length) throw new Error(`${file} names files that are not there:\n  ${missing.join('\n  ')}`);
   const model = mj.MjModel.from_xml_string(readFileSync(file, 'utf8'), files);
   files.delete();
@@ -376,7 +384,8 @@ function weigh(loaded, parts, places) {
     }
   }
   const span = key => { let low = Infinity, high = -Infinity; for (const c of corners) { low = Math.min(low, c[key]); high = Math.max(high, c[key]); } return [low, high]; };
-  const [length, width, height] = ['x', 'y', 'z'].map(span);
+  const [length, width, height] = ['x', 'y', 'z'].map(span), nose = corners.find(c => c.x === length[1]).body;
+  if (!within(nose, head)) console.warn(`The frontmost point hangs on "${nose.name}" and not on "${head.name}". If it is the nose, a bigger head would not show: hang it on the head in the model.`);
   // The feet are what lies on the ground: the lowest part of the body, up to a two-hundredth of its height.
   const lowest = height[0], down = corners.filter(c => c.z < lowest + (height[1] - lowest) / 200);
   const feet = {back: Math.min(...down.map(c => c.x)), front: Math.max(...down.map(c => c.x)), side: Math.max(...down.map(c => Math.abs(c.y)))};
@@ -465,7 +474,6 @@ async function robotSkin() {
 }
 
 try {
-  if (!folder) throw new Error('Name a model and a folder: node scripts/export-exhibit.mjs MODEL.xml static/exhibits/NAME');
   await (options.onto ? robotSkin() : animal());
 } catch (error) {
   console.error(error.message);

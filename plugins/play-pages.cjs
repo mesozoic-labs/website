@@ -6,9 +6,9 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 
 /** A robot's designs, the newest first. Each is named after its month, or after its day if that month has several. */
 function readDesigns(folder) {
-  const dates = fs.existsSync(path.join(folder, 'designs')) ? fs.readdirSync(path.join(folder, 'designs')) : [];
-  const parts = dates.filter(file => file.endsWith('.xml')).sort().reverse().map(file => {
-    const [, year, month, day] = file.match(/^(\d{4})-(\d\d)-(\d\d)\.xml$/) ?? [];
+  const files = fs.existsSync(path.join(folder, 'designs')) ? fs.readdirSync(path.join(folder, 'designs')) : [];
+  const parts = files.filter(file => !file.startsWith('.')).sort().reverse().map(file => {
+    const [, year, month, day] = file.match(/^(\d{4})-(\d\d)-(0[1-9]|[12]\d|3[01])\.xml$/) ?? [];
     if (!MONTHS[month - 1]) throw new Error(`${path.join(folder, 'designs', file)} needs a date as its name, like 2026-12-11.xml.`);
     return {file: 'designs/' + file, date: file.slice(0, 10), names: [MONTHS[month - 1], `${MONTHS[month - 1]} ${year}`, `${Number(day)} ${MONTHS[month - 1]} ${year}`]};
   });
@@ -21,16 +21,18 @@ const PICTURES = ['poster.webp', 'poster-dark.webp', 'share.jpg'];
 /** Reads one exhibit and says plainly what is missing. While you write a new one, its pictures may still be missing. */
 function readExhibit(root, id, draft) {
   const folder = path.join(root, id), here = path.relative(process.cwd(), folder), texts = path.join(folder, 'exhibit.json');
-  const stop = problem => { throw new Error(`${here}: ${problem} README.md says what an exhibit needs.`); };
+  const stop = (problem, help = '') => { throw new Error(`${here}: ${problem} README.md says what an exhibit needs.${help}`); };
   if (!fs.existsSync(texts)) stop('exhibit.json is missing.');
-  const exhibit = JSON.parse(fs.readFileSync(texts, 'utf8')), designs = readDesigns(folder);
+  let exhibit;
+  try { exhibit = JSON.parse(fs.readFileSync(texts, 'utf8')); } catch (error) { stop(`exhibit.json has a typing mistake: ${error.message}.`); }
+  const designs = readDesigns(folder);
   for (const text of ['toy', 'name', 'question', 'summary', 'picture']) if (typeof exhibit[text] !== 'string') stop(`exhibit.json needs "${text}".`);
   for (const list of ['sure', 'credits']) if (!Array.isArray(exhibit[list])) stop(`exhibit.json needs the list "${list}".`);
   const needed = {balance: ['model.glb', 'body.json'], push: []}[exhibit.toy];
   if (!needed) stop('"toy" in exhibit.json must be "balance" or "push".');
   if (exhibit.toy === 'push' && !designs.length) stop('a robot needs at least one design, like designs/2026-12-11.xml.');
   for (const file of needed) if (!fs.existsSync(path.join(folder, file))) stop(`${file} is missing.`);
-  if (!draft && PICTURES.some(file => !fs.existsSync(path.join(folder, file)))) stop(`its pictures are missing. This takes them: node scripts/exhibit-pictures.mjs ${id}`);
+  if (!draft && PICTURES.some(file => !fs.existsSync(path.join(folder, file)))) stop('its pictures are missing.', ` This takes them: node scripts/exhibit-pictures.mjs ${id}`);
   // The browser gets packed files and cannot tell how much of them has arrived. The page can, with their true sizes.
   const sizes = {engine: fs.statSync(require.resolve('@mujoco/mujoco/mujoco.wasm')).size};
   for (const file of ['model.glb', 'skin.glb']) if (fs.existsSync(path.join(folder, file))) sizes[file] = fs.statSync(path.join(folder, file)).size;

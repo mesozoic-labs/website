@@ -73,7 +73,7 @@ function TriceratopsStudy() {
             alt="Side view of the simulated Triceratops robot standing on rounded capsule soles, with a horned head and open chassis"
           />
           <figcaption>
-            Current design · 60 cm at the frill · <a href={capsuleRenderNotes}>22 November capsule feet</a>
+            Design of 22 November · 60 cm at the frill · <a href={capsuleRenderNotes}>Capsule feet</a>
           </figcaption>
         </figure>
         <figure>
@@ -114,7 +114,7 @@ export default function Home(): React.JSX.Element {
               <Link className={styles.primary} to="/animals/triceratops">Follow the Triceratops build</Link>
               <Link className={styles.textLink} to="/collaborate">Collaborate with us</Link>
             </div>
-            <p className={styles.play}>While we build it, you can play with our models: <Link to={`/play/${first.id}`}>{first.question}</Link></p>
+            <p className={styles.play}>Until it’s built, you can play with our models: <Link to={`/play/${first.id}`}>{first.question}</Link></p>
           </div>
         </header>
 

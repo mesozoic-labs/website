@@ -16,7 +16,8 @@ export interface PushToy extends Toy {
   /** Puts it back on its feet. */
   stand(): void;
   dress(on: boolean): void;
-  use(design: Design): Promise<void>;
+  /** Changes to another design. Answers false if a visitor chose yet another one in the meantime. */
+  use(design: Design): Promise<boolean>;
   /** How hard a finger pushes that taps the robot. */
   force: number;
 }
@@ -33,6 +34,9 @@ function loadEngine(size: number, signal: AbortSignal, tell: (part: number) => v
     .catch(error => { engine = null; throw error; });
   return engine;
 }
+
+/** A direction along the ground, in the robot's own frame. */
+function along({x, z}: THREE.Vector3) { const length = Math.hypot(x, z) || 1; return [x / length, -z / length]; }
 
 /** A robot to look at. Each of its bodies has a group, which holds its plain parts and its piece of the skin. */
 class Figure {
@@ -69,18 +73,33 @@ class Figure {
     this.move();
   }
 
-  /** Puts a skin on. Each of its pieces hangs on the body that its file names. */
+  /**
+   * Puts a skin on. Each of its pieces hangs on the body that its file names. The skin takes on the pose of this design but
+   * keeps its own lengths, so that no gap opens between two pieces where a design has moved a joint.
+   */
   wear(look: THREE.Object3D) {
-    const byName = new Map(this.#bodies.map(body => [body.name, body])), nameOf = (part: THREE.Object3D) => part.userData.name ?? part.name;
-    look.updateMatrixWorld(true);
+    const nameOf = (part: THREE.Object3D) => part.userData.name ?? part.name, own = new Map<string, THREE.Object3D>();
+    look.updateMatrixWorld(true); this.root.updateMatrixWorld(true);
+    look.traverse(part => { if (!own.has(nameOf(part))) own.set(nameOf(part), part); });
+    const {body_parentid: parents} = this.robot.model, step = (from: THREE.Object3D, to: THREE.Object3D) => from.matrixWorld.clone().invert().multiply(to.matrixWorld);
+    const places: THREE.Matrix4[] = [], byName = new Map<string, number>();
+    this.#bodies.forEach(({name, group}, body) => {
+      let parent = parents[body];
+      while (parent && !own.has(this.#bodies[parent].name)) parent = parents[parent];
+      const node = own.get(name), above = own.get(this.#bodies[parent].name);
+      byName.set(name, body);
+      if (!node || !above) { places[body] = group.matrixWorld; return; }
+      const turn = new THREE.Matrix4().extractRotation(step(this.#bodies[parent].group, group));
+      places[body] = places[parent].clone().multiply(turn.copyPosition(step(above, node)));
+    });
     look.traverse(part => {
       if (!(part instanceof THREE.Mesh)) return;
       let owner: THREE.Object3D | null = part;
-      while (owner && !byName.get(nameOf(owner))) owner = owner.parent;
+      while (owner && !byName.has(nameOf(owner))) owner = owner.parent;
       if (!owner) return;
-      const piece = part.clone(false);
-      piece.matrix.copy(owner.matrixWorld).invert().multiply(part.matrixWorld).decompose(piece.position, piece.quaternion, piece.scale);
-      byName.get(nameOf(owner))!.skin.add(piece);
+      const piece = part.clone(false), body = byName.get(nameOf(owner))!, {group, skin} = this.#bodies[body];
+      piece.matrix.copy(group.matrixWorld).invert().multiply(places[body]).multiply(step(owner, part)).decompose(piece.position, piece.quaternion, piece.scale);
+      skin.add(piece);
     });
     for (const {name, skin} of this.#bodies) {
       castShadows(skin);
@@ -121,11 +140,13 @@ class Figure {
     if (!hit) return null;
     let part = hit.object;
     while (part.userData.body === undefined) part = part.parent!;
-    const flat = Math.hypot(direction.x, direction.z) || 1;
-    return {
-      body: part.userData.body as number, point: this.root.worldToLocal(hit.point.clone()).toArray() as number[],
-      direction: [direction.x / flat, -direction.z / flat],
-    };
+    return {body: part.userData.body as number, point: this.root.worldToLocal(hit.point.clone()).toArray() as number[], direction: along(direction)};
+  }
+
+  /** The same for a visitor with a keyboard: the middle of the trunk, away from the camera. */
+  facing(camera: THREE.Camera) {
+    const {trunk, data} = this.robot;
+    return {body: trunk, point: Array.from(data.xipos.subarray(3 * trunk, 3 * trunk + 3) as Float64Array), direction: along(camera.getWorldDirection(new THREE.Vector3()))};
   }
 }
 
@@ -191,7 +212,7 @@ export async function createPushToy(
     scene.add(figure.root);
     return figure;
   }
-  let figure = make(exhibit.designs[0], xml), dressed = Boolean(skin);
+  let figure = make(exhibit.designs[0], xml), wanted = exhibit.designs[0], dressed = Boolean(skin);
   figure.dress(dressed);
 
   // Beside a person, its size shows. They stand by its tail, on the side to which it doesn't fall.
@@ -199,7 +220,7 @@ export async function createPushToy(
   const box = new THREE.Box3().setFromObject(figure.root), size = box.getSize(new THREE.Vector3()), middle = box.getCenter(new THREE.Vector3());
   person.position.set(middle.x - 0.92 * size.x, 0, middle.z - 0.3 * size.x);
 
-  const pushes = pushesFor(figure.robot.mass), arrow = makeArrow(), eye = new THREE.Vector3(), before = new THREE.Vector3();
+  const [startX, startY] = figure.robot.place, pushes = pushesFor(figure.robot.mass), arrow = makeArrow(), eye = new THREE.Vector3(), before = new THREE.Vector3();
   let time = 0, pointed = 0, awake = AWAKE, blink = 0, news = '';
   figure.root.add(arrow);
 
@@ -220,14 +241,17 @@ export async function createPushToy(
     stand() { figure.robot.reset(); awake = AWAKE; stage.wake(); },
     dress(on) { dressed = on; figure.dress(on); stage.wake(); },
     async use(design) {
-      const next = figures.get(design.file) ?? make(design, await read(design));
-      if (signal.aborted) return;
+      wanted = design;
+      const text = figures.has(design.file) ? '' : await read(design);
+      if (signal.aborted || wanted !== design) return false;
+      const next = figures.get(design.file) ?? make(design, text);
       figure.root.visible = false;
       figure = next;
       figure.root.visible = true;
       figure.root.add(arrow);
       figure.dress(dressed);
       toy.stand();
+      return true;
     },
     advance(seconds) {
       const {robot} = figure;
@@ -245,7 +269,7 @@ export async function createPushToy(
       robot.advance(seconds);
       figure.move();
       // The view moves along when a push makes it slide. Visitors who asked for less movement get the new view once it rests.
-      if (!calm.matches || robot.resting) stage.follow(robot.place[0], -robot.place[1]);
+      if (!calm.matches || robot.resting) stage.follow(robot.place[0] - startX, startY - robot.place[1]);
       if (time > pointed) arrow.visible = false;
       if (blink) {
         const part = 1 - blink / BLINK;
@@ -261,10 +285,10 @@ export async function createPushToy(
   };
   stage.onTap = ray => {
     if (figure.robot.fallen) { toy.stand(); return; }
-    const touch = figure.touch(ray);
+    const touch = ray ? figure.touch(ray) : figure.facing(camera);
     if (touch) push(toy.force, 'touch', touch);
   };
   // The person has to fit in as well, from head to foot. In a taller window the robot stays clear of the buttons at the bottom.
-  stage.show(toy, {yaw: 32, pitch: 8, x: middle.x, y: 1.15 * size.y, z: middle.z, width: 1.9 * size.x, height: 3.4 * size.y, below: 1});
+  stage.show(toy, {yaw: 32, pitch: 8, x: middle.x, y: size.y, z: middle.z, width: 1.9 * size.x, height: 4 * size.y, below: 1, middle: size.y / 2});
   return toy;
 }

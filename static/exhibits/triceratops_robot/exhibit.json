@@ -4,9 +4,9 @@
   "name": "Our robot",
   "question": "From which side would you push our robot over?",
   "summary": "Push our planned Triceratops robot in 3D and see what it takes to knock it over, with the physics software that we train it in.",
-  "picture": "Our 60 cm Triceratops robot stands on four legs. A person behind it shows its size.",
+  "picture": "Our planned 60 cm Triceratops robot beside a person, in a simulation.",
   "label": "Simulation. Not built yet.",
-  "about": "It is 60 cm tall at the frill and has twelve motors in its legs. Turn “Show skin” off to see the motors and the battery. It moves here in the same physics software that we train it in.",
+  "about": "It is 60 cm tall at the frill and has twelve motors in its legs. Turn “Show skin” off to see its motors and electronics. It moves here in the same physics software that we train it in.",
   "page": "/animals/triceratops",
   "source": "environments/triceratops_horridus/robot/assets/triceratops_horridus_robot.xml",
   "sure": [

@@ -4,17 +4,22 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync, statSync} from 'node:fs';
 import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
 import loadMujoco from '@mujoco/mujoco';
-import {MeshBasicMaterial} from 'three';
+import {MeshBasicMaterial, Vector3} from 'three';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {Animal} from '../src/components/PlayPage/balance.ts';
 import {pushesFor, Robot} from '../src/components/PlayPage/robot.ts';
 
 const here = path => new URL('../' + path, import.meta.url);
-const exhibits = createRequire(import.meta.url)('../plugins/play-pages.cjs').readExhibits(here('static/exhibits').pathname);
+const {readExhibits} = createRequire(import.meta.url)('../plugins/play-pages.cjs');
 const WHOLE = {tail: 1, head: 1, tilt: 0};
-const nameOf = part => part.userData.name ?? part.name;
+
+let exhibits = [];
+try { exhibits = readExhibits(fileURLToPath(here('static/exhibits')), true); } catch (error) {
+  test('every folder in static/exhibits is complete', () => { throw error; });
+}
 
 async function open(file) {
   const bytes = readFileSync(here('static/exhibits/' + file));
@@ -24,13 +29,21 @@ async function open(file) {
   return loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
 }
 
+/** The bodies that a skin was made for, and those of them that wear a piece of it. */
+function readSkin(file) {
+  const bytes = readFileSync(here('static/exhibits/' + file)), {nodes} = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)));
+  const bodies = nodes.filter(({name}) => name), piece = ({name, mesh}) => !name && mesh !== undefined;
+  return {knows: bodies.map(({name}) => name), dressed: bodies.filter(({mesh, children = []}) => mesh !== undefined || children.some(i => piece(nodes[i]))).map(({name}) => name)};
+}
+
 for (const exhibit of exhibits) {
   const {id, toy, question, page, sizes, designs, sure, credits} = exhibit;
 
   test(`${id} asks a question, names its sources and loads quickly`, () => {
-    assert.match(question, /\?$/, 'question');
+    assert.match(question, /\?$/, '"question" has to end with a question mark');
     assert.ok(sure.length && credits.length, '"sure" and "credits" need at least one entry each');
     for (const {text, source, link} of [...sure, ...credits]) {
+      assert.equal(typeof text, 'string', 'Every entry of "sure" and "credits" needs a "text"');
       assert.match(text, /[.?!]$/, `"${text}" needs a full stop`);
       assert.equal(Boolean(source), Boolean(link), `"${text}" needs both "source" and "link", or neither`);
       if (link?.startsWith('/')) assert.ok(existsSync(here('static' + link)), `${link} is not in static/`);
@@ -42,29 +55,36 @@ for (const exhibit of exhibits) {
       if (sizes[file]) assert.ok(sizes[file] <= most, `${file} has ${(sizes[file] / 1e6).toFixed(1)} MB. At most ${most / 1e6} MB load quickly enough.`);
     }
     for (const picture of ['poster.webp', 'poster-dark.webp', 'share.jpg']) {
-      assert.ok(statSync(here(`static/exhibits/${id}/${picture}`)).size < 150_000, `${picture} is over 150 KB`);
+      const file = here(`static/exhibits/${id}/${picture}`);
+      assert.ok(existsSync(file), `${picture} is missing. This takes it: node scripts/exhibit-pictures.mjs ${id}`);
+      assert.ok(statSync(file).size < 150_000, `${picture} is over 150 KB`);
     }
   });
 
   if (toy === 'balance') test(`${id} stands with its tail and falls the way its balance point says`, async () => {
     const {scene} = await open(id + '/model.glb'), facts = JSON.parse(readFileSync(here(`static/exhibits/${id}/body.json`), 'utf8'));
-    const animal = new Animal(scene, facts), end = build => {
+    const animal = new Animal(scene, facts), parts = new Map(), end = build => {
       const result = animal.set(build);
       animal.finish();
+      assert.ok(!animal.advance(1 / 60), 'It has to come to rest.');
       return result;
     };
+    scene.traverse(part => parts.set(part.userData.name ?? part.name, part));
     const whole = end(WHOLE);
     assert.equal(whole.falls, 0, `Its balance point has to be above its feet. It is ${whole.behindToes.toFixed(2)} m behind the toes and ${whole.aheadOfHeels.toFixed(2)} m in front of the heels.`);
     assert.equal(animal.fallen, 0);
     const {falls} = end({...WHOLE, tail: 0});
     assert.equal(Math.sign(animal.fallen), falls, 'It has to fall toward its balance point.');
-    assert.equal(animal.down, falls !== 0, 'It has to come to rest on the ground.');
+    assert.equal(animal.down, falls !== 0, 'It has to lie on the ground after a fall.');
     end(WHOLE);
     assert.equal(animal.fallen, 0, 'It has to stand up again once it has its tail back.');
+    end({tail: 1.4, head: 1, tilt: animal.canTilt ? 45 : 0});
+    const lowest = Math.min(...facts.edge.map(({body, at}) => parts.get(body).localToWorld(new Vector3(...at)).y));
+    assert.ok(lowest > -0.01 * facts.size.height, `Tilted up, it sinks ${(-lowest).toFixed(2)} m into the ground.`);
   });
 
   if (toy === 'push') {
-    const read = ({file}) => readFileSync(here(`static/exhibits/${id}/${file}`), 'utf8');
+    const read = ({file}) => readFileSync(here(`static/exhibits/${id}/${file}`), 'utf8').replace(/<!--[^]*?-->/g, '');
 
     test(`${id}: every design stands, tips over sideways and takes the first push from behind`, async t => {
       const mj = await loadMujoco(), robots = designs.map(design => {
@@ -88,17 +108,14 @@ for (const exhibit of exhibits) {
       }
     });
 
-    if (sizes['skin.glb']) test(`${id}: its skin fits every design`, async () => {
-      const {scene} = await open(id + '/skin.glb'), owners = new Set();
-      scene.traverse(part => {
-        if (!part.isMesh) return;
-        const line = [];
-        for (let at = part; at; at = at.parent) line.push(nameOf(at));
-        owners.add(line);
-      });
+    if (sizes['skin.glb']) test(`${id}: its skin fits every design`, () => {
+      const {knows, dressed} = readSkin(id + '/skin.glb');
       for (const design of designs) {
-        const bodies = new Set([...read(design).matchAll(/<body\b[^>]*\bname="([^"]+)"/g)].map(([, name]) => name));
-        for (const line of owners) assert.ok(line.some(name => bodies.has(name)), `${design.file} has no body for this piece of skin.glb: ${line.join(' in ')}`);
+        const bodies = Array.from(read(design).matchAll(/<body\b[^>]*\bname="([^"]+)"/g), ([, name]) => name);
+        // A design may lack parts or have more of them. Both at once means new names, and the page would hang the skin on the wrong parts.
+        const added = bodies.filter(name => !knows.includes(name)), gone = dressed.filter(name => !bodies.includes(name));
+        assert.ok(!added.length || !gone.length, `${design.file} has parts that skin.glb doesn't know (${added.join(', ')}) and lacks others that it covers (${gone.join(', ')}). `
+          + 'Export the skin again, as static/exhibits/SOURCES.md describes, or delete it.');
       }
     });
   }

@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFile, execFileSync} from 'node:child_process';
-import {cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 
@@ -52,6 +52,7 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
   const git = (...args) => execFileSync('git', ['-C', labs, '-c', 'user.name=test', '-c', 'user.email=test@example.invalid',
     '-c', 'commit.gpgsign=false', ...args], {encoding: 'utf8'}).trim();
   write(labs, {
+    'environments/robot.xml': 'a draft',
     'media/species.generated.json': catalog('new'),
     'media/videos/new.mp4': 'video',
     'media/posters/new.jpg': 'poster',
@@ -62,15 +63,17 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
     'environments/allosaurus_fragilis/data/footfalls.png': 'steps',
     'docs/reviews/tyrannosaurus_rex_2026_12/anatomy.png': 'legs',
     'docs/reviews/tyrannosaurus_rex_2026_12/footfalls.png': 'steps',
-    'environments/robot.xml': 'a new design',
   });
+  const on = (day, ...args) => { process.env.GIT_COMMITTER_DATE = `${day}T12:00:00Z`; git(...args); delete process.env.GIT_COMMITTER_DATE; };
   git('init', '--quiet');
   git('add', '.');
-  process.env.GIT_COMMITTER_DATE = '2026-03-04T12:00:00Z';
-  git('commit', '--quiet', '--message', 'Data');
-  process.env.GIT_COMMITTER_DATE = '2026-05-06T12:00:00Z';
-  git('commit', '--quiet', '--allow-empty', '--message', 'Something else');
-  delete process.env.GIT_COMMITTER_DATE;
+  on('2026-02-03', 'commit', '--quiet', '--message', 'Data');
+  git('switch', '--quiet', '--create', 'design');
+  write(labs, {'environments/robot.xml': 'a new design'});
+  on('2026-02-04', 'commit', '--quiet', '--all', '--message', 'Robot');
+  git('switch', '--quiet', '-');
+  on('2026-03-04', 'merge', '--quiet', '--no-ff', '--message', 'Merge the robot', 'design');
+  on('2026-05-06', 'commit', '--quiet', '--allow-empty', '--message', 'Something else');
   const here = path => readFileSync(join(root, path), 'utf8');
 
   assert.match((await run()).output, /is not a checkout of mesozoic-labs/);
@@ -85,8 +88,13 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
   assert.equal(JSON.parse(here('labs-data.json')).commit, git('rev-parse', 'HEAD'));
   assert.ok(!existsSync(join(root, 'static/videos/old.mp4')), 'a video that left the catalog must go');
   assert.equal(here('static/videos/walk.mp4'), 'made here');
-  assert.equal(here('static/exhibits/robot/designs/2026-03-04.xml'), 'a new design', 'a robot gets the day of its last change');
+  assert.equal(here('static/exhibits/robot/designs/2026-03-04.xml'), 'a new design', 'a robot gets the day when its last change was merged');
   assert.equal(here('static/exhibits/robot/designs/2026-01-02.xml'), 'an older design');
+
+  write(labs, {'environments/robot.xml': '<!-- checked -->a new design'});
+  git('commit', '--quiet', '--all', '--message', 'A comment');
+  assert.equal((await run('--from', labs)).code, 0);
+  assert.deepEqual(readdirSync(join(root, 'static/exhibits/robot/designs')), ['2026-01-02.xml', '2026-03-04.xml'], 'a comment makes no new design');
 
   assert.equal((await run('--check', '--from', labs)).code, 0);
   write(root, {'src/data/species.generated.json': catalog()});

@@ -8,14 +8,18 @@ import type {Toy} from './types';
 /**
  * From where to look: 0 degrees shows the right side, 90 the face. The width and height, in metres, always fit in.
  * A taller window shows more. With 0 as `below`, half of that is above and half below. With 1, all of it is below.
+ * Coming closer, the view moves to `middle`, the height of the exhibit's own middle.
  */
-export interface View {yaw: number; pitch: number; x: number; y: number; z: number; width: number; height: number; below: number}
+export interface View {yaw: number; pitch: number; x: number; y: number; z: number; width: number; height: number; below: number; middle: number}
 export type Stage = ReturnType<typeof createStage>;
 
 const DEGREE = Math.PI / 180;
-const TILE = 4; // The picture of the ground repeats after this many metres. Its lines are one metre apart.
-/** How wide the camera sees: this many metres to each side, one metre ahead. The still picture shows the same, whatever the shape of the window. */
+const GROUND = 160; // The ground is this many metres wide.
+const TILE = 4; // Its picture repeats after this many metres. The lines on it are one metre apart.
+/** How wide the camera sees in the still pictures: this many metres to each side, one metre ahead. */
 const WIDE = 0.373;
+/** How far away the camera stands. It is the same in every window, so that the still picture and the 3D view match. */
+const distance = ({width, height}: {width: number; height: number}) => Math.max(5 / 3 * height, width) / 2 / WIDE;
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
 function paintGround() {
@@ -35,7 +39,6 @@ function paintGround() {
   const picture = new THREE.CanvasTexture(canvas);
   picture.colorSpace = THREE.SRGBColorSpace;
   picture.wrapS = picture.wrapT = THREE.RepeatWrapping;
-  picture.repeat.set(160 / TILE, 160 / TILE);
   return picture;
 }
 
@@ -79,12 +82,12 @@ export function createStage(host: HTMLElement, label: string, onLost: () => void
   sun.shadow.bias = -0.0004;
   const soil = paintGround();
   soil.anisotropy = renderer?.capabilities.getMaxAnisotropy() ?? 1;
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshLambertMaterial({map: soil}));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(GROUND, GROUND), new THREE.MeshLambertMaterial({map: soil}));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   const person = makePerson();
   castShadows(person);
-  scene.fog = new THREE.Fog('#dfe6dc', 26, 62);
+  scene.fog = new THREE.Fog('#dfe6dc');
   scene.background = new THREE.Color('#dfe6dc');
   scene.add(sky, sun, sun.target, ground, person);
 
@@ -98,8 +101,10 @@ export function createStage(host: HTMLElement, label: string, onLost: () => void
   }
 
   // ---------- the camera ----------
-  const home: View = {yaw: 0, pitch: 4, x: 0, y: 1, z: 0, width: 4, height: 3, below: 0};
+  const home: View = {yaw: 0, pitch: 4, x: 0, y: 1, z: 0, width: 4, height: 3, below: 0, middle: 1};
   const goal = {...home, zoom: 1}, eye = {...goal}, target = new THREE.Vector3();
+  const sight = new THREE.Ray(), head = new THREE.Vector3(), nearest = new THREE.Vector3();
+  let scale = 1; // How much farther away than usual the camera stands, for animals that are longer than a T. rex.
   function aim(seconds: number) {
     const share = calm.matches ? 1 : 1 - Math.exp(-5 * seconds);
     let moves = false;
@@ -108,20 +113,26 @@ export function createStage(host: HTMLElement, label: string, onLost: () => void
       if (Math.abs(gap) < 0.002) { eye[key] = goal[key]; continue; }
       eye[key] += gap * share; moves = true;
     }
-    const tall = Math.max(eye.height, eye.width / camera.aspect), far = tall * camera.aspect / 2 / WIDE / eye.zoom;
+    const tall = Math.max(eye.height, eye.width / camera.aspect), away = distance(eye), far = away / eye.zoom;
+    camera.fov = 2 * Math.atan(tall / 2 / away) / DEGREE;
+    camera.updateProjectionMatrix();
     const yaw = eye.yaw * DEGREE, pitch = eye.pitch * DEGREE;
-    target.set(eye.x, eye.y - eye.below * (tall - eye.height) / 2, eye.z);
+    target.set(eye.x, eye.middle + (eye.y - eye.below * (tall - eye.height) / 2 - eye.middle) / Math.max(1, eye.zoom), eye.z);
     camera.position.set(far * Math.cos(pitch) * Math.sin(yaw), far * Math.sin(pitch), far * Math.cos(pitch) * Math.cos(yaw)).add(target);
     camera.position.y = Math.max(0.12, camera.position.y);
     camera.lookAt(target);
     camera.updateMatrixWorld();
+    // The person makes room while they stand between the camera and the exhibit.
+    sight.origin.copy(camera.position); sight.lookAt(target);
+    const aside = Math.sqrt(sight.distanceSqToSegment(person.position, head.copy(person.position).setY(1.7), nearest));
+    person.visible = aside > 0.5 || nearest.distanceTo(camera.position) > 0.75 * far;
     sun.target.position.set(eye.x, 0, eye.z);
-    sun.position.set(eye.x + 5, 15, eye.z + 8);
+    sun.position.set(5, 15, 8).multiplyScalar(scale).add(sun.target.position);
     return moves;
   }
 
   // ---------- drawing ----------
-  let toy: Toy | null = null, frame = 0, last = 0, inSight = true;
+  let toy: Toy | null = null, frame = 0, last = 0;
   function draw(now: number) {
     frame = 0;
     const seconds = Math.min(0.05, Math.max(0, now - last) / 1000);
@@ -132,7 +143,7 @@ export function createStage(host: HTMLElement, label: string, onLost: () => void
   }
   /** Draws until everything rests again. In between, nothing runs, which saves the battery. */
   function wake() {
-    if (!frame && toy && inSight && !document.hidden) frame = requestAnimationFrame(draw);
+    if (!frame && toy && !document.hidden) frame = requestAnimationFrame(draw);
   }
 
   function resize() {
@@ -141,28 +152,31 @@ export function createStage(host: HTMLElement, label: string, onLost: () => void
     renderer?.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     renderer?.setSize(width, height, false);
     camera.aspect = width / height;
-    camera.fov = 2 * Math.atan(WIDE / camera.aspect) / DEGREE;
-    camera.updateProjectionMatrix();
+    // A new size empties the picture, so it is drawn again at once.
+    if (toy) { aim(0); renderer?.render(scene, camera); }
     wake();
   }
 
   // ---------- looking around ----------
   function turn(yaw: number, pitch = 0) { goal.yaw += yaw; goal.pitch = clamp(goal.pitch + pitch, -5, 80); wake(); }
   function zoom(factor: number) { goal.zoom = clamp(goal.zoom * factor, 0.6, 5); wake(); }
-  function reset() { Object.assign(goal, home, {zoom: 1, x: goal.x, z: goal.z}); wake(); }
+  function reset() {
+    eye.yaw -= 360 * Math.round((eye.yaw - home.yaw) / 360); // The short way back, even after several turns.
+    Object.assign(goal, home, {zoom: 1, x: goal.x, z: goal.z}); wake();
+  }
   /** Moves the middle of the view along with something that moves over the ground. */
   function follow(x: number, z: number) { goal.x = home.x + x; goal.z = home.z + z; }
 
   const fingers = new Map<number, [number, number]>(), ray = new THREE.Raycaster();
-  let onTap: ((ray: THREE.Raycaster) => void) | null = null;
-  let drag: {x: number; y: number; far: boolean} | null = null, gap = 0;
+  let onTap: ((ray: THREE.Raycaster | null) => void) | null = null;
+  let drag: {x: number; y: number; far: boolean; yaw: number; pitch: number} | null = null, gap = 0;
   const spread = () => { const [[x, y], [u, v]] = [...fingers.values()]; return Math.hypot(x - u, y - v); };
   const listeners = new AbortController(), {signal} = listeners;
   canvas.addEventListener('pointerdown', event => {
-    if (event.button > 0) return;
+    if (event.button > 0 || event.ctrlKey) return; // Both open the browser's menu, the second one on a Mac.
     canvas.setPointerCapture(event.pointerId);
     fingers.set(event.pointerId, [event.clientX, event.clientY]);
-    drag = {x: event.clientX, y: event.clientY, far: fingers.size > 1};
+    drag = {x: event.clientX, y: event.clientY, far: fingers.size > 1, yaw: goal.yaw, pitch: goal.pitch};
     if (fingers.size === 2) gap = spread();
   }, {signal});
   canvas.addEventListener('pointermove', event => {
@@ -180,6 +194,8 @@ export function createStage(host: HTMLElement, label: string, onLost: () => void
       onTap(ray);
       wake();
     }
+    // A finger that scrolls the page has turned the view a little before. It turns back.
+    if (type === 'pointercancel' && drag && fingers.size === 1) { goal.yaw = drag.yaw; goal.pitch = drag.pitch; wake(); }
     fingers.delete(event.pointerId);
     if (!fingers.size) drag = null;
   }, {signal});
@@ -192,7 +208,7 @@ export function createStage(host: HTMLElement, label: string, onLost: () => void
   canvas.addEventListener('keydown', event => {
     const act = {
       ArrowLeft: () => turn(10), ArrowRight: () => turn(-10), ArrowUp: () => turn(0, 6), ArrowDown: () => turn(0, -6),
-      '+': () => zoom(1.25), '=': () => zoom(1.25), '-': () => zoom(0.8), Home: reset,
+      '+': () => zoom(1.25), '=': () => zoom(1.25), '-': () => zoom(0.8), Home: reset, Enter: () => { if (event.repeat) return; onTap?.(null); wake(); },
     }[event.key];
     if (!act || event.ctrlKey || event.metaKey || event.altKey) return;
     event.preventDefault();
@@ -201,28 +217,34 @@ export function createStage(host: HTMLElement, label: string, onLost: () => void
   canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); onLost(); }, {signal});
   document.addEventListener('visibilitychange', wake, {signal});
   const sizes = new ResizeObserver(resize), theme = new MutationObserver(paint);
-  const sight = new IntersectionObserver(([entry]) => { inSight = entry.isIntersecting; wake(); });
-  sizes.observe(host); sight.observe(host);
+  sizes.observe(host);
   theme.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
 
   return {
     scene, camera, canvas, ground, person, calm, draws: renderer !== null,
     turn, zoom, reset, follow, wake,
-    set onTap(tap: (ray: THREE.Raycaster) => void) { onTap = tap; },
+    /** Hears of every tap, with the ray it sends into the scene, and of the Enter key, which sends none. */
+    set onTap(tap: (ray: THREE.Raycaster | null) => void) { onTap = tap; },
     /** Shows an exhibit from its best side. */
     show(next: Toy, view: View) {
       toy = next;
       Object.assign(home, view); Object.assign(goal, view, {zoom: 1}); Object.assign(eye, goal);
       last = performance.now();
+      // From farther away, the haze begins later, the ground reaches farther and the sun stands higher.
+      scale = Math.max(1, distance(view) / 20);
+      camera.far = 200 * scale;
+      Object.assign(scene.fog!, {near: 26 * scale, far: 62 * scale});
+      ground.scale.setScalar(scale);
+      soil.repeat.setScalar(GROUND / TILE * scale);
       const reach = 0.65 * view.width;
-      Object.assign(sun.shadow.camera, {left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 40});
+      Object.assign(sun.shadow.camera, {left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 40 * scale});
       sun.shadow.camera.updateProjectionMatrix();
       sun.shadow.normalBias = 0.0033 * reach;
-      resize(); paint();
+      paint(); resize();
     },
     dispose() {
       cancelAnimationFrame(frame);
-      listeners.abort(); sizes.disconnect(); sight.disconnect(); theme.disconnect();
+      listeners.abort(); sizes.disconnect(); theme.disconnect();
       toy?.dispose(); toy = null;
       release(scene);
       sun.dispose();

@@ -96,11 +96,19 @@ export class Animal {
 
   /** Says what a change does. The animal itself follows over the next moments, with advance. */
   set(build: Build): Result {
-    this.#goal = {...build};
-    this.#upright(); this.#pose(build); this.#weigh(build);
+    const goal = this.#goal = {...build};
+    this.#upright(); this.#pose(goal);
+    // It can tilt up only until its tail touches the ground.
+    while (goal.tilt > 0 && this.#tailIsUnderground()) { goal.tilt--; this.#pose(goal); }
+    this.#weigh(goal);
     const behindToes = this.facts.feet.front - this.middle.x, aheadOfHeels = this.middle.x - this.facts.feet.back;
     this.#pose(this.#now); this.#topple(0);
-    return {falls: behindToes < 0 ? 1 : aheadOfHeels < 0 ? -1 : 0, behindToes, aheadOfHeels};
+    return {falls: behindToes < 0 ? 1 : aheadOfHeels < 0 ? -1 : 0, behindToes, aheadOfHeels, leans: goal.tilt < build.tilt};
+  }
+
+  #tailIsUnderground() {
+    this.root.updateMatrixWorld(true);
+    return this.facts.edge.some(({body, at}) => this.#tail.has(body) && new Vector3().fromArray(at).applyMatrix4(this.#part(body).matrixWorld).y < 0);
   }
 
   /** Moves the animal on. Answers whether it still moves. */
@@ -145,8 +153,7 @@ export class Animal {
         if (reach > 0) lowest = Math.min(lowest, Math.atan2(Math.max(0, spot.y), reach));
       }
       if (Math.abs(this.fallen) >= lowest) {
-        this.fallen = lowest * falls; this.down = true; this.#speed *= -0.18; // A small bounce.
-        if (Math.abs(this.#speed) < 0.05) this.#speed = 0;
+        this.fallen = lowest * falls; this.#speed *= this.down ? 0 : -0.18; this.down = true; // One small bounce.
       }
       moving = this.#speed !== 0 || this.fallen !== before;
     } else {

@@ -25,10 +25,10 @@ export async function createBalanceToy(stage: Stage, exhibit: Exhibit, folder: s
   const root = new THREE.Group(), animal = new Animal(root.add(model), facts), {size, feet, walk} = facts;
   stage.scene.add(root);
 
-  // The person stands beside the tail, on the visitor's side, out of the way of a fall.
+  // The person stands beside the tail, out of the way of a fall: in front of it, or behind it if they would hide it.
   const length = size.front - size.back, {person, ground} = stage;
   const place = feet.back - 0.28 * length;
-  person.position.set(place, 0, size.side + 0.6);
+  person.position.set(place, 0, (size.height < 1.7 ? -1 : 1) * (size.side + 0.6));
 
   // The dot is the balance point. Below it, a line leads down to the ground that the feet cover.
   const paint = () => new THREE.MeshBasicMaterial({color: GOOD, depthTest: false, transparent: true}), {height} = size;
@@ -38,24 +38,24 @@ export async function createBalanceToy(stage: Stage, exhibit: Exhibit, folder: s
   const base = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({transparent: true, opacity: 0.55, depthWrite: false}));
   const marks = new THREE.Group().add(base, line, spot, ball);
   marks.children.forEach((mark, i) => { mark.renderOrder = 5 + i; });
-  base.position.set((feet.back + feet.front) / 2, 0.02, 0);
+  base.position.set((feet.back + feet.front) / 2, 0.005 * height, 0);
   base.scale.set(feet.front - feet.back, 1, 2 * feet.side);
   marks.visible = false;
   stage.scene.add(marks);
   function mark() {
     const {x, y, z} = animal.middle, inside = !animal.fallen && x <= feet.front && x >= feet.back;
-    ball.position.set(x, y, z); line.position.set(x, y / 2, z); line.scale.y = Math.max(0.01, y); spot.position.set(x, 0.03, z);
+    ball.position.set(x, y, z); line.position.set(x, y / 2, z); line.scale.y = Math.max(0.01, y); spot.position.set(x, 0.008 * height, z);
     for (const part of [ball, line, spot, base]) part.material.color.set(inside ? GOOD : BAD);
   }
 
   // It walks on the spot, and the world moves past it: the ground, and the person it stops beside.
   const mixer = new THREE.AnimationMixer(model), clip = animations.find(({name}) => name === 'walk');
   const action = clip && walk && !stage.calm.matches ? mixer.clipAction(clip).play() : null;
-  let time = 0, stop = ARRIVAL;
+  let time = 0;
   const speed = walk ? walk.length / walk.seconds : 0;
   function arrive(seconds: number) {
-    time = Math.min(stop, time + seconds);
-    const rest = stop - time, slow = Math.min(1, rest / STOPPING);
+    time = Math.min(ARRIVAL, time + seconds);
+    const rest = ARRIVAL - time, slow = Math.min(1, rest / STOPPING);
     action!.setEffectiveWeight(slow);
     // Its speed fades with its steps, so the way it still has to go is the area under that fading line.
     const ahead = speed * (rest > STOPPING ? rest - STOPPING / 2 : rest * rest / (2 * STOPPING));
@@ -78,11 +78,11 @@ export async function createBalanceToy(stage: Stage, exhibit: Exhibit, folder: s
       stage.wake();
       if (marks.visible) return Promise.resolve(change(build));
       // The tail comes off once the animal has stopped. While it walks, its balance point moves a little with every step.
-      stop = Math.min(stop, time + STOPPING);
       return new Promise(done => { begin = () => { const result = change(build); shown = () => done(result); }; });
     },
     advance(seconds) {
-      if (action && time < stop && arrive(seconds)) return true;
+      // It hurries once a visitor waits for the answer.
+      if (action && time < ARRIVAL && arrive(begin ? 3 * seconds : seconds)) return true;
       begin?.();
       begin = null;
       const moves = marks.visible && animal.advance(seconds);
@@ -93,6 +93,6 @@ export async function createBalanceToy(stage: Stage, exhibit: Exhibit, folder: s
     dispose() { mixer.stopAllAction(); },
   };
   // There is a little more room in front, for the fall.
-  stage.show(toy, {yaw: 0, pitch: 4, x: (size.front + size.back) / 2 + 0.05 * length, y: 0.48 * height, z: 0, width: 1.2 * length, height: 1.3 * height, below: 0});
+  stage.show(toy, {yaw: 0, pitch: 4, x: (size.front + size.back) / 2 + 0.05 * length, y: 0.48 * height, z: 0, width: 1.2 * length, height: 1.3 * height, below: 0, middle: 0.48 * height});
   return toy;
 }

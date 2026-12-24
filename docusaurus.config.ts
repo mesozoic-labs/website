@@ -82,6 +82,8 @@ const config: Config = {
           },
           editUrl,
         },
+        // /play shows the first question, which also has an address of its own.
+        sitemap: {ignorePatterns: ['/play']},
         theme: {
           customCss: './src/css/custom.css',
         },

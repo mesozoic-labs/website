@@ -1,4 +1,6 @@
 .page {
+  /* How high the 3D view is on upright phones and tablets. */
+  --view: min(clamp(15rem, 42svh, 34rem), 92vw);
   width: min(100%, 80rem);
   margin-inline: auto;
   padding: 0 clamp(1rem, 3.2vw, 2.5rem) 2.5rem;
@@ -31,6 +33,9 @@
 }
 .page :where(button:hover) { border-color: var(--museum-green); background: var(--museum-panel); }
 .page :where(button[aria-pressed='true']) { background: var(--museum-green); border-color: var(--museum-green); color: var(--museum-paper); }
+@media (forced-colors: active) {
+  .page button[aria-pressed='true'], .page .questions a[aria-current] { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
+}
 
 /* ---------- the row of questions ---------- */
 .questions { display: flex; flex-wrap: wrap; gap: .5rem; padding-block: .75rem; }
@@ -51,11 +56,13 @@
   --air: #dfe6dc;
   --soil: #cfc6a8;
   position: relative;
+  min-height: 13rem; /* Browsers from before 2023 don't know svh, so they ignore the heights below. */
   overflow: hidden;
   background: var(--air);
 }
 :global([data-theme='dark']) .view { --air: #1c2a24; --soil: #5a5a44; }
 .canvas, .poster { position: absolute; inset: 0; }
+.canvas[data-drawn='false'] { visibility: hidden; }
 .poster { background: var(--light) center/cover; }
 :global([data-theme='dark']) .poster { background-image: var(--dark); }
 .canvas > canvas {
@@ -65,11 +72,9 @@
   /* A finger that moves up or down scrolls the page. Sideways, it turns the view. */
   touch-action: pan-y;
   cursor: grab;
-  animation: appear .3s;
 }
 .canvas > canvas:active { cursor: grabbing; }
 .canvas > canvas:focus-visible { outline-offset: -4px; box-shadow: none; }
-@keyframes appear { from { opacity: 0; } }
 
 .page :is(.label, .note) {
   position: absolute;
@@ -100,10 +105,11 @@
 .panel { display: grid; gap: 1rem; align-content: start; min-width: 0; }
 .answers { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; }
 .answers button { min-height: 52px; padding: .4rem; line-height: 1.2; font-weight: 600; background: var(--museum-green); border-color: var(--museum-green); color: var(--museum-paper); }
-.answers button:hover { background: var(--museum-ink); }
+.answers button:enabled:hover { background: var(--museum-ink); }
+.answers button:disabled { opacity: .5; cursor: default; }
 /* Once a visitor has guessed, only that answer stays filled. */
 .answers[data-done='true'] button[aria-pressed='false'] { background: var(--museum-paper); border-color: var(--museum-muted); color: var(--museum-ink); }
-.answers[data-done='true'] button[aria-pressed='false']:hover { background: var(--museum-panel); }
+.answers[data-done='true'] button[aria-pressed='false']:enabled:hover { background: var(--museum-panel); }
 .verdict { padding: .75rem .9rem; border-radius: .25rem; background: #dcefe2; font-size: 1.1rem; }
 .verdict[data-bad='true'] { background: #fbdfd3; }
 :global([data-theme='dark']) .verdict { background: #1f4a35; }
@@ -121,16 +127,17 @@
 .credits { margin-top: 2rem; color: var(--museum-muted); font-size: .9rem; }
 
 /* Upright phones and tablets: the 3D view stays in sight while the page scrolls below it. */
-.view { height: min(clamp(15rem, 42svh, 34rem), 92vw); margin-inline: calc(-1 * clamp(1rem, 3.2vw, 2.5rem)); }
+.view { height: var(--view); margin-inline: calc(-1 * clamp(1rem, 3.2vw, 2.5rem)); }
 .panel { padding-top: 1.25rem; }
 @media (min-height: 501px) and (max-width: 996px) {
   .view { position: sticky; top: var(--ifm-navbar-height); z-index: 2; }
-  .panel :is(a, button, input) { scroll-margin-block-start: calc(var(--ifm-navbar-height) + clamp(15rem, 42svh, 34rem) + .75rem); }
+  .panel :is(a, button, input) { scroll-margin-block-start: calc(var(--ifm-navbar-height) + var(--view) + .75rem); }
 }
 
 /* Wide windows: the view on the left, the question on the right. */
 @media (min-width: 997px), (min-width: 600px) and (max-height: 500px) {
-  .exhibit { display: grid; grid-template-columns: minmax(0, 1fr) clamp(17rem, 34vw, 25rem); gap: clamp(1rem, 2.5vw, 2rem); align-items: start; }
+  .exhibit { display: grid; grid-template-columns: minmax(0, 1fr) clamp(17rem, 34vw, 25rem); column-gap: clamp(1rem, 2.5vw, 2rem); align-items: start; }
+  .questions { grid-column: 1 / -1; }
   .view { position: sticky; top: calc(var(--ifm-navbar-height) + .75rem); height: clamp(13rem, calc(100svh - var(--ifm-navbar-height) - 6rem), 34rem); margin-inline: 0; border-radius: .3rem; }
   .panel { padding-top: 0; }
 }
@@ -138,12 +145,16 @@
 /* Phones on their side are low. The view gets the whole height, and the row of questions stands beside it. The buttons are
    lower, so that they don't hide a robot's feet. */
 @media (min-width: 600px) and (max-height: 500px) {
-  .page { display: grid; grid-template: auto 1fr / minmax(0, 1fr) clamp(17rem, 34vw, 25rem); column-gap: clamp(1rem, 2.5vw, 2rem); align-items: start; }
   /* The build sorts these blocks its own way, so the two names decide which rule wins. */
-  .page .exhibit { display: contents; }
+  .page .exhibit { grid-template-rows: auto 1fr; }
+  .page :is(.questions, .panel) { grid-column: 2; }
   .page .view { grid-area: 1 / 1 / span 2; height: calc(100svh - var(--ifm-navbar-height) - 1.5rem); margin-block: .75rem; }
   .page .tools { right: .3rem; bottom: .3rem; }
   .page .tools button { min-height: 36px; }
-  .questions, .panel { grid-column: 2; }
-  .more, .credits { grid-column: 1 / -1; }
+}
+
+/* A printer gets nothing from the 3D view, so the still picture goes on paper. */
+@media print {
+  .page :is(.canvas, .tools) { display: none; }
+  .page .poster { display: block; print-color-adjust: exact; }
 }
