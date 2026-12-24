@@ -40,9 +40,9 @@ Don't edit the generated files by hand. [SOURCES.md](static/img/animals/SOURCES.
 
 ### Refresh the data from mesozoic-labs
 
-A copy of the catalog, the training videos, the octopus trials, three figures and the robot designs under `/play` is committed here, so building the site never needs mesozoic-labs. `labs-data.json` records which commit the copy comes from.
+A copy of the catalog, the training videos, the octopus trials and three figures is committed here, so building the site never needs mesozoic-labs. `labs-data.json` records which commit the copy comes from.
 
-Run the workflow **Model data from mesozoic-labs** from the Actions tab. It opens a pull request when something changed. It also looks once a week. Its checks start when you press **Approve workflows to run**. If a check fails, a page here still describes the old data: add the change to the same pull request. If `npm test` refuses a robot's new design, delete that design and take `source` out of the robot's `exhibit.json` until the robot is repaired in mesozoic-labs.
+Run the workflow **Model data from mesozoic-labs** from the Actions tab. It opens a pull request when something changed. It also looks once a week, and brings new robot designs for `/play`. Its checks start when you press **Approve workflows to run**. If a check fails, a page here still describes the old data: add the change to the same pull request. If `npm test` refuses a robot's new design, delete that design and take `source` out of the robot's `exhibit.json` until the robot is repaired in mesozoic-labs.
 
 It needs one setting, first in the organization and then in this repository: **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**.
 
