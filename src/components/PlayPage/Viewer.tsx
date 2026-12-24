@@ -41,7 +41,10 @@ export function useToy<T extends Toy>(exhibit: Exhibit, make: Make<T>): {toy: T 
     return () => { leaving.abort(); stage?.dispose(); };
   }, [attempt, exhibit, folder]);
 
-  const retry = () => { if (outdated.current) { location.reload(); return; } setPhase('loading'); setProgress(0); setAttempt(attempt + 1); };
+  const retry = () => {
+    if (outdated.current && navigator.onLine) { location.reload(); return; }
+    setPhase('loading'); setProgress(0); setAttempt(attempt + 1);
+  };
   return {toy: there?.toy ?? null, view: {host, stage: there?.stage ?? null, phase, progress, retry}};
 }
 
