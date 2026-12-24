@@ -64,7 +64,7 @@ the individual fields.
 
 The default `curriculum --algorithm sac` run trains Hold and then Locomote.
 Add `--target follow` for Follow Direction. For the separate Recover branch,
-both Compsognathus models support SAC and T. rex requires PPO.
+every land model except the T. rex supports SAC. The T. rex requires PPO.
 
 Reuse a certified SAC checkpoint from the same species and embodiment with
 `--trunk-from`. Each stage needs its parent's checkpoint and VecNormalize

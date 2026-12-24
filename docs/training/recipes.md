@@ -25,7 +25,7 @@ already certified.
 | **Trunk** | The shared chain from hold to locomote. Recovery branches off hold. |
 | **Leaf** | A node with no children, such as `follow_direction` or `recover`. |
 | **Deliverable** | A node whose certified checkpoint is a published policy (`deliverable = true`). |
-| **Recipe** | A deliverable plus its ancestor chain, *derived* from the edges; the per-entry `recipe` label groups nodes under a behavior name. "hold" = hold alone, on every model; "recover" = hold → recover where a recover node exists; "locomote" = hold → locomote. "follow" = hold → locomote → follow_direction. |
+| **Recipe** | A deliverable plus its ancestor chain, *derived* from the edges; the per-entry `recipe` label groups nodes under a behavior name. "hold" = hold alone, on every model; "recover" = hold → recover; "locomote" = hold → locomote. "follow" = hold → locomote → follow_direction. |
 | **Certified** | A property of one checkpoint: the node's own gate passed *and* every ancestor's gate passed, with every piece of evidence hash-bound to the checkpoint it describes. |
 
 Decision D-D82 (2026-12-07) gave the behaviors and their nodes these role
@@ -176,7 +176,7 @@ may equal a stage id only when it resolves to that very stage.
 
 Until decision D-D35 (2026-10-16) the
 recover node was labelled `stand` too, so `"stand"` resolved to it
-(the deepest `stand` deliverable) on those three models and trained hold
+(the deepest `stand` deliverable) on the T-Rex and both Compsognathus models and trained hold
 then push recovery there but hold alone elsewhere; the push-robust standing
 policy those three publish is now the `recover` deliverable. The hold node
 itself was labelled `stand` until decision D-D38 (2026-10-18) gave the
@@ -623,8 +623,8 @@ panel. The run directory gains `ancestors/hold/`, the trained
 key), with `provenance.ancestors` carrying hold — certified through the
 trunk's verdict and still published by the trunk run.
 
-**Recover on the T-Rex.** `"recover"` resolves to `recover`, on the T-Rex
-and both Compsognathus models:
+**Recover on a hold trunk.** `"recover"` resolves to `recover` on every
+land model:
 
 ```python
 BEHAVIOR = "recover"
@@ -636,7 +636,7 @@ unless `"retrain_from": "hold"` or `RUN_KIND = "quick_test"`), then the recover 
 is frozen from the hold handoff, the recover node trains, the
 frozen panel is rolled, and the `recover_quality/v1` verdict is enforced
 exactly like any other node's. `BEHAVIOR = "hold"` trains the hold node
-alone, on these models as on every other. The old
+alone, on every model. The old
 `RUN_RECOVERY_STAGE` switch no longer exists.
 
 **Manual training.** Choose `MODE = "manual"` and set `STAGE_OVERRIDE` in

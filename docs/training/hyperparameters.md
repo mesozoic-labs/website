@@ -144,7 +144,7 @@ alive_bonus = 1.0                      # hold.toml:14
   per-step values) and is emptied only at reset, never at a command change.
   The heading error, a zero command (the stop test and the stand episodes'
   reward) and the info's `actual_*` speeds stay per step. Every locomote stage sets it
-  to a model-specific stride estimate, 0.70–2.40 s. The observation does
+  to a model-specific stride estimate between 0.6 and 2.5 s. The observation does
   not hold the window, so the term reads
   up to one stride of the policy's own history; the decision gives the
   measurements that make this acceptable. It is part of the task only when it
