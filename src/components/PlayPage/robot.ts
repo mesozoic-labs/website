@@ -125,11 +125,13 @@ export class Robot {
 
   /** A push of a tenth of a second against its trunk, or against the spot that a finger touched. */
   push(newtons: number, way: Way, touch?: {body: number; point: number[]; direction: number[]}) {
+    // Every push meets a robot that stands still. Otherwise the page would blame it for a fall that began with the push before.
+    if (this.fallen || this.watching || this.tilt > 2) this.reset(!this.fallen);
     const angle = this.heading + (way === 'side' ? Math.PI / 2 : 0);
     const [x, y] = touch?.direction ?? [Math.cos(angle), Math.sin(angle)];
     this.data.xfrc_applied.fill(0);
     this.#force = {body: touch?.body ?? this.trunk, push: [x * newtons, y * newtons, 0], point: touch?.point ?? null, until: this.time + PUSH_SECONDS};
-    this.watching = this.fallen ? null : {newtons, way}; this.outcome = null;
+    this.watching = {newtons, way}; this.outcome = null;
     this.#judge = this.time + 2; this.#still = 0; this.#start = this.place;
   }
 

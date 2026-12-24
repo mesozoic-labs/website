@@ -169,7 +169,7 @@ test('the robot falls from a push, and visitors can help it up', {tag: '@safari'
   if (await skin.count()) await changes(view, skin);
   if (await other.count()) {
     // The oldest design comes last. Its own file says how much it weighs, so the page can't only claim that it changed.
-    const folder = new URL('../../static/exhibits/triceratops_robot/designs/', import.meta.url), [oldest] = readdirSync(folder).sort();
+    const folder = new URL('../../static/exhibits/triceratops_robot/designs/', import.meta.url), [oldest] = readdirSync(folder).filter(file => !file.startsWith('.')).sort();
     const {body_mass: masses} = (await loadMujoco()).MjModel.from_xml_string(readFileSync(new URL(oldest, folder), 'utf8'));
     const name = await other.last().innerText();
     await other.last().press('Enter');

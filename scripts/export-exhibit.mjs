@@ -453,7 +453,8 @@ async function animal() {
   await write(join(folder, 'model.glb'), loaded, parts, places, stride);
   writeFileSync(join(folder, 'body.json'), text(facts));
   const {size, feet, bodies} = facts, mass = bodies.reduce((total, part) => total + part.mass, 0);
-  console.log(`${join(folder, 'body.json')}: ${round(mass, 1).toLocaleString('en')} kg, ${round(size.front - size.back, 2)} m long, its feet reach from ${feet.back} to ${feet.front} m, its balance point is at ${round(middle)} m`);
+  console.log(`${join(folder, 'body.json')}: ${round(mass, 1).toLocaleString('en')} kg, ${round(size.front - size.back, 2)} m long, its feet reach from ${feet.back} to ${feet.front} m, its balance point is at ${round(middle)} m`
+    + (stride ? `, it walks ${round(stride.length / stride.seconds, 2)} m a second` : ''));
 }
 
 async function robotSkin() {

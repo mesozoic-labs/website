@@ -118,11 +118,19 @@ class Figure {
 
   /** Puts every part where the physics says it is. */
   move() {
-    const {xpos, xquat} = this.robot.data;
+    const {robot, root} = this, {xpos, xquat} = robot.data;
     this.#bodies.forEach(({group}, i) => {
       group.position.fromArray(xpos, 3 * i);
       group.quaternion.set(xquat[4 * i + 1], xquat[4 * i + 2], xquat[4 * i + 3], xquat[4 * i]);
     });
+    // The physics doesn't know the skin, which is thicker than the robot inside. So a falling robot is drawn as much higher
+    // as its skin would sink into the ground.
+    root.position.y = 0;
+    if (!this.#dressed || !robot.fallen && robot.tilt < 2) return;
+    const box = new THREE.Box3();
+    root.updateMatrixWorld(true);
+    for (const {skin} of this.#bodies) box.expandByObject(skin, true);
+    root.position.y = Math.max(0, -box.min.y);
   }
 
   /** Closes its eyes, from 0 (open) to 1. Each lid grows and slides down over its eye. */
@@ -219,7 +227,8 @@ export async function createPushToy(
   // Beside a person, its size shows. They stand by its tail, on the side to which it doesn't fall.
   figure.root.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(figure.root), size = box.getSize(new THREE.Vector3()), middle = box.getCenter(new THREE.Vector3());
-  person.position.set(middle.x - 0.92 * size.x, 0, middle.z - 0.3 * size.x);
+  person.position.set(middle.x - Math.max(0.92 * size.x, size.x / 2 + 0.4), 0, middle.z - 0.3 * size.x);
+  const beside = person.position.clone(), room = size.x / 2 + 0.25;
 
   const [startX, startY] = figure.robot.place, pushes = pushesFor(figure.robot.mass), arrow = makeArrow(), eye = new THREE.Vector3(), before = new THREE.Vector3();
   let time = 0, pointed = 0, awake = AWAKE, blink = 0, news = '';
@@ -227,8 +236,7 @@ export async function createPushToy(
 
   function push(newtons: number, way: Way, touch?: NonNullable<ReturnType<Figure['touch']>>) {
     const {robot} = figure;
-    // Every push meets a robot that stands still. Otherwise the page would blame it for a fall that began with the push before.
-    if (robot.fallen || robot.watching || robot.tilt > 2) robot.reset(!robot.fallen);
+    if (robot.fallen) toy.stand();
     robot.push(newtons, way, touch);
     arrow.aim(touch?.point ?? robot.data.xipos.subarray(3 * robot.trunk, 3 * robot.trunk + 3), robot.pushing!, newtons);
     pointed = time + 0.45; awake = AWAKE;
@@ -240,7 +248,7 @@ export async function createPushToy(
     hasSkin: Boolean(skin),
     get robot() { return figure.robot; },
     push,
-    stand() { figure.robot.reset(); awake = AWAKE; stage.wake(); },
+    stand() { figure.robot.reset(); person.position.copy(beside); awake = AWAKE; stage.wake(); },
     dress(on) { dressed = on; figure.dress(on); stage.wake(); },
     async use(design) {
       wanted = design;
@@ -270,6 +278,9 @@ export async function createPushToy(
       } else awake = 0;
       robot.advance(seconds);
       figure.move();
+      // The person isn't part of the physics, so they step back from a robot that comes close.
+      const [ahead, left] = robot.place, x = person.position.x - ahead, z = person.position.z + left, near = Math.hypot(x, z);
+      if (near < room) person.position.set(ahead + x / near * room, 0, z / near * room - left);
       // The view moves along when a push makes it slide. Visitors who asked for less movement get the new view once it rests.
       if (!calm.matches || robot.resting) stage.follow(robot.place[0] - startX, startY - robot.place[1]);
       if (time > pointed) arrow.visible = false;

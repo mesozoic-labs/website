@@ -46,11 +46,13 @@ async function take(name, colorScheme, width, height, hide) {
   await page.close();
   return sharp(picture);
 }
-// The page cuts off what doesn't fit into a window. An animal is as wide in every window, so its picture is square and loses
-// strips above and below. A robot is as tall in every window, so its picture is wide and loses strips at the sides.
-const WIDTHS = {balance: 600, push: 1600}, everything = 'div:has(> [data-drawn]) > :not([data-drawn])', buttons = 'div:has(> [data-drawn]) > [role="group"]';
+// The page cuts off what doesn't fit into a window. A long animal is as wide in every window, so its picture is square and
+// loses strips above and below. A robot or a short animal is as tall in every window, so its picture is wide and loses strips
+// at the sides.
+const everything = 'div:has(> [data-drawn]) > :not([data-drawn])', buttons = 'div:has(> [data-drawn]) > [role="group"]';
 await Promise.all(names.flatMap(name => {
-  const width = WIDTHS[JSON.parse(readFileSync(folder(name) + 'exhibit.json', 'utf8')).toy], small = {quality: 78, effort: 6};
+  const body = folder(name) + 'body.json', {front, back} = existsSync(body) ? JSON.parse(readFileSync(body, 'utf8')).size : {front: 0, back: 0};
+  const width = front - back > 2.5 ? 600 : 1600, small = {quality: 78, effort: 6};
   return [
     take(name, 'light', width, 600, everything).then(picture => picture.webp(small).toFile(folder(name) + 'poster.webp')),
     take(name, 'dark', width, 600, everything).then(picture => picture.webp(small).toFile(folder(name) + 'poster-dark.webp')),

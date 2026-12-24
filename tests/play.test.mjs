@@ -113,6 +113,17 @@ for (const exhibit of exhibits) {
         robot.reset();
         assert.ok(stands > 0.8 * robot.height, `${design.file}: its motors have to hold it up, and its file has to start it on the ground. It sinks from ${robot.height.toFixed(2)} to ${stands.toFixed(2)} m.`);
         assert.ok(robot.stance.length > 0 && robot.stance.width > 0, `${design.file}: its feet have to touch the ground.`);
+        // A push on the side of its nose turns it. A second push has to meet it standing still, in the same spot and facing the same way.
+        const {trunk} = robot, nose = () => Array.from(robot.data.xipos.subarray(3 * trunk, 3 * trunk + 3), (value, axis) => (axis ? value : value + robot.stance.length / 2));
+        for (const seconds of [0.03, 0.3]) {
+          robot.reset();
+          robot.push(first, 'touch', {body: trunk, point: nose(), direction: [0, 1]});
+          robot.advance(seconds);
+          const {place: [x, y], heading} = robot;
+          robot.push(first, 'behind');
+          assert.ok(robot.data.qvel.every(speed => speed === 0), `${design.file}: a second push has to meet it standing still.`);
+          assert.ok(Math.hypot(robot.place[0] - x, robot.place[1] - y) < 1e-3 && Math.abs(robot.heading - heading) < 0.01, `${design.file}: a second push must not move or turn it first.`);
+        }
         assert.ok(after(most, 'side').outcome.fell, `${design.file}: the hardest push, ${most} N from the side, has to tip it over.`);
         assert.ok(!after(first, 'behind').outcome.fell, `${design.file}: the first push, ${first} N from behind, must not tip it over.`);
       }

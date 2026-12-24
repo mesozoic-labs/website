@@ -70,7 +70,7 @@ export default function PushPanel({exhibit}: {exhibit: Exhibit}) {
               <button type="button" onClick={() => toy.stand()}>Help it up</button>
               {toy.hasSkin && drawn && <button type="button" aria-pressed={skin} onClick={() => { toy.dress(!skin); setSkin(!skin); }}>Show skin</button>}
             </div>
-            <Slider label="How hard" unit=" N" note={value => `the weight of ${(value / GRAVITY).toFixed(value < 50 ? 1 : 0)} kg`}
+            <Slider label="How hard" unit=" N" note={value => `like ${(value / GRAVITY).toFixed(value < 50 ? 1 : 0)} kg`}
               min={toy.pushes.least} max={toy.pushes.most} step={toy.pushes.step} value={force}
               onChange={value => { toy.force = value; setForce(value); }} />
             <p>Each push lasts a tenth of a second.{drawn && ' You can also tap it anywhere to push it there.'}{drawn && toy.hasSkin && ' Turn “Show skin” off to see its motors and electronics.'}</p>

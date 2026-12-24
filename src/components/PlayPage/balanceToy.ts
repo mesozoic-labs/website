@@ -92,7 +92,9 @@ export async function createBalanceToy(stage: Stage, exhibit: Exhibit, folder: s
     },
     dispose() { mixer.stopAllAction(); },
   };
-  // There is a little more room in front, for the fall.
-  stage.show(toy, {yaw: 0, pitch: 4, x: (size.front + size.back) / 2 + 0.05 * length, y: 0.48 * height, z: 0, width: 1.2 * length, height: 1.3 * height, below: 0, middle: 0.48 * height});
+  // There is a little more room in front, for the fall. Beside a small animal, the person has to fit in as well, from head to
+  // foot, and the feet stay clear of the buttons at the bottom.
+  const [y, tall] = height < 1.7 ? [0.58, 2.32] : [0.48 * height, 1.3 * height];
+  stage.show(toy, {yaw: 0, pitch: 4, x: (size.front + size.back) / 2 + 0.05 * length, y, z: 0, width: 1.2 * length, height: tall, below: 0, middle: 0.48 * height});
   return toy;
 }

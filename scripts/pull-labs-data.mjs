@@ -60,6 +60,9 @@ function designs(git, commit, read) {
     const newest = existsSync(folder) && readdirSync(folder).filter(file => file.endsWith('.xml')).sort().at(-1);
     if (newest && withoutComments(readFileSync(join(folder, newest))) === withoutComments(read(source))) return [];
     const day = git('log', '-1', '--first-parent', '--format=%cs', commit, '--', source).toString().trim();
+    if (newest > `${day}.xml`) {
+      throw new Error(`static/exhibits/${name}/designs/${newest} is newer than this robot in mesozoic-labs at ${commit}. Is that checkout up to date? If you put the design there yourself, delete it.`);
+    }
     return [[`static/exhibits/${name}/designs/${day}.xml`, source]];
   });
 }
@@ -117,6 +120,11 @@ function main() {
   for (const path of dropped) rmSync(join(SITE, path));
   writeFileSync(RECORD, JSON.stringify({commit}, null, 2) + '\n');
   console.log(`Took ${files.size} files from mesozoic-labs at ${commit}. Changed:\n  ${list.join('\n  ') || 'none'}`);
+  // An old checkout brings old data back. But the recorded commit may also be gone for good, so this is only a warning.
+  const follows = commit => { try { git('merge-base', '--is-ancestor', commit, 'HEAD'); return true; } catch { return false; } };
+  if (recorded && !follows(recorded)) {
+    console.warn(`That checkout doesn't include ${recorded}, the commit recorded before. If it is out of date, undo this, run git pull there and start again.`);
+  }
 }
 
 try {

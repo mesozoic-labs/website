@@ -84,6 +84,7 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
   write(labs, {'media/videos/new.mp4': 'an edit nobody committed'});
   const pulled = await run('--from', labs);
   assert.equal(pulled.code, 0, pulled.output);
+  assert.doesNotMatch(pulled.output, /git pull/);
   assert.equal(here('src/data/species.generated.json'), catalog('new'));
   assert.equal(here('static/videos/new.mp4'), 'video');
   assert.equal(here('static/img/posters/new.jpg'), 'poster');
@@ -119,11 +120,24 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
   assert.equal(edited.code, 1);
   assert.match(edited.output, /differ from mesozoic-labs[^]*species\.generated\.json/);
 
+  // The recorded commit may be gone for good, or the checkout may be out of date.
+  write(root, {'src/data/species.generated.json': catalog('new'), 'labs-data.json': JSON.stringify({commit: 'f'.repeat(40)})});
+  const moved = await run('--from', labs);
+  assert.equal(moved.code, 0);
+  assert.match(moved.output, /doesn't include f{40}[^]*git pull/);
+  assert.equal(JSON.parse(here('labs-data.json')).commit, git('rev-parse', 'HEAD'));
+  write(root, {'static/exhibits/robot/designs/2027-01-02.xml': 'a draft that nobody deleted'});
+  assert.match((await run('--check', '--from', labs)).output, /2027-01-02\.xml is newer than this robot in mesozoic-labs/);
+  rmSync(join(root, 'static/exhibits/robot/designs/2027-01-02.xml'));
+
   // A catalog that names a missing video must change nothing here.
+  write(root, {'src/data/species.generated.json': catalog()});
   write(labs, {'media/species.generated.json': catalog('new', 'missing')});
   git('commit', '--quiet', '--all', '--message', 'Broken');
   const broken = await run('--from', labs);
   assert.equal(broken.code, 1);
   assert.match(broken.output, /missing\.mp4/);
   assert.equal(here('src/data/species.generated.json'), catalog());
+  write(root, {'src/data/species.generated.json': catalog('new')});
+  assert.equal((await run('--check', '--from', labs)).code, 0, '--check compares with the recorded commit, not with the newest');
 });
