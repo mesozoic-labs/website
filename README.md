@@ -16,13 +16,11 @@ npm start            # local site that reloads as you edit
 Before you open a pull request, run the checks that the [workflow](.github/workflows/checks.yml) runs:
 
 ```sh
-npx tsc --noEmit
-npm test
-npm run build        # also checks the built pages and packs them for Cloudflare
-npm run test:a11y    # needs a browser, see ACCESSIBILITY.md
+npm run build        # type check, unit tests, build, checks of the built pages, packing for Cloudflare
+npm run test:a11y    # needs two browsers, see ACCESSIBILITY.md
 ```
 
-`npm run serve` shows the built site, and `npx cf dev` shows it the way Cloudflare serves it. [ACCESSIBILITY.md](ACCESSIBILITY.md) lists the browser tests and the checks to make by hand.
+`npx tsc --noEmit` runs only the type check and `npm test` only the unit tests. `npm run serve` shows the built site, and `npx cf dev` shows it the way Cloudflare serves it. [ACCESSIBILITY.md](ACCESSIBILITY.md) lists the browser tests and the checks to make by hand.
 
 ## Where the data comes from
 
@@ -56,7 +54,7 @@ node scripts/pull-labs-data.mjs --check   # compare the copy with the recorded c
 
 ## Publishing
 
-[Cloudflare](https://developers.cloudflare.com/workers/ci-cd/builds/) publishes the site. It watches this repository and runs `npm run build` for every push. Then it publishes `main` and gives every other branch a preview address of its own. [cloudflare.config.ts](cloudflare.config.ts) says what it publishes. [worker/videos.ts](worker/videos.ts) lets browsers jump inside the videos, which turning an animal needs. If a build fails, the site stays as it was.
+[Cloudflare](https://developers.cloudflare.com/workers/ci-cd/builds/) publishes the site. It watches this repository and runs `npm run build` for every push. Then it publishes `main` and gives every other branch a preview address of its own. [cloudflare.config.ts](cloudflare.config.ts) says what it publishes. [worker/videos.ts](worker/videos.ts) lets browsers jump inside the videos, which turning an animal needs. If a build fails, the site stays as it was and a branch gets no new preview. The build starts with the type check and the unit tests, so code that fails them isn't published.
 
 The Worker needs these commands, under **Settings > Build**:
 
@@ -68,7 +66,7 @@ The Worker needs these commands, under **Settings > Build**:
 
 Without `--force`, `cf` refuses to publish after someone changed the Worker in the dashboard. With it, the settings in this repository win. The domain isn't one of them, so it stays.
 
-GitHub Actions runs the checks, but Cloudflare doesn't wait for them. Merge a pull request only when they are green.
+The browser tests run only in GitHub Actions, and Cloudflare doesn't wait for them. Merge a pull request only when its checks are green.
 
 To go back to the version before, open the Worker `mesozoic-labs` in the Cloudflare dashboard, go to **Deployments**, select the three dots of that version and **Rollback**. Then repair `main`, because the next push publishes it again.
 

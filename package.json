@@ -5,6 +5,7 @@
   "scripts": {
     "docusaurus": "docusaurus",
     "start": "docusaurus start",
+    "prebuild": "tsc --noEmit && npm test",
     "build": "docusaurus build",
     "postbuild": "node --test tests/built/*.test.mjs && cf build",
     "swizzle": "docusaurus swizzle",

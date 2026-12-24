@@ -96,10 +96,12 @@ test('each Raw type of the adapter declares exactly the fields the catalog has',
 });
 
 test('a model page shows the pass criteria of its stages as the catalog words them', () => {
-  const data = adapt((_, find) => { find('triceratops_horridus', 'robot').stages[0].pass_criteria = 'Published gate description'; });
+  const data = adapt((_, find) => {
+    Object.assign(find('triceratops_horridus', 'robot').stages[0], {label: '1', title: 'Hold', pass_criteria: 'Published gate description'});
+  });
   const {SpeciesStages} = catalogTables(data);
   const html = renderToStaticMarkup(createElement(SpeciesStages, {species: data.requireModel('triceratops_horridus', 'robot')}));
-  assert.ok(html.includes('<td>Published gate description</td>'));
+  assert.ok(html.includes('<strong>1 — Hold:</strong> Published gate description</li>'));
   // The adapter refuses a catalog with an empty criterion.
   assert.throws(() => adapt(catalog => { catalog.models[0].stages[0].pass_criteria = ' '; }), /missing pass criteria/);
 });
@@ -126,10 +128,14 @@ test('the Runs column counts runs and seeds in the words of the mesozoic-labs ca
 test('an animal page names stages and results by the catalog’s own identity', () => {
   const data = adapt((_, find) => {
     const rex = find('tyrannosaurus_rex');
+    // Made-up names and recordings, because the catalog's own ones can change with every data update.
+    const recording = {path: '/videos/made-up.mp4', algorithm: 'PPO', backend: 'stable-baselines3', backend_version: null,
+      repository_commit: null, model_hash: null, config_hash: null};
+    Object.assign(rex.stages.find(stage => stage.id === 'hold'), {label: '1', title: 'Hold',
+      video: {...recording, model_revision_status: 'historical', verification_status: 'unverified'}});
     // Recover has an ID and a label but no stage number.
-    const recover = rex.stages.find(stage => stage.id === 'recover');
-    assert.equal(recover.number, null);
-    recover.video = {...rex.stages.find(stage => stage.id === 'hold').video, model_revision_status: 'current', verification_status: 'verified'};
+    Object.assign(rex.stages.find(stage => stage.id === 'recover'), {number: null, label: 'recover', title: 'Recover',
+      video: {...recording, model_revision_status: 'current', verification_status: 'verified'}});
     // The primary deliverable is the second one, so a page that takes the first is caught.
     const result = structuredClone(RESULTS[1]);
     result.deliverables.reverse();
@@ -147,7 +153,8 @@ test('an animal page names stages and results by the catalog’s own identity', 
   assert.ok(html.includes('PPO · 2026-03-15 · current model · verified</p>'));
   assert.ok(html.includes('<strong>0.90 (provisional, 1 of 2 seeds)</strong> Seeds clean at all six headings LCB95'));
   assert.ok(html.includes('/blob/main/' + RESULTS[1].summary_path));
-  assert.ok(!animalPage(adapt(), 'tyrannosaurus_rex').includes('Published run'));
+  const unpublished = adapt((_, find) => { find('tyrannosaurus_rex').historical_results = []; });
+  assert.ok(!animalPage(unpublished, 'tyrannosaurus_rex').includes('Published run'));
   // The rows are keyed by the stage ID, and nothing on the page uses the old numbers or the old headline.
   assert.match(PAGE, /key=\{stage\.id\}/);
   assert.doesNotMatch(PAGE, /stage\.number/);
