@@ -18,7 +18,7 @@ function describe({watching, outcome, fallen}: News, {stance}: PushToy['robot'],
   if (!outcome) return fallen ? 'It lost its balance and fell.' : 'It stands on its own. What will tip it over?';
   const {newtons, way, fell, slid} = outcome;
   if (fell) {
-    return 'It fell. ' + (way === 'side' ? `From side to side its feet are only ${cm(stance.width)} apart.${best && best < newtons ? ` The hardest push it survived is ${best} N.` : ''}`
+    return 'It fell. ' + (way === 'side' ? `From side to side its feet are only ${cm(stance.width)} apart.${best && best < newtons ? ` The hardest push it survived from the side is ${best} N.` : ''}`
       : `${newtons} N was too much ${way === 'behind' ? 'even from behind' : 'there'}.`);
   }
   const how = slid > 0.02 ? `It slid ${cm(slid)}, but stayed up` : 'It stayed up';
@@ -34,9 +34,10 @@ export default function PushPanel({exhibit}: {exhibit: Exhibit}) {
     (await import('./pushToy')).createPushToy(stage, exhibit, folder, signal, progress, news => tell.current(news)));
   const [way, setWay] = useState<'side' | 'behind' | null>(null), [news, setNews] = useState<News | null>(null), [best, setBest] = useState(0);
   const [design, setDesign] = useState(exhibit.designs[0]), [failed, setFailed] = useState(false), [skin, setSkin] = useState(true);
-  const [force, setForce] = useState(0), drawn = view.stage?.draws;
+  const [force, setForce] = useState(0), [tried, setTried] = useState(false), drawn = view.stage?.draws;
   tell.current = next => {
     setNews(next);
+    if (next.watching) setTried(true);
     if (next.outcome?.way === 'side' && !next.outcome.fell) setBest(Math.max(best, next.outcome.newtons));
   };
 
@@ -63,7 +64,7 @@ export default function PushPanel({exhibit}: {exhibit: Exhibit}) {
         <p className={styles.verdict} role="status" data-bad={news?.fallen ?? false}>
           {toy && news ? describe(news, toy.robot, best) : way ? 'It gets your push as soon as it is here.' : 'Pick a side to push it.'}
         </p>
-        {toy && (way || news?.outcome) && (
+        {toy && tried && (
           <>
             <div className={styles.row}>
               <button type="button" onClick={() => toy.stand()}>Help it up</button>
@@ -72,7 +73,7 @@ export default function PushPanel({exhibit}: {exhibit: Exhibit}) {
             <Slider label="How hard" unit=" N" note={value => `the weight of ${(value / GRAVITY).toFixed(value < 50 ? 1 : 0)} kg`}
               min={toy.pushes.least} max={toy.pushes.most} step={toy.pushes.step} value={force}
               onChange={value => { toy.force = value; setForce(value); }} />
-            <p>Each push lasts a tenth of a second.{drawn && ' You can also tap it anywhere to push it there.'}</p>
+            <p>Each push lasts a tenth of a second.{drawn && ' You can also tap it anywhere to push it there.'}{drawn && toy.hasSkin && ' Turn “Show skin” off to see its motors and electronics.'}</p>
             {exhibit.designs.length > 1 && (
               <>
                 <h2>Which design takes the harder push?</h2>

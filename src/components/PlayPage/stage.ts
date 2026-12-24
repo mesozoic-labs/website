@@ -122,10 +122,10 @@ export function createStage(host: HTMLElement, label: string, onLost: () => void
     camera.position.y = Math.max(0.12, camera.position.y);
     camera.lookAt(target);
     camera.updateMatrixWorld();
-    // The person makes room while they stand between the camera and the exhibit.
+    // The person makes room while they stand in front of the exhibit. A big animal still shows from far away, a small robot doesn't.
     sight.origin.copy(camera.position); sight.lookAt(target);
     const aside = Math.sqrt(sight.distanceSqToSegment(person.position, head.copy(person.position).setY(1.7), nearest));
-    person.visible = aside > 0.5 || nearest.distanceTo(camera.position) > 0.75 * far;
+    person.visible = aside > 0.5 || nearest.distanceTo(camera.position) > far - Math.min(0.25 * far, 0.35 * eye.width);
     sun.target.position.set(eye.x, 0, eye.z);
     sun.position.set(5, 15, 8).multiplyScalar(scale).add(sun.target.position);
     return moves;

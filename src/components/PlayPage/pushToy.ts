@@ -28,11 +28,12 @@ const ALARM = '#d4532b';
 
 // The physics program loads once, with the first robot.
 let engine: Promise<MainModule> | null = null;
-function loadEngine(size: number, signal: AbortSignal, tell: (part: number) => void) {
+function loadEngine(size: number, signal: AbortSignal, tell: (part: number) => void): Promise<MainModule> {
   engine ??= fetchBytes(new URL('@mujoco/mujoco/mujoco.wasm', import.meta.url).href, size, signal, tell)
     .then(wasmBinary => loadMujoco({wasmBinary}))
     .catch(error => { engine = null; throw error; });
-  return engine;
+  // Leaving a page stops its download. A page that has joined that one already starts its own.
+  return engine.catch(error => { if (signal.aborted || error.name !== 'AbortError') throw error; return loadEngine(size, signal, tell); });
 }
 
 /** A direction along the ground, in the robot's own frame. */
@@ -226,7 +227,8 @@ export async function createPushToy(
 
   function push(newtons: number, way: Way, touch?: NonNullable<ReturnType<Figure['touch']>>) {
     const {robot} = figure;
-    if (robot.fallen) robot.reset();
+    // If it still tips over from the last push, it starts afresh. Otherwise the page would blame the new push for the fall.
+    if (robot.fallen || robot.tilt > 2) robot.reset();
     robot.push(newtons, way, touch);
     arrow.aim(touch?.point ?? robot.data.xipos.subarray(3 * robot.trunk, 3 * robot.trunk + 3), robot.pushing!, newtons);
     pointed = time + 0.45; awake = AWAKE;
@@ -242,7 +244,7 @@ export async function createPushToy(
     dress(on) { dressed = on; figure.dress(on); stage.wake(); },
     async use(design) {
       wanted = design;
-      const text = figures.has(design.file) ? '' : await read(design);
+      const text = figures.has(design.file) ? '' : await read(design).catch(error => { if (wanted === design) throw error; return ''; });
       if (signal.aborted || wanted !== design) return false;
       const next = figures.get(design.file) ?? make(design, text);
       figure.root.visible = false;

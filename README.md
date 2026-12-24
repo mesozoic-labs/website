@@ -42,7 +42,7 @@ Don't edit the generated files by hand. [SOURCES.md](static/img/animals/SOURCES.
 
 A copy of the catalog, the training videos, the octopus trials and three figures is committed here, so building the site never needs mesozoic-labs. `labs-data.json` records which commit the copy comes from.
 
-Run the workflow **Model data from mesozoic-labs** from the Actions tab. It opens a pull request when something changed. It also looks once a week, and brings new robot designs for `/play`. Its checks start when you press **Approve workflows to run**. If a check fails, a page here still describes the old data: add the change to the same pull request. If `npm test` refuses a robot's new design, delete that design and take `source` out of the robot's `exhibit.json` until the robot is repaired in mesozoic-labs.
+Run the workflow **Model data from mesozoic-labs** from the Actions tab. It opens a pull request when something changed. It also looks once a week, and brings new robot designs for `/play`. Its checks start when you press **Approve workflows to run**. If a check fails, a page here still describes the old data: add the change to the same pull request. If `npm test` refuses a robot's new design, delete that design and take `source` out of the robot's `exhibit.json` until the robot is repaired in mesozoic-labs. Then put `source` back and run `node scripts/pull-labs-data.mjs`.
 
 It needs one setting, first in the organization and then in this repository: **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**.
 
@@ -76,13 +76,15 @@ node scripts/export-exhibit.mjs ../mesozoic-skins/tyrannosaurus_rex/adult.xml st
 node scripts/exhibit-pictures.mjs tyrannosaurus_rex
 ```
 
+Then check the numbers in its `exhibit.json`, such as its weight and balance point, and the commit in [SOURCES.md](static/exhibits/SOURCES.md).
+
 However detailed the model is, the export keeps about 50,000 triangles, so that the page loads quickly on a phone. The top of the script lists the options that change this.
 
-**A new animal.** Export its MuJoCo model from mesozoic-skins or mesozoic-labs into a new folder, as above. Copy `exhibit.json` from the T. rex, change its texts and remove `order`, so that the page comes last. `npm start` shows it. Take its pictures at the end.
+**A new animal.** Export its MuJoCo model from mesozoic-skins or mesozoic-labs into a new folder, as above. Copy `exhibit.json` from the T. rex, change its texts and `page`, and remove `order`, so that the page comes last. `npm start` shows it. Take its pictures at the end.
 
 **A new version of a robot.** Its `exhibit.json` names its file in mesozoic-labs as `source`. When that file changes, the weekly job adds it as another design and opens a pull request. Visitors can then compare the designs. If the new one looks different, take the pictures again. Delete the older ones you no longer want to show.
 
-**A new robot.** Copy `exhibit.json` from the Triceratops robot, change its texts and `source`, and remove `order`. Once the robot's file is on the main branch of mesozoic-labs, `node scripts/pull-labs-data.mjs` copies it into `designs/`, together with all other new data. Take the pictures at the end. This works for a robot that is described in a single file and whose motors hold it up. A file that names other files, such as meshes, can't be shown yet.
+**A new robot.** Copy `exhibit.json` from the Triceratops robot, change its texts, `page` and `source`, and remove `order`. Once the robot's file is on the main branch of mesozoic-labs, `node scripts/pull-labs-data.mjs` copies it into `designs/`, together with all other new data. To look at it earlier, put a copy of the file into `designs/` yourself, and delete that copy before you run the script. Take the pictures at the end. This works for a robot that is described in a single file and whose motors hold it up. A file that names other files, such as meshes, can't be shown yet.
 
 `npm test` checks every folder. It says, for example, if an animal can't stand, if a robot falls over by itself or if a skin doesn't fit a new design. [SOURCES.md](static/exhibits/SOURCES.md) records how each model was made.
 

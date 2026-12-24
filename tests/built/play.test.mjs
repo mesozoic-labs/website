@@ -21,6 +21,7 @@ test('every animal and robot has a page of its own, and the other pages link to 
     assert.ok(own.includes(`property="og:image" content="https://mesozoiclabs.com/exhibits/${id}/share.jpg"`));
     assert.ok(existsSync(new URL(`exhibits/${id}/share.jpg`, build)));
     if (page) assert.ok(html(page.slice(1)).includes(`href="/play/${id}"`), `${page} has to link to its question`);
+    for (const [, license] of own.matchAll(/href="\/(licenses\/[^"]+)"/g)) assert.ok(existsSync(new URL(license, build)), `${license} is missing`);
   }
 });
 

@@ -73,14 +73,21 @@ for (const exhibit of exhibits) {
     const whole = end(WHOLE);
     assert.equal(whole.falls, 0, `Its balance point has to be above its feet. It is ${whole.behindToes.toFixed(2)} m behind the toes and ${whole.aheadOfHeels.toFixed(2)} m in front of the heels.`);
     assert.equal(animal.fallen, 0);
-    const {falls} = end({...WHOLE, tail: 0});
+    assert.ok(end({...WHOLE, head: 1.6}).behindToes < whole.behindToes, 'A bigger head has to move its balance point forward.');
+    const {falls, behindToes} = end({...WHOLE, tail: 0});
     assert.equal(Math.sign(animal.fallen), falls, 'It has to fall toward its balance point.');
     assert.equal(animal.down, falls !== 0, 'It has to lie on the ground after a fall.');
+    // What visitors see has to agree: the tail is gone, and a part ahead of its toes or behind its heels meets the ground.
+    assert.ok(Math.min(...parts.get(facts.tail).scale) < 0.1, 'Its tail has to come off.');
+    const {size: {height}, feet} = facts, spots = () => facts.edge.map(({body, at}) => parts.get(body).localToWorld(new Vector3(...at)));
+    const lands = ({x, y}) => (falls > 0 ? x - feet.front : feet.back - x) > 0.05 * height && Math.abs(y) < 0.01 * height;
+    if (falls) assert.ok(spots().some(lands), 'It has to come down on the ground, on the side to which it falls.');
+    if (animal.canTilt) assert.ok(end({tail: 0, head: 1, tilt: 45}).behindToes > behindToes, 'Standing up straighter has to move its balance point back.');
     end(WHOLE);
     assert.equal(animal.fallen, 0, 'It has to stand up again once it has its tail back.');
     end({tail: 1.4, head: 1, tilt: animal.canTilt ? 45 : 0});
-    const lowest = Math.min(...facts.edge.map(({body, at}) => parts.get(body).localToWorld(new Vector3(...at)).y));
-    assert.ok(lowest > -0.01 * facts.size.height, `Tilted up, it sinks ${(-lowest).toFixed(2)} m into the ground.`);
+    const lowest = Math.min(...spots().map(({y}) => y));
+    assert.ok(lowest > -0.01 * height, `Tilted up, it sinks ${(-lowest).toFixed(2)} m into the ground.`);
   });
 
   if (toy === 'push') {
@@ -115,7 +122,8 @@ for (const exhibit of exhibits) {
         // A design may lack parts or have more of them. Both at once means new names, and the page would hang the skin on the wrong parts.
         const added = bodies.filter(name => !knows.includes(name)), gone = dressed.filter(name => !bodies.includes(name));
         assert.ok(!added.length || !gone.length, `${design.file} has parts that skin.glb doesn't know (${added.join(', ')}) and lacks others that it covers (${gone.join(', ')}). `
-          + 'Export the skin again, as static/exhibits/SOURCES.md describes, or delete it.');
+          + 'Export the skin again onto the newest design. static/exhibits/SOURCES.md has the command: change its date and names. Then delete the designs that the new skin doesn\u2019t fit. '
+          + 'Or delete skin.glb and what exhibit.json says about it.');
       }
     });
   }

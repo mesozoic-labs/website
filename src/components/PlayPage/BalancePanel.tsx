@@ -62,7 +62,7 @@ export default function BalancePanel({exhibit}: {exhibit: Exhibit}) {
               <Slider label="Tail length" unit="%" min={0} max={140} step={5} value={build.tail * 100} onChange={value => change({tail: value / 100})} />
               <Slider label="Head size" unit="%" min={50} max={200} step={5} value={build.head * 100} onChange={value => change({head: value / 100})} />
               {toy?.canTilt && <Slider label="Body tilted up" unit="°" min={0} max={45} step={1} value={build.tilt} onChange={tilt => change({tilt})} />}
-              <p role="status">{shown.result.leans && 'Its tail touches the ground, so it can’t stand up any straighter.'}</p>
+              <p role="status">{shown.result.leans && 'It can tilt up only until its tail touches the ground.'}</p>
             </div>
             {exhibit.about && <p>{exhibit.about}</p>}
           </>

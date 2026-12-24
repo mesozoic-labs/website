@@ -15,9 +15,8 @@ const root = fileURLToPath(new URL('..', import.meta.url)), port = 4174, site = 
 const folder = name => `${root}static/exhibits/${name}/`;
 const names = process.argv.length > 2 ? process.argv.slice(2) : readdirSync(root + 'static/exhibits').filter(name => existsSync(folder(name) + 'exhibit.json'));
 
-const server = spawn('npx', ['docusaurus', 'start', '--no-open', '--host', '127.0.0.1', '--port', String(port)], {cwd: root, detached: true, stdio: ['ignore', 'ignore', 'inherit']});
-const stop = () => { try { process.kill(-server.pid); } catch { /* It stopped already. */ } };
-process.on('exit', stop);
+const server = spawn(process.execPath, ['node_modules/@docusaurus/core/bin/docusaurus.mjs', 'start', '--no-open', '--host', '127.0.0.1', '--port', String(port)], {cwd: root, stdio: ['ignore', 'ignore', 'inherit']});
+process.on('exit', () => server.kill());
 process.on('SIGINT', () => process.exit(1));
 
 for (let tries = 0; ; tries++) {
@@ -29,7 +28,7 @@ for (let tries = 0; ; tries++) {
 const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader']});
 /** The first moment of an exhibit, in a window of the given size. Everything is drawn at twice that size. */
 async function take(name, colorScheme, width, height, hide) {
-  const page = await browser.newPage({viewport: {width: 1280, height: 900}, deviceScaleFactor: 2, colorScheme}), errors = [];
+  const page = await browser.newPage({viewport: {width: 1600, height: 900}, deviceScaleFactor: 2, colorScheme}), errors = [];
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   // The page's clock stands still, so that the exhibit waits at its first moment.
   await page.clock.install({time: 0});
@@ -49,7 +48,7 @@ async function take(name, colorScheme, width, height, hide) {
 }
 // The page cuts off what doesn't fit into a window. An animal is as wide in every window, so its picture is square and loses
 // strips above and below. A robot is as tall in every window, so its picture is wide and loses strips at the sides.
-const WIDTHS = {balance: 600, push: 1000}, everything = 'div:has(> [data-drawn]) > :not([data-drawn])', buttons = 'div:has(> [data-drawn]) > [role="group"]';
+const WIDTHS = {balance: 600, push: 1600}, everything = 'div:has(> [data-drawn]) > :not([data-drawn])', buttons = 'div:has(> [data-drawn]) > [role="group"]';
 await Promise.all(names.flatMap(name => {
   const width = WIDTHS[JSON.parse(readFileSync(folder(name) + 'exhibit.json', 'utf8')).toy], small = {quality: 78, effort: 6};
   return [

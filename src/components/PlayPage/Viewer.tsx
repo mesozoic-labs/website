@@ -50,7 +50,7 @@ export function useToy<T extends Toy>(exhibit: Exhibit, make: Make<T>): {toy: T 
 
 export default function Viewer({exhibit, view: {host, stage, phase, progress, retry}}: {exhibit: Exhibit; view: View}) {
   const folder = useBaseUrl(`/exhibits/${exhibit.id}/`), drawn = stage?.draws ?? false, box = useRef<HTMLDivElement>(null);
-  const posters = {'--light': `url(${folder}poster.webp)`, '--dark': `url(${folder}poster-dark.webp)`} as CSSProperties;
+  const posters = {'--light': `url("${folder}poster.webp")`, '--dark': `url("${folder}poster-dark.webp")`} as CSSProperties;
   return (
     <div ref={box} className={styles.view} tabIndex={-1}>
       <div ref={host} className={styles.canvas} data-drawn={drawn} />

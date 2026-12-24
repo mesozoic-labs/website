@@ -45,7 +45,11 @@ function designs(git, commit, read) {
   const root = join(SITE, 'static/exhibits'), names = existsSync(root) ? readdirSync(root) : [];
   const withoutComments = file => file.toString().replace(/<!--[^]*?-->/g, '');
   return names.filter(name => existsSync(join(root, name, 'exhibit.json'))).flatMap(name => {
-    const {source} = JSON.parse(readFileSync(join(root, name, 'exhibit.json'), 'utf8')), folder = join(root, name, 'designs');
+    const folder = join(root, name, 'designs');
+    let source;
+    try { ({source} = JSON.parse(readFileSync(join(root, name, 'exhibit.json'), 'utf8'))); } catch (error) {
+      throw new Error(`static/exhibits/${name}/exhibit.json has a typing mistake: ${error.message}`);
+    }
     if (!source) return [];
     // A change of its comments alone makes no new design.
     const newest = existsSync(folder) && readdirSync(folder).filter(file => file.endsWith('.xml')).sort().at(-1);

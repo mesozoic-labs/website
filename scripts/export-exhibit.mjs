@@ -60,7 +60,7 @@ function read(file) {
   // The text of an included file counts as if it stood in the first one.
   const whole = text => text.replace(/<!--[^]*?-->/g, '').replace(/<include\b[^>]*?\bfile="([^"]+)"[^>]*>/g, (_, path) => whole(add(path)));
   const xml = whole(readFileSync(file, 'utf8')), place = name => [...xml.matchAll(new RegExp(`<compiler\\b[^>]*\\b${name}="([^"]*)"`, 'g'))].at(-1)?.[1];
-  const parts = Array.from(xml.matchAll(/<(\w+)\b[^>]*?\bfile="([^"]+)"/g), ([, tag, name]) => join(place(tag + 'dir') || place('assetdir') || '', name));
+  const parts = Array.from(xml.matchAll(/<(\w+)\b[^>]*?\bfile="([^"]+)"/g), ([, tag, name]) => join(place(tag === 'skin' ? 'meshdir' : tag + 'dir') || place('assetdir') || '', name));
   for (const path of new Set(parts)) add(path);
   if (missing.length) throw new Error(`${file} names files that are not there:\n  ${missing.join('\n  ')}`);
   const model = mj.MjModel.from_xml_string(readFileSync(file, 'utf8'), files);

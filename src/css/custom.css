@@ -102,6 +102,7 @@ aside nav a[aria-current='page'],
 }
 
 .skip-link:focus-visible { transform: none; }
+@media print { .skip-link { display: none; } }
 
 .mobile-navigation {
   position: fixed;

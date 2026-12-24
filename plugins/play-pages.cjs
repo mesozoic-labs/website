@@ -49,7 +49,10 @@ module.exports = function playPages({siteDir}) {
   return {
     name: 'play-pages',
     getPathsToWatch: () => [path.join(root, '**/*')],
-    loadContent: () => readExhibits(root, process.env.NODE_ENV !== 'production'),
+    async loadContent() {
+      await new Promise(done => setTimeout(done, 100)); // While the site runs, an editor may still be writing the file.
+      return readExhibits(root, process.env.NODE_ENV !== 'production');
+    },
     async contentLoaded({content, actions}) {
       // Other pages link to the questions, so they get the names. The rest loads only with its page.
       actions.setGlobalData(content.map(({id, name, question, page}) => ({id, name, question, page})));
