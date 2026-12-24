@@ -8,14 +8,19 @@ const descriptions = {
   brachiosaurus: 'Brachiosaurus in its reconstructed standing pose, with four supporting legs and an elevated neck.',
 };
 
-export default function SharePreview({page}: {page: keyof typeof descriptions}) {
+/** The picture that appears when someone shares a link to this page. */
+export function ShareImage({image, alt}: {image: string; alt: string}) {
   return (
-    <PageMetadata image={`/img/share/${page}.jpg`}>
+    <PageMetadata image={image}>
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content={descriptions[page]} />
-      <meta name="twitter:image:alt" content={descriptions[page]} />
+      <meta property="og:image:alt" content={alt} />
+      <meta name="twitter:image:alt" content={alt} />
       <meta name="twitter:card" content="summary_large_image" />
     </PageMetadata>
   );
+}
+
+export default function SharePreview({page}: {page: keyof typeof descriptions}) {
+  return <ShareImage image={`/img/share/${page}.jpg`} alt={descriptions[page]} />;
 }

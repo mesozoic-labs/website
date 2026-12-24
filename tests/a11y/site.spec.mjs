@@ -93,6 +93,40 @@ test('arrow buttons turn an animal by mouse', {tag: '@safari'}, async ({page}) =
   }
 });
 
+test('a guess takes the tail off, and the sliders change the animal', {tag: '@safari'}, async ({page}) => {
+  // Software WebGL and the axe scan share CPU on hosted runners.
+  test.setTimeout(120_000);
+  await visit(page, '/play');
+  const says = text => expect(page.getByRole('status').filter({hasText: text})).toBeVisible({timeout: 60_000});
+  await says('Guess first');
+  const guess = page.getByRole('button', {name: 'On its face'});
+  await guess.press('Enter');
+  await says('You guessed right. It falls on its face.');
+  await expect(guess).toHaveAttribute('aria-pressed', 'true');
+  await expect(guess).toBeFocused();
+  await page.getByRole('button', {name: 'Give the tail back'}).press('Enter');
+  await says('It stands.');
+  await page.getByRole('slider', {name: 'Tail length'}).press('Home');
+  await says('You guessed right. It falls on its face.');
+  await audit(page);
+});
+
+test('the robot falls from a push, and visitors can help it up', {tag: '@safari'}, async ({page}) => {
+  test.setTimeout(120_000);
+  await visit(page, '/play/triceratops_robot');
+  const says = text => expect(page.getByRole('status').filter({hasText: text})).toBeVisible({timeout: 60_000});
+  await expect(page.getByText('Simulation. Not built yet.')).toBeVisible();
+  await page.getByRole('button', {name: 'From the side'}).press('Enter');
+  await says('It fell.');
+  const help = page.getByRole('button', {name: 'Help it up'});
+  await help.press('Enter');
+  await says('It stands on its own.');
+  await expect(help).toBeFocused();
+  await page.getByRole('button', {name: 'From behind'}).press('Enter');
+  await says('stayed up');
+  await audit(page);
+});
+
 test('mobile menu and table of contents expose their state', async ({page}) => {
   await page.setViewportSize({width: 320, height: 640});
   await visit(page, '/docs');

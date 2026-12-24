@@ -3,6 +3,7 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import Layout from '@theme/Layout';
+import {useQuestions} from '@site/src/components/PlayPage/links';
 import SharePreview from '@site/src/components/SharePreview';
 import {capsuleRenderNotes, capsuleSideImage} from '@site/src/data/triceratops';
 import styles from './index.module.css';
@@ -97,6 +98,7 @@ function TriceratopsStudy() {
 }
 
 export default function Home(): React.JSX.Element {
+  const [first] = useQuestions();
   return (
     <Layout
       title="Building robots inspired by Mesozoic animals"
@@ -112,6 +114,7 @@ export default function Home(): React.JSX.Element {
               <Link className={styles.primary} to="/animals/triceratops">Follow the Triceratops build</Link>
               <Link className={styles.textLink} to="/collaborate">Collaborate with us</Link>
             </div>
+            <p className={styles.play}>While we build it, you can play with our models: <Link to={`/play/${first.id}`}>{first.question}</Link></p>
           </div>
         </header>
 

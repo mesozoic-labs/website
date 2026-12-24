@@ -1,0 +1,35 @@
+{
+  "order": 2,
+  "toy": "push",
+  "name": "Our robot",
+  "question": "From which side would you push our robot over?",
+  "summary": "Push our planned Triceratops robot in 3D and see what it takes to knock it over, with the physics software that we train it in.",
+  "picture": "Our 60 cm Triceratops robot stands on four legs. A person behind it shows its size.",
+  "label": "Simulation. Not built yet.",
+  "about": "It is 60 cm tall at the frill and has twelve motors in its legs. Turn “Show skin” off to see the motors and the battery. It moves here in the same physics software that we train it in.",
+  "page": "/animals/triceratops",
+  "source": "environments/triceratops_horridus/robot/assets/triceratops_horridus_robot.xml",
+  "sure": [
+    {
+      "text": "Its shape, weight and motor strength come from our design files. No robot has been built, so all of this is a forecast."
+    },
+    {
+      "text": "It only holds its pose. It takes no step to catch itself, and it can’t get up on its own."
+    },
+    {
+      "text": "Its skin is one possible look, from an earlier study."
+    }
+  ],
+  "credits": [
+    {
+      "text": "Triceratops robot by Michael Kudlaty, Mesozoic Labs.",
+      "source": "CERN-OHL-P 2.0",
+      "link": "https://github.com/mesozoic-labs/triceratops-robot"
+    },
+    {
+      "text": "Physics by MuJoCo from Google DeepMind.",
+      "source": "Apache License 2.0",
+      "link": "/licenses/mujoco.txt"
+    }
+  ]
+}

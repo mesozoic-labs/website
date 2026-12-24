@@ -1,4 +1,5 @@
 import Link from '@docusaurus/Link';
+import {PlayLinks} from '@site/src/components/PlayPage/links';
 import SpecimenExplorer from '@site/src/components/SpecimenExplorer';
 import {RotationButton, Turntable, useTurntableMotion} from './Turntable';
 import styles from './styles.module.css';
@@ -52,6 +53,7 @@ export function AnimalHeader({
               <SpecimenExplorer key={modelId} modelId={modelId} name={name} poster={image}
                 alt={alt} modelLabel={modelLabel} source={source} />
               <Link to={'/docs/fossil-record/' + researchSlug}>Fossil record and references</Link>
+              <PlayLinks />
             </div>
           </div>
         </div>
