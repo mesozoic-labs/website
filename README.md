@@ -41,7 +41,7 @@ Don't edit the generated files by hand. [SOURCES.md](static/img/animals/SOURCES.
 
 ### Refresh the data from mesozoic-labs
 
-A copy of the catalog, the training videos, the octopus trials and three figures is committed here, so building the site never needs mesozoic-labs. `labs-data.json` records which commit the copy comes from.
+A copy of the catalog, the training videos, the octopus trials and the model pages' figures is committed here, so building the site never needs mesozoic-labs. `labs-data.json` records which commit the copy comes from.
 
 Run the workflow **Model data from mesozoic-labs** from the Actions tab. It opens a pull request when something changed. It also looks once a week. Its checks start when you press **Approve workflows to run**. If a check fails, a page here still describes the old data: add the change to the same pull request.
 

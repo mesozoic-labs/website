@@ -114,7 +114,8 @@ All nine legged models now use the six-heading hold test. The earlier
 (`hold_quality/v2`) used fixed evaluation seeds and chose the checkpoint
 by reward. Older `hold_quality/v1` and `reward_and_length/v1` runs chose by
 reward on fresh evaluation episodes. To qualify a compatible checkpoint
-under the current criteria, repeat selection and certification. Keep
+under the current criteria, repeat selection and certification. The adult
+Triceratops has a new body since physics r2 and accepts no earlier checkpoint. Keep
 `checkpoints/handoff_choice.json`, the selected checkpoint, its normalization
 file, `evaluation/hold_heading_report.json` and `evaluation/hold_heading_panel_selected.csv`
 together.

@@ -58,7 +58,7 @@ test('models retain the physical scales documented by the source studies', () =>
     'dibothrosuchus_elaphros-anatomical': 1.296,
     'nanaimoteuthis_haggarti-anatomical': 8,
     'stegosaurus_stenops-anatomical': 5.79,
-    'triceratops-anatomical': 7.19,
+    'triceratops-anatomical': 7.14,
     'triceratops-60cm-capsule': 1.2,
     'triceratops-concept': 1.5,
     'triceratops_horridus-robot': 1.2,

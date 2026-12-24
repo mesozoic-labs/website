@@ -1,4 +1,5 @@
-// Copy the species catalog, its training videos, the octopus trials and three figures from a checkout of mesozoic-labs.
+// Copy the species catalog, its training videos, the octopus trials and the model pages' figures from a checkout of
+// mesozoic-labs.
 //
 //   node scripts/pull-labs-data.mjs                 take the current commit of ../mesozoic-labs
 //   node scripts/pull-labs-data.mjs --from FOLDER   take it from another checkout
@@ -21,6 +22,8 @@ const FILES = [
   ['src/data/studies/nanaimoteuthis_haggarti/swim.gif', 'examples/nanaimoteuthis_haggarti/swim.gif'],
   ['src/data/studies/nanaimoteuthis_haggarti/validation.json', 'examples/nanaimoteuthis_haggarti/validation.json'],
   ['docs/models/allosaurus_fragilis/img/footfalls.png', 'environments/allosaurus_fragilis/data/footfalls.png'],
+  ['docs/models/triceratops_horridus/img/anatomy.png', 'docs/reviews/triceratops_horridus_2026_12/anatomy.png'],
+  ['docs/models/triceratops_horridus/img/footfalls.png', 'docs/reviews/triceratops_horridus_2026_12/footfalls.png'],
   ['docs/models/tyrannosaurus_rex/img/anatomy.png', 'docs/reviews/tyrannosaurus_rex_2026_12/anatomy.png'],
   ['docs/models/tyrannosaurus_rex/img/footfalls.png', 'docs/reviews/tyrannosaurus_rex_2026_12/footfalls.png'],
 ];

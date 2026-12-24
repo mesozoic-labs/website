@@ -21,7 +21,7 @@ export default function TriceratopsPage() {
           collection="Anatomy & robotics"
           modelLabel="Anatomical reference"
           title="Start with the animal"
-          description="The adult model carries its head over flexed forelimbs. Rotate it to compare the smaller, outward-facing forefeet with the broader four-toed hindfeet."
+          description="The adult model stands on flexed forelimbs, with its shoulders lower than its hips and its head held low. Rotate it to compare the smaller, outward-facing forefeet with the broader four-toed hindfeet."
           image="/img/animals/triceratops-anatomical.webp"
           alt="Anatomical Triceratops with a broad frill, three horns and four weight-bearing limbs"
           caption="MuJoCo · Adult standing pose"

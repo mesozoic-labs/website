@@ -165,9 +165,9 @@ export const INTERPRETATIONS: Record<string, Interpretation> = {
   },
   triceratops_horridus: {
     classification: 'Late Cretaceous · Ceratopsian',
-    title: 'An adult standing beneath its frill',
-    anatomy: 'The adult carries its beaked head and brow horns ahead of the shoulders. The forefeet angle outward and the broader hindfeet have four supporting digits.',
-    alt: 'Adult anatomical Triceratops with a frill and two long brow horns, standing on four legs',
+    title: 'Hips higher than the shoulders',
+    anatomy: 'The hip joints are 2.06 m above the ground and the shoulder joints 1.27 m. The back slopes down to a beaked head that the animal holds low. The forefeet angle outward, and the broader hindfeet have four supporting digits.',
+    alt: 'Adult anatomical Triceratops standing on four legs, with high hips and a low head that carries a frill and two long brow horns',
     detailLabel: 'Simulated mass', detail: '5,936 kg',
     robot: {
       title: 'Standing on four capsule soles',

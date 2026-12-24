@@ -144,7 +144,7 @@ alive_bonus = 1.0                      # hold.toml:14
   per-step values) and is emptied only at reset, never at a command change.
   The heading error, a zero command (the stop test and the stand episodes'
   reward) and the info's `actual_*` speeds stay per step. Every locomote stage sets it
-  to a model-specific stride estimate, 0.70–2.40 s. The observation does
+  to a model-specific stride estimate between 0.6 and 2.5 s. The observation does
   not hold the window, so the term reads
   up to one stride of the policy's own history; the decision gives the
   measurements that make this acceptable. It is part of the task only when it
@@ -282,7 +282,9 @@ in-tolerance fraction and the speed ratio: the Brachiosaurus and
 Dibothrosuchus references pass the whole locomote gate there, and the T-Rex and
 Allosaurus fail `heading_settle`, on their scripted starts. (At the
 Velociraptor's and Dibothrosuchus' matched commands, which lie inside the
-velocity tolerance, even the statue reads in tolerance.) No controller has yet passed a committed locomote panel
+velocity tolerance, even the statue reads in tolerance.) The adult Triceratops's reference walk on physics r2 is an
+exception. At its own 0.243 m/s it stays in tolerance long enough in 18 of 20 cruise episodes, and it fails
+`heading_settle` in all of them. No controller has yet passed a committed locomote panel
 (decision D-D62 (16)). The gate is judged once, after
 the stage, on a fixed panel of deterministic episodes of the handoff
 checkpoint. The in-training curriculum manager refuses the kind, so such a
