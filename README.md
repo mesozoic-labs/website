@@ -105,9 +105,20 @@ Without `--force`, `cf` refuses to publish after someone changed the Worker in t
 
 The browser tests run only in GitHub Actions, and Cloudflare doesn't wait for them. Merge a pull request only when its checks are green.
 
-To go back to the version before, open the Worker `mesozoic-labs` in the Cloudflare dashboard, go to **Deployments**, select the three dots of that version and **Rollback**. Then repair `main`, because the next push publishes it again.
+To go back to what was live before, open the Worker `mesozoic-labs` in the Cloudflare dashboard, go to **Deployments**, select the three dots next to it and **Rollback**. Then repair `main`, because the next push publishes it again.
 
 Visitors are counted with Google Analytics, and only after they accept cookies. Only Cloudflare's builds of `main` count visits. To use another Google Analytics property, set `GA_MEASUREMENT_ID` in the Worker under **Settings > Build > Build variables and secrets**. Google's script counts page changes inside the site by itself. For that, **Page changes based on browser history events** has to stay on in the property, under **Admin > Data streams > the site > Enhanced measurement > Page views > Show advanced settings**. It is on by default.
+
+## Versions
+
+Every merge into `main` goes live, with or without a new version number. [CHANGELOG.md](CHANGELOG.md) says what the numbers mean and what changed in each version. When you change something that a visitor would notice, add a line under **Unreleased** there.
+
+To make a new version, put these two changes into a pull request:
+
+1. Run `npm version minor --no-git-tag-version`, with `patch` or `major` instead of `minor` if that fits better.
+2. In `CHANGELOG.md`, put a heading with the new number and the date right under `## [Unreleased]`, for example `## [1.1.0] - 2027-01-15`.
+
+After the merge, GitHub runs the checks once more. Then it makes the tag `1.1.0` and a [release](https://github.com/mesozoic-labs/website/releases) with that part of the changelog. `npm test` fails if the number and the changelog don't match.
 
 ## License
 
