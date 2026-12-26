@@ -1,8 +1,8 @@
 # Changelog
 
-What changed on [mesozoiclabs.com](https://mesozoiclabs.com), newest first. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html), read for a website:
+What changed on [mesozoiclabs.com](https://mesozoiclabs.com), newest first. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html), applied to a website:
 
-- **Major** (2.0.0): a new design, or links to the site that stop working.
+- **Major** (2.0.0): a new look for the site, or links to it that stop working.
 - **Minor** (1.1.0): something new to see or do, such as a page, an animal or a robot.
 - **Patch** (1.0.1): corrections, new data and work behind the scenes.
 
@@ -16,13 +16,13 @@ The first numbered version. It lists the main changes since the site got its own
 
 ### Added
 
-- Two 3D models to play with at [/play](https://mesozoiclabs.com/play): a *T. rex* that loses its tail, and our *Triceratops* robot in the physics software that trains it.
+- Two 3D models to play with at [/play](https://mesozoiclabs.com/play): a *T. rex* that loses its tail, and our planned *Triceratops* robot in the physics software that we train it in.
 
 ### Changed
 
 - The *Velociraptor*, the *Triceratops* and the *Nanaimoteuthis* have corrected bodies, with new pictures, 3D models and measurements.
-- Each page view counts once. Until 24 December 2026, a click from page to page counted twice, so older page view numbers are too high.
-- Cloudflare publishes the site, and only if the type check and the unit tests pass.
+- Google Analytics counts each page view once. Until 24 December 2026, a click from page to page counted twice, so older page view numbers are too high.
+- Cloudflare now publishes the site, and only if its automatic checks pass.
 
 ### Fixed
 
@@ -30,3 +30,4 @@ The first numbered version. It lists the main changes since the site got its own
 - The buttons that turn an animal work in Safari.
 - The cookie question no longer pushes the page down.
 - The model pages have proper titles and training tables that are easier to read.
+- The facts about our planned robot are up to date, such as its weight and the next hardware test.
