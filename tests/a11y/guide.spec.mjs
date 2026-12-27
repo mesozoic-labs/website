@@ -318,8 +318,9 @@ test('on the first screen of a robot the warning stands above the first price', 
 });
 
 test('nothing on a phone scrolls sideways, also with letters twice as large', async ({page}) => {
-  await page.setViewportSize({width: 390, height: 844});
-  for (const {address} of guide.pages.filter(({kind, name}) => kind !== 'chapter' || name === chapter.name)) {
+  test.slow();
+  await page.setViewportSize({width: 320, height: 844});
+  for (const {address} of guide.pages) {
     await visit(page, address);
     const over = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(await over(), address).toBeLessThanOrEqual(1);
@@ -344,7 +345,7 @@ test.describe('on a phone', () => {
     await visit(page, typed.address);
     for (const block of await page.locator('main pre').all()) expect(await block.evaluate(block => block.scrollWidth - block.clientWidth)).toBeLessThanOrEqual(1);
     // "--port" must not become "-" and "-port" in the next line. Who types it could not know.
-    for (const word of await page.locator('main .code-word').all()) expect(await word.evaluate(word => word.textContent.length > 28 || word.getClientRects().length === 1 && word.offsetHeight < 30), await word.textContent()).toBe(true);
+    for (const word of await page.locator('main :is(.code-word, .code-hyphen)').all()) expect(await word.evaluate(word => word.textContent.length > 28 || word.getClientRects().length === 1 && word.offsetHeight < 30), await word.textContent()).toBe(true);
     const copy = page.getByRole('button', {name: /^Copy/}).first(), words = page.locator('main pre code > *').first();
     await expect(copy).toHaveCSS('opacity', '1');
     const [button, first] = [await copy.boundingBox(), await words.boundingBox()];

@@ -64,7 +64,7 @@
 }
 /* A command never breaks at a hyphen: nobody could tell whether it belongs to the word. */
 .guide :global(.theme-code-block .code-word) { display: inline-block; max-width: 100%; text-indent: 0; }
-.guide :global(.guide-typed .code-word) { white-space: nowrap; }
+.guide :global(.code-hyphen) { white-space: nowrap; }
 
 /* Boxes to tick. Below a step the whole left part of the bar is one. */
 .guide input[type='checkbox'] { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--museum-green); vertical-align: -.25em; }
