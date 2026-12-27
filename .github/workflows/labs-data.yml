@@ -61,7 +61,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Never overwrite an open pull request: somebody may have added the pages that its data needs.
-          if [ "$(gh pr list --head labs-data --state open --json number --jq length)" != "0" ]; then
+          # Only our own count. Anybody can open one from a fork whose branch has the same name.
+          if [ "$(gh pr list --head labs-data --state open --json isCrossRepository --jq 'map(select(.isCrossRepository | not)) | length')" != "0" ]; then
             echo "::notice::The last data pull request is still open. Merge or close it, then run this again."
             exit 0
           fi
