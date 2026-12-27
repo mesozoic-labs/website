@@ -17,7 +17,7 @@ export const triceratopsVersions: RobotVersionList = [
     name: 'Current design',
     studyLabel: 'Design of 22 November · Capsule soles',
     title: 'The 60 cm Triceratops design',
-    description: 'The selected design stands 60 cm at the frill and measures 1.2 m from horn tip to tail tip. On 22 November the lab selected rounded capsule soles. The walking and ramp results below used the preceding foot design. It is to be built in nine stages, each tested before the next one is paid for. The first public demo comes in late 2027 at the earliest.',
+    description: 'The selected design stands 60 cm at the frill and measures 1.2 m from horn tip to tail tip. On 22 November the lab selected rounded capsule soles. The walking and ramp results below used the preceding foot design. It is to be built in nine stages, each tested before the next one is paid for. The first public demo is planned for 2028.',
     image: capsuleSideImage,
     alt: 'Side view of the standing 60 cm Triceratops robot on its rounded capsule soles in simulation',
     caption: 'Simulation still · Standing on capsule soles, 22 November 2026',

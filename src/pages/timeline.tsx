@@ -65,7 +65,7 @@ const planned: Milestone[] = [
     toy: 'triceratops_robot',
   },
   {
-    id: 'triceratops-hardware-walk', when: 'Late 2027 at the earliest', category: 'Hardware target',
+    id: 'triceratops-hardware-walk', when: '2028', dateTime: '2028', category: 'Hardware target',
     title: 'Walk the 60 cm Triceratops in public',
     description: 'The robot is to be built in nine stages, each tested before the next one is paid for: body and walking first, the head after it walks.',
     href: '/animals/triceratops#scale-comparison', linkText: 'See the 60 cm design to scale',

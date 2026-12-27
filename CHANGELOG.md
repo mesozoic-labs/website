@@ -18,7 +18,7 @@ The [README](README.md#versions) explains how to make a new version.
 
 ### Changed
 
-- The first public demo of the *Triceratops* robot comes in late 2027 at the earliest. The plan was the third quarter of 2027. The robot is now to be built in nine stages, each tested before the next one is paid for.
+- The first public demo of the *Triceratops* robot is planned for 2028. The plan was the third quarter of 2027. The robot is now to be built in nine stages, each tested before the next one is paid for.
 
 ## [1.0.0] - 2026-12-26
 
