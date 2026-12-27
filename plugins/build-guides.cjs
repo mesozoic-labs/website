@@ -25,29 +25,38 @@ function readGuide(robot, list) {
   return readFiles(readWords({...guide, folder, draft}, stop), stop);
 }
 
+/** The ticks of a reader hang on the name of a block. What is done under one name must not count for another robot. */
+function apart(guides) {
+  const owners = {};
+  for (const {source, block} of guides.flatMap(({stages}) => stages)) if (source && (owners[block] ??= source.repository) !== source.repository) {
+    throw new Error(`${owners[block]} and ${source.repository} both have a block ${block}. Give one of them another name in docs/site.yaml.`);
+  }
+  return guides;
+}
+
 // Read once, and only when the site is built.
 let known;
 const guides = () => {
-  if (!known) { const list = readList(); known = list.robots.filter(({repository}) => repository).map(robot => readGuide(robot, list)); }
+  if (!known) { const list = readList(); known = apart(list.robots.filter(({repository}) => repository).map(robot => readGuide(robot, list))); }
   return known;
 };
 
 /** The stages as the ladder shows them, with the steps by which a browser finds the place where a reader stopped. */
-const ladder = ({stages}) => stages.map(({number, name, brings, state, likely, about, ready, begin, before, block, chapters}) => ({
-  number, name, brings, state, ready, block, begin, before, costs: likely ? about : null,
+const ladder = ({stages}) => stages.map(({number, name, brings, state, likely, about, ready, begin, before, block, again, chapters}) => ({
+  number, name, brings, state, ready, block, begin, before, again, costs: likely ? about : null,
   chapters: chapters.map(({coming, name, title, address, kind, steps, needs, rows}) => coming ? {title} : {name, title, address, steps, check: needs[0]?.startsWith(CHECK), ...kind === 'list' && {rows}}),
 }));
 
 /** What the components need to know about a page. The rest of the site does not load it. */
 function factsOf(guide, page) {
   const {id, name, root, builds, draft, stages, own} = guide, {source, kind, steps, needs, rows, csv} = page, robot = `robot/${id}`;
-  const list = (source, here) => ({address: `${source.home}/changes`, renamed: source.manifest.renamed ?? {},
+  const list = (source, here) => ({address: `${source.home}/changes`, owner: source.owner?.name, renamed: source.manifest.renamed ?? {},
     entries: source.changes.map(entry => ({slug: entry.slug, title: entry.title, urgent: entry.urgent, here: here(entry)}))});
   const all = ['overview', 'changes'].includes(kind) ? stages.filter(({source}) => source) : [];
-  const safety = guide.pages.find(({kind}) => kind === 'safety');
+  const safety = guide.pages.find(({kind}) => kind === 'safety'), stage = page.block && stages.find(({number}) => number === page.stage);
   return {
     robot: {id, name, address: root}, builds, kind, name: page.name, block: page.block ?? robot, steps, needs, rows, csv,
-    stage: page.block && {number: page.stage, name: stages.find(({number}) => number === page.stage).name},
+    stage: stage && {number: stage.number, name: stage.name}, ...stage?.again?.places.some(({chapter}) => chapter === page.name) && {again: stage.again},
     draft, day: source.day, commit: source.commit.slice(0, 7), home: page.home,
     source: `https://github.com/${source.repository}/blob/${source.commit}/${page.file}`, license: {name: source.license, address: `${source.home}/license`},
     blocks: {
@@ -62,7 +71,10 @@ function factsOf(guide, page) {
 /** The menu of a robot: its own pages, and its stages with their chapters. */
 function menu({pages, stages}) {
   const safe = text => text.replace(/[&<>"]/g, sign => `&#${sign.charCodeAt()};`);
-  const doc = ({path, block, name, title}, label = title) => ({type: 'doc', id: path.replace(/\.md$/, ''), label, ...block && {customProps: {block, chapter: name}}});
+  const doc = ({path, block, source, name, title}, label = title) => {
+    const {renamed = {}} = source.manifest, again = stages.find(stage => block && stage.block === block)?.again?.places.flatMap(({chapter, step}) => chapter === name && step ? step : []) ?? [];
+    return {type: 'doc', id: path.replace(/\.md$/, ''), label, ...block && {customProps: {block, chapter: name, ...again.length && {again}, ...Object.keys(renamed).length && {renamed}}}};
+  };
   const own = (kind, label) => doc(pages.find(page => page.kind === kind), label);
   return [
     own('overview', 'Overview'), own('safety', 'Safety'), own('stages', 'Stages and costs'),
@@ -115,6 +127,7 @@ function buildPages() {
 
 module.exports = {
   readGuide,
+  apart,
   factsOf,
   menu,
   /** The word before every robot, for docusaurus.config.ts. */

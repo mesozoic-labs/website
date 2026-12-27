@@ -1,6 +1,6 @@
 // Takes the build guide of a robot from clones of its repositories into guides/.
 //
-//   node scripts/take-guide.mjs ROBOT --from REPOSITORY=FOLDER [--from ...] [--check] [--draft] [--news FILE]
+//   node scripts/take-guide.mjs ROBOT --from REPOSITORY=FOLDER [--from ...] [--check] [--draft] [--back] [--news FILE]
 //
 // ROBOT is an id in src/data/robots.json, REPOSITORY the last part of a repository's name, like triceratops-robot.
 // docs/site.yaml in that repository says what belongs to the guide. The copy keeps the folders and the bytes of the
@@ -9,6 +9,7 @@
 //
 //   --check   compares the copy with its recorded commit and changes nothing
 //   --draft   takes any commit, for a trial. The pages then say that they are a draft, and search engines stay away
+//   --back    takes an older version than the one that lies there. A "Stop" for builders may vanish with it
 //   --news    writes for the weekly job what is new, as the text of a pull request
 import {execFileSync} from 'node:child_process';
 import {existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync} from 'node:fs';
@@ -25,7 +26,7 @@ const require = createRequire(import.meta.url);
 const {count, readFiles, readable} = require('../plugins/guide-files.cjs');
 const {GUIDES, MANIFEST, assemble, readList} = require('../plugins/guide-manifest.cjs');
 const {translate} = require('../plugins/guide-translate.cjs');
-const {outline, readWords} = require('../plugins/guide-words.cjs');
+const {URGENT, changes, outline, readWords} = require('../plugins/guide-words.cjs');
 
 const LARGEST = 500_000; // bytes of one picture
 const BEGINS = {svg: /^\s*(<\?xml|<!--|<!DOCTYPE svg|<svg)/, png: /^\x89PNG/, jpg: /^\xff\xd8\xff/, jpeg: /^\xff\xd8\xff/, webp: /^RIFF[^]{4}WEBP/};
@@ -47,7 +48,9 @@ function openRepository(repository, folder, recorded, draft, wrong) {
     if (mode.startsWith('100')) files.set(path, null); // No symbolic links, and nothing of other repositories.
     for (let place = path; place !== '.'; place = posix.dirname(place)) all.add(place);
   }
-  return {commit, day: say('log', '-1', '--format=%cs', commit), has: path => files.has(path), there: path => all.has(path),
+  /** Does this commit hold everything that the older one held? */
+  const follows = older => { try { git('merge-base', '--is-ancestor', older, commit); return true; } catch { return false; } };
+  return {commit, follows, day: say('log', '-1', '--format=%cs', commit), has: path => files.has(path), there: path => all.has(path),
     read: path => files.get(path) ?? files.set(path, git('cat-file', 'blob', `${commit}:${path}`)).get(path)};
 }
 
@@ -76,17 +79,23 @@ function collect(guide, say) {
   return copy;
 }
 
-/** The text of the pull request. `old` gives a file of the last copy. */
-function news(guide, {before, old, changed, added, gone}) {
+/** The text of the pull request. `old` gives a file of the last copy, `older` names repositories of which this copy has an older version. */
+function news(guide, {before, old, older, changed, added, gone}) {
   const sources = Object.values(guide.sources), known = source => {
-    const text = old(`${source.name}/${source.manifest.pages.changes}`);
-    return text ? outline(unified().use(remarkParse).use(remarkGfm).parse(text)).headings.map(({slug}) => slug) : [];
+    const text = old(`${source.name}/${source.manifest.pages.changes}`)?.toString().replace(/\r\n/g, '\n'), tree = text && unified().use(remarkParse).use(remarkGfm).parse(text);
+    return tree ? changes(source, {tree, text, headings: outline(tree).headings}, () => {}).filter(({urgent}) => urgent) : [];
   };
-  const entries = sources.flatMap(source => { const seen = known(source); return source.changes.filter(({slug, urgent}) => urgent && !seen.includes(slug)); });
+  const lists = sources.map(source => ({now: source.changes.filter(({urgent}) => urgent), last: known(source)}));
+  // An entry is new for a builder too when it has become more urgent.
+  const entries = lists.flatMap(({now, last}) => now.map(entry => ({...entry, was: last.find(({slug}) => slug === entry.slug)?.urgent})))
+    .filter(({urgent, was}) => !was || URGENT.indexOf(urgent) < URGENT.indexOf(was));
+  const over = lists.flatMap(({now, last}) => last.filter(({slug, urgent}) => urgent === 'Stop' && !now.some(entry => entry.slug === slug && entry.urgent === 'Stop')));
   const pages = guide.pages.filter(({path}) => changed.includes(path)).map(({title}) => title);
   return [
+    ...older.length ? [`This copy is OLDER than the one before: ${older.join(', ')}.`, ''] : [],
     ...entries.some(({urgent}) => urgent === 'Stop') ? ['This contains a "Stop" for builders. Please merge it today.', ''] : [],
-    ...entries.length ? ['New in "What has changed":', '', ...entries.map(({title, urgent}) => `- ${title} (${urgent})`)] : ['Nothing new for builders.'], '',
+    ...over.length ? ['These say "Stop" on the website now, and will not any more:', '', ...over.map(({title}) => `- ${title}`), ''] : [],
+    ...entries.length ? ['New in "What has changed":', '', ...entries.map(({title, urgent, was}) => `- ${title} (${urgent}${was ? `, until now "${was}"` : ''})`)] : ['Nothing new for builders.'], '',
     ...pages.length ? [`Pages with other words: ${pages.join(', ')}  `] : [],
     `Files: ${changed.length} changed, ${added.length} new, ${gone.length} gone  `,
     ...sources.map(({name, repository, commit, day}) => {
@@ -98,13 +107,13 @@ function news(guide, {before, old, changed, added, gone}) {
 }
 
 function main() {
-  const {values: {from, check, draft, news: words}, positionals: [id]} = parseArgs({allowPositionals: true, options: {
-    from: {type: 'string', multiple: true, default: []}, check: {type: 'boolean', default: false}, draft: {type: 'boolean', default: false}, news: {type: 'string'}}});
+  const {values: {from, check, draft, back, news: words}, positionals: [id]} = parseArgs({allowPositionals: true, options: {
+    from: {type: 'string', multiple: true, default: []}, check: {type: 'boolean', default: false}, draft: {type: 'boolean', default: false}, back: {type: 'boolean', default: false}, news: {type: 'string'}}});
   const list = readList(), robot = list.robots.find(robot => robot.id === id && robot.repository);
-  if (!robot) throw new Error(`Usage: node scripts/take-guide.mjs ROBOT --from REPOSITORY=FOLDER [--check] [--draft] [--news FILE]\nROBOT is one of: ${list.robots.filter(({repository}) => repository).map(({id}) => id).join(', ')}`);
+  if (!robot) throw new Error(`Usage: node scripts/take-guide.mjs ROBOT --from REPOSITORY=FOLDER [--check] [--draft] [--back] [--news FILE]\nROBOT is one of: ${list.robots.filter(({repository}) => repository).map(({id}) => id).join(', ')}`);
   const root = join(GUIDES, id), record = join(root, 'copy.json'), before = existsSync(record) ? JSON.parse(readFileSync(record, 'utf8')) : null;
   if (check && !before) throw new Error(`There is no copy of ${id} to check.`);
-  const folders = new Map(from.map(pair => pair.split('='))), problems = new Set(), warnings = new Set(), commits = {};
+  const folders = new Map(from.map(pair => pair.split('='))), problems = new Set(), warnings = new Set(), commits = {}, older = [];
   const say = ({name}, file, line, problem, dead) => { (dead && draft ? warnings : problems).add(`${name}, ${file}:${line}: ${problem}`); };
 
   const guide = assemble(robot, list, repository => {
@@ -112,6 +121,12 @@ function main() {
     if (!folder) throw new Error(`${id} needs ${repository}. Say where a clone of it is: --from ${name}=FOLDER`);
     const open = openRepository(repository, folder, check ? before.commits[name]?.commit : undefined, draft, problem => problems.add(problem));
     commits[name] = {repository, commit: open.commit, day: open.day};
+    // A copy never goes back in time by mistake. The commit of a draft may be on no branch any more, so only its day counts.
+    const last = !check && before?.commits[name];
+    if (last && (before.draft ? open.day < last.day : !open.follows(last.commit))) {
+      older.push(name);
+      if (!back) problems.add(`${name}: the copy comes from commit ${last.commit.slice(0, 7)} (${readable(last.day)}), and ${open.commit.slice(0, 7)} (${readable(open.day)}) does not contain it. Run there: git pull. Whoever wants the older version adds --back.`);
+    }
     return open;
   }, say);
   if (guide) Object.assign(guide, {draft});
@@ -125,11 +140,12 @@ function main() {
   const changed = [...copy.keys()].filter(path => old(path) && !old(path).equals(copy.get(path))), differs = [...changed, ...added, ...gone];
   if (check) {
     if (differs.length) throw new Error(`These files of ${id} differ from their source:\n  ${differs.join('\n  ')}`);
+    if (JSON.stringify(before.commits) !== JSON.stringify(commits)) throw new Error(`copy.json of ${id} does not say where the copy comes from. It has to say:\n${JSON.stringify(commits, null, 2)}`);
     if (before.draft) throw new Error(`The copy of ${id} matches its source, but it is a draft. Take it again without --draft before it is published.`);
     return console.log(`${id}: ${count(copy.size, 'file')} match their source.`);
   }
   if (!differs.length && before && Boolean(before.draft) === draft) return console.log(`${id}: nothing has changed.`);
-  if (words) writeFileSync(words, news(guide, {before, old, changed, added, gone}));
+  if (words) writeFileSync(words, news(guide, {before, old, older, changed, added, gone}));
 
   // The new copy is written beside the old one, and they change places at the end: a run that stops in the middle leaves the old one.
   const fresh = `${root}.new`, last = `${root}.old`;

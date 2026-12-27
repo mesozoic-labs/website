@@ -57,6 +57,33 @@ test('a chapter is done when its check is ticked, also in the menu', async ({pag
   await expect(page.locator(`[id="stage-${chapter.stage}"]`)).toContainText(/1 of \d+ chapters done/);
 });
 
+test('a further motor goes through its chapters with fresh ticks', async ({page}) => {
+  const stage = guide.stages.find(({again, ready}) => again && ready), {again, block} = stage, chapters = guide.pages.filter(({kind, stage: number}) => kind === 'chapter' && number === stage.number);
+  const tick = {day: '2027-01-02', commit: '1234567'}, all = chapters.flatMap(({name, steps, needs}) => [...steps.map(step => `${name}#${step.name}`), ...needs.map(need => `${name}#${need}`), `${name}#${CHECK}`]);
+  const place = again.places.findLast(({step}) => !step), last = chapters.find(({name}) => name === place.chapter), first = chapters.find(({name}) => !again.places.some(({chapter}) => chapter === name));
+  await visit(page, guide.root);
+  await page.evaluate(([key, kept]) => localStorage.setItem(key, kept), [`mesozoic_build:${block}`, JSON.stringify({v: 1, first: tick, seen: {}, ticks: Object.fromEntries(all.map(name => [name, tick]))})]);
+  await visit(page, guide.root);
+  await expect(page.getByText('You have done everything that is ready.', {exact: true})).toHaveCount(0);
+  await visit(page, last.address);
+  await expect(page.getByText(`This ${again.what} is done.`)).toBeVisible();
+  await audit(page);
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.getByRole('button', {name: `Begin with the next ${again.what}`}).press('Enter');
+  await expect(bar(page, last.steps[0])).toBeChecked();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', {name: `Begin with the next ${again.what}`}).press('Enter');
+  await expect(page).toHaveURL(again.begin.address);
+  const kept = await page.evaluate(key => Object.keys(JSON.parse(localStorage.getItem(key)).ticks), `mesozoic_build:${block}`);
+  expect(kept, 'Exactly the ticks of its places are gone').toEqual(all.filter(name => !again.places.some(({chapter, step}) => step ? name === `${chapter}#${step}` : name.startsWith(`${chapter}#`))));
+  await visit(page, last.address);
+  await expect(bar(page, last.steps[0])).not.toBeChecked();
+  await visit(page, list.address);
+  await expect(page.getByRole('link', {name: again.begin.words, exact: true})).toHaveAttribute('href', again.begin.address);
+  await visit(page, first.address);
+  await expect(page.getByText('You finished this chapter on')).toBeVisible();
+});
+
 test('an order list counts what is there and shows what is missing', async ({page}) => {
   await visit(page, order.address);
   const row = page.getByRole('row').filter({has: page.getByRole('checkbox', {name: `Have it: ${order.rows[0]}`, exact: true})}), other = page.getByRole('row').filter({has: page.getByRole('checkbox', {name: `Have it: ${order.rows.at(-1)}`, exact: true})});

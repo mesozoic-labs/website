@@ -1,9 +1,7 @@
 # The robot in nine stages, each paid by itself
 
-**Status, December 2026: a plan. Nothing has been ordered or built, and no shop has made an offer.** The owner of this
-project chose this order on 24 December 2026, and approved the order list of stage 1, up to $3,000. Every later stage
-gets a list and an answer of its own (D82 and D83 in the
-[decision log](../hardware/triceratops_build/DECISION_LOG.md), which calls the stages steps).
+**Status, December 2026: a plan. Nothing has been ordered or built, and no shop has made an offer.** Why the stages come
+in this order: D82 in the [decision log](../hardware/triceratops_build/DECISION_LOG.md), which calls them steps.
 
 You pay for one stage at a time. Each one ends with something that works, and its tests say whether the money for the
 next one is well spent. How to build them stands in [the guide](guide/README.md), so far for the rig and parts of the
@@ -93,50 +91,62 @@ guide is not written yet.
 
 ## When you pay, and when it walks
 
-**Pay** is the likely cost with the reserve. **Wait** is the time until everything has arrived, is built and has passed
-its tests. The other columns count months from the day on which you order the rig.
+**Pay** is the likely cost with the reserve. **Wait** is the time until the last parcel is there. **Work** is the time of
+one person until everything is built and has passed its tests. The last columns count months from the day on which you
+order the rig.
 
 <!-- made by parts/steps.py: pace -->
 
-| Order | Pay,<br>then wait | $2,000 a month | $3,000 a month | Money is no question |
-| --- | --- | --- | --- | --- |
-| 1. Motor rig | $2,970<br>9 weeks | 0 | 0 | 0 |
-| 2. Control box | $1,340<br>4 weeks | 2 | 2 | 2 |
-| 2. First hind leg and its stand | $3,070<br>9 weeks | 2 | 2 | 2 |
-| 3. First front leg | $2,970<br>8 weeks | 4 | 4 | 4 |
-| 4. Motors for two legs | $2,090<br>3 weeks | 6 | 6 | 6 |
-| 4. Metal parts for two legs | $3,740<br>5 weeks | 7 | 6 | 6 |
-| 5. Body with computer | $4,030<br>6 weeks | 9 | 6 | 6 |
-| **The robot walks on a cable** |  | **12** | **9** | **8** |
-| 6. Battery and wireless stop button | $1,600<br>3 weeks | 12 | 9 | 8 |
-| **The robot walks without a cable** |  | **13** | **10** | **10** |
-| 7. Head | $1,930<br>4 weeks | 12 | 9 | 8 |
-| 8. Tail, voice, lights, skin | $2,580<br>5 weeks | 12 | 9 | 8 |
-| 9. Spares, road case, barriers | $2,780<br>2 weeks | 13 | 9 | 8 |
-| **First public demo** |  | **14** | **11** | **11** |
-| First public demo, if everything takes a quarter longer |  | 15 | 13 | 13 |
-| First public demo, if no order goes out before all tests of the stage before |  | 16 | 14 | 14 |
+With 12 hours a week:
 
-**The first public demo is possible about 11 months after the first order with $3,000 a month,** and after about 14 with
-$2,000. More than $3,000 a month saves a week at most, because each stage waits for the tests of the one before.
+| Order | Pay,<br>wait, then work | With $3,000<br>a month | With $2,000<br>a month |
+| --- | --- | --- | --- |
+| 1. Motor rig | $2,970<br>4 weeks, 43 hours | 0 | 0 |
+| 2. Control box | $1,340<br>3 weeks, 40 hours | 2 | 2 |
+| 2. First hind leg and its stand | $3,070<br>4 weeks, 40 hours | 2 | 2 |
+| 3. First front leg | $2,970<br>4 weeks, 40 hours | 4 | 4 |
+| 4. Motors for two legs | $2,090<br>2 weeks, 10 hours | 6 | 6 |
+| 4. Metal parts for two legs | $3,740<br>4 weeks, 45 hours | 6 | 7 |
+| 5. Body with computer | $4,030<br>4 weeks, 60 hours | 6 | 9 |
+| **The robot walks on a cable** | 40 hours | **10** | **12** |
+| 6. Battery and wireless stop button | $1,600<br>2 weeks, 20 hours | 10 | 12 |
+| **The robot walks without a cable** | 10 hours | **11** | **13** |
+| 7. Head | $1,930<br>3 weeks, 45 hours | 10 | 12 |
+| 8. Tail, voice, lights, skin | $2,580<br>3 weeks, 50 hours | 10 | 12 |
+| 9. Spares, road case, barriers | $2,780<br>2 weeks, 8 hours | 10 | 13 |
+| **First public demo** | 25 hours | **13** | **16** |
+
+**The first public demo is possible about 13 months after the first order,** with $3,000 a month and 12 hours a week.
+Your time decides more than your money: this is 480 hours of work for one person. With 20 hours a week it is month 11,
+with 8 hours month 18, and more money makes nothing faster.
+
+Months from the first order to the first public demo:
+
+| Hours a week | $3,000<br>a month | $2,000<br>a month | $3,000, and all takes a quarter longer | $3,000, and nothing is ordered early |
+| --- | --- | --- | --- | --- |
+| **8** | 18 | 18 | 22 | 21 |
+| **12** | 13 | 16 | 17 | 17 |
+| **20** | 11 | 14 | 12 | 13 |
 
 <!-- end: pace -->
 
 What the table assumes:
 
-1. **Everything works at the first try.** The last two lines show what happens when it does not, and when you order
-   nothing early.
+1. **Everything works at the first try.** The second table shows what happens when it does not.
 2. **The drawings are ready when their turn comes.** Today that is true for stage 1 only.
-3. You put aside the same amount at the start of every month, and keep what is left. With $2,000 a month the rig is paid
+3. **One person does one thing after the other.** The hours of the rig and of the control box stand in their chapters.
+   Those of the other stages are guesses, because these stages are not designed yet. Evenings for orders, and the time
+   to learn something, come on top.
+4. You put aside the same amount at the start of every month, and keep what is left. With $2,000 a month the rig is paid
    for with the second amount, so you begin to save a month before you order.
-4. All times are estimated. A single part can hold up a stage for months when it is sold out, such as two parts of
+5. All times are estimated. A single part can hold up a stage for months when it is sold out, such as two parts of
    [the body](#5-body-with-computer).
-5. [What is safe to order early](#what-you-may-order-early-and-what-never) is ordered early.
+6. [What is safe to order early](#what-you-may-order-early-and-what-never) is ordered early.
 
-For another amount in a month:
+For another amount in a month, and other hours in a week:
 
 ```bash
-python -m parts.steps --pace 1500
+python -m parts.steps --pace 1500 --hours 20
 ```
 
 ## What has to be true before you pay for the next stage
@@ -472,9 +482,9 @@ stage 1 only.
 
 <!-- end: sums -->
 
-## What has changed since the owner chose
+## What has changed since the first plan
 
-These stages cost at least $100 more or less than on 24 December 2026:
+These stages cost at least $100 more or less than in the plan of 24 December 2026:
 
 <!-- made by parts/steps.py: moved -->
 

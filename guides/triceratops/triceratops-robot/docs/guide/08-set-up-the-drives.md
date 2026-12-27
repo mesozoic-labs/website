@@ -1,5 +1,8 @@
 # 8. Set up the drives
 
+**You need:** the motor rig from [chapter 5](05-wire-the-rig.md), wired and tested, with one motor on it and nothing on
+the face plate.
+
 **Status, December 2026:** every step has been tried on the virtual board, none on a real motor. A real one may answer
 in a way that its manual does not say. The tools then stop and tell you.
 
@@ -13,12 +16,12 @@ factory. Nothing turns in this chapter.
 **Do this once for every motor, one after the other.** Begin with the one that sits on the rig since
 [chapter 5](05-wire-the-rig.md).
 
-| You need | |
+| You need | Ready when |
 | --- | --- |
 | The motor rig with its box | Chapters [4](04-build-the-rig.md) and [5](05-wire-the-rig.md) are done to the end. **The setup is "free": nothing sits on the face plate** |
 | The computer | [Chapter 6](06-set-up-the-computer.md), parts A and B |
 | The Teensy in the rig | with the program of [chapter 7](07-flash-the-teensy.md) |
-| A felt pen that writes on metal | |
+| A felt pen that writes on metal | it lies beside the rig |
 
 ## Only one new motor on the cable
 
@@ -66,10 +69,10 @@ hand at a red button for it.
    | --- | --- |
    | `Has the test of the day passed today ...?` | `y`, if it has. It asks once a day |
    | `Press START and let it go. Then switch OUTPUT ... on.` | that, in this order. The voltmeter lights up |
-   | `Found: CAN number 1, name ...` | Compare the name with the label on the motor |
+   | `Found: CAN number 1, name ...` | Nothing yet. A motor tells only the first part of its name |
    | `What is the serial number on its label?` | Type it as it stands there. No number? Choose a short name and write it on the motor |
    | `... knows a motor ... already ... Is it the same one?` | `y` only if it is the very same motor. A new one needs a name of its own |
-   | `Does its label say X4?` | `y` or `n` |
+   | `Does its label say RMD-X4-P36-36-E-L?`, or `RMD-X6-P20-60-E?` | Read the label to its last letter, then `y` or `n`. **The usual mistake:** an X6-P20-50 fits the same plates, but it is weaker, and its results do not count for the robot |
 
    Right when it ends with `Write "CAN 1" on the motor.`
 
@@ -80,7 +83,7 @@ What has happened: the file `calibration/rig.yaml` now has an entry for this mot
 came from the factory, because nobody can read them again later. The motor was also told to switch itself off when it
 hears nothing for 0.05 seconds. The first run in chapter 9 shows whether it does.
 
-**If the motor's name does not fit its label,** the program stops. Ask the shop before you go on.
+**If the label says anything else,** the program stops. Ask the shop before you go on.
 
 **Now go on to [chapter 9](09-test-the-motors.md) with this motor.** Come back for part B when all its tests are done.
 
@@ -117,11 +120,15 @@ The first leg is the rear left one. `roll` swings it sideways, `pitch` forward a
 
 **Is a motor back on the rig one day?** Give it the number 1 again: `python -m trike_bench setup-drive --number 1`.
 
-**Which motor has which number?** This looks for every motor on the cable and changes nothing. On the rig, and later at
-the box of the leg:
+**Which motor has which number?** This looks for every motor on the cable of the rig and changes nothing:
 
 ```bash
 python -m trike_bench find
+```
+
+Later, at the box of the leg, the same for its three motors:
+
+```bash
 python -m trike_bench find --profile leg
 ```
 
@@ -146,7 +153,7 @@ You do not need it for anything in this guide. If you use it, three things to kn
 | `There is more than one motor` | Unplug all but one |
 | `Two motors answer to the CAN number 1`, or the CAN bus has errors, or the name changes from one try to the next | Two motors with the same number are on the cable. Red button, OUTPUT off. Look along every cable, and unplug all but one |
 | `The motor should have number 8 now, but these answer: 1` | It has not started anew. Switch OUTPUT off until the voltmeter is dark, wait ten seconds, switch it on, then `find` |
-| `The motor does not tell a name that the board knows` | An older program inside the motor. `setup-drive` then asks what its label says |
+| `The motor does not tell a name that the board knows` | An older program inside the motor. That is no fault. `setup-drive` then asks what its label says, and the board holds the motor to the limits of an X4 (3 N·m for now), also an X6. [Send us](https://github.com/mesozoic-labs/triceratops-robot/issues) what `find` shows, so that the board learns the name |
 | `No power after three minutes` | START comes first, then OUTPUT. The program tells the voltage that the board measures |
 | `This program was held up for ... seconds` | The computer was asleep or too busy, and the board has cut the power. Close other programs and start again |
 | `belongs to a real rig, and this is the virtual board`, or the other way round | Practice needs a name of its own: `export TRIKE_ROBOT=practice` |

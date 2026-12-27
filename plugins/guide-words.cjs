@@ -8,6 +8,7 @@ const {unified} = require('unified');
 const {visit} = require('unist-util-visit');
 const remarkGfm = require('remark-gfm').default;
 const remarkParse = require('remark-parse').default;
+const {DESCRIPTION} = require('./guide-manifest.cjs');
 
 /** "Step 5. Spacers", "Step 16a. The adapter", "A1. Look at it", "Part A. Try it": what a reader can tick. */
 const STEP = /^(Step \d+[a-z]?|[A-Z]\d+|Part (?:[A-Z]|\d+))[.:]\s+(.+)$/;
@@ -22,6 +23,11 @@ const capital = text => text.replace(/^./, first => first.toUpperCase());
 /** The bold words with which a paragraph begins. */
 const bold = node => node?.type === 'paragraph' && node.children[0]?.type === 'strong' ? words(node.children[0]) : '';
 const after = (node, sign) => words(node).slice(sign.length).trim();
+/** The first sentence, as a search engine shows it: without the numbers of our decisions, and cut between two words if it is long. */
+function short(text) {
+  const all = text.replace(/\s*\(D\d+(?:, D\d+)*\)/g, ''), sentence = capital(all.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? all);
+  return sentence.length > DESCRIPTION ? sentence.slice(0, DESCRIPTION - 1).replace(/[\s,;:]+\S*$/, '…') : sentence;
+}
 
 /** Where the text below a heading begins and ends among the children of the page. */
 function section({children}, heading) {
@@ -68,10 +74,10 @@ function about({children}, wrong) {
 }
 
 /** The entries of a page of changes, the newest first. The last one is the day on which the list began. */
-function changes(source, {tree, headings}, wrong) {
-  const entries = headings.filter(({depth}) => depth === 2);
+function changes(source, {tree, headings, text}, wrong) {
+  const entries = headings.filter(({depth}) => depth === 2), used = [];
   if (!entries.length) wrong('A page of changes needs the day on which it began.');
-  return entries.map(({node, text, slug}, i) => {
+  const found = entries.map(({node, text, slug}, i) => {
     if (!/^\d{1,2} [A-Z][a-z]{2} \d{4}: ./.test(text)) wrong('An entry begins with its day, like "14 Mar 2027: the face plate has two more holes".', node);
     if (i === entries.length - 1) return {slug, title: text, blocks: [], pages: []};
     const {start, end} = section(tree, node), lines = {}, blocks = [], pages = [];
@@ -83,20 +89,42 @@ function changes(source, {tree, headings}, wrong) {
     const urgent = lines['Urgent?'] && URGENT.find(word => after(lines['Urgent?'], 'Urgent?').startsWith(word));
     if (!blocks.length) wrong(`This entry needs a line "**Concerns:**" with one of the blocks ${Object.keys(source.manifest.blocks).join(', ')}.`, node);
     if (!urgent) wrong(`This entry needs a line "**Urgent?**" with ${URGENT.join(', ')}.`, node);
+    used.push(lines['Urgent?']?.position.start.line);
     return {slug, title: text, urgent, blocks, pages};
   });
+  // An entry that counts for nothing could hide a "Stop". Only the comment above the list may hold one, as an example.
+  const above = tree.children.slice(0, tree.children.indexOf(entries[0]?.node)).find(({type}) => type === 'html')?.position;
+  const lost = text.split('\n').flatMap((words, i) => /^\s*([-*+]\s+[*_]*|[*_]+)urgent\b/i.test(words) && !used.includes(i + 1) ? {words, line: i + 1} : []);
+  const example = lost.filter(({line}) => above && line >= above.start.line && line <= above.end.line);
+  for (const start of lost) if (example.length !== 1 || start !== example[0] || /\bstop\b/i.test(start.words)) {
+    wrong('This line belongs to no entry, so nobody would be told. An entry begins with "## 14 Mar 2027: ", outside of a comment, and has one such line.', {position: {start}});
+  }
+  return found;
 }
 
 /** Reads all pages of a guide and gives each of them, each stage and the robot what the website says about them. */
 function readWords(guide, say) {
   const read = (source, file, isList) => {
-    const tree = unified().use(remarkParse).use(remarkGfm).parse(source.read(file).toString().replace(/\r\n/g, '\n'));
-    return {tree, ...outline(tree, isList), wrong: (problem, node) => say(source, file, node?.position.start.line ?? 1, problem)};
+    const text = source.read(file).toString().replace(/\r\n/g, '\n'), tree = unified().use(remarkParse).use(remarkGfm).parse(text);
+    return {tree, text, ...outline(tree, isList), wrong: (problem, node) => say(source, file, node?.position.start.line ?? 1, problem)};
   };
   const heading = (source, place) => {
     const [file, name] = place.split('#'), page = guide.pages.find(page => page.source === source && page.file === file);
     const found = name ? page?.headings.find(({slug}) => slug === name) : page?.headings[0];
     return found ? {address: page.address + (name ? '#' + name : ''), words: found.text} : void source.complain(place, `${place}: no such heading.`);
+  };
+
+  /** What a further motor goes through once more, as places that a reader ticks. */
+  const again = ({block, source, again: {what, begin, chapters}}) => {
+    const find = place => { const [file, name] = place.split('#'); return {name, page: guide.pages.find(page => page.source === source && page.file === file && page.block === block)}; };
+    for (const place of [begin, ...chapters]) if (!find(place).page) source.complain(place, `${place} is in no chapter of ${block}.`);
+    if (!chapters.length) source.complain('again', '"again" needs one chapter or more.');
+    const start = heading(source, begin);
+    return {what, begin: start && {...start, words: `${find(begin).page?.title}, "${start.words}"`}, places: chapters.map(place => {
+      const {name, page} = find(place), step = page?.steps.find(({slug}) => slug === name);
+      if (page && name && !step) source.complain(place, `${place} has no box to tick. "again" needs a step, or a chapter without #.`);
+      return {chapter: page?.name, step: step?.name, address: page?.address + (name ? `#${name}` : ''), words: page?.title + (step ? `, ${step.label.replace(/^(Step|Part)/, word => word.toLowerCase())}` : '')};
+    })};
   };
 
   for (const page of guide.pages) {
@@ -105,13 +133,13 @@ function readWords(guide, say) {
     if (headings[0]?.depth !== 1) wrong('A page needs a title at the top, with one #.');
     Object.assign(page, {headings, needs, title: headings[0]?.text ?? page.file, rows: rows.map(({name}) => name),
       steps: steps.map(({name, label, slug}) => ({name, label, slug})),
-      description: capital(goal ? after(goal, end) : words(paragraphs.find(node => words(node) && !node.children.every(({type}) => type === 'image')) ?? []))});
+      description: page.source.manifest.about?.[page.name] ?? short(goal ? after(goal, end) : words(paragraphs.find(node => words(node) && !node.children.every(({type}) => type === 'image')) ?? []))});
     for (const {node, name} of rows) if (!name) wrong('This row has no ID in its second cell. The website keeps the tick of a row under its ID.', node);
     if (page.workshop && !paragraphs.some(node => bold(node) === 'Download:')) wrong('The website puts the workshop files in the place of a paragraph that begins with "**Download:**".');
     if (page.kind !== 'overview') continue;
 
     const {picture, what, status, may, red} = about(tree, wrong), sentence = what && after(what, 'What it is going to be:');
-    if (sentence) page.description = capital(sentence);
+    if (sentence && !page.source.manifest.about?.overview) page.description = short(sentence);
     guide.about = {picture: picture && posix.join(posix.dirname(page.file), decodeURIComponent(picture.url)), alt: picture?.alt,
       what: sentence && capital(sentence.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? sentence), status: status && bold(status),
       warning: red && words(red.children.flatMap(({children = []}) => children).find(({type}) => type === 'strong') ?? red).replace('[!CAUTION]', '').trim(), red, may};
@@ -121,6 +149,7 @@ function readWords(guide, say) {
 
   for (const stage of guide.stages) {
     const {manifest} = guide.own;
+    if (stage.again) stage.again = again(stage);
     if (stage.before) stage.before = heading(guide.own, stage.before);
     if (stage.begin) stage.begin = heading(guide.own, stage.begin);
     else if (stage.chapters.every(({coming}) => coming)) stage.begin = heading(guide.own, `${manifest.pages.stages}#${slug(`${stage.number}. ${stage.name}`)}`);
@@ -132,4 +161,4 @@ function readWords(guide, say) {
   return guide;
 }
 
-module.exports = {CHECK, about, after, bold, capital, outline, readWords, section, slug, words};
+module.exports = {CHECK, URGENT, about, after, bold, capital, changes, outline, readWords, section, slug, words};

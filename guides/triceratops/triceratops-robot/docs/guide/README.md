@@ -11,11 +11,14 @@ last one works. Each stage has its chapters, and each chapter takes you step by 
 
 **What it is going to be:** a Triceratops that walks on four legs, 60 cm tall and 1.2 m long. It is meant to behave like
 an animal: tilt its head at a stranger, bow, flinch at a noise and fall asleep. [Expression](../expression.md) says how.
+Twelve motors will move its legs. A small computer on board will run ROS 2, the common software for robots, and a
+gait that was learned in simulation.
 
 ## What is true today
 
-**Status, December 2026: designed and checked on the computer. Nobody has built, bought or measured any of it.** You can
-do stages 0 and 1 with this repository. The other stages are drawn in part or not at all.
+**Status, December 2026: the motor rig is designed and checked on the computer, the legs and the body are not finished.
+Nobody has built, bought or measured any of it.** You can do stages 0 and 1 with this repository. The other stages are
+drawn in part or not at all.
 
 These numbers carry the plan, and nobody has proved them:
 
@@ -60,7 +63,7 @@ measure: everything that the legs ask of you later, with one motor behind a clea
 
 **Time:** an evening for stage 0. For stage 1 [39 to 47 hours of work](01-before-you-start.md#how-much-time), some
 evenings for the orders, and weeks of waiting for the parcels. For the other stages there is only a
-[first estimate](../steps.md#when-you-pay-and-when-it-walks), in weeks.
+[first estimate](../steps.md#when-you-pay-and-when-it-walks).
 
 **The head can also be a project of its own,** on a stand on your desk, without rig and legs. Its guide is not written
 yet.
@@ -174,4 +177,5 @@ issue](https://github.com/mesozoic-labs/triceratops-robot/issues/new/choose). [C
 says how to send in measurements and how to change a part.
 
 **You may build the robot, change it and sell it,** as long as you pass on
-[the credit](../../LICENSE.md#how-to-give-credit).
+[the credit](../../LICENSE.md#how-to-give-credit). It meets no safety standard, so it is not ready for a school, a
+museum or a public show: [who should not build this](../../SAFETY.md#who-should-not-build-this).

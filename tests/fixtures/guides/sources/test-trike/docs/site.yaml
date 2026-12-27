@@ -18,10 +18,12 @@ blocks:
       - {file: parts/rig.md, as: rig-parts, list: parts/rig.csv, safety_first: true}
       - {file: docs/guide/02-order.md, workshop: [machine/rig], safety_first: true}
       - {file: docs/guide/03-build-the-rig.md, group: When everything is there, safety_first: true}
+    again: {what: motor, begin: docs/guide/03-build-the-rig.md#later-another-motor, chapters: [docs/guide/03-build-the-rig.md#a1-the-test-of-the-day, docs/guide/02-order.md]}
   first-leg:
     chapters:
       - {coming: docs/guide/10-order-the-leg.md, name: 10. Order the leg}
       - {file: docs/guide/11-wire-the-leg.md, safety_first: true}
 help: {form: .github/ISSUE_TEMPLATE/help.yml, where: where, version: version, contribute: CONTRIBUTING.md}
 license: {credit: "Test trike by Somebody, Mesozoic Labs", page: LICENSE.md, downloads: [NOTICE, LICENSES/CERN-OHL-P-2.0.txt]}
+about: {safety: How to keep your fingers., decide: One evening with a pencil.}
 renamed: {}

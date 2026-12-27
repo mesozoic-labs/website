@@ -1,5 +1,5 @@
 import {createContext, useContext, useMemo, useSyncExternalStore} from 'react';
-import {CHECK, change, isNewer, parse, unread, type Block, type Changes, type Stage, type Step} from './ticks';
+import {CHECK, change, isNewer, parse, seenOf, unread, type Again, type Block, type Changes, type Stage, type Step} from './ticks';
 
 /** What plugins/build-guides.cjs says about a page of a guide. */
 export interface GuideFacts {
@@ -8,7 +8,7 @@ export interface GuideFacts {
   /** Under this name the browser keeps the ticks of the page: its block, or the robot. */
   block: string; blocks: Record<string, Changes>;
   steps: Step[]; needs: string[]; rows: string[]; csv?: {address: string; day: string};
-  stage?: {number: number; name: string}; stages?: LadderStage[];
+  stage?: {number: number; name: string}; again?: Again; stages?: LadderStage[];
   draft: boolean; day: string; commit: string; source: string; home: string; license: {name: string; address: string};
 }
 export interface LadderStage extends Stage {
@@ -67,7 +67,7 @@ export function useTicks() {
     block,
     has: (name: string) => Boolean(block && full(name) in block.ticks),
     set: (name: string, on: boolean) => update(key, renamed, block => change(block, full(name), on,
-      {now: {day: today(), commit}, newest: entries[0].slug, done: full(CHECK), needs: needs.map(full)})),
+      {now: {day: today(), commit}, entries, done: full(CHECK), needs: needs.map(full)})),
   };
 }
 
@@ -77,6 +77,6 @@ export function useSafety() {
   const before = block?.ticks['safety#read'], changed = before ? unread(block, entries) : [];
   return {
     read: changed.length ? undefined : before?.day, before: before?.day, changed, address,
-    set: (on: boolean) => update(key, renamed, block => ({...change(block, 'safety#read', on, {now: {day: today(), commit}, newest: entries[0].slug}), seen: entries[0].slug})),
+    set: (on: boolean) => update(key, renamed, block => ({...change(block, 'safety#read', on, {now: {day: today(), commit}, entries}), seen: seenOf(entries)})),
   };
 }

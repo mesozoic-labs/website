@@ -7,7 +7,10 @@
 .robot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem 1.75rem; align-items: start; }
 .robot img { width: 100%; height: auto; border: 1px solid var(--museum-rule); }
 .warning { color: #a4262c; font-weight: 650; }
-:global([data-theme='dark']) .warning { color: #ffb3ab; }
+.stop { margin-bottom: 1.25rem; padding: .9rem 1rem; border: 1px solid #a4262c; border-left-width: 5px; background: #fbeeea; }
+.stop strong { color: #a4262c; }
+:global([data-theme='dark']) :is(.warning, .stop strong) { color: #ffb3ab; }
+:global([data-theme='dark']) .stop { border-color: #ffb3ab; background: #3b201d; }
 .ways { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
 .ways a:not(:global(.button)) { text-decoration: underline; text-underline-offset: .17em; line-height: 2; }
 .ways :global(.button) { background: var(--museum-green); border-color: var(--museum-green); color: var(--museum-paper); }

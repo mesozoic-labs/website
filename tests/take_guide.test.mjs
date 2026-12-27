@@ -47,8 +47,8 @@ test('a manifest in another form is refused', () => {
     ['docs/site.yaml', 'letters: TK', 'letters: 12', '"letters" has to be a string.'],
     ['docs/site.yaml', 'ready: true, begin', 'ready: yes, begin', '"ready" has to be a boolean.'],
     ['docs/site.yaml', 'workshop: [machine/rig]', 'workshop: machine/rig', '"workshop" has to be a list.'],
-    ['docs/site.yaml', ', version: version', '', ['docs/site.yaml:25', '"help" needs "version".']],
-    ['docs/site.yaml', 'renamed: {}', 'renamed: {}\ncolor: red', ['docs/site.yaml:28', 'Nobody knows "color" in "docs/site.yaml".']],
+    ['docs/site.yaml', ', version: version', '', ['docs/site.yaml:26', '"help" needs "version".']],
+    ['docs/site.yaml', 'renamed: {}', 'renamed: {}\ncolor: red', ['docs/site.yaml:30', 'Nobody knows "color" in "docs/site.yaml".']],
   ]);
 });
 
@@ -69,10 +69,34 @@ test('a manifest that names something wrong is refused', () => {
     ['docs/site.yaml', '{file: docs/guide/11-wire-the-leg.md,', '{file: docs/guide/11-wire-the-leg.md, as: decide, workshop: [machine/rig],', 'People order from docs/guide/11-wire-the-leg.md, and stage 2 is not ready.',
       'docs/guide/11-wire-the-leg.md and docs/guide/01-decide.md have the same address: decide.'],
     ['docs/site.yaml', 'ISSUE_TEMPLATE/help.yml', 'ISSUE_TEMPLATE/gone.yml', '.github/ISSUE_TEMPLATE/gone.yml leads nowhere.'],
+    ['docs/site.yaml', 'about: {safety: How', 'about: {sadness: How', '"about" says something of sadness, and there is no such page.'],
+    ['docs/site.yaml', 'decide: One evening with a pencil.', `decide: ${'x'.repeat(156)}`, '"about" has 156 characters for decide. Search engines show 155.'],
     ['docs/site.yaml', '[NOTICE,', '[NOTES,', 'NOTES leads nowhere.', 'LICENSE.md leads nowhere.'],
   ]);
   refuses('test-rex', [['docs/site.yaml', 'mesozoic-labs/test-trike', 'somebody/else', 'somebody/else is not in the website\'s list of robots.']]);
   refuses('test-rex', [['docs/site.yaml', 'block: motor-rig', 'block: other-rig', 'mesozoic-labs/test-trike has no block other-rig.']]);
+});
+
+test('what a builder does once more has to be something to tick', () => {
+  const rig = 'docs/guide/03-build-the-rig.md';
+  refuses('test-trike', [
+    ['docs/site.yaml', `begin: ${rig}#later-another-motor`, `begin: ${rig}#later`, `${rig}#later: no such heading.`],
+    ['docs/site.yaml', `chapters: [${rig}#a1-the-test-of-the-day`, `chapters: [${rig}#later-another-motor`, `${rig}#later-another-motor has no box to tick. "again" needs a step, or a chapter without #.`],
+    ['docs/site.yaml', 'docs/guide/02-order.md]}', 'docs/guide/11-wire-the-leg.md]}', ['docs/site.yaml:21', 'docs/guide/11-wire-the-leg.md is in no chapter of motor-rig.']],
+  ]);
+  refuses('test-trike', [['docs/site.yaml', `chapters: [${rig}#a1-the-test-of-the-day, docs/guide/02-order.md]`, 'chapters: []', '"again" needs one chapter or more.']]);
+});
+
+test('an entry that counts for nothing is refused, because it could hide a "Stop"', () => {
+  const lost = 'This line belongs to no entry, so nobody would be told. An entry begins with "## 14 Mar 2027: ", outside of a comment, and has one such line.', page = 'docs/CHANGES.md';
+  refuses('test-trike', [[page, '## 2 Feb 2027', '### 2 Feb 2027', [`${page}:15`, lost]]]);
+  refuses('test-trike', [[page, '- **Why:** Somebody asked', '```text\n- **Urgent?** If you like\n```', [`${page}:18`, lost]]]);
+  refuses('test-trike', [[page, 'Nobody has ordered anything before this day.', '* **Urgent?** Stop', lost]]);
+  refuses('test-trike', [[page, 'For everybody who has', '  - Urgent? stop\n\nFor everybody who has', [`${page}:3`, lost]]]);
+  refuses('test-trike', [[page, '- **Why:** The old one gets hot', '<!--\n- **Urgent?** Stop\n-->', [`${page}:11`, lost]]]);
+  // The comment above the list shows one entry as an example. If it is filled in there, nobody sees it.
+  refuses('test-trike', [[page, 'For everybody who has', '<!--\n## 1 Jan 2028: an example\n- **Urgent?** Stop\n-->\n\nFor everybody who has', [`${page}:5`, lost]]]);
+  refuses('test-trike', [[page, 'For everybody who has', '<!--\n- **Urgent?** If you like\n- **Urgent?** Before you go on\n-->\n\nFor everybody who has', [`${page}:4`, lost], [`${page}:5`, lost]]]);
 });
 
 test('words, links and pictures that the website cannot show are refused', () => {
@@ -157,6 +181,14 @@ test('the copy has the bytes of the source, and only what the pages need', () =>
   writeFileSync(file, words.replace('48 V', '49 V'));
   assert.deepEqual(take(folder, 'test-trike', '--check'), {code: 1, output: 'These files of test-trike differ from their source:\n  test-trike/SAFETY.md\n'});
   writeFileSync(file, words);
+  // A copy says exactly where it comes from. The pages link to that commit, and builders write that day into their reports.
+  const record = copy('test-trike/copy.json'), said = read(record);
+  for (const wrong of [said.replace('"day": "2027-03-14"', '"day": "2027-03-15"'), said.replace('mesozoic-labs/test-trike', 'somebody/test-trike')]) {
+    assert.notEqual(wrong, said);
+    writeFileSync(record, wrong);
+    assert.match(take(folder, 'test-trike', '--check').output, /^copy\.json of test-trike does not say where the copy comes from\. It has to say:\n/);
+  }
+  writeFileSync(record, said);
 });
 
 test('a new version replaces the old copy, and says what is new', () => {
@@ -186,6 +218,30 @@ Press "Approve workflows to run" to start the checks. The preview shows the page
   assert.ok(read(news).includes(`compare/${first}...`));
 });
 
+test('a copy goes back in time only when somebody means it', () => {
+  // The clone lies behind the copy now, like a clone in which nobody has pulled for a week.
+  const news = copy('news.txt'), before = read(copy('test-trike/copy.json')), old = git(clone('test-trike'), 'rev-parse', '--short=7', 'HEAD');
+  rmSync(news);
+  assert.deepEqual(take(folder, 'test-trike', '--news', news), {code: 1, output: 'test-trike: 1 problem, nothing has been copied.\n' +
+    `  test-trike: the copy comes from commit ${JSON.parse(before).commits['test-trike'].commit.slice(0, 7)} (14 Mar 2027), and ${old} (14 Mar 2027) does not contain it. Run there: git pull. Whoever wants the older version adds --back.\n`});
+  assert.ok(read(copy('test-trike/copy.json')) === before && !existsSync(news));
+  assert.equal(take(folder, 'test-trike', '--back', '--news', news).code, 0);
+  assert.match(read(news), /^This copy is OLDER than the one before: test-trike\.\n\nThese say "Stop" on the website now, and will not any more:\n\n- 15 Mar 2027: a third plate\n\nNothing new for builders\.\n/);
+  assert.equal(json(copy('test-trike/copy.json')).commits['test-trike'].commit.slice(0, 7), old);
+});
+
+test('an entry that becomes more urgent is new once more', () => {
+  const news = copy('news.txt'), page = 'docs/CHANGES.md';
+  change('test-trike', page, '- **Urgent?** Before you go on', '- **Urgent?** Stop');
+  assert.equal(trial('test-trike', ['--news', news]).code, 0);
+  assert.match(read(news), /^This contains a "Stop" for builders\. Please merge it today\.\n\nNew in "What has changed":\n\n- 2 Feb 2027: better words about fingers \(Stop, until now "Before you go on"\)\n\nPages/);
+  assert.equal(take(folder, 'test-trike', '--back').code, 0);
+  change('test-trike', page, '- **Urgent?** Stop', '- **Urgent?** If you like');
+  assert.equal(trial('test-trike', ['--news', news]).code, 0);
+  assert.match(read(news), /^These say "Stop" on the website now, and will not any more:\n\n- 14 Mar 2027: the clamp needs another resistor\n\nNothing new for builders\.\n/);
+  assert.equal(take(folder, 'test-trike', '--back').code, 0);
+});
+
 test('a draft may have a dead link and a commit that nobody else has', () => {
   change('test-head', 'docs/safety.md', 'It bites.', 'It bites. [How](teeth.md) and [why](javascript:alert(1)).');
   assert.match(trial('test-head', ['--draft'], false).output, /1 problem, nothing has been copied\.\n {2}test-head, docs\/safety\.md:3: javascript:/);
@@ -197,6 +253,12 @@ test('a draft may have a dead link and a commit that nobody else has', () => {
   assert.equal(json(copy('test-head/copy.json')).draft, undefined);
   assert.equal(take(folder, 'test-head', '--draft').output, 'test-head: 9 files, 0.0 MB. Changed: 0, new: 0, gone: 0.\n');
   assert.match(take(folder, 'test-head', '--check').output, /matches its source, but it is a draft/);
+  // Our branch may arrive as one commit, and then nobody has the commit of the draft. Only an older day is refused.
+  const record = copy('test-head/copy.json'), draft = read(record).replace(/[0-9a-f]{40}/, '2'.repeat(40));
+  writeFileSync(record, draft.replace('2027-03-14', '2027-03-15'));
+  assert.match(take(folder, 'test-head').output, /the copy comes from commit 2222222 \(15 Mar 2027\), and [0-9a-f]{7} \(14 Mar 2027\) does not contain it\./);
+  writeFileSync(record, draft);
+  assert.equal(take(folder, 'test-head', '--draft').code, 0);
   // A branch that is gone from GitHub takes its commits along.
   writeFileSync(copy('test-head/copy.json'), read(copy('test-head/copy.json')).replace(/[0-9a-f]{40}/, '1'.repeat(40)));
   assert.match(take(folder, 'test-head', '--check').output, /^test-head: .+ has no commit 1111111, from which the copy comes\./);

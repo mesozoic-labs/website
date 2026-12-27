@@ -590,8 +590,9 @@ flat face, and comes loose.
 
 ### Step 10. The lever arm and the load cell (setup A)
 
-**Never power a drive while the arm is fitted but not tied to the load cell.** The arm would whirl around with the full
-force of the drive.
+> [!CAUTION]
+> **Never power a drive while the arm is fitted but not tied to the load cell.** The arm would whirl around with the
+> full force of the drive.
 
 Calibrate the load cell once, before you fit it: [part 2 of chapter 9](09-test-the-motors.md#part-2-the-load-cell).
 

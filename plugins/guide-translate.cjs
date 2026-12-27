@@ -171,8 +171,8 @@ function complete(guide, page, tree, {headings, steps, boxes, rows}) {
   for (const {node, name} of rows) node.children[0].children[0].children.unshift(part('guide-tick', {name, label: `Have it: ${name}`}), text(' '));
 
   // Notes below the title.
-  for (const entry of source.changes.filter(entry => entry.urgent === 'Stop' && concerns(guide, page, entry))) {
-    top.push(added(box('danger', 'Stop', paragraph(strong(entry.title), text('. Do not switch it on again before you have done what the entry says. '), link(`${source.home}/changes#${entry.slug}`, 'Read what has changed')))));
+  for (const {title, address} of stops(guide, page)) {
+    top.push(added(box('danger', 'Stop', paragraph(strong(title), text('. Do not switch it on again before you have done what the entry says. '), link(address, 'Read what has changed')))));
   }
   if (stage && !stage.ready) top.push(added(box('warning', 'Not ready yet', paragraph(text(`${stage.state[0].toUpperCase()}${stage.state.slice(1).replace(/\.$/, '')}. You can read this chapter, but order nothing from it.`)))));
   if (page.safety_first) {
@@ -220,6 +220,16 @@ function complete(guide, page, tree, {headings, steps, boxes, rows}) {
     paragraph(link(ask(page), 'Something wrong or unclear?'), text(' '), link(`https://github.com/${source.repository}/issues?q=${encodeURIComponent(`is:issue in:title "${page.name}"`)}`, 'What others asked here')),
     paragraph(text('For both you need a free account on GitHub.'))));
   children.push(...end);
+}
+
+/**
+ * What says "Stop" on this page. It has to reach everybody whom it can hurt: it stands on every page of the blocks that
+ * it names, whichever robot they are read under, and on the pages about each robot that has one of these blocks.
+ */
+function stops({sources, stages}, page) {
+  const mine = page.kind === 'license' ? [] : page.block ? stages.filter(({block}) => block === page.block) : stages;
+  return Object.values(sources).flatMap(source => source.changes.filter(({urgent, blocks}) => urgent === 'Stop' && mine.some(stage => stage.source === source && blocks.includes(stage.block)))
+    .map(({title, slug}) => ({title, address: `${source.home}/changes#${slug}`})));
 }
 
 /** Does an entry of the changes concern this page? Without links to chapters it concerns all chapters of its blocks. */

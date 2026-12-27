@@ -19,6 +19,16 @@ pages:
   stages: docs/steps.md
   changes: docs/CHANGES.md
 
+# One sentence of at most 155 characters for a page, by its address. Search engines and messengers show it. A chapter
+# without one takes the first sentence of "What you will have at the end".
+about:
+  overview: Build a walking Triceratops robot, 60 cm tall. What each stage costs, and what you can try today for free.
+  safety: What can hurt you while you build and test this robot, and what protects you. Read it before you buy anything.
+  stages: The robot in nine stages. What you have after each one, what it costs, and when to pay for the next.
+  changes: Have you ordered or built something? Here is what has changed since then, and what you do about it.
+  license: Who may build, change and sell this robot, and how to pass on the credit.
+  rig-parts: The order list for the motor rig, with prices, and what to look for if you buy another product.
+
 # The stages, from the first look to the finished robot. `parts/steps.yaml` calls them steps.
 stages:
   data: parts/steps.json        # name, what it brings, state, costs: made by `python -m parts.steps --json`
@@ -49,6 +59,9 @@ stages:
 #   list           this page is an order list, and this is the same list as a spreadsheet
 #   workshop       the folders with the files that this chapter orders. They become one download
 #   coming, name   a chapter that is not written yet: its file and its title
+#
+# `again` names what a builder does once more for each further one of these. On the website a button takes the ticks of
+# these places away. Otherwise the second motor would look finished before anybody has touched it.
 blocks:
   motor-rig:
     chapters:
@@ -62,6 +75,13 @@ blocks:
       - {file: docs/guide/05-wire-the-rig.md, safety_first: true}
       - {file: docs/guide/08-set-up-the-drives.md, safety_first: true}
       - {file: docs/guide/09-test-the-motors.md, safety_first: true}
+    again:
+      what: motor
+      begin: docs/guide/04-build-the-rig.md#put-the-x6-on-the-rig
+      chapters:
+        - docs/guide/05-wire-the-rig.md#part-g-the-first-motor
+        - docs/guide/08-set-up-the-drives.md
+        - docs/guide/09-test-the-motors.md
   first-hind-leg:
     chapters:
       - {coming: docs/guide/10-order-the-leg.md, name: 10. Order the leg}

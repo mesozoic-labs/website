@@ -13,7 +13,7 @@ The [README](README.md#versions) explains how to make a new version.
 ### Added
 
 - [Build](https://mesozoiclabs.com/builds) in the menu: the guides for building our robots yourself. The first one is for the 60 cm *Triceratops* robot. It has its stages with their costs, chapters with steps to tick off, order lists, and the files for a workshop in one download. Nobody has built the robot yet, and every page says how far it is.
-- Your ticks stay in your own browser. When a guide changes, it tells you what is new since you began.
+- Your ticks stay in your own browser. When a guide changes, it tells you what is new since you began. If something could hurt you, a red box says so on every page that it concerns.
 - The home page, the timeline and the pages of an animal or a toy lead to the robot that belongs to them.
 
 ### Changed

@@ -73,6 +73,8 @@ node scripts/take-guide.mjs triceratops --from triceratops-robot=../triceratops-
 
 A copy comes only from a commit on GitHub's main branch. For a look at a guide that isn't there yet, add `--draft`. Its pages then say that they are a draft, search engines are told to leave them out, and the check in GitHub Actions stays red until you take the copy again without it.
 
+A commit that is older than the copy is refused, because a "Stop" for builders could vanish with it. Pull first. If you really want the older one, add `--back`.
+
 ### Add an animal or a robot to Play
 
 Every folder in `static/exhibits/` is a page under `/play` that asks one question. To add one, add a folder. The page, the row of questions at its top and the link on the animal's own page then appear by themselves.

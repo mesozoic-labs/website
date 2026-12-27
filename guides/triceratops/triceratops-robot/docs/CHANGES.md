@@ -29,7 +29,9 @@ nobody, but keep "Concerns", "Urgent?" and "Why".
 
 "Concerns" names the block as docs/site.yaml does, links to every chapter that is concerned, and names every part. The
 website shows the entry on top of these chapters to everybody who has begun before that day. An entry with "Stop" stands
-there for everybody, and on top of the robot's page. When it has stood there long enough, make "Before you go on" of it.
+on every page of its block for everybody, and on top of the robot's page. When it has stood there long enough, make
+"Before you go on" of it. The other way round, when something turns out to be worse than the entry says, leave the entry
+as it is and write a new one with today's date on top. Who has read the old one would not look again.
 
 `python docs/check_site.py` compares the files with the published version and says which part needs an entry. Was only a
 note on its drawing reworded? Then a comment with its number is enough, like this one, but outside of these lines:

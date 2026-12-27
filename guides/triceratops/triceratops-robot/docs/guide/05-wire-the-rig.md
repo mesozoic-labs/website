@@ -858,7 +858,7 @@ because the red button is released and K1 is open.
 <!-- table: live-1 -->
 | Test | One probe on | Other probe on, one after the other | Right | If not, look at |
 | --- | --- | --- | --- | --- |
-| V1 | **Before step 16, with the two ends held apart.**<br>the adapter's wire marked yellow, red probe | the one marked blue, black probe | 23 to 25.5 V | minus sign: change the marks. No voltage: mains plug, adapter |
+| V1 | **Before you join the adapter to the box, its two ends held apart.**<br>the adapter's wire marked yellow, red probe | the one marked blue, black probe | 23 to 25.5 V | minus sign: change the marks. No voltage: mains plug, adapter |
 | V2 | XD2: F | XD3: F | 23 to 25.5 V | fuse F4, wires 201, 202, 720 |
 | V3 | KR: V+ | KR: GND | 23 to 25.5 V | wires 743, 744 |
 | V4 | KR: IN1 | KR: GND | 10 to 24 V | R18, wires 730 to 733, 309, 310 |
@@ -937,9 +937,15 @@ on to part F without an isolator. If the board stays silent, [chapter 7](07-flas
 
 ## Part F. 48 V without a motor
 
-**From here on 48 V are in the box.** Watch, rings and necklace off. One hand.
+> [!CAUTION]
+> **From here on 48 V are in the box.** Watch, rings and necklace off. Measure with one hand. The second person is
+> within earshot and knows the red button and the switch of the strip.
 
 ### F1. Set the supply
+
+> [!CAUTION]
+> **The red button does not reach the supply.** Its terminals stay live after a stop, as long as OUTPUT is on. So
+> cover them (point 5), and touch them only when the supply's mains plug is out.
 
 1. Nothing is connected to its terminals. Plug it into the strip. OUTPUT is off. Strip on.
 2. Set 48.0 V, a current limit of **1 A** and an over-voltage protection of **52 V**. Its manual says how. On the
@@ -951,8 +957,8 @@ on to part F without an isolator. If the board stays silent, [chapter 7](07-flas
    day" on it.
 4. Do test V23 below. Then OUTPUT off, strip off, and the supply's mains plug out.
 5. Connect wires 101, 102 and 103 at its back. **Look twice: red on +, black on −, green-yellow on the earth sign.** Go
-   by the signs, not by the colors of the terminals. Some makers have a black terminal for earth. Cover all bare metal
-   of the three terminals with insulating tape: they stay live when the red button is pressed.
+   by the signs, not by the colors of the terminals. Some makers have a black terminal for earth. **Cover all bare metal
+   of the three terminals with insulating tape:** they stay live when the red button is pressed.
 6. Plug the supply in again.
 
 ### F2. Measure
@@ -1052,6 +1058,11 @@ The motor is on the rig, with nothing but the face plate at its output, and the 
 - Set the current limit of the supply back to **1 A** before point 5. Point 8 sets it to 10 A again.
 - If R13 was taken out for the first motor, V31 may now show 118 to 122 Ω. Then put R13 back.
 
+> [!CAUTION]
+> **The motor has two plugs, and both carry 48 V as soon as one of them does.** No power before the free one has its
+> cap or tape around it (point 4). If the contacts look different from the picture, stop: 48 V the wrong way round
+> destroy the motor.
+
 ![The contacts of the motor's plugs, the lead in the upper one, a cap on the lower one](images/rig-wiring/plug.svg)
 
 1. OUTPUT off, red button pressed, voltmeter dark, strip off. Wait 10 seconds.
@@ -1126,8 +1137,11 @@ they find. Everything off, voltmeter dark, motor unplugged:
 
 ## If the power does not go
 
-The red button is pressed, and the voltmeter stays lit. Two seconds after the stop the program's line ends with
-`CONTACTOR_STUCK`.
+> [!CAUTION]
+> **The red button is pressed, and the voltmeter stays lit:** the power is still there. Keep your hands out until the
+> voltmeter is dark.
+
+Two seconds after the stop the program's line ends with `CONTACTOR_STUCK`.
 
 1. **Switch OUTPUT off.**
 2. **Switch the power strip off.**

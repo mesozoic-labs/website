@@ -10,6 +10,8 @@ const ELSEWHERE = process.env.GUIDES_FROM && path.resolve(process.env.GUIDES_FRO
 const GUIDES = ELSEWHERE || path.join(SITE, 'guides');
 
 const MANIFEST = 'docs/site.yaml', SCHEMA = 'mesozoic.guide/v1', NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+/** So many characters of a description does a search engine show. */
+const DESCRIPTION = 155;
 /** The pages about a whole robot, and what else can't be the address of a chapter. */
 const KINDS = ['overview', 'safety', 'stages', 'changes'], TAKEN = [...KINDS, 'license', 'files', 'parts'];
 
@@ -21,9 +23,10 @@ const FORM = {
   schema: 'string', robot: 'string', letters: 'string',
   pages: Object.fromEntries(KINDS.map(kind => [kind, 'string'])),
   stages: {data: 'string', table: 'string', path: [{number: 'number', 'ready?': 'boolean', 'block?': 'string', 'from?': 'string', 'begin?': 'string', 'before?': 'string'}]},
-  blocks: {'*': {chapters: [CHAPTER]}},
+  blocks: {'*': {chapters: [CHAPTER], 'again?': {what: 'string', begin: 'string', chapters: ['string']}}},
   help: {form: 'string', where: 'string', version: 'string', 'contribute?': 'string'},
   license: {credit: 'string', page: 'string', downloads: ['string']},
+  'about?': {'*': 'string'},
   'renamed?': {'*': 'string or null'},
 };
 const COSTS = {low: 'string', likely: 'string', high: 'string'};
@@ -109,6 +112,11 @@ function assemble(robot, {address, robots}, open, say) {
   };
   for (const kind of KINDS) page(own, manifest.pages[kind], kind, kind);
   page(own, manifest.license.page, 'license', 'license');
+  for (const [name, words] of Object.entries(manifest.about ?? {})) {
+    const known = [...KINDS, 'license', ...Object.values(manifest.blocks).flatMap(({chapters}) => chapters.filter(({file}) => file).map(nameOf))];
+    if (!known.includes(name)) own.complain(`${name}:`, `"about" says something of ${name}, and there is no such page.`);
+    if (words.length > DESCRIPTION) own.complain(`${name}:`, `"about" has ${words.length} characters for ${name}. Search engines show ${DESCRIPTION}.`);
+  }
 
   let data = [];
   if (exists(own, manifest.stages.data)) {
@@ -135,6 +143,7 @@ function assemble(robot, {address, robots}, open, say) {
     if (!source) { sound = false; return stage; }
     if (!Object.hasOwn(source.manifest.blocks, block)) { own.complain(block, `${source.repository} has no block ${block}.`); return stage; }
     blocks[block] = stage.source = source;
+    stage.again = source.manifest.blocks[block].again; // readWords() finds the words and the steps of these places.
     stage.chapters = source.manifest.blocks[block].chapters.map(({file, coming, name, as, ...entry}) => {
       if (coming) return {...entry, coming, title: name};
       const {list, workshop = [], safety_first} = entry;
@@ -170,4 +179,4 @@ function assemble(robot, {address, robots}, open, say) {
   return {...robot, builds: address, root, own, sources, pages, stages, places, coming};
 }
 
-module.exports = {GUIDES, KINDS, MANIFEST, SITE, assemble, readList};
+module.exports = {DESCRIPTION, GUIDES, KINDS, MANIFEST, SITE, assemble, readList};

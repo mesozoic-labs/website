@@ -22,7 +22,7 @@ makeClones(folder);
 for (const id of ['test-trike', 'test-rex', 'test-head']) assert.equal(take(folder, id).code, 0);
 
 const plugins = createRequire(new URL('../plugins/x.cjs', import.meta.url));
-const {factsOf, menu, readGuide} = plugins('./build-guides.cjs'), {readList} = plugins('./guide-manifest.cjs');
+const {apart, factsOf, menu, readGuide} = plugins('./build-guides.cjs'), {readList} = plugins('./guide-manifest.cjs');
 const {translate} = plugins('./guide-translate.cjs'), {outline} = plugins('./guide-words.cjs'), list = readList();
 const [trike, rex, head] = list.robots.filter(({repository}) => repository).map(robot => readGuide(robot, list));
 const commit = git(join(folder, 'repos/test-trike'), 'rev-parse', 'HEAD'), GITHUB = `https://github.com/mesozoic-labs/test-trike/blob/${commit}`;
@@ -102,11 +102,35 @@ test('a chapter begins with what a reader has to know before anything else', () 
   const page = show(trike, 'build-the-rig');
   inOrder(page, '</guide-title>', '<danger title="Stop"><p><b>14 Mar 2027: the clamp needs another resistor</b>. Do not switch it on again before you have done what the entry says. <a url="/workshop/test-trike/changes#14-mar-2027-the-clamp-needs-another-resistor">',
     '<guide-red><danger title="Caution"><p><b>Not a toy.</b> Read <a url="/workshop/test-trike/safety#fingers">Safety</a> and <a url="/workshop/test-trike#the-stages">the stages</a>', '<guide-progress></guide-progress>', 'December 2026: written.');
-  assert.ok(!show(trike, 'order').includes('title="Stop"'), 'The entry names another chapter');
   assert.ok(!show(trike, 'decide').includes('guide-red'), 'Nothing can hurt anybody here');
   inOrder(show(trike, 'wire-the-leg'), '<warning title="Not ready yet"><p>In design: it is made lighter. You can read this chapter, but order nothing from it.');
   inOrder(show(trike, 'order'), '<info title="Workshop files"><p><a className="button button--primary" url="pathname:///workshop/test-trike/files/test-trike-motor-rig-2027-03-14-', ' download target="_self">Download all workshop files</a>', 'version of 14 Mar 2027. 2 parts, 3 files (DXF, PDF), sorted by how the parts are made.');
   assert.ok(!show(trike, 'order').includes('click the arrow'));
+});
+
+test('a "Stop" stands wherever somebody can be whom it concerns', () => {
+  const shows = guide => guide.pages.filter(({name}) => /<danger title="Stop">/.test(show(guide, name))).map(({name}) => name);
+  assert.deepEqual(shows(trike), ['overview', 'safety', 'stages', 'changes', 'decide', 'rig-parts', 'order', 'build-the-rig'], 'Every page of the block, not only the chapter to which the entry links. The license and the leg have nothing to do with it');
+  assert.deepEqual(shows(rex), ['overview', 'safety', 'stages', 'changes', 'decide', 'rig-parts', 'order', 'build-the-rig'], 'And every page of each other robot that uses the block');
+  assert.deepEqual(shows(head), []);
+  for (const guide of [trike, rex]) inOrder(show(guide, 'overview'), '<danger title="Stop">', '<a url="/workshop/test-trike/changes#14-mar-2027-the-clamp-needs-another-resistor">Read what has changed</a>', '<guide-go></guide-go>');
+});
+
+test('the lists of changes say whose they are', () => {
+  const lists = (guide, name) => Object.entries(factsOf(guide, guide.pages.find(page => page.name === name)).blocks).filter(([, {entries}]) => entries).map(([block, {address, owner}]) => [block, address, owner]);
+  assert.deepEqual(lists(trike, 'overview'), [['motor-rig', '/workshop/test-trike/changes', undefined], ['first-leg', '/workshop/test-trike/changes', undefined], ['robot/test-trike', '/workshop/test-trike/changes', undefined]]);
+  assert.deepEqual(lists(rex, 'overview'), [['motor-rig', '/workshop/test-trike/changes', 'Test trike'], ['two-legs', '/workshop/test-rex/changes', undefined], ['robot/test-rex', '/workshop/test-rex/changes', undefined]]);
+  assert.deepEqual(lists(rex, 'decide'), [['motor-rig', '/workshop/test-trike/changes', 'Test trike'], ['robot/test-rex', '/workshop/test-rex/changes', undefined]]);
+});
+
+test('a page knows what a further motor goes through once more', () => {
+  const again = {what: 'motor', begin: {address: '/workshop/test-trike/build-the-rig#later-another-motor', words: '3. Build the rig, "Later: another motor"'}, places: [
+    {chapter: 'build-the-rig', step: 'the-test-of-the-day', address: '/workshop/test-trike/build-the-rig#a1-the-test-of-the-day', words: '3. Build the rig, A1'},
+    {chapter: 'order', step: undefined, address: '/workshop/test-trike/order', words: '2. Order the made parts'}]};
+  const facts = name => factsOf(trike, trike.pages.find(page => page.name === name));
+  assert.deepEqual([facts('order').again, facts('build-the-rig').again, facts('overview').stages[1].again], [again, again, again]);
+  assert.ok(!('again' in facts('decide')) && !('again' in facts('wire-the-leg')));
+  assert.equal(factsOf(rex, rex.pages.find(({name}) => name === 'order')).again.begin.address, '/workshop/test-rex/build-the-rig#later-another-motor', 'Everybody stays with their own robot');
 });
 
 test('the page of a robot answers first what everybody asks', () => {
@@ -137,13 +161,18 @@ test('a block that two robots share belongs to the robot that somebody builds', 
   inOrder(show(rex, 'changes'), '<a url="/workshop/test-trike/changes">What has changed in stage 1, which this robot shares with the Test trike</a>');
 });
 
+test('two robots share a block or give it two names', () => {
+  assert.equal(apart([trike, rex, head]).length, 3);
+  assert.throws(() => apart([trike, {stages: [{block: 'first-leg', source: rex.own}]}]), /^Error: mesozoic-labs\/test-trike and mesozoic-labs\/test-rex both have a block first-leg\. Give one of them another name/, 'Or the ticks of one leg would count for the other');
+});
+
 test('the menu shows the stages, and what nobody has written yet', () => {
   const items = menu(trike), names = items => items.map(({label, value, items}) => items ? [label, names(items)] : label ?? value);
   assert.deepEqual(names(items), ['Overview', 'Safety', 'Stages and costs', 'Stage 0. Look at it',
     ['Stage 1. Motor rig', ['Decide and order', '1. Decide', 'Everything to order', '2. Order the made parts', 'When everything is there', '3. Build the rig']],
     ['Stage 2. First leg (not ready yet)', ['10. Order the leg (not written yet)', '11. Wire the leg']], 'Stage 3. The other legs (not ready yet)', 'What has changed', 'License and credit']);
   assert.deepEqual([items[3].href, items[4].collapsed, items[5].collapsed, items[6].href], ['/workshop/test-trike#play-first', false, true, '/workshop/test-trike/stages#3-the-other-legs']);
-  assert.deepEqual(items[4].items[1].customProps, {block: 'motor-rig', chapter: 'decide'});
+  assert.deepEqual([1, 5].map(i => items[4].items[i].customProps), [{block: 'motor-rig', chapter: 'decide'}, {block: 'motor-rig', chapter: 'build-the-rig', again: ['the-test-of-the-day']}]);
 });
 
 test('the ladder says of each stage what it brings, what it costs and where it begins', () => {

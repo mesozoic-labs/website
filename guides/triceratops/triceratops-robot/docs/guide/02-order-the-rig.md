@@ -247,8 +247,9 @@ The maker's US shop advertises 20 % off for schools and universities. Clamps and
 
 **Open every parcel on the day it comes.** In many shops you have 14 or 30 days to send something back.
 
-1. **Count.** [`parts/rig.csv`](../../parts/rig.csv) has a column "arrived". Screws stay in their bags: loose, an M3 ×
-   12 looks like an M3 × 14, and the longer one hits the bottom in the X4.
+1. **Count** along [the list](../../parts/rig.md), or in a table program with [`parts/rig.csv`](../../parts/rig.csv),
+   which has a column "arrived". A part counts when it lies on your table, not when you have ordered it. Screws stay in
+   their bags: loose, an M3 × 12 looks like an M3 × 14, and the longer one hits the bottom in the X4.
 2. **Photograph the label of each motor.** Chapter 8 asks for the serial number.
 3. **Read these labels.** From the outside a wrong part looks like the right one:
 
