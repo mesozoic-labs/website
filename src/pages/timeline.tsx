@@ -71,7 +71,7 @@ const planned: Milestone[] = [
     href: '/animals/triceratops#scale-comparison', linkText: 'See the 60 cm design to scale',
   },
   {
-    id: 'tyrannosaurus-hardware-build', when: '2028', dateTime: '2028', category: 'Hardware target',
+    id: 'tyrannosaurus-hardware-build', when: 'After the Triceratops', category: 'Hardware target',
     title: 'Build and test the 75 cm T. rex',
     description: 'The biped adds a balance challenge at every step. Its retained simulation studies include tests of how motor response time affects its ability to stay upright.',
     href: hardwareNotes + 'LESSONS_LEARNED.md#if-the-t-rex-resumes', linkText: 'Explore the T. rex study and restart plan',
