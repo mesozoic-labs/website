@@ -1,5 +1,6 @@
 import Layout from '@theme/Layout';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
+import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
 import {StudyRecording} from '@site/src/components/AnimalPage/MovementStudy';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
 import {STEGOSAURUS} from '@site/src/data/animals';
@@ -21,8 +22,8 @@ export default function StegosaurusPage() {
           classification="Late Jurassic · Stegosaur"
           collection="Anatomical studies"
           modelLabel="Anatomical reference"
-          title="A low head and high hips"
-          description="This 5.79 m reconstruction follows the proportions of Sophie, a young adult Stegosaurus. The short forelimbs end in broad pads. Each hindfoot has a long heel cushion and three blunt hooves."
+          title="High hips and low shoulders"
+          description="This 5.7 m reconstruction follows the scanned skeleton of Sophie, a young adult Stegosaurus. The hip joints stand 1.48 m above the ground and the shoulder joints 0.84 m. Nineteen thin plates stand in two staggered rows from the neck to the tail, and four spikes point outward near its tip."
           image={STEGOSAURUS.image}
           alt="Stegosaurus with hips above the shoulders, staggered back plates and spikes near the tail tip"
           caption="MuJoCo · Standing pose"
@@ -44,14 +45,28 @@ export default function StegosaurusPage() {
             }} />
             <div>
               <p id="walk-description">Watch the right hindfoot touch down, followed by the right forefoot. The left pair repeats the sequence. In the steady part of the simulation, three or four feet carried weight at every sample.</p>
+              <p>A script sets the order and the length of the steps. The living animal probably took longer strides. Footprints of stegosaurs and the reach of its foreleg suggest about 1.15 m.</p>
               <dl className={pageStyles.measurements}>
                 <div><dt>Walking speed</dt><dd>0.25 m/s</dd></div>
                 <div><dt>Stride length</dt><dd>0.46 m</dd></div>
-                <div><dt>Weight on hindfeet at rest</dt><dd>80.5%</dd></div>
+                <div><dt>Weight on hindfeet at rest</dt><dd>65.8%</dd></div>
               </dl>
             </div>
           </div>
         </section>
+        <AnatomyDetail title="The bones inside the model" image="/img/animals/stegosaurus_stenops-detail.webp"
+          alt="The model from its right side, with the bones drawn inside its body. The skull, the backbone, the ribs, the hips and the bones of the legs are pale. The hand, a long stretch of the front half of the tail and the small bones under the tail are blue. One of the largest plates, above the front of the tail, has a blue outline.">
+          <p>Pale shapes are the scanned bones of this animal, set in the pose of the model. Blue ones are replicas
+            that complete the skeleton in the museum: the right hand, sixteen vertebrae of the tail and nearly all of
+            the small bones under it. On the far side, the left foreleg and the left hip blade are replicas too. A few
+            smaller replicas are not marked.</p>
+          <p>Eighteen plates have the outlines of the ones that were found. The plate with the blue outline was never
+            found, and its shape follows another skeleton. Muscle and skin are estimated around the bones. The depth of
+            the belly, the height of the head and tail, the lean of the plates and the colors are chosen.</p>
+          <p><a href="https://doi.org/10.1371/journal.pone.0138352">Scan by Maidment, Brassey &amp; Barrett (2015)</a>,{' '}
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, set in a new pose ·{' '}
+            <a href="https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/STEGOSAURUS_PROPORTIONS_2026_12.md">Proportions review</a></p>
+        </AnatomyDetail>
       </main>
     </Layout>
   );

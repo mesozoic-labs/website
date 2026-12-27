@@ -13,6 +13,7 @@ The [README](README.md#versions) explains how to make a new version.
 ### Changed
 
 - The *Keuppia* has a corrected body, with new pictures, a new 3D model and new measurements.
+- The *Stegosaurus* has a corrected body, with new pictures, a new 3D model and new measurements. A new picture shows the bones inside it, with the larger replicas in another color.
 
 ## [1.0.0] - 2026-12-26
 
