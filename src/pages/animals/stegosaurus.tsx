@@ -45,7 +45,7 @@ export default function StegosaurusPage() {
             }} />
             <div>
               <p id="walk-description">Watch the right hindfoot touch down, followed by the right forefoot. The left pair repeats the sequence. In the steady part of the simulation, three or four feet carried weight at every sample.</p>
-              <p>A script sets the order and the length of the steps. The living animal probably took longer strides. Footprints of stegosaurs and the reach of its foreleg suggest about 1.15 m.</p>
+              <p>A script sets the order of the steps and the length of the strides. The living animal probably took longer strides. Footprints of stegosaurs and the reach of its foreleg suggest about 1.15 m.</p>
               <dl className={pageStyles.measurements}>
                 <div><dt>Walking speed</dt><dd>0.25 m/s</dd></div>
                 <div><dt>Stride length</dt><dd>0.46 m</dd></div>
@@ -55,7 +55,7 @@ export default function StegosaurusPage() {
           </div>
         </section>
         <AnatomyDetail title="The bones inside the model" image="/img/animals/stegosaurus_stenops-detail.webp"
-          alt="The model from its right side, with the bones drawn inside its body. The skull, the backbone, the ribs, the hips and the bones of the legs are pale. The hand, a long stretch of the front half of the tail and the small bones under the tail are blue. One of the largest plates, above the front of the tail, has a blue outline.">
+          alt="The model from its right side, with the bones drawn inside its body. The skull, the backbone, the ribs, the hips and the bones of the legs are pale. The hand, a long stretch of the front half of the tail and nearly all small bones under the tail are blue. One of the largest plates, above the front of the tail, has a blue outline.">
           <p>Pale shapes are the scanned bones of this animal, set in the pose of the model. Blue ones are replicas
             that complete the skeleton in the museum: the right hand, sixteen vertebrae of the tail and nearly all of
             the small bones under it. On the far side, the left foreleg and the left hip blade are replicas too. A few
@@ -63,6 +63,9 @@ export default function StegosaurusPage() {
           <p>Eighteen plates have the outlines of the ones that were found. The plate with the blue outline was never
             found, and its shape follows another skeleton. Muscle and skin are estimated around the bones. The depth of
             the belly, the height of the head and tail, the lean of the plates and the colors are chosen.</p>
+          <p>The tips of the hand and foot bones reach a little out of the body. The feet of the skeleton point outward
+            and those of the model straight ahead, and the fingers of the replica hand spread wider than the forefoot of
+            the model.</p>
           <p><a href="https://doi.org/10.1371/journal.pone.0138352">Scan by Maidment, Brassey &amp; Barrett (2015)</a>,{' '}
             <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, set in a new pose ·{' '}
             <a href="https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/STEGOSAURUS_PROPORTIONS_2026_12.md">Proportions review</a></p>
