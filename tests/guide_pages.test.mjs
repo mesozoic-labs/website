@@ -92,7 +92,7 @@ test('steps, boxes and rows can be ticked', () => {
   inOrder(page, '<div className="guide-help" dataAdded><p><a url="https://github.com/mesozoic-labs/test-trike/issues/new?', '>Something wrong or unclear?</a>', '>What others asked here</a>');
 
   const rows = show(trike, 'rig-parts');
-  inOrder(rows, '<guide-list></guide-list>\n<h2>Motors</h2>', '<td role="cell" dataLabel="Order"><div><guide-tick name="RMD-X4" label="Have it: RMD-X4"></guide-tick> <b>1</b></div>',
+  inOrder(rows, '<guide-list></guide-list>\n<h2>What it costs</h2>\n<table><tr><td>Kind</td>', '<h2>Motors</h2>\n<table className="guide-stack" role="table">', '<td role="cell" dataLabel="Order"><div><guide-tick name="RMD-X4" label="Have it: RMD-X4"></guide-tick> <b>1</b></div>',
     '<p className="guide-all" dataAdded>You have everything of this section.</p>', '<h2>Screws</h2>', 'name="M3x12" label="Have it: M3x12"', '>You have everything of this section.');
   const safety = show(trike, 'safety');
   inOrder(safety, 'Nobody touches the motor', '<p className="guide-forgets" dataAdded>These ticks are not kept.', '<guide-read></guide-read>');
@@ -118,6 +118,11 @@ test('the page of a robot answers first what everybody asks', () => {
   assert.equal(page.match(/What it is going to be:/g).length, 1, 'These words have moved up');
   const small = show(head, 'overview');
   inOrder(small, '<dt>What it costs</dt><dd><p>All stages together: <b>$300</b>', '<p><a className="button button--primary button--outline" url="/workshop/test-head#stages">', 'Would you rather help? Contribute to <a url="https://github.com/mesozoic-labs/mesozoic-labs">');
+});
+
+test('the line of credit to copy stands on one page only', () => {
+  inOrder(show(rex, 'two-legs'), 'put this line there too:', '<div dataAdded><p><a url="/workshop/test-rex/license">The line to copy stands on the page "License and credit"</a>.</p></div>', '<h2>Twice</h2>');
+  assert.deepEqual(rex.pages.filter(({source}) => source === rex.own).filter(({name}) => show(rex, name).includes('Test rex by Mesozoic Labs')).map(({name}) => name), ['license']);
 });
 
 test('a block that two robots share belongs to the robot that somebody builds', () => {

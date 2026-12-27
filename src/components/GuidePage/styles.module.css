@@ -82,10 +82,10 @@
   .guide :global(.guide-stack) td::before { content: attr(data-label); color: var(--museum-muted); }
 }
 
-/* The drawings are black on white. They keep their paper in the dark. */
-.picture { position: relative; display: block; width: fit-content; max-width: 100%; padding: 0; border: 1px solid var(--museum-rule); background: #fff; cursor: zoom-in; }
+/* The drawings are black on white. They keep their paper in the dark. The plus stands below them, not on their words. */
+.picture { position: relative; display: block; width: fit-content; max-width: 100%; padding: 0 0 32px; border: 1px solid var(--museum-rule); background: #fff; cursor: zoom-in; }
 .picture img { display: block; height: auto; }
-.picture::after { content: '+'; position: absolute; right: .5rem; bottom: .5rem; width: 28px; height: 28px; border-radius: 50%; background: #235842; color: #fff; font: 1.25rem/27px var(--ifm-font-family-base); }
+.picture::after { content: '+'; position: absolute; right: 4px; bottom: 4px; width: 24px; height: 24px; border-radius: 50%; background: #235842; color: #fff; font: 1.125rem/23px var(--ifm-font-family-base); }
 .large { width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; background: var(--museum-paper); color: var(--museum-ink); }
 .large > button { min-width: 44px; min-height: 44px; margin: .5rem; }
 .scroll { height: calc(100dvh - 60px); overflow: auto; }
@@ -99,6 +99,7 @@
   .guide :global(.markdown) :is(h2, h3, h4) { break-after: avoid; }
   .guide :global(.markdown) :is(tr, img, pre, li) { break-inside: avoid; }
   .guide img { width: auto; max-height: 21cm; }
+  .picture { padding: 0; }
   .done::after, .picture::after, .guide :is(.step, .panel, .quiet), .guide :global(:is(.guide-help, .guide-forgets, .button)) { display: none; }
   .onlyPaper, .paper { display: block; }
 }

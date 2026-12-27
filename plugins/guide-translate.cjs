@@ -99,13 +99,13 @@ const widest = (node, letter) => node.value === undefined ? Math.max(0, ...(node
   : Math.max(...node.value.split(/[\s-]/).map(piece => piece.length)) * (node.type === 'inlineCode' ? 8.2 : letter);
 const PHONE = 358;
 
-/** Tables that are too wide for a phone become one block for each row there, with the name of the column at each cell. */
-function stack(tree, always) {
-  const tables = [], head = table => table.children[0].children.map(words).join('|');
+/** Tables that are too wide for a phone, and those with ticks, become one block for each row there, with the name of the column at each cell. */
+function stack(tree, rows) {
+  const tables = [], head = table => table.children[0].children.map(words).join('|'), hasTicks = table => rows.some(({node}) => table.children.includes(node));
   visit(tree, 'table', table => { tables.push(table); });
   const wide = tables.filter(table => table.children[0].children.reduce((sum, _, column) =>
     sum + 15.4 + Math.max(...table.children.map(({children}, row) => children[column] ? widest(children[column], row ? 7.4 : 7.8) : 0)), 0) > PHONE).map(head);
-  for (const table of tables) if (always || wide.includes(head(table))) {
+  for (const table of tables) if (hasTicks(table) || wide.includes(head(table))) {
     const names = table.children[0].children.map(words);
     table.data = {hProperties: {className: 'guide-stack', role: 'table'}};
     for (const [i, row] of table.children.entries()) {
@@ -163,7 +163,7 @@ function complete(guide, page, tree, {headings, steps, boxes, rows}) {
     node.data = {hProperties: {className: 'task-list-item'}};
   }
   visit(tree, 'list', list => { if (list.children.some(({data}) => data?.hProperties?.className === 'task-list-item')) list.data = {hProperties: {className: 'contains-task-list'}}; });
-  stack(tree, kind === 'list');
+  stack(tree, rows);
   if (kind === 'list') visit(tree, 'table', (table, index, parent) => {
     if (!rows.some(({node}) => table.children.includes(node))) return;
     parent.children.splice(index + 1, 0, part('p', {className: 'guide-all', dataAdded: ''}, text('You have everything of this section.')));
@@ -195,6 +195,10 @@ function complete(guide, page, tree, {headings, steps, boxes, rows}) {
         link('https://github.com/mesozoic-labs/mesozoic-labs', 'the programs that teach our robots to walk'), text('.'))));
   }
   if (kind === 'list') before(second, part('guide-list'));
+  // The website shows the credit line in one place only.
+  if (kind !== 'license') for (const quote of children.filter(node => node.type === 'blockquote' && words(node).startsWith(source.manifest.license.credit))) {
+    children.splice(children.indexOf(quote), 1, added(paragraph(link(`${source.home}/license`, 'The line to copy stands on the page "License and credit"'), text('.'))));
+  }
   if (page.archives) {
     const [archive] = page.archives, place = children.find(node => bold(node) === 'Download:');
     children.splice(children.indexOf(place), 1, added(box('info', 'Workshop files',

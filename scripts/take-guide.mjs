@@ -36,6 +36,7 @@ const RUNS = /<script|<foreignObject|\son\w+\s*=|javascript:|(?:href|src)\s*=\s*
 function openRepository(repository, folder, recorded, draft, wrong) {
   const name = repository.split('/')[1], git = (...args) => execFileSync('git', ['-C', resolve(folder), ...args], {maxBuffer: 2 ** 30, stdio: 'pipe'});
   const say = (...args) => git(...args).toString().trim(), commit = recorded ?? say('rev-parse', 'HEAD');
+  if (recorded) try { git('cat-file', '-e', `${recorded}^{tree}`); } catch { throw new Error(`${name}: ${folder} has no commit ${recorded.slice(0, 7)}, from which the copy comes. Run there: git fetch. If that does not help, take the copy again.`); }
   if (!draft) {
     if (!new RegExp(`github\\.com[:/]${repository}(\\.git)?/?$`).test(say('remote', 'get-url', 'origin'))) wrong(`${name}: ${folder} is no clone of github.com/${repository}.`);
     else if (say('rev-parse', '--is-shallow-repository') === 'true') wrong(`${name}: this clone has no history, so nobody can tell whether the commit is published. Run there: git fetch --unshallow`);

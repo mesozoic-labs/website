@@ -66,9 +66,11 @@ test('an order list counts what is there and shows what is missing', async ({pag
   await expect(row).toBeHidden();
   await expect(other).toBeVisible();
   await audit(page);
-  await expect(page.getByText('You have everything of this section.').first()).toBeHidden();
-  for (const box of await page.locator('table').filter({has: page.getByRole('checkbox')}).first().getByRole('checkbox', {includeHidden: true}).all()) await box.evaluate(box => box.checked || box.click());
-  await expect(page.getByText('You have everything of this section.').first()).toBeVisible();
+  await expect(page.locator('main [class*="panel"]'), 'Only the bar of the list, and no empty note above it').toHaveCount(1);
+  const boxes = {includeHidden: true}, section = await page.locator('table').filter({has: page.getByRole('checkbox', boxes)}).first().getByRole('checkbox', boxes).all(), all = page.getByText('You have everything of this section.').filter({visible: true});
+  await expect(all).toHaveCount(section.length === 1 ? 1 : 0);
+  for (const box of section) await box.evaluate(box => box.checked || box.click());
+  await expect(all).toHaveCount(1);
   await visit(page, guide.root);
   await expect(page.getByText('Parts that you have:')).toBeVisible();
 });

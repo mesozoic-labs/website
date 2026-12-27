@@ -65,6 +65,13 @@ test('a page has everything that its source has', () => {
   }
 });
 
+test('the line of credit to copy stands on one page of a robot', () => {
+  for (const guide of guides) {
+    const {credit, page: file} = guide.own.manifest.license, own = guide.pages.filter(({source}) => source === guide.own);
+    assert.deepEqual(own.filter(({address}) => flat(open(address)('body').text()).includes(credit)).map(({file}) => file), [file]);
+  }
+});
+
 test('every link, place and picture is there', () => {
   for (const address of [list.address, ...pages.map(({address}) => address)]) {
     const $ = open(address), ids = $('[id]').map((_, node) => node.attribs.id).get(), wrong = [];

@@ -197,4 +197,7 @@ test('a draft may have a dead link and a commit that nobody else has', () => {
   assert.equal(json(copy('test-head/copy.json')).draft, undefined);
   assert.equal(take(folder, 'test-head', '--draft').output, 'test-head: 9 files, 0.0 MB. Changed: 0, new: 0, gone: 0.\n');
   assert.match(take(folder, 'test-head', '--check').output, /matches its source, but it is a draft/);
+  // A branch that is gone from GitHub takes its commits along.
+  writeFileSync(copy('test-head/copy.json'), read(copy('test-head/copy.json')).replace(/[0-9a-f]{40}/, '1'.repeat(40)));
+  assert.match(take(folder, 'test-head', '--check').output, /^test-head: .+ has no commit 1111111, from which the copy comes\./);
 });

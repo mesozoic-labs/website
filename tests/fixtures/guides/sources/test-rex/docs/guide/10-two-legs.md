@@ -39,6 +39,11 @@
 
 > A usual quote stays a quote. [!NOTE] in the middle is only text.
 
+If you show it, put this line there too:
+
+> Test rex by Mesozoic Labs
+> <https://github.com/mesozoic-labs/test-rex>
+
 ## Twice
 
 ## Twice

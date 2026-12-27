@@ -6,6 +6,13 @@
 
 The same as a spreadsheet: [`rig.csv`](rig.csv).
 
+## What it costs
+
+| Kind | Likely |
+| --- | --- |
+| [Motors](#motors) | $269 |
+| [Screws](#screws) | $8 |
+
 ## Motors
 
 | Order | Part | Price for all |

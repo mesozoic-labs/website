@@ -55,16 +55,16 @@ export function RedBox({children}: {children: ReactNode}) {
 
 /** Below the title, for somebody with ticks: what has changed for them, and how far they are. */
 export function Progress() {
-  const {kind, name, block: key, blocks, steps, needs, rows} = useGuide(), {block, has} = useTicks(), {before, changed, address} = useSafety();
+  const {kind, name, block: key, blocks, steps, needs} = useGuide(), {block, has} = useTicks(), {before, changed, address} = useSafety();
   if (kind === 'safety' && before && changed.length) return <div className={styles.panel}><p>Changed since you read this page on {readable(before)}:</p><Entries entries={changed} address={address} /></div>;
   if (!block || !['chapter', 'list'].includes(kind)) return null;
   const news = unread(block, blocks[key].entries), done = steps.filter(({name}) => has(name)).length, check = needs[0]?.startsWith(CHECK);
-  const last = Object.keys(block.ticks).filter(tick => tick.startsWith(`${name}#`)).at(-1), step = last && openStep({title: '', name, steps, check}, block.ticks, last);
+  const last = kind === 'chapter' && Object.keys(block.ticks).filter(tick => tick.startsWith(`${name}#`)).at(-1), step = last && openStep({title: '', name, steps, check}, block.ticks, last);
   const finished = block.ticks[`${name}#${CHECK}`], next = step || steps.find(({name}) => !has(name));
   return !news.length && !last ? null : (
     <div className={styles.panel}>
       {news.length > 0 && <><p>Changed since you began on {readable(block.first.day)}:</p><Entries entries={news} address={blocks[key].address} /></>}
-      {last && !rows.length && (finished
+      {last && (finished
         ? <p>You finished this chapter on {readable(finished.day)}.{!needs.every(has) && ' Its check has other words since then.'}</p>
         : next ? <p>{done} of {steps.length} steps done. <Link to={`#${next.slug}`}>Go on with {lower(next.label)}</Link></p>
           : check && <p>{steps.length > 0 && `All ${steps.length} steps done. `}Next: <Link to={`#${CHECK}`}>Check before you go on</Link></p>)}
