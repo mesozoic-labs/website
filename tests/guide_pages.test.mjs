@@ -160,13 +160,15 @@ test('a page knows what a further motor goes through once more', () => {
 
 test('the page of a robot answers first what everybody asks', () => {
   const page = show(trike, 'overview');
-  inOrder(page, '<guide-go></guide-go>', '<div className="guide-first"><p><img url="../images/robot.png">', '<p><b>What it is going to be:</b> a robot of 1.2 m, that walks.', '<dt>How far it is</dt><dd><p>Status, December 2026: drawn. Nobody has built it.</p></dd>',
+  inOrder(page, '<guide-go></guide-go>', '<div className="guide-first"><p><img url="../images/robot.png">', '<p className="guide-caption">The flower is real,', '<p><b>What it is going to be:</b> a robot of 1.2 m, that walks.', '<dt>How far it is</dt><dd><p>Status, December 2026: drawn. Nobody has built it.</p></dd>',
     '<dt>Safety</dt><dd><p className="guide-warning"><b>Not a toy.</b> <a url="/workshop/test-trike/safety">Read this before you buy anything</a>.</p></dd>',
     '<dt>What it costs</dt><dd><p>Stage 1. Motor rig: <b>$2,800</b> ($2,300\u00a0to\u00a0$4,800)</p><p>All stages together: <b>$15,800</b> ($12,300\u00a0to\u00a0$25,800)</p>', '<dt>Who may use it</dt><dd><p><b>You may build it and sell it,</b>',
     'These pages lead you', '<a className="button button--primary" url="/workshop/test-trike#play-first">Play first</a>', '<a className="button button--primary button--outline" url="/workshop/test-trike#the-stages">',
     '<li>For a museum, a university or a company: <a url="/collaborate">write to us</a></li>', `<a url="${GITHUB}/CONTRIBUTING.md">This is where hands are missing</a>. We also need help with <a url="https://github.com/mesozoic-labs/mesozoic-labs">`,
     '<li>With children: <a url="/play/triceratops_robot">play with the simulated robot</a></li>', '<h2>What is true today</h2>', '<h2>The stages</h2>\n<guide-ladder></guide-ladder>\n<p>The words below the table stay.</p>');
   assert.equal(page.match(/What it is going to be:/g).length, 1, 'These words have moved up');
+  assert.equal(page.match(/the robot is drawn/g).length, 1, 'So has the caption');
+  assert.equal(trike.about.caption, 'The flower is real, the robot is drawn.');
   const small = show(head, 'overview');
   inOrder(small, '<dt>What it costs</dt><dd><p>All stages together: <b>$300</b>', '<p><a className="button button--primary button--outline" url="/workshop/test-head#stages">', 'machine learning? We also need help with <a url="https://github.com/mesozoic-labs/mesozoic-labs">');
   assert.ok(!small.includes('With children'), 'It has no toy');

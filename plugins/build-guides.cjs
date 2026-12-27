@@ -116,9 +116,9 @@ function buildPages() {
     async loadContent() {
       return Promise.all(robots.map(async ({id, name, animal, toy, plan, repository}) => {
         if (!repository) return {id, name, animal, toy, plan};
-        const guide = guides().find(guide => guide.id === id), {picture, alt, what, status, warning} = guide.about, file = path.join(guide.folder, guide.own.name, picture);
+        const guide = guides().find(guide => guide.id === id), {picture, alt, caption, what, status, warning} = guide.about, file = path.join(guide.folder, guide.own.name, picture);
         const {width, height} = await sharp(file).metadata();
-        return {id, name, animal, toy, file, guide: {address: guide.root, draft: guide.draft, day: guide.own.day, alt, width, height, what, status, warning, costs: costs(guide), stages: ladder(guide),
+        return {id, name, animal, toy, file, guide: {address: guide.root, draft: guide.draft, day: guide.own.day, alt, caption, width, height, what, status, warning, costs: costs(guide), stages: ladder(guide),
           blocks: factsOf(guide, guide.pages[0]).blocks, shared: guide.stages.filter(({source}) => source?.owner).map(({block}) => block)}};
       }));
     },

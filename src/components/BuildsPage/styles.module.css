@@ -4,8 +4,12 @@
 .page article { padding: 1.5rem 0; border-top: 1px solid var(--museum-rule); scroll-margin-top: var(--ifm-navbar-height); }
 .page h2 { margin-bottom: .4rem; font-size: 1.75rem; font-weight: 400; }
 .page article p { margin-bottom: .75rem; }
-.robot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem 1.75rem; align-items: start; }
+/* The picture is the first thing to see, so it gets the larger half. */
+.robot { display: grid; gap: 1rem 1.75rem; align-items: start; }
+@media screen and (min-width: 800px) { .robot { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } }
+.robot figure { margin: 0; }
 .robot img { width: 100%; height: auto; border: 1px solid var(--museum-rule); }
+.robot figcaption { margin-top: .4rem; color: var(--museum-muted); font-size: .9rem; }
 .warning { color: #a4262c; font-weight: 650; }
 .stop { margin-bottom: 1.25rem; padding: .9rem 1rem; border: 1px solid #a4262c; border-left-width: 5px; background: #fbeeea; }
 .stop strong { color: #a4262c; }

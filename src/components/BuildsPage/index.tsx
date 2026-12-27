@@ -12,7 +12,7 @@ import styles from './styles.module.css';
 
 interface Robot {
   id: string; name: string; animal?: string; toy?: string; plan?: string;
-  guide?: {address: string; draft: boolean; day: string; alt: string; width: number; height: number; what: string; status: string; warning: string;
+  guide?: {address: string; draft: boolean; day: string; alt: string; caption?: string; width: number; height: number; what: string; status: string; warning: string;
     costs: {name: string; low: string; likely: string; high: string}[]; stages: LadderStage[]; blocks: Record<string, Changes>; shared: string[]};
 }
 
@@ -49,7 +49,10 @@ function Entry({robot: {id, name, animal, toy, plan, guide}, picture}: {robot: R
   useBrokenLinks().collectAnchor(id);
   return (
     <article id={id} className={guide ? styles.robot : undefined}>
-      {guide && <img src={picture} alt={guide.alt} width={guide.width} height={guide.height} />}
+      {guide && <figure>
+        <img src={picture} alt={guide.alt} width={guide.width} height={guide.height} />
+        {guide.caption && <figcaption>{guide.caption}</figcaption>}
+      </figure>}
       <div>
         {guide?.draft && <Draft day={guide.day} />}
         <h2>{name}</h2>

@@ -78,7 +78,9 @@ function about({children}, wrong) {
   const holder = children.slice(0, second < 0 ? undefined : second).find(({type, children}) => type === 'paragraph' && children.some(({type}) => type === 'image'));
   if (red.length !== 1) wrong('The website needs one red box, [!CAUTION], that says who should not do this.', red[1]);
   if (!holder) wrong('The website needs a picture of the robot before the first section.');
-  return {holder, picture: holder?.children.find(({type}) => type === 'image'), what: find('What it is going to be:'), status: find('Status, '), may: find('You may '), red: red[0]};
+  // Words in italics right below the picture say what is true in it. They stay with it.
+  const next = children[children.indexOf(holder) + 1], caption = holder && next?.type === 'paragraph' && next.children.length === 1 && next.children[0].type === 'emphasis' ? next : undefined;
+  return {holder, caption, picture: holder?.children.find(({type}) => type === 'image'), what: find('What it is going to be:'), status: find('Status, '), may: find('You may '), red: red[0]};
 }
 
 /** The entries of a page of changes, the newest first. The last one is the day on which the list began. */
@@ -147,9 +149,9 @@ function readWords(guide, say) {
     if (page.workshop && !paragraphs.some(node => bold(node) === 'Download:')) wrong('The website puts the workshop files in the place of a paragraph that begins with "**Download:**".');
     if (page.kind !== 'overview') continue;
 
-    const {picture, what, status, may, red} = about(tree, wrong), sentence = what && after(what, 'What it is going to be:');
+    const {picture, caption, what, status, may, red} = about(tree, wrong), sentence = what && after(what, 'What it is going to be:');
     if (sentence && !page.source.manifest.about?.overview) page.description = short(sentence);
-    guide.about = {picture: picture && posix.join(posix.dirname(page.file), decodeURIComponent(picture.url)), alt: picture?.alt,
+    guide.about = {picture: picture && posix.join(posix.dirname(page.file), decodeURIComponent(picture.url)), alt: picture?.alt, caption: caption && words(caption),
       what: sentence && capital(sentence.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? sentence), status: status && bold(status),
       warning: red && words(red.children.flatMap(({children = []}) => children).find(({type}) => type === 'strong') ?? red).replace('[!CAUTION]', '').trim(), red, may};
     const place = headings.find(({slug}) => slug === guide.own.manifest.stages.table.split('#')[1]), {start, end: stop} = place ? section(tree, place.node) : {};

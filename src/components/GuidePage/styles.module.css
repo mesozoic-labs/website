@@ -28,11 +28,12 @@
 /* As high without a tick as with some, so that the first one does not move the page away from under a finger. */
 .far { display: flex; align-items: center; min-height: 2.4rem; }
 
-/* The first screen of a robot: its picture beside what it is going to be, and below them the facts, two in a row where
-   there is room. So the warning stands before the first price, for the eye and for a screen reader. */
-.guide :global(.guide-first), .guide :global(.guide-first) dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(17rem, 40%)), 1fr)); gap: 1rem 1.75rem; align-items: start; }
+/* The first screen of a robot: its picture, as large as the page, then what it is going to be, and below them the facts,
+   two in a row where there is room. So the warning stands before the first price, for the eye and for a screen reader. */
+.guide :global(.guide-first), .guide :global(.guide-first) dl { display: grid; gap: 1rem 1.75rem; align-items: start; }
 .guide :global(.guide-first) { margin-bottom: 1.5rem; }
-.guide :global(.guide-first) dl { grid-column: 1 / -1; }
+.guide :global(.guide-first) dl { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(17rem, 40%)), 1fr)); }
+.guide :global(.guide-first .guide-caption) { margin-top: -.5rem; color: var(--museum-muted); font-size: .9rem; }
 .guide :global(.guide-first) :is(dl, dd, p) { margin: 0; }
 .guide :global(.guide-first) dt { color: var(--museum-muted); font-size: .9rem; font-weight: 650; }
 .guide :global(.guide-first dd .guide-warning) { margin: .2rem 0; padding: .5rem .75rem; border: 1px solid var(--guide-red); border-left-width: 5px; background: var(--guide-red-paper); }
@@ -125,7 +126,7 @@
 /* The drawings are black on white. They keep their paper in the dark. The plus stands below them, not on their words. */
 .picture { position: relative; display: block; width: fit-content; max-width: 100%; padding: 0 0 32px; border: 1px solid var(--museum-rule); background: var(--museum-panel); cursor: zoom-in; }
 .picture img { display: block; height: auto; background: #fff; }
-.picture::after { content: '+'; position: absolute; right: 4px; bottom: 4px; width: 24px; height: 24px; border-radius: 50%; background: #235842; color: #fff; font: 1.125rem/23px var(--ifm-font-family-base); }
+.picture::after { content: '+'; position: absolute; right: 4px; bottom: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--ifm-color-primary); color: var(--ifm-background-color); font: 1.125rem/23px var(--ifm-font-family-base); }
 .large { width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; background: var(--museum-paper); color: var(--museum-ink); }
 .large > button { min-width: 44px; min-height: 44px; margin: .5rem; }
 .scroll { height: calc(100dvh - 60px); overflow: auto; }

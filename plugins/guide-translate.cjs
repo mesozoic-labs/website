@@ -179,8 +179,8 @@ function costs({stages}) {
 
 /** The first screen of a robot, for somebody who will never build one: what it is, how far, what it costs, who may use it. */
 function firstScreen(guide, page, tree) {
-  const {holder, what, status, may} = about(tree, () => {}), {children} = tree;
-  for (const node of [holder, what]) children.splice(children.indexOf(node), 1);
+  const {holder, caption, what, status, may} = about(tree, () => {}), {children} = tree;
+  for (const node of [holder, caption, what]) if (node) children.splice(children.indexOf(node), 1);
   const facts = {
     'How far it is': [paragraph(...structuredClone(status.children[0].children))],
     Safety: [part('p', {className: 'guide-warning'}, strong(guide.about.warning), text(' '), link(`${guide.root}/safety`, 'Read this before you buy anything'), text('.'))], // Nobody sees a price before it.
@@ -188,7 +188,7 @@ function firstScreen(guide, page, tree) {
       paragraph(text(`Estimates in US dollars, from the version of ${readable(page.source.day)}`))],
     'Who may use it': [structuredClone(may)],
   };
-  return added(part('div', {className: 'guide-first'}, holder, what,
+  return added(part('div', {className: 'guide-first'}, holder, ...caption ? [part('p', {className: 'guide-caption'}, ...caption.children[0].children)] : [], what,
     part('dl', {}, ...Object.entries(facts).map(([name, words]) => part('div', {}, part('dt', {}, text(name)), part('dd', {}, ...words))))));
 }
 

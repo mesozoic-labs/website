@@ -4,6 +4,9 @@ These pages lead you from a first look to a robot. You begin for nothing.
 
 ![The robot stands on four legs and looks at a flower](../images/robot.png)
 
+*The flower is real,
+the robot is drawn.*
+
 **What it is going to be:** a robot of 1.2 m, that walks. It bows and falls asleep.
 
 ## What is true today
