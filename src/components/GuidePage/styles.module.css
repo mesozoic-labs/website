@@ -36,6 +36,7 @@
 .guide :global(.guide-first dd .guide-warning) { margin: .2rem 0; padding: .5rem .75rem; border: 1px solid var(--guide-red); border-left-width: 5px; background: var(--guide-red-paper); }
 .guide :global(.guide-warning strong) { color: var(--guide-red); }
 .guide :global(.markdown a.button) { margin: 0 .5rem .5rem 0; text-decoration: none; white-space: normal; }
+.guide :global(.guide-others) { padding: 0; color: var(--museum-muted); font-size: .95rem; list-style: none; }
 .guide :global(.button--primary) { background: var(--museum-green); border-color: var(--museum-green); color: var(--museum-paper); }
 .guide :global(.button--outline) { background: transparent; color: var(--museum-green); }
 /* A link that leaves the website says so. The second "content" also gives the words to read aloud. */
@@ -59,6 +60,9 @@
   .guide :global(.theme-code-block) code { white-space: pre-wrap; overflow-wrap: anywhere; }
   .guide :global(.theme-code-block .token-line) { padding-left: 1.25rem; text-indent: -1.25rem; }
 }
+/* A command never breaks at a hyphen: nobody could tell whether it belongs to the word. */
+.guide :global(.theme-code-block .code-word) { display: inline-block; max-width: 100%; text-indent: 0; }
+.guide :global(.guide-typed .code-word) { white-space: nowrap; }
 
 /* Boxes to tick. Below a step the whole left part of the bar is one. */
 .guide input[type='checkbox'] { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--museum-green); vertical-align: -.25em; }
@@ -112,6 +116,8 @@
   .guide :global(.guide-stack) tr { margin-bottom: .9rem; padding: .25rem 0; border: 1px solid var(--museum-rule); }
   .guide :global(.markdown .guide-stack) td { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: .5rem; border: 0; overflow-wrap: anywhere; }
   .guide :global(.guide-stack) td::before { content: attr(data-label); color: var(--museum-muted); }
+  .guide :global(.markdown .guide-stack .guide-empty) { padding: 0; }
+  .guide :global(.guide-stack .guide-empty)::before { content: none; }
 }
 
 /* The drawings are black on white. They keep their paper in the dark. The plus stands below them, not on their words. */

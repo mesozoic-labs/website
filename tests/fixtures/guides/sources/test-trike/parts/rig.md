@@ -21,7 +21,7 @@ The same as a spreadsheet: [`rig.csv`](rig.csv).
 
 ## Screws
 
-| Order | Part | Price for all |
+| Order | Part | Price<br>for all |
 | --- | --- | --- |
 | 1 bag<br>needed: 4 | `M3x12` Screw M3 × 12<br>`M3-NUT` Nut | $5 |
-| 2 | `M4x10` Screw M4 × 10 | $3 |
+| 2 | `M4x10` Screw M4 × 10 | |

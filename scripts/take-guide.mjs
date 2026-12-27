@@ -25,7 +25,7 @@ import {unified} from 'unified';
 const require = createRequire(import.meta.url);
 const {redirects} = require('../plugins/build-guides.cjs');
 const {count, readFiles, readable} = require('../plugins/guide-files.cjs');
-const {GUIDES, MANIFEST, assemble, readList} = require('../plugins/guide-manifest.cjs');
+const {GUIDES, MANIFEST, assemble, readList, readRecord} = require('../plugins/guide-manifest.cjs');
 const {translate} = require('../plugins/guide-translate.cjs');
 const {URGENT, changes, outline, readWords} = require('../plugins/guide-words.cjs');
 
@@ -76,10 +76,10 @@ async function collect(guide, say) {
     const words = source.read(file).toString().replace(/\r\n/g, '\n');
     bare(text.parse(words), {path: `${guide.id}/${path}`, value: words}); // What the site cannot show would stop its build.
   }
-  await Promise.all([...pictures].map(async ([name, {source, file, line, place, bytes}]) => {
+  for (const [name, {source, file, line, place, bytes}] of pictures) { // One after the other: sharp keeps one memory of errors for all, and misses some.
     copy.set(name, bytes);
     try { await sharp(bytes, {failOn: 'error'}).stats(); } catch (error) { say(source, file, line, `${place} cannot be read: ${error.message.split('\n')[0]}.`); }
-  }));
+  }
   for (const [name, bytes] of guide.files) if (name.includes('/')) copy.set(name, bytes); // The archives are made for each build.
   return copy;
 }
@@ -132,7 +132,7 @@ async function main() {
   const list = readList(), robot = list.robots.find(robot => robot.id === id && robot.repository);
   if (!robot) throw new Error(`Usage: node scripts/take-guide.mjs ROBOT --from REPOSITORY=FOLDER [--check] [--draft] [--back] [--news FILE]\nROBOT is one of: ${list.robots.filter(({repository}) => repository).map(({id}) => id).join(', ')}`);
   if (!check) tidy();
-  const root = join(GUIDES, id), record = join(root, 'copy.json'), before = existsSync(record) ? JSON.parse(readFileSync(record, 'utf8')) : null;
+  const root = join(GUIDES, id), before = readRecord(id);
   if (check && !before) throw new Error(`There is no copy of ${id} to check.`);
   const folders = new Map(from.map(pair => pair.split('='))), problems = new Set(), warnings = new Set(), commits = {}, older = [];
   const say = ({name}, file, line, problem, dead) => { (dead && draft ? warnings : problems).add(`${name}, ${file}:${line}: ${problem}`); };

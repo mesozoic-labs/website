@@ -2,8 +2,8 @@
 
 **You need:** the box of the motor rig with all its parts ([chapter 5](05-wire-the-rig.md)), after the last motor test
 of [chapter 9](09-test-the-motors.md). The parts of [the leg's list](../../electrical/README.md#cost). The three drives
-of the leg, each with [its number](08-set-up-the-drives.md#part-b-the-number-of-its-place-in-the-leg). From section F4
-on, the leg on its stand ([chapter 11](11-build-the-leg.md)).
+of the leg, each with [its number](08-set-up-the-drives.md#later-part-b-the-number-of-its-place-in-the-leg). From
+section F4 on, the leg on its stand ([chapter 11](11-build-the-leg.md)).
 
 **Status, December 2026: designed, calculated and simulated. Not approved for purchase, not bought, not built.** Nobody
 has held these parts yet. Where a bought part may look different from the drawing, the text says so.
@@ -1757,7 +1757,7 @@ beside the box.
 | `the contactor is open. Press START` | START comes after OUTPUT and after the program |
 | `somebody pressed the red button` although nobody did | Wires 302 to 314 and the cables of the buttons |
 | `a drive does not answer`, or `find` finds too few | Its plug, its fuse, CANH and CANL swapped in its plug. With everything off, 57 to 66 Ω between contacts 4 and 5 of the CAN plug |
-| `two motors on the cable have the same number` | Plug in only one and give it its number again: [chapter 8](08-set-up-the-drives.md#part-b-the-number-of-its-place-in-the-leg) |
+| `two motors on the cable have the same number` | Plug in only one and give it its number again: [chapter 8](08-set-up-the-drives.md#later-part-b-the-number-of-its-place-in-the-leg) |
 | `the CAN bus does not work` | The end resistors: S101 and R10, then the splices |
 | `the bus voltage was too high` | The clamp: [F3](#f3-the-first-braking-with-this-box). No fast motion before it works |
 | `A MOTOR WAS TOLD TO LET GO AND DID NOT CONFIRM IT` | OUTPUT off. Do not use this drive before you know why |

@@ -116,7 +116,7 @@ function readFiles(guide, say) {
       const {commit, day} = source, files = [...new Map(sets.flatMap(({folder, parts}) => parts.flatMap(({process, files}) => files
         .map(file => [`${process}/${file.split('.').at(-1).toLowerCase()}/${file}`, source.read(`${folder}/${file}`)]))))]; // Two parts may share a drawing.
       const top = [['READ-ME-FIRST.txt', Buffer.from(letter(guide, page, sets))], ...downloads.map(file => [basename(file), source.read(file)])];
-      return {...offer(`${source.name}-${name}-${day}-${commit.slice(0, 7)}.zip`, zip([...top, ...files], day)), parts: count(sets.flatMap(({parts}) => parts).length, 'part'),
+      return {...offer(`${source.name}-${name}-${day}-${commit.slice(0, 7)}.zip`, zip([...top, ...files], day)), parts: sets.flatMap(({parts}) => parts).length,
         files: count(files.length, 'file'), kinds: [...new Set(files.map(([name]) => name.split('/')[1].toUpperCase()))].sort().join(', ')};
     };
     if (sets.some(({parts}) => !parts.length)) continue;

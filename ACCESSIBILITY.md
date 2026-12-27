@@ -21,7 +21,7 @@ To focus on one flow, use a test title or route, for example `npm run test:a11y 
 
 ## Continuous integration
 
-Site pull requests run 22 interactions in each viewport, and three of them also in WebKit. After building with the placeholder ID above, reproduce that selection with
+Site pull requests run all interactions in both viewports, and three of them also in WebKit. After building with the placeholder ID above, reproduce that selection with
 
 ```sh
 CI=true npm run test:a11y -- --forbid-only --grep-invert @scan
@@ -33,8 +33,9 @@ The [checks](.github/workflows/checks.yml) run the full suite nightly at 04:37 U
 
 Automated tests cover only part of WCAG. Before making a conformance claim, include manual assessment of all content and interactions, including these checks.
 
-- Use the keyboard alone. Check both directions of the tab order, skip navigation, visible focus, jump links, the menu and dialogs. Escape should close a dialog and return focus to its opener. In a build guide, tick a step with the space bar and listen for what changes above it.
+- Use the keyboard alone. Check both directions of the tab order, skip navigation, visible focus, jump links, the menu and dialogs. Escape should close a dialog and return focus to its opener. In a build guide, tick a step with the space bar and listen for what changes above it. In an order list that shows only what is missing, the focus has to go on to the next row.
 - Try NVDA with Firefox and VoiceOver with Safari. Navigate by landmarks, links and headings. Listen for menu state, filter results, model changes, loading errors and scale measurements. Verify that silent recordings and charts have equivalent text in context.
 - Use one pointer without dragging. Check turning, tilting, panning, zooming and resetting a specimen. Check that motion can be paused and stays off by default with reduced motion enabled. Under `/play`, movement that starts by itself has to end within five seconds.
-- Check mobile portrait and landscape, 200% text size, 400% zoom from a 1280-pixel viewport, increased text spacing and forced colors. Read long labels and code, and scroll wide tables using arrow keys. The tables of a build guide change into lists below 600 pixels: listen whether each value is still read with the name of its column.
+- Check mobile portrait and landscape, 200% text size, 400% zoom from a 1280-pixel viewport, increased text spacing and forced colors. Read long labels and code, and scroll wide tables using arrow keys. The tables of a build guide change into lists below 600 pixels: listen whether each value is still read with the name of its column. On a phone, open a picture of a guide, zoom into it and go back with the phone's own button: the page has to be where it was.
+- Print a chapter of a build guide from the dark site, once with and once without background graphics. Every word has to be black on white, and each step needs its box.
 - Check light and dark mode, including hover, selection, focus and disabled states. Review images and text over graphics manually when the scanner cannot determine the background.

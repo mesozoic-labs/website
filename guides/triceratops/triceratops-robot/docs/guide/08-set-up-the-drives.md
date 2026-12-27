@@ -13,8 +13,8 @@ factory. Nothing turns in this chapter.
 
 **Time:** a quarter of an hour for each motor (estimated). **Cost:** nothing new.
 
-**Do this once for every motor, one after the other.** Begin with the one that sits on the rig since
-[chapter 5](05-wire-the-rig.md).
+**One motor at a time:** part A with the motor that sits on the rig since [chapter 5](05-wire-the-rig.md), then all of
+[chapter 9](09-test-the-motors.md) with the same motor. Only then comes the next one, and it begins here again.
 
 | You need | Ready when |
 | --- | --- |
@@ -31,7 +31,7 @@ hand at a red button for it.
 
 - Plug in one motor only: the one on the rig.
 - **No other motor lies on the table with a cable in it.** Neither with its CAN wires nor with its power.
-- That holds for each motor until it has a number of its own, in part B.
+- That holds for each motor until it has [a number of its own](#later-part-b-the-number-of-its-place-in-the-leg).
 
 ## Safety
 
@@ -85,53 +85,6 @@ hears nothing for 0.05 seconds. The first run in chapter 9 shows whether it does
 
 **If the label says anything else,** the program stops. Ask the shop before you go on.
 
-**Now go on to [chapter 9](09-test-the-motors.md) with this motor.** Come back for part B when all its tests are done.
-
-## Part B: The number of its place in the leg
-
-Three motors of a leg share one cable. Each needs its own number there. **Do this as the last thing before a motor
-leaves the rig,** because the rig finds only a motor with the number 1.
-
-| Leg | `roll` | `pitch` | `flexion` |
-| --- | --- | --- | --- |
-| Front left, `fl` | 1 | 2 | 3 |
-| Front right, `fr` | 4 | 5 | 6 |
-| Rear left, `rl` | 7 | 8 | 9 |
-| Rear right, `rr` | 10 | 11 | 12 |
-
-The first leg is the rear left one. `roll` swings it sideways, `pitch` forward and back, `flexion` bends its knee.
-
-1. Tell the tool the place. This line is for the motor of the hip that swings forward and back:
-
-   ```bash
-   python -m trike_bench setup-drive --for rl_pitch
-   ```
-
-2. Answer the questions as in part A, and `y` to `Change its CAN number from 1 to 8?`
-3. It then asks you to switch OUTPUT off, to wait, and to switch it on again. A motor learns its new number only when
-   it starts.
-
-   Right when it says `The motor has the number 8 now.`
-
-4. Cross out `CAN 1` on the motor and write the new number and the place, for example `CAN 8, rl pitch`.
-5. OUTPUT off, red button pressed, voltmeter dark. Take the motor off the rig.
-
-**`fl_roll` keeps the number 1,** the same that every new motor has. Never plug a new motor into a cable with this one.
-
-**Is a motor back on the rig one day?** Give it the number 1 again: `python -m trike_bench setup-drive --number 1`.
-
-**Which motor has which number?** This looks for every motor on the cable of the rig and changes nothing:
-
-```bash
-python -m trike_bench find
-```
-
-Later, at the box of the leg, the same for its three motors:
-
-```bash
-python -m trike_bench find --profile leg
-```
-
 ## The maker's own setup program
 
 You do not need it for anything in this guide. If you use it, three things to know:
@@ -164,11 +117,64 @@ said.
 
 ## Check before you go on
 
-For each motor:
+For the motor that is on the rig:
 
 - [ ] `calibration/rig.yaml` has an entry with its serial number.
-- [ ] Its CAN number is written on it.
+- [ ] `CAN 1` is written on it.
 - [ ] No other motor has a cable in it.
 - [ ] OUTPUT is off.
 
 Next: [chapter 9](09-test-the-motors.md) lets this motor turn for the first time, and finds out what it can do.
+
+## Later: Part B. The number of its place in the leg
+
+**When all tests of chapter 9 are done with a motor,** and before it leaves the rig. Not earlier: the rig finds only a
+motor with the number 1. In the leg three motors share one cable, and each needs a number of its own there.
+
+| Leg | `roll` | `pitch` | `flexion` |
+| --- | --- | --- | --- |
+| Front left, `fl` | 1 | 2 | 3 |
+| Front right, `fr` | 4 | 5 | 6 |
+| Rear left, `rl` | 7 | 8 | 9 |
+| Rear right, `rr` | 10 | 11 | 12 |
+
+The first leg is the rear left one. `roll` swings it sideways, `pitch` forward and back, `flexion` bends its knee.
+
+1. Tell the tool the place. This line is for the motor of the hip that swings forward and back:
+
+   ```bash
+   python -m trike_bench setup-drive --for rl_pitch
+   ```
+
+2. Answer the questions as in part A, and `y` to `Change its CAN number from 1 to 8?`
+3. It then asks you to switch OUTPUT off, to wait, and to switch it on again. A motor learns its new number only when
+   it starts.
+
+   Right when it says `The motor has the number 8 now.`
+
+4. Cross out `CAN 1` on the motor and write the new number and the place, for example `CAN 8, rl pitch`.
+5. OUTPUT off, red button pressed, voltmeter dark.
+
+Before you take the motor off the rig:
+
+- [ ] The program has said `The motor has the number ... now.`
+- [ ] `CAN 1` is crossed out on the motor, and its new number and its place stand beside it.
+- [ ] The voltmeter was lit and is dark now, OUTPUT is off, and the red button is pressed.
+
+Next: [the next motor](09-test-the-motors.md#later-the-next-motor), if one is still waiting.
+
+**`fl_roll` keeps the number 1,** the same that every new motor has. Never plug a new motor into a cable with this one.
+
+**Is a motor back on the rig one day?** Give it the number 1 again: `python -m trike_bench setup-drive --number 1`.
+
+**Which motor has which number?** This looks for every motor on the cable of the rig and changes nothing:
+
+```bash
+python -m trike_bench find
+```
+
+Later, at the box of the leg, the same for its three motors:
+
+```bash
+python -m trike_bench find --profile leg
+```

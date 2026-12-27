@@ -54,6 +54,13 @@ function fits(value, form, name, say) {
 /** The last part of a chapter's address: its file name without the number in front, or what the manifest says. */
 const nameOf = ({file, as}) => as ?? path.posix.basename(file).replace(/^\d+-|\.md$/g, '');
 
+/** The record of a copy: where it comes from, and whether it is a draft. Null without a copy. */
+function readRecord(id) {
+  const file = path.join(GUIDES, id, 'copy.json');
+  if (!fs.existsSync(file)) return null;
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (error) { throw new Error(`${path.relative(SITE, file)} cannot be read: ${error.message}. Take it from the last commit: git checkout -- ${path.relative(SITE, file)}`); }
+}
+
 /** The website's list of robots, and the word with which their addresses begin. */
 const readList = () => JSON.parse(fs.readFileSync(ELSEWHERE ? path.join(ELSEWHERE, 'robots.json') : path.join(SITE, 'src/data/robots.json'), 'utf8'));
 
@@ -79,7 +86,7 @@ function assemble(robot, {address, robots}, open, say) {
       say(source, MANIFEST, (error.mark?.line ?? 0) + 1, `cannot be read: ${error.reason ?? error.message}.`);
       return null;
     }
-    if (!text) return source.complain('', 'is missing.') || null;
+    if (!text.trim()) return source.complain('', source.has(MANIFEST) ? 'is empty.' : 'is missing.') || null;
     if (source.manifest?.schema !== SCHEMA) return source.complain('schema', `This website knows only the schema ${SCHEMA}.`) || null;
     if (!fits(source.manifest, FORM, MANIFEST, source.complain)) return null;
     for (const file of source.manifest.license.downloads) exists(source, file);
@@ -179,4 +186,4 @@ function assemble(robot, {address, robots}, open, say) {
   return {...robot, builds: address, root, own, sources, pages, stages, places, coming};
 }
 
-module.exports = {DESCRIPTION, GUIDES, KINDS, MANIFEST, NAME, SITE, assemble, nameOf, readList};
+module.exports = {DESCRIPTION, GUIDES, KINDS, MANIFEST, NAME, SITE, assemble, nameOf, readList, readRecord};

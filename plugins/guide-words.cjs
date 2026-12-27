@@ -12,12 +12,14 @@ const {DESCRIPTION, NAME, nameOf} = require('./guide-manifest.cjs');
 
 /** "Step 5. Spacers", "Step 16a. The adapter", "A1. Look at it", "Part A. Try it": what a reader can tick. "Later: Part B. The leg" too. */
 const STEP = /^(?:Later:\s+)?(Step \d+[a-z]?|[A-Z]\d+|Part (?:[A-Z]|\d+))[.:]\s+(.+)$/;
+/** What somebody writes who means a step. */
+const ALMOST_STEP = /^(?:Later:\s*)?(?:step|part) (?:\d|[a-z]\b(?! ))/i;
 /** With this heading a chapter ends. */
 const CHECK = 'check-before-you-go-on';
 /** How urgent a change is for somebody who has already ordered or built. */
 const URGENT = ['Stop', 'Before you go on', 'If you like'];
 
-const words = node => toString(node, {includeHtml: false}).replace(/\s+/g, ' ').trim();
+const words = node => toString(node, {includeHtml: true}).replace(/<br\s*\/?>|<!--.*?-->/gis, ' ').replace(/\s+/g, ' ').trim();
 const slug = text => createSlugger().slug(text);
 const capital = text => text.replace(/^./, first => first.toUpperCase());
 /** The bold words with which a paragraph begins. */
@@ -140,6 +142,7 @@ function readWords(guide, say) {
     Object.assign(page, {headings, needs, title: headings[0]?.text ?? page.file, rows: rows.map(({name}) => name),
       steps: today.map(({name, label, slug}) => ({name, label, slug})), later,
       description: page.source.manifest.about?.[page.name] ?? short(goal ? after(goal, end) : words(paragraphs.find(node => words(node) && !node.children.every(({type}) => type === 'image')) ?? []))});
+    for (const {node, text, label} of headings) if (!label && ALMOST_STEP.test(text)) wrong(`"${text}" gets no box to tick. A step begins like "Step 5. Spacers" or "Part A. Try it".`, node);
     for (const {node, name} of rows) if (!name) wrong('This row has no ID in its second cell. The website keeps the tick of a row under its ID.', node);
     if (page.workshop && !paragraphs.some(node => bold(node) === 'Download:')) wrong('The website puts the workshop files in the place of a paragraph that begins with "**Download:**".');
     if (page.kind !== 'overview') continue;
@@ -149,8 +152,14 @@ function readWords(guide, say) {
     guide.about = {picture: picture && posix.join(posix.dirname(page.file), decodeURIComponent(picture.url)), alt: picture?.alt,
       what: sentence && capital(sentence.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? sentence), status: status && bold(status),
       warning: red && words(red.children.flatMap(({children = []}) => children).find(({type}) => type === 'strong') ?? red).replace('[!CAUTION]', '').trim(), red, may};
-    const table = headings.find(({slug}) => slug === guide.own.manifest.stages.table.split('#')[1]), {start, end: stop} = table ? section(tree, table.node) : {};
-    if (!table || !tree.children.slice(start, stop).some(({type}) => type === 'table')) guide.own.complain('table', `${guide.own.manifest.stages.table} has no table for the stages.`);
+    const place = headings.find(({slug}) => slug === guide.own.manifest.stages.table.split('#')[1]), {start, end: stop} = place ? section(tree, place.node) : {};
+    const table = place && tree.children.slice(start, stop).find(({type}) => type === 'table');
+    if (!table) guide.own.complain('table', `${guide.own.manifest.stages.table} has no table for the stages.`);
+    // The ladder stands in the place of this table and takes the state of a stage from the data. Its links stand only here.
+    for (const stage of guide.stages) visit({type: 'root', children: table?.children.find(row => words(row).startsWith(`${stage.number}. `))?.children.slice(1) ?? []}, 'link', link => {
+      if (stage.state?.includes(words(link))) (stage.links ??= []).push({words: words(link), url: link.url, file: page.file});
+      else wrong(`The website shows the state of stage ${stage.number} from ${guide.own.manifest.stages.data}. "${words(link)}" is not in it, so this link would be lost.`, link);
+    });
   }
 
   for (const stage of guide.stages) {

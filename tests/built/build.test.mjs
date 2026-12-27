@@ -89,6 +89,11 @@ test('every link, place and picture is there', () => {
   }
 });
 
+test('a link to the page of all robots comes with a picture', () => {
+  const picture = open(list.address)('meta[property="og:image"]').attr('content');
+  assert.ok(picture?.startsWith(SITE) && existsSync(join(build, picture.slice(SITE.length))), picture);
+});
+
 test('other addresses lead to a page, and hide none', () => {
   // Cloudflare goes by these lines before it looks for a page.
   const lines = readFileSync(join(build, '_redirects'), 'utf8').trim().split('\n').map(line => line.split(' '));

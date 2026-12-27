@@ -1,4 +1,4 @@
-import {Fragment} from 'react';
+import {Fragment, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {useBlocks, useGuide, type LadderStage} from './store';
@@ -8,8 +8,14 @@ import styles from './styles.module.css';
 
 const capital = (text: string) => text.replace(/^./, first => first.toUpperCase());
 
+/** The state of a stage, with the links that its words have in the repository. */
+function linked(text: string, links: LadderStage['links'] = []): ReactNode {
+  const [link, ...rest] = links, at = link ? text.toLowerCase().indexOf(link.words.toLowerCase()) : -1;
+  return !link || at < 0 ? text : <>{text.slice(0, at)}<Link to={link.address}>{text.slice(at, at + link.words.length)}</Link>{linked(text.slice(at + link.words.length), rest)}</>;
+}
+
 function Rung({stage, block}: {stage: LadderStage; block: Block | null}) {
-  const {number, name, brings, state, ready, costs, before, begin} = stage, {written, all, done} = chaptersOf(stage, block), [first] = written;
+  const {number, name, brings, state, links, ready, costs, before, begin} = stage, {written, all, done} = chaptersOf(stage, block), [first] = written;
   const {blocks} = useGuide(), way = goOn([stage], {[stage.block!]: block}); // The way through this stage only.
   useBrokenLinks().collectAnchor(`stage-${number}`);
   return (
@@ -17,7 +23,7 @@ function Rung({stage, block}: {stage: LadderStage; block: Block | null}) {
       <div><h4>Stage {number}. {name}</h4><p>{brings}</p></div>
       <p className={styles.costs}>{costs ? <><strong>{costs.likely}</strong> <span>{costs.low} to {costs.high}</span></> : <strong>Costs nothing</strong>}</p>
       <div>
-        <p>{capital(state)}</p>
+        <p>{linked(capital(state), links)}</p>
         {before && <p>What has to be true first: <Link to={before.address}>{before.words}</Link></p>}
         {!first ? begin && <p><Link to={begin.address}>{ready ? begin.words : <>What it consists of<span className="sr-only">: stage {number}</span></>}</Link></p>
           : ready ? <p>{!way ? <><Link to={first.address}>Begin with {first.title}</Link>. </> : way.next && <>Go on with <To next={way.next} blocks={blocks} />. </>}{done ? `${done} of ${all} chapters done` : `${all} chapters`}</p>

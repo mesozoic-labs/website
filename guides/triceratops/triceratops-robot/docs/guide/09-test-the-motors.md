@@ -6,10 +6,10 @@ A of [chapter 8](08-set-up-the-drives.md).
 **Status, December 2026:** every command has been tried on the virtual board, none on a real motor. What a real one
 should show is calculated, or it is what the maker promises. Nobody has measured it.
 
-**What you will have at the end:** a motor that you have seen let go, whenever it is told to and whenever nobody talks
-to it. And numbers that nobody has published: how much torque your motors hold for good, how heavy their rotors feel,
-how much their gears give, how fast they answer, and whether they can move slowly and quietly. The first two of these
-decide which motors the robot gets.
+**What you will have at the end:** a motor that you have seen come to rest, whenever it is told to let go and whenever
+nobody talks to it. And numbers that nobody has published: how much torque your motors hold for good, how heavy their
+rotors feel, how much their gears give, how fast they answer, and whether they can move slowly and quietly. The first
+two of these decide which motors the robot gets.
 
 **Time:** two days for each motor (estimated). For up to four and a half hours of that you stay near it while it holds
 its torque. **Cost:** nothing new. The brake of setup C is an extra for about $32.
@@ -131,7 +131,7 @@ scraping, clicking or knocking?`
 | It says at the end | What it means |
 | --- | --- |
 | `1. It tells its angle while it gets orders` | Right with less than 1 of 100 answers missing, and between 0.95 and 1.05 times as far as its speed says. Without this the board would steer it blind |
-| `2. It comes to rest when it is told to let go` | Right within 2 seconds, both times. The program sees that it stands. It cannot see whether it is limp or holds its place. **So no hand goes past the clear sheet before the voltmeter is dark** |
+| `2. It comes to rest when it is told to let go` | Right within 2 seconds, both times. The program sees that it stands. It cannot see whether it is limp or holds its place. **So no hand goes past the clear sheet before the voltmeter is dark.** Whether it is really limp, your hand feels on the leg, in [part B of chapter 13](13-zero-and-test-the-leg.md#which-way-does-each-joint-turn) |
 | `3. It switched itself off when the board fell silent` | Right with 3 times out of 3. That is what stops the motor when the computer, the Teensy or a cable fails |
 | The six speeds | Right when each is what was asked for, give or take a tenth |
 | The amperes of the six speeds | Near 0.1 A for an X4, near 0.8 A for an X6. That is what its friction should need (calculated from the maker's back-drive torque). Up to three times as much is no reason to worry (our choice) |
@@ -262,9 +262,9 @@ python -m trike_bench torque-constant
 
 **The usual mistake:** the load line hangs in the other hole. Nothing looks wrong. An X4 in the 160 mm hole then shows a
 factor of 0.69, just like a motor that counts peak amperes, and an X6 in the 110 mm hole one of 1.45. The program tells
-you when a number fits the other hole. It cannot tell it in every case: **an X6 that counts peak amperes looks like a
-good one there** (factor 1.03), and only the disc of part 5 finds that out. So look at the arm once more before you go
-on.
+you when a number fits the other hole. **Only an X6 that counts peak amperes looks like a good one there** (factor
+1.03). Then `scaling` refuses, because all its torques seem 1.45 times too large. So when a test keeps nothing, look at
+the arm first.
 
 It may say `Not decided here`. The rest follows in part 4.
 
@@ -492,7 +492,7 @@ This writes everything that you found into `bench_data/rig/report.md`, with a li
 
 | Number | From | What it decides |
 | --- | --- | --- |
-| Lets go when it is told to, and when nobody talks to it | `first-motion` | Whether anybody goes on with this motor at all |
+| Comes to rest when it is told to let go, and when nobody talks to it | `first-motion` | Whether anybody goes on with this motor at all |
 | **Torque for good** | `hold` | Which motors the robot gets. The program names the row of [the table](../../cad/rig/README.md#what-the-answers-decide): X4 at every joint, or X6 at the hind knees, or more |
 | **Weight of the rotor** | `inertia` | Which column of that table counts. How hard a stumble hits the gear. The simulated robot has to learn to walk with it |
 | **Slow and quiet** | `quiet` | Whether the robot can breathe, bow and lean without jerks and noise. If one kind of motor cannot, that counts against it at the joints that make gestures |
@@ -507,12 +507,6 @@ the verdict takes the end of it that asks for more. All of that has been tried w
 
 **Before you order more motors,** let the robot walk once more in simulation with your numbers. Until then the table is
 only the best guess that we have.
-
-**Then do the same with the other motor.** An X4 leaves the rig with
-[part B of chapter 8](08-set-up-the-drives.md#part-b-the-number-of-its-place-in-the-leg), where it gets its number for
-the leg. [Put the X6 on the rig](04-build-the-rig.md#put-the-x6-on-the-rig), do part G of
-[chapter 5](05-wire-the-rig.md#part-g-the-first-motor) with it, all eight points, then part A of chapter 8. Then come
-back to part 1. Only part 2 is done for good: the load cell keeps its factor.
 
 **[Send us what you found](../../CONTRIBUTING.md#send-in-measurements),** also when it looks wrong. Yours may be the
 first measured numbers of this motor. This copies everything into the folder
@@ -560,6 +554,8 @@ python -m trike_bench analyze bench_data/rig/2027-01-15_141210_hold --keep
 
 ## Check before you go on
 
+For the motor that is on the rig:
+
 - [ ] `first-motion` has said its three sentences without `STOP HERE`. The sound is recorded.
 - [ ] `direction`: five answers that agree. `remember`: the pencil line met again.
 - [ ] `python -m trike_bench report` lists nothing under "Not done yet" but `stops`, and `brake` if you left setup C
@@ -567,7 +563,22 @@ python -m trike_bench analyze bench_data/rig/2027-01-15_141210_hold --keep
 - [ ] `hold` has all three positions, and it has named a row of the table, or two that it cannot tell apart.
 - [ ] The first braking with the disc has said `The clamp works` and, with the red button, `the clamp also works alone`.
 - [ ] The torque that follows from the disc in `inertia` is within 5 % of the one by `torque-constant`.
-- [ ] You know which row of the table your motors are in, and `quiet` has an answer for each kind of motor.
-- [ ] The motor has its joint's number, and the number is written on it.
 
-Next: [the gates](README.md#the-gates) say what comes now. Order nothing for the leg before that.
+Next: is there another motor? Then go on with it, as the next section says. When both have been through, come
+[the gates](README.md#the-gates). Order nothing for the leg before that.
+
+## Later: the next motor
+
+1. **The motor on the rig gets its number for the leg:**
+   [part B of chapter 8](08-set-up-the-drives.md#later-part-b-the-number-of-its-place-in-the-leg). That is the last
+   thing before it leaves the rig.
+2. [Put the X6 on the rig](04-build-the-rig.md#put-the-x6-on-the-rig).
+3. Do part G of [chapter 5](05-wire-the-rig.md#part-g-the-first-motor) with it, all eight points, then
+   [part A of chapter 8](08-set-up-the-drives.md#part-a-name-and-number).
+4. Come back to [part 1](#part-1-the-first-run) of this chapter. Only part 2 is done for good: the load cell keeps its
+   factor.
+
+When both motors have been through:
+
+- [ ] You know which row of the table your motors are in, and `quiet` has an answer for each kind of motor.
+- [ ] Each motor has the number of its joint, and the number is written on it.

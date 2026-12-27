@@ -52,6 +52,12 @@ test('a manifest in another form is refused', () => {
   ]);
 });
 
+test('an empty manifest is another mistake than none', () => {
+  refuses('test-head', [['docs/site.yaml', read(clone('test-head/docs/site.yaml')), '\n', ['docs/site.yaml:1', 'is empty.']]]);
+  rmSync(clone('test-head/docs/site.yaml'));
+  refuses('test-head', [['LICENSE.md', '', '', ['docs/site.yaml:1', 'is missing.']]]);
+});
+
 test('a manifest that names something wrong is refused', () => {
   rmSync(clone('test-trike/LICENSE.md'));
   symlinkSync('NOTICE', clone('test-trike/LICENSE.md'));
@@ -135,6 +141,8 @@ test('words, links and pictures that the website cannot show are refused', () =>
     ['SAFETY.md', '- [ ] Nobody touches the motor', '![This drawing can run](docs/images/runs.svg)', 'docs/images/runs.svg holds <script>. Only shapes and words belong in a drawing. plugins/guide-pictures.cjs lists them.'],
     ['docs/guide/01-decide.md', 'a clear yes or no.', '![A picture from elsewhere](https://example.com/a.png)', 'A picture has to lie in the repository, and its place has to stand beside it.'],
     ['docs/guide/03-build-the-rig.md', '../images/robot.png', '../images/gone.png', '../images/gone.png leads nowhere.'],
+    ['docs/guide/03-build-the-rig.md', 'Turn it on.', '[Turn](../images/runs.svg) it on.', '../images/runs.svg holds <script>. Only shapes and words belong in a drawing. plugins/guide-pictures.cjs lists them.'],
+    ['docs/guide/03-build-the-rig.md', '### Not a step', '### step 2 Not a step', '"step 2 Not a step" gets no box to tick. A step begins like "Step 5. Spacers" or "Part A. Try it".'],
   ]);
   writeFileSync(clone(images + 'cut.png'), robot.subarray(0, -12));
   writeFileSync(clone(images + 'hole.png'), Buffer.concat([robot.subarray(0, -40), end]));
@@ -191,7 +199,7 @@ test('pages without the words that the website repeats are refused', () => {
     [page, '**Status, December 2026: drawn.', '**December 2026: drawn.', needs('Status, ')],
     [page, '**You may build it and sell it,**', 'Do what you like,', needs('You may ')],
     [page, '[!CAUTION]', '[!WARNING]', [page + ':1', 'The website needs one red box, [!CAUTION], that says who should not do this.']],
-    [page, '| Stage | What you have at the end |\n| --- | --- |', 'No table', ['docs/site.yaml:8', 'docs/guide/README.md#the-stages has no table for the stages.']],
+    [page, '| Stage | What you have at the end | How far it is |\n| --- | --- | --- |', 'No table', ['docs/site.yaml:8', 'docs/guide/README.md#the-stages has no table for the stages.']],
     ['docs/stages.md', '## Before stage 1', '## Before', ['docs/site.yaml:11', 'docs/stages.md#before-stage-1: no such heading.']],
     ['docs/stages.md', '### 3. The other legs', '### 3. Legs', ['docs/site.yaml:1', 'docs/stages.md#3-the-other-legs: no such heading.']],
     ['docs/CHANGES.md', '## 14 Mar 2027: the clamp', '## The clamp', 'An entry begins with its day, like "14 Mar 2027: the face plate has two more holes".'],
@@ -204,6 +212,7 @@ test('pages without the words that the website repeats are refused', () => {
     ['machine/rig/manifest.json', '"TK-R-101_plate.pdf"', '"TK-R-101.pdf"', ['machine/rig/manifest.json:1', 'TK-R-101.pdf of TK-R-101 is missing.']],
     ['machine/rig/manifest.json', '"process": "hand"', '"by": "hand"', ['machine/rig/manifest.json:1', 'TX-R-102 needs "process" and "files".']],
   ]);
+  refuses('test-trike', [[page, '[made lighter]', '[much lighter]', 'The website shows the state of stage 2 from docs/stages.json. "much lighter" is not in it, so this link would be lost.']]);
   change('test-trike', 'docs/stages.json', '"brings": "A leg", ', '');
   assert.match(trial('test-trike').output, /docs\/stages\.json:1: "stage" needs "brings"\./);
 });
@@ -222,11 +231,12 @@ test('only a commit that everybody can see is taken', () => {
 });
 
 test('the copy has the bytes of the source, and only what the pages need', () => {
-  assert.deepEqual(take(folder, 'test-trike'), {code: 0, output: 'test-trike: 21 files, 0.0 MB. Changed: 0, new: 21, gone: 0.\n'});
+  assert.deepEqual(take(folder, 'test-trike'), {code: 0, output: 'test-trike: 22 files, 0.0 MB. Changed: 0, new: 22, gone: 0.\n'});
   const {draft, commits} = json(copy('test-trike/copy.json'));
   assert.equal(draft, undefined);
   assert.deepEqual(commits, {'test-trike': {repository: 'mesozoic-labs/test-trike', commit: git(clone('test-trike'), 'rev-parse', 'HEAD'), day: '2027-03-14'}});
   assert.deepEqual(readFileSync(copy('test-trike/test-trike/docs/images/robot.png')), readFileSync(clone('test-trike/docs/images/robot.png')));
+  assert.ok(existsSync(copy('test-trike/test-trike/docs/images/circuit.svg')), 'A picture behind a link opens on the website too');
   for (const file of ['CONTRIBUTING.md', '.github/ISSUE_TEMPLATE/help.yml']) assert.ok(!existsSync(copy('test-trike/test-trike', file)), 'Links do not need a copy');
 
   // The second robot takes one block of the first: its chapters, but not its overview.
@@ -236,7 +246,10 @@ test('the copy has the bytes of the source, and only what the pages need', () =>
   assert.ok(!existsSync(copy('test-rex/test-trike/docs/guide/README.md')) && !existsSync(copy('test-rex/test-trike/docs/guide/11-wire-the-leg.md')));
 
   assert.equal(take(folder, 'test-trike').output, 'test-trike: nothing has changed.\n');
-  assert.deepEqual(take(folder, 'test-trike', '--check'), {code: 0, output: 'test-trike: 21 files match their source.\n'});
+  const broken = copy('test-rex/copy.json');
+  writeFileSync(broken, read(broken).slice(0, -20));
+  assert.match(take(folder, 'test-rex').output, /test-rex\/copy\.json cannot be read: .+\. Take it from the last commit: git checkout -- /);
+  assert.deepEqual(take(folder, 'test-trike', '--check'), {code: 0, output: 'test-trike: 22 files match their source.\n'});
   const file = copy('test-trike/test-trike/SAFETY.md'), words = read(file);
   writeFileSync(file, words.replace('48 V', '49 V'));
   assert.deepEqual(take(folder, 'test-trike', '--check'), {code: 1, output: 'These files of test-trike differ from their source:\n  test-trike/SAFETY.md\n'});
@@ -262,7 +275,7 @@ test('a new version replaces the old copy, and says what is new', () => {
   writeFileSync(copy('test-trike.new/test-trike/half.md'), 'half');
   renameSync(copy('test-trike'), copy('test-trike.old'));
   const {code, output} = trial('test-trike', ['--news', news]);
-  assert.deepEqual({code, output}, {code: 0, output: 'test-trike: 21 files, 0.0 MB. Changed: 3, new: 0, gone: 0.\n'});
+  assert.deepEqual({code, output}, {code: 0, output: 'test-trike: 22 files, 0.0 MB. Changed: 3, new: 0, gone: 0.\n'});
   for (const left of ['test-trike.new', 'test-trike.old', 'test-head.new', 'test-trike/test-trike/half.md']) assert.ok(!existsSync(copy(left)), left);
   assert.match(read(copy('test-trike/test-trike', page)), /three plates\.\r\n/, 'The copy has the bytes of the source');
   assert.equal(read(news).replace(/\b[0-9a-f]{40}\b/g, 'COMMIT').replace(/\b[0-9a-f]{7}\b/g, 'NEW'), `This contains a "Stop" for builders. Please merge it today.

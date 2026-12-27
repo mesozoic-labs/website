@@ -4,10 +4,11 @@
 const {createHash} = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const {getFileLoaderUtils} = require('@docusaurus/utils');
 const sharp = require('sharp');
 const {readFiles} = require('./guide-files.cjs');
-const {GUIDES, SITE, assemble, readList} = require('./guide-manifest.cjs');
-const {concerns, costs, enlarge, translate} = require('./guide-translate.cjs');
+const {GUIDES, SITE, assemble, readList, readRecord} = require('./guide-manifest.cjs');
+const {concerns, costs, enlarge, follow, translate} = require('./guide-translate.cjs');
 const {CHECK, readWords} = require('./guide-words.cjs');
 
 const posix = file => file.split(path.sep).join('/');
@@ -15,9 +16,9 @@ const stop = (source, file, line, problem) => { throw new Error(`${source.reposi
 
 /** One guide, read from its copy. */
 function readGuide(robot, list) {
-  const folder = path.join(GUIDES, robot.id), record = path.join(folder, 'copy.json'), name = robot.repository.split('/')[1];
-  if (!fs.existsSync(record)) throw new Error(`There is no copy of the guide of the ${robot.name}. This takes one: node scripts/take-guide.mjs ${robot.id} --from ${name}=FOLDER`);
-  const {draft = false, commits} = JSON.parse(fs.readFileSync(record, 'utf8'));
+  const folder = path.join(GUIDES, robot.id), record = readRecord(robot.id), name = robot.repository.split('/')[1];
+  if (!record) throw new Error(`There is no copy of the guide of the ${robot.name}. This takes one: node scripts/take-guide.mjs ${robot.id} --from ${name}=FOLDER`);
+  const {draft = false, commits} = record;
   const guide = assemble(robot, list, repository => {
     const name = repository.split('/')[1], place = file => path.join(folder, name, file);
     return {...commits[name], read: file => fs.readFileSync(place(file)), has: file => fs.existsSync(place(file))};
@@ -42,8 +43,8 @@ const guides = () => {
 };
 
 /** The stages as the ladder shows them, with the steps by which a browser finds the place where a reader stopped. */
-const ladder = ({stages}) => stages.map(({number, name, brings, state, likely, about, ready, begin, before, block, again, chapters}) => ({
-  number, name, brings, state, ready, block, begin, before, again, costs: likely ? about : null,
+const ladder = guide => guide.stages.map(({number, name, brings, state, links, likely, about, ready, begin, before, block, again, chapters}) => ({
+  number, name, brings, state, ready, links: links?.map(({words, url, file}) => ({words, address: follow(guide, guide.own, file, url).url})).filter(({address}) => address), block, begin, before, again, costs: likely ? about : null,
   chapters: chapters.map(({coming, name, title, address, kind, steps, later, needs, rows}) => coming ? {title} : {name, title, address, steps, ...later.length && {later}, check: needs[0]?.startsWith(CHECK), ...kind === 'list' && {rows}}),
 }));
 
@@ -124,7 +125,8 @@ function buildPages() {
     async contentLoaded({content, actions}) {
       actions.setGlobalData({address, robots: content.map(({id, name, animal, toy, guide}) => ({id, name, animal, toy, guide: Boolean(guide)}))});
       const data = await actions.createData('robots.json', JSON.stringify(content.map(({file, ...robot}) => robot)));
-      const pictures = content.filter(({file}) => file).map(({file}) => ({picture: file}));
+      // As a file with an address: a small picture would become a part of the page, and an SVG a component.
+      const pictures = content.filter(({file}) => file).map(({file}) => ({picture: getFileLoaderUtils(false).loaders.inlineMarkdownAssetImageFileLoader + file}));
       actions.addRoute({path: address, component: '@site/src/components/BuildsPage', exact: true, modules: {robots: data, pictures}});
     },
     // Webpack keeps finished pages between builds and looks only at their files. They also depend on the commit and on this code.

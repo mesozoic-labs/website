@@ -128,12 +128,21 @@ test('an order list counts what is there and shows what is missing', async ({pag
   await page.getByRole('checkbox', {name: 'Show only what is missing'}).press('Space');
   await expect(row).toBeHidden();
   await expect(other).toBeVisible();
+  // A row goes away when it is ticked. The keyboard goes on at the next one that is left.
+  const left = page.locator('main td input:visible'), next = await left.nth(1).getAttribute('aria-label');
+  await left.first().press('Space');
+  await expect(page.getByRole('checkbox', {name: next, exact: true})).toBeFocused();
+  await expect(page.getByText(`You have 2 of ${order.rows.length}.`)).toBeVisible();
   await audit(page);
   await expect(page.locator('main [class*="panel"]'), 'Only the bar of the list, and no empty note above it').toHaveCount(1);
-  const boxes = {includeHidden: true}, section = await page.locator('table').filter({has: page.getByRole('checkbox', boxes)}).first().getByRole('checkbox', boxes).all(), all = page.getByText('You have everything of this section.').filter({visible: true});
-  await expect(all).toHaveCount(section.length === 1 ? 1 : 0);
-  for (const box of section) await box.evaluate(box => box.checked || box.click());
-  await expect(all).toHaveCount(1);
+  // Each section says when everything of it is there.
+  const sections = await page.locator('main table:has(td input)').all(), open = section => section.locator('td input:not(:checked)');
+  const full = async () => (await Promise.all(sections.map(section => open(section).count()))).filter(count => !count).length;
+  const all = page.getByText('You have everything of this section.').filter({visible: true});
+  await expect(all).toHaveCount(await full());
+  await open(sections.at(-1)).evaluateAll(boxes => { for (const box of boxes) box.click(); });
+  await expect(all).toHaveCount(await full());
+  expect(await full()).toBeGreaterThan(0);
   await visit(page, guide.root);
   await expect(page.getByText('Parts that you have:')).toBeVisible();
 });
@@ -325,6 +334,8 @@ test.describe('on a phone', () => {
     if (!typed) return;
     await visit(page, typed.address);
     for (const block of await page.locator('main pre').all()) expect(await block.evaluate(block => block.scrollWidth - block.clientWidth)).toBeLessThanOrEqual(1);
+    // "--port" must not become "-" and "-port" in the next line. Who types it could not know.
+    for (const word of await page.locator('main .code-word').all()) expect(await word.evaluate(word => word.textContent.length > 28 || word.getClientRects().length === 1 && word.offsetHeight < 30), await word.textContent()).toBe(true);
     const copy = page.getByRole('button', {name: /^Copy/}).first(), words = page.locator('main pre code > *').first();
     await expect(copy).toHaveCSS('opacity', '1');
     const [button, first] = [await copy.boundingBox(), await words.boundingBox()];

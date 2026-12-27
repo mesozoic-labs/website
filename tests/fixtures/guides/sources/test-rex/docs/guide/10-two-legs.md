@@ -50,7 +50,7 @@ If you show it, put this line there too:
 
 ## `python -m bench find --port <port>`
 
-Fill in `<port>` and `{name}`. Braces {like these} and a < b stay as they are. So does K1:A1, 12:30, U2:OUT and see:this.
+Fill in `<port>` and `{name}`. Braces {like these} and a < b stay as they are. So does K1:A1, 12:30, U2:OUT and see:this. Type `setup-drive` for the `RMD-X4`.
 
 ```text
 Voltmeter {dark}: <port> ::: not a box

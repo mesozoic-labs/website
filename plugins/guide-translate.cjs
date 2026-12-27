@@ -36,7 +36,7 @@ function follow(guide, source, file, url) {
   const goal = way ? posix.join(posix.dirname(file), decodeURIComponent(way)).replace(/\/$/, '') : file;
   if (/^\.\.(\/|$)/.test(goal)) return {problem: `${url} leads out of the repository.`};
   const place = `${source.name}/${goal}`, known = guide.places[place];
-  if (guide.coming.has(place)) return {gone: true}; // A page that nobody has written yet: its words stay, the link goes.
+  if (guide.coming.has(place)) return {coming: place}; // A page that nobody has written yet: its words stay, the link goes.
   if (known && !query && !/^#L\d/.test(hash)) { // "?plain=1#L20" exists on GitHub only.
     const page = guide.pages.find(({address}) => address === known.address), there = !name || page?.headings.some(({slug}) => slug === name);
     if (page && !there && page.path === place) return {problem: `${url}: that page has no such heading.`};
@@ -50,7 +50,7 @@ function follow(guide, source, file, url) {
 
 /** What GitHub shows, in the words of Docusaurus. */
 function convert(guide, source, file, tree, stop, picture = () => {}) {
-  const quoted = new Set();
+  const quoted = new Set(), told = new Set();
   visit(tree, (node, index, parent) => {
     switch (node.type) {
       case 'link': case 'definition': {
@@ -60,14 +60,23 @@ function convert(guide, source, file, tree, stop, picture = () => {}) {
           parent.children[index] = part('guide-open', {}, {type: 'image', url: node.url, alt: words(node)});
           return SKIP;
         }
-        const {url, problem, dead, gone, owner, properties} = follow(guide, source, file, node.url);
+        const {url, problem, dead, coming, owner, properties} = follow(guide, source, file, node.url);
         if (problem) { stop(node, problem, dead); return SKIP; }
-        if (gone) { parent.children.splice(index, 1, ...(node.children ?? [])); return index; }
+        if (coming) { // The first time on a page it says why nothing is there.
+          const before = parent.children.slice(0, index).map(words).join(''), isInside = before.lastIndexOf('(') > before.lastIndexOf(')');
+          const more = node.children && !told.has(coming) ? [part('span', {dataAdded: ''}, text(isInside ? ', not written yet' : ' (not written yet)'))] : [];
+          parent.children.splice(index, 1, ...(node.children ?? []), ...more);
+          told.add(coming);
+          return index;
+        }
         node.url = url;
         if (owner && node.children) node.children.push(text(` (${owner})`));
         if (properties) node.data = {hProperties: properties};
         return;
       }
+      case 'inlineCode':
+        if (isTyped(node)) node.data = {hProperties: {className: 'guide-typed'}};
+        return;
       case 'listItem':
         if (node.checked != null && node.children[0]?.type !== 'paragraph') stop(node, 'A box to tick needs words.');
         return;
@@ -115,9 +124,15 @@ function plain(tree, source, stop) {
   });
 }
 
+/** Is there something in this code that somebody types, like "--missing 2" or "setup-drive"? It must not break at a hyphen, unlike the ID of a part. */
+function isTyped({type, value}) {
+  const words = type === 'inlineCode' ? value.split(/\s+/).filter(word => word.includes('-')) : [];
+  return words.some(word => /^(--?)?[a-z]+(-[a-z]+)*$/.test(word)) && words.every(({length}) => length < 18);
+}
+
 /** How many pixels a cell needs at least: its longest piece that cannot be broken, in the letters of a guide's tables. A link that leaves the website has an arrow. */
 const widest = (node, letter) => node.value === undefined ? Math.max(0, ...(node.children ?? []).map(child => widest(child, node.type === 'strong' ? 7.8 : letter))) + (/^https:/.test(node.url) ? 16 : 0)
-  : Math.max(...node.value.split(/[\s-]/).map(piece => piece.length)) * (node.type === 'inlineCode' ? 8.2 : letter);
+  : Math.max(...node.value.split(isTyped(node) ? /\s/ : /[\s-]/).map(piece => piece.length)) * (node.type === 'inlineCode' ? 8.2 : letter);
 const PHONE = 358;
 
 /** Tables that are too wide for a phone, and those with ticks, become one block for each row there, with the name of the column at each cell. */
@@ -132,7 +147,7 @@ function stack(tree, rows) {
     for (const [i, row] of table.children.entries()) {
       row.data = {hProperties: {role: 'row'}};
       for (const [column, cell] of row.children.entries()) {
-        cell.data = {...cell.data, hProperties: {role: i ? 'cell' : 'columnheader', ...i && {dataLabel: names[column]}}};
+        cell.data = {...cell.data, hProperties: {role: i ? 'cell' : 'columnheader', ...i && {dataLabel: names[column], ...!cell.children.length && {className: 'guide-empty'}}}};
         if (i) cell.children = [part('div', {}, ...cell.children)];
       }
     }
@@ -224,8 +239,12 @@ function complete(guide, page, tree, {headings, steps, boxes, rows}) {
     const begin = guide.stages.find(({ready, chapters}) => ready && !chapters.length)?.begin, {contribute} = guide.own.manifest.help;
     before(second, added(
       paragraph(...begin ? [button(begin.address, begin.words), text(' ')] : [], button(`${guide.places[`${source.name}/${file}`].address}#${name}`, 'The stages and what they cost', 'button--outline')),
-      paragraph(text('Would you rather help? '), ...contribute ? [link(`https://github.com/${source.repository}/blob/${source.commit}/${contribute}`, `Contribute to the ${guide.name}`), text(', or to ')] : [text('Contribute to ')],
-        link('https://github.com/mesozoic-labs/mesozoic-labs', 'the programs that teach our robots to walk'), text('.'))));
+      part('ul', {className: 'guide-others'}, ...[
+        [text('For a museum, a university or a company: '), link('/collaborate', 'write to us')],
+        [text('You know robots, electronics or machine learning? '), ...contribute ? [link(`https://github.com/${source.repository}/blob/${source.commit}/${contribute}`, 'This is where hands are missing'), text('. ')] : [],
+          text('We also need help with '), link('https://github.com/mesozoic-labs/mesozoic-labs', 'the programs that teach our robots to walk')],
+        ...guide.toy ? [[text('With children: '), link(`/play/${guide.toy}`, 'play with the simulated robot')]] : [],
+      ].map(words => part('li', {}, ...words)))));
   }
   if (kind === 'list') before(second, part('guide-list'));
   // The website shows the credit line in one place only.
@@ -236,7 +255,7 @@ function complete(guide, page, tree, {headings, steps, boxes, rows}) {
     const [archive] = page.archives, place = children.find(node => bold(node) === 'Download:');
     children.splice(children.indexOf(place), 1, added(box('info', 'Workshop files',
       paragraph(...page.archives.flatMap(({address}, i) => [button(`pathname://${address}`, page.archives.length > 1 ? `Download ${posix.basename(page.workshop[i])}` : 'Download all workshop files'), text(' ')])),
-      paragraph(text(`ZIP, ${(page.archives.reduce((sum, {size}) => sum + size, 0) / 1e6).toFixed(1)} MB, version of ${readable(source.day)}. ${archive.parts}, ${archive.files} (${archive.kinds}), sorted by how the parts are made. `),
+      paragraph(text(`ZIP, ${(page.archives.reduce((sum, {size}) => sum + size, 0) / 1e6).toFixed(1)} MB, version of ${readable(source.day)}. ${archive.parts === 1 ? 'One part' : `${archive.parts} kinds of parts`}, ${archive.files} (${archive.kinds}), sorted by how the parts are made. `),
         {type: 'inlineCode', value: 'READ-ME-FIRST.txt'}, text(' says material, thickness and number of pieces of each part.')))));
   }
   if (kind === 'safety') {
@@ -295,4 +314,4 @@ const enlarge = () => tree => visit(tree, 'mdxJsxTextElement', (node, index, par
   for (const attribute of node.attributes) if (attribute.name === 'alt') attribute.value = attribute.value.replace(/&(quot|#39|lt|gt|amp);/g, sign => SIGNS[sign]);
 });
 
-module.exports = {concerns, costs, count, enlarge, translate};
+module.exports = {concerns, costs, count, enlarge, follow, translate};

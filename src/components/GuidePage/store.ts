@@ -12,7 +12,7 @@ export interface GuideFacts {
   draft: boolean; day: string; commit: string; source: string; home: string; license: {name: string; address: string};
 }
 export interface LadderStage extends Stage {
-  brings: string; state: string; costs: {low: string; likely: string; high: string} | null;
+  brings: string; state: string; links?: {words: string; address: string}[]; costs: {low: string; likely: string; high: string} | null;
   begin?: {address: string; words: string}; before?: {address: string; words: string};
 }
 

@@ -76,19 +76,20 @@ test('what stands below "Later:" is for another day', () => {
 
 test('links lead to the website where it has the page, and else to GitHub at the same commit', () => {
   const page = show(trike, 'decide'), order = show(trike, 'order');
-  inOrder(page, '<a url="/workshop/test-trike/safety">Safety</a>', '<a url="/workshop/test-trike/rig-parts#motors">the order list</a>', ' and what comes later.');
+  inOrder(page, '<a url="/workshop/test-trike/safety">Safety</a>', '<a url="/workshop/test-trike/rig-parts#motors">the order list</a>', ' and what comes later<span dataAdded> (not written yet)</span>. It begins in chapter 10.');
+  inOrder(show(trike, 'wire-the-leg'), 'The bolts come later (chapter 10<span dataAdded>, not written yet</span>).');
   inOrder(order, '<a url="pathname:///workshop/test-trike/files/test-trike/machine/rig/TK-R-101_plate.pdf">the drawing</a>',
     '<a url="pathname:///workshop/test-trike/files/test-trike/machine/rig/TK-R-101_plate.dxf" download target="_self">for the laser</a>', `<a url="${GITHUB}/machine/rig">machine/rig</a>`);
   const strange = show(rex, 'two-legs'), own = `https://github.com/mesozoic-labs/test-rex/blob/${rex.own.commit}`;
   inOrder(strange, `<a url="${own}/docs/guide/images">folder</a>`, `<a url="${own}/SAFETY.md?plain=1#L3">line</a>`, '<guide-open><img url="images/clear.svg"></img></guide-open>',
-    `<a url="https://github.com/mesozoic-labs/test-rex/tree/${rex.own.commit}">everything</a>`, ', walk</td>');
+    `<a url="https://github.com/mesozoic-labs/test-rex/tree/${rex.own.commit}">everything</a>`, ', walk<span dataAdded> (not written yet)</span></td>');
 });
 
 test('GitHub\'s Markdown looks on the website as it does there', () => {
   const page = show(rex, 'two-legs');
   assert.ok(!page.includes('made by a program'), 'Comments vanish');
   inOrder(page, '<guide-title>10. Größe', '<warning title="Warning"><p>More than 3 N·m', '<danger title="Caution"><p><b>The motor breaks fingers.</b>',
-    '<blockquote><p>A usual quote stays a quote. [!NOTE] in the middle is only text.', '{like these} and a < b stay as they are. So does K1:A1, 12:30, U2:OUT and see:this.',
+    '<blockquote><p>A usual quote stays a quote. [!NOTE] in the middle is only text.', '{like these} and a < b stay as they are. So does K1:A1, 12:30, U2:OUT and see:this. Type <code className="guide-typed">setup-drive</code> for the <code>RMD-X4</code>.',
     '<ul className="contains-task-list"><li className="task-list-item"><p><guide-tick name="python--m-bench-find---port-port:', ':wrench: H₂O');
 });
 
@@ -117,7 +118,7 @@ test('steps, boxes and rows can be ticked', () => {
 
   const rows = show(trike, 'rig-parts');
   inOrder(rows, '<guide-list></guide-list>\n<h2>What it costs</h2>\n<table><tr><td>Kind</td>', '<h2>Motors</h2>\n<table className="guide-stack" role="table">', '<td role="cell" dataLabel="Order"><div><guide-tick name="RMD-X4" label="Have it: RMD-X4"></guide-tick> <b>1</b></div>',
-    '<p className="guide-all" dataAdded>You have everything of this section.</p>', '<h2>Screws</h2>', 'name="M3x12" label="Have it: M3x12"', '>You have everything of this section.');
+    '<p className="guide-all" dataAdded>You have everything of this section.</p>', '<h2>Screws</h2>', 'name="M3x12" label="Have it: M3x12"', '<td role="cell" dataLabel="Price for all"><div>$5</div>', '<td className="guide-empty" role="cell" dataLabel="Price for all"><div></div>', '>You have everything of this section.');
   const safety = show(trike, 'safety');
   inOrder(safety, 'Nobody touches the motor', '<p className="guide-forgets" dataAdded>These ticks are not kept.', '<guide-read></guide-read>');
 });
@@ -128,7 +129,7 @@ test('a chapter begins with what a reader has to know before anything else', () 
     '<guide-red><danger title="Caution"><p><b>Not a toy.</b> Read <a url="/workshop/test-trike/safety#fingers">Safety</a> and <a url="/workshop/test-trike#the-stages">the stages</a>', '<guide-progress></guide-progress>', 'December 2026: written.');
   assert.ok(!show(trike, 'decide').includes('guide-red'), 'Nothing can hurt anybody here');
   inOrder(show(trike, 'wire-the-leg'), '<warning title="Not ready yet"><p>In design: it is made lighter. You can read this chapter, but order nothing from it.');
-  inOrder(show(trike, 'order'), '<info title="Workshop files"><p><a className="button button--primary" url="pathname:///workshop/test-trike/files/test-trike-motor-rig-2027-03-14-', ' download target="_self">Download all workshop files</a>', 'version of 14 Mar 2027. 2 parts, 3 files (DXF, PDF), sorted by how the parts are made.');
+  inOrder(show(trike, 'order'), '<info title="Workshop files"><p><a className="button button--primary" url="pathname:///workshop/test-trike/files/test-trike-motor-rig-2027-03-14-', ' download target="_self">Download all workshop files</a>', 'version of 14 Mar 2027. 2 kinds of parts, 3 files (DXF, PDF), sorted by how the parts are made.');
   assert.ok(!show(trike, 'order').includes('click the arrow'));
 });
 
@@ -163,10 +164,12 @@ test('the page of a robot answers first what everybody asks', () => {
     '<dt>Safety</dt><dd><p className="guide-warning"><b>Not a toy.</b> <a url="/workshop/test-trike/safety">Read this before you buy anything</a>.</p></dd>',
     '<dt>What it costs</dt><dd><p>Stage 1. Motor rig: <b>$2,800</b> ($2,300\u00a0to\u00a0$4,800)</p><p>All stages together: <b>$15,800</b> ($12,300\u00a0to\u00a0$25,800)</p>', '<dt>Who may use it</dt><dd><p><b>You may build it and sell it,</b>',
     'These pages lead you', '<a className="button button--primary" url="/workshop/test-trike#play-first">Play first</a>', '<a className="button button--primary button--outline" url="/workshop/test-trike#the-stages">',
-    `<a url="${GITHUB}/CONTRIBUTING.md">Contribute to the Test trike</a>, or to <a url="https://github.com/mesozoic-labs/mesozoic-labs">`, '<h2>What is true today</h2>', '<h2>The stages</h2>\n<guide-ladder></guide-ladder>\n<p>The words below the table stay.</p>');
+    '<li>For a museum, a university or a company: <a url="/collaborate">write to us</a></li>', `<a url="${GITHUB}/CONTRIBUTING.md">This is where hands are missing</a>. We also need help with <a url="https://github.com/mesozoic-labs/mesozoic-labs">`,
+    '<li>With children: <a url="/play/triceratops_robot">play with the simulated robot</a></li>', '<h2>What is true today</h2>', '<h2>The stages</h2>\n<guide-ladder></guide-ladder>\n<p>The words below the table stay.</p>');
   assert.equal(page.match(/What it is going to be:/g).length, 1, 'These words have moved up');
   const small = show(head, 'overview');
-  inOrder(small, '<dt>What it costs</dt><dd><p>All stages together: <b>$300</b>', '<p><a className="button button--primary button--outline" url="/workshop/test-head#stages">', 'Would you rather help? Contribute to <a url="https://github.com/mesozoic-labs/mesozoic-labs">');
+  inOrder(small, '<dt>What it costs</dt><dd><p>All stages together: <b>$300</b>', '<p><a className="button button--primary button--outline" url="/workshop/test-head#stages">', 'machine learning? We also need help with <a url="https://github.com/mesozoic-labs/mesozoic-labs">');
+  assert.ok(!small.includes('With children'), 'It has no toy');
 });
 
 test('the line of credit to copy stands on one page only', () => {
@@ -218,6 +221,8 @@ test('the menu shows the stages, and what nobody has written yet', () => {
     ['Stage 2. First leg (not ready yet)', ['10. Order the leg (not written yet)', '11. Wire the leg']], 'Stage 3. The other legs (not ready yet)', 'What has changed', 'License and credit']);
   assert.deepEqual([items[3].href, items[4].collapsed, items[5].collapsed, items[6].href], ['/workshop/test-trike#play-first', false, true, '/workshop/test-trike/stages#3-the-other-legs']);
   assert.deepEqual([1, 5].map(i => items[4].items[i].customProps), [{block: 'motor-rig', chapter: 'decide'}, {block: 'motor-rig', chapter: 'build-the-rig', again: ['the-test-of-the-day']}]);
+  const renamed = {plan: 'decide'}, source = {...trike.own, manifest: {...trike.own.manifest, renamed}};
+  assert.deepEqual(menu({...trike, stages: trike.stages.map(stage => ({...stage, chapters: stage.chapters.map(chapter => ({...chapter, source}))}))})[4].items[1].customProps, {block: 'motor-rig', chapter: 'decide', renamed}, 'The mark at a chapter that is done stays when it gets another name');
 });
 
 test('the ladder says of each stage what it brings, what it costs and where it begins', () => {
@@ -231,8 +236,8 @@ test('the ladder says of each stage what it brings, what it costs and where it b
     return renderToStaticMarkup(createElement(store.Guide.Provider, {value: facts}, createElement(Ladder)));
   };
   inOrder(ladder(trike), 'Estimates from the version of 14 Mar 2027.', '<h3>You can do these today</h3><ol><li id="stage-0">', '<h4>Stage 0. Look at it</h4><p>A robot on your screen</p>', '<strong>Costs nothing</strong>', '<p>Works today</p><p><a href="/workshop/test-trike#play-first">Play first</a></p>',
-    '<li id="stage-1">', '<strong>$2,800</strong> <span>$2,300 to $4,800</span>', 'What has to be true first: <a href="/workshop/test-trike/stages#before-stage-1">Before stage 1</a>', '<a href="/workshop/test-trike/decide">Begin with 1. Decide</a>. 3 chapters',
-    '</ol><h3>Not ready yet: order nothing for these</h3><ol><li id="stage-2"', '<p>In design: it is made lighter</p>', '<a href="/workshop/test-trike/wire-the-leg">Read what is there: 11. Wire the leg</a>. 1 of 2 chapters are written',
+    '<li id="stage-1">', '<strong>$2,800</strong> <span>$2,300 to $4,800</span>', `<p><a href="${GITHUB}/machine/rig">Designed</a> and checked</p>`, 'What has to be true first: <a href="/workshop/test-trike/stages#before-stage-1">Before stage 1</a>', '<a href="/workshop/test-trike/decide">Begin with 1. Decide</a>. 3 chapters',
+    '</ol><h3>Not ready yet: order nothing for these</h3><ol><li id="stage-2"', '<p>In design: it is <a href="/workshop/test-trike/wire-the-leg">made lighter</a></p>', '<a href="/workshop/test-trike/wire-the-leg">Read what is there: 11. Wire the leg</a>. 1 of 2 chapters are written',
     'Stage 3. The &lt;b&gt;last&lt;/b&gt; one', '<a href="/workshop/test-trike/stages#3-the-other-legs">What it consists of<span class="sr-only">: stage 3</span></a>');
   assert.deepEqual(anchors, ['stage-0', 'stage-1', 'stage-2', 'stage-3']);
   const small = ladder(head);

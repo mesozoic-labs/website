@@ -1,5 +1,6 @@
 import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
+import {PageMetadata} from '@docusaurus/theme-common';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import Layout from '@theme/Layout';
 import {Draft} from '@site/src/components/GuidePage';
@@ -73,9 +74,10 @@ function Entry({robot: {id, name, animal, toy, plan, guide}, picture}: {robot: R
 
 /** All robots of the list, those with a guide and those that are planned. */
 export default function BuildsPage({robots, pictures}: {robots: Robot[]; pictures: {picture: string}[]}) {
-  const drawn = robots.filter(({guide}) => guide);
+  const drawn = robots.filter(({guide}) => guide), card = pictures.find(({picture}) => !picture.endsWith('.svg'));
   return (
     <Layout title="Build one yourself" description={LEAD}>
+      {card && <PageMetadata image={card.picture} />}
       {drawn.some(({guide}) => guide!.draft) && <Head><meta name="robots" content="noindex, nofollow" /></Head>}
       <main className={styles.page}>
         <h1>Build one yourself</h1>

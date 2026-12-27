@@ -17,12 +17,12 @@ These pages lead you from a first look to a robot. You begin for nothing.
 
 ![Four stages in a row, one after the other](../images/stages.svg)
 
-| Stage | What you have at the end |
-| --- | --- |
-| **0. Look at it** | A robot on your screen |
-| **1. Motor rig** | A motor on a table |
-| **2. First leg** | A leg |
-| **3. The other legs** | All legs |
+| Stage | What you have at the end | How far it is |
+| --- | --- | --- |
+| **0. Look at it** | A robot on your screen | works today |
+| **1. Motor rig** | A motor on a table | [designed](../../machine/rig/) and checked |
+| **2. First leg** | A leg | in design: it is [made lighter](11-wire-the-leg.md) |
+| **3. The other legs** | All legs | not designed yet |
 
 The words below the table stay.
 

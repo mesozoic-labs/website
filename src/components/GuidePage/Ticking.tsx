@@ -6,9 +6,18 @@ import {today, update, useAwake, useBlocks, useGuide, useSafety, useTicks, useTr
 import {CHECK, beginAgain, hasBegun, isDone, isOneDone, lastIn, lower, named, openBefore, openStep, readable, seenOf, stepsAgain, unread, type Again, type Entry} from './ticks';
 import styles from './styles.module.css';
 
+/** "Show only what is missing" takes a row away when it is ticked. The keyboard goes on at the next one that is left. */
+function focusNext(box: HTMLInputElement) {
+  const preventScroll = !box.matches(':focus-visible'), isSeen = (box: HTMLInputElement) => box.getClientRects().length > 0;
+  requestAnimationFrame(() => {
+    const boxes = Array.from(document.querySelectorAll<HTMLInputElement>('main input[type=checkbox]'));
+    if (!isSeen(box)) (boxes.slice(boxes.indexOf(box)).find(isSeen) ?? boxes.filter(isSeen).at(-1))?.focus({preventScroll});
+  });
+}
+
 /** What stands on Safety has to be true each time. A tick from last week would say that it is true today, so none stays there. */
 function Box({name, label}: {name: string; label?: string}) {
-  const {has, set} = useTicks(), kept = useGuide().kind !== 'safety' && {checked: has(name), onChange: ({target}: ChangeEvent<HTMLInputElement>) => set([name], target.checked)};
+  const {has, set} = useTicks(), kept = useGuide().kind !== 'safety' && {checked: has(name), onChange: ({target}: ChangeEvent<HTMLInputElement>) => { set([name], target.checked); focusNext(target); }};
   return <input type="checkbox" autoComplete="off" disabled={!useAwake()} aria-label={label} {...kept} />;
 }
 
