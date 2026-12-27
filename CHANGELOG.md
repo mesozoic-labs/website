@@ -10,6 +10,11 @@ The [README](README.md#versions) explains how to make a new version.
 
 ## [Unreleased]
 
+### Changed
+
+- The *Keuppia* has a corrected body, with new pictures, a new 3D model and new measurements.
+- The *Stegosaurus* has a corrected body, with new pictures, a new 3D model and new measurements. A new picture shows the bones inside it, with most of the replicas in another color.
+
 ## [1.0.0] - 2026-12-26
 
 The first numbered version. It lists the main changes since the site got its own repository on 23 December 2026. The commit history has the older ones.

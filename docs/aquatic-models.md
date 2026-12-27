@@ -12,7 +12,7 @@ The scripted replays below show how the fins and tendons work. The dry *Keuppia*
 | Model | What the trial measures | Watch |
 | --- | --- | --- |
 | *Nanaimoteuthis haggarti*, 7.98 m in the neutral pose | Whole-animal travel and change of heading over six fin strokes | [Swim replay and animal profile](/animals/nanaimoteuthis_haggarti#replay) |
-| *Keuppia levante*, 31.6 cm from back of mantle to forward arm tip | Movement and return of one tendon-driven arm on a fixed body | [Arm replay and animal profile](/animals/keuppia_levante#replay) |
+| *Keuppia levante*, 31.6 cm when stretched out | Movement and return of one tendon-driven arm on a fixed body | [Arm replay and animal profile](/animals/keuppia_levante#replay) |
 
 ## Reproduce the trials
 
@@ -49,9 +49,9 @@ Ikegami and colleagues identified *Nanaimoteuthis* as a long-bodied finned octop
 
 ## How the small arm curls
 
-The *Keuppia* holotype preserves a 112 mm mantle and eight arms roughly 202 mm long. Its arms bear two rows of circular suckers that decrease in size toward the tips. In the model, the rims and recessed centers of those suckers follow the bending arms. Skin color and eye detail are reconstruction choices. Three simulated cables run through guides spaced around the forward arm and anchor about 16 cm along it. An off-center pull bends that arm while the other seven arms respond passively to gravity and the deck. [Fuchs, Bracchi and Weis, *Palaeontology* (2009)](https://doi.org/10.1111/j.1475-4983.2008.00828.x)
+The model takes its lengths from the *Keuppia* holotype. It measures 112 mm from the back of the body to the eyes, and its arms are about 188 mm long from the mouth. The fossil is pressed flat, so the width of the body is an estimate and its height a choice. This fossil and a second one show two rows of circular suckers. Their number and sizes in the model are estimates, and their rims and recessed centers follow the bending arms. The pupils and the funnel follow living octopuses, and the skin color is chosen. Three simulated cables run through guides spaced around the center of the forward arm. They end about 14 cm beyond its first joint and leave the last 3.5 cm free. An off-center pull bends that arm while the other seven arms respond passively to gravity and the deck. [Proportions review](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/KEUPPIA_PROPORTIONS_2026_12.md) · [Fuchs, Bracchi and Weis, *Palaeontology* (2009)](https://doi.org/10.1111/j.1475-4983.2008.00828.x)
 
-During the six-second dry trial a 0.32 N pull shortened one cable by **2.23 mm** and moved the unloaded tip **107.4 mm**. A pull on the opposite pair followed by release brought the tip within **1.26 mm** of its starting point. MuJoCo's default soft contacts let the loaded arm creep across the deck, so that figure is the 6-second reading of a tip still moving about 1 mm/s. With near-rigid Coulomb friction the arm stops about 3.2 mm from its start and stays there. This measures a fixed-base mechanism. Testing a physical arm would also require characterizing cable stretch, friction and actuator response. [Recorded arm validation](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/keuppia_levante/validation.json)
+During the six-second dry trial a 0.376 N pull shortened one cable by **2.93 mm** and moved the unloaded tip **123.6 mm**. A pull on the opposite pair followed by release brought the tip within **1.73 mm** of its starting point. MuJoCo's default soft contacts let the loaded arm creep across the deck, so that figure is the 6-second reading of a tip still moving about 1 mm/s. With near-rigid Coulomb friction the arm stops about 2.4 mm from its start and stays there. The result depends on the friction of the deck, which has a coefficient of 0.5. Of the coefficients tried from 0.26 to 1.00, those from 0.43 to 0.58 and from 0.78 up bring the tip back within 10 mm. With the others it is still up to 26 mm away after six seconds. The trial measures a fixed-base mechanism. Testing a physical arm would also require characterizing cable stretch, friction and actuator response. [Recorded arm validation](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/keuppia_levante/validation.json)
 
 ## Add another marine animal
 
@@ -78,7 +78,7 @@ A new swimmer can pass its compiled MJCF, body name and controller to `examples.
 2. Choose a `BEHAVIOR` from the table below and check `SEED` and `USE_GOOGLE_DRIVE`. Keep `MODE` on `train` and `ALGORITHM` on `ppo`. Set `TOTAL_TIMESTEPS = 5120` for one PPO update. A blank budget requests **11,000,000 steps** for Hold, which can take hours, or 5,120 steps for other behaviors. At 100 decisions per second, each rollout covers 51.2 simulated seconds. The [training guide](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/SB3_TRAINING.md) covers custom budgets and checkpoint evaluation.
 3. Select **Runtime → Run all** to train and display the report. These results are experimental.
 
-The body of *Nanaimoteuthis* was rebuilt on 23 December 2026. No policy has been trained on it yet, and nobody has shown that one can learn these tasks with it. The trainer refuses checkpoints made with the earlier body.
+The bodies of *Nanaimoteuthis* and *Keuppia* were rebuilt on 23 and 26 December 2026. No policy has been trained on either of them yet, and nobody has shown that one can learn these tasks with them. The trainer refuses checkpoints made with the earlier bodies.
 
 To reopen a completed run, set `MODE = "view"`, paste its absolute directory path into `REPORT_DIR` and select **Run all** again.
 
