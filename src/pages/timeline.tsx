@@ -2,6 +2,7 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import Layout from '@theme/Layout';
+import {BuildLinks} from '@site/src/components/BuildsPage/links';
 import SharePreview from '@site/src/components/SharePreview';
 import styles from './timeline.module.css';
 
@@ -17,8 +18,10 @@ interface Milestone {
   category: string;
   title: string;
   description: string;
-  href: string;
-  linkText: string;
+  href?: string;
+  linkText?: string;
+  /** Instead of a link: the way to the robot with this toy. */
+  toy?: string;
 }
 
 const recorded: Milestone[] = [
@@ -59,8 +62,7 @@ const planned: Milestone[] = [
     id: 'motor-bench-test', when: 'Next', category: 'Planned bench test',
     title: 'Measure two motors on a table',
     description: 'The robot’s legs need two types of motor. A simple tabletop rig would let the lab measure one of each: how late it answers a command, how much turning force it can hold and how it behaves at speed. Those measurements can be checked against the simulation before the lab builds one hind leg.',
-    href: 'https://github.com/mesozoic-labs/triceratops-robot/blob/main/hardware/triceratops_build/README.md',
-    linkText: 'Read the build overview',
+    toy: 'triceratops_robot',
   },
   {
     id: 'triceratops-hardware-walk', when: 'Q3 2027', category: 'Hardware target',
@@ -77,7 +79,7 @@ const planned: Milestone[] = [
 ];
 
 function TimelineEntry({milestone}: {milestone: Milestone}) {
-  const {id, when, dateTime, category, title, description, href, linkText} = milestone;
+  const {id, when, dateTime, category, title, description, href, linkText, toy} = milestone;
   useBrokenLinks().collectAnchor(id);
   return (
     <li className={styles.entry} id={id}>
@@ -88,7 +90,7 @@ function TimelineEntry({milestone}: {milestone: Milestone}) {
         <p className={styles.category}>{category}</p>
         <h3>{title}</h3>
         <p>{description}</p>
-        <Link to={href}>{linkText}</Link>
+        {toy ? <BuildLinks toy={toy} /> : <Link to={href}>{linkText}</Link>}
       </div>
     </li>
   );

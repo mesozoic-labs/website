@@ -1,4 +1,5 @@
 import Link from '@docusaurus/Link';
+import {BuildLinks} from '@site/src/components/BuildsPage/links';
 import {PlayLinks} from '@site/src/components/PlayPage/links';
 import SpecimenExplorer from '@site/src/components/SpecimenExplorer';
 import {RotationButton, Turntable, useTurntableMotion} from './Turntable';
@@ -54,6 +55,7 @@ export function AnimalHeader({
                 alt={alt} modelLabel={modelLabel} source={source} />
               <Link to={'/docs/fossil-record/' + researchSlug}>Fossil record and references</Link>
               <PlayLinks />
+              <BuildLinks />
             </div>
           </div>
         </div>

@@ -1,6 +1,6 @@
 # Mesozoic Labs website
 
-The source of [mesozoiclabs.com](https://mesozoiclabs.com): the animal collection with its 3D explorer, 3D models to play with, the build journal and the documentation of the training models. It is a [Docusaurus](https://docusaurus.io) site with [three.js](https://threejs.org) for the 3D views.
+The source of [mesozoiclabs.com](https://mesozoiclabs.com): the animal collection with its 3D explorer, 3D models to play with, the build guides of the robots, the build journal and the documentation of the training models. It is a [Docusaurus](https://docusaurus.io) site with [three.js](https://threejs.org) for the 3D views.
 
 The simulations and training code are in [mesozoic-labs](https://github.com/mesozoic-labs/mesozoic-labs).
 
@@ -32,6 +32,7 @@ npm run test:a11y    # needs two browsers, see ACCESSIBILITY.md
 | Rotating views and cards | `static/videos/turntables/`, `static/img/animals/` | `render_turntables.py` in mesozoic-labs |
 | 3D models and their sizes | `static/models/`, `src/data/modelDimensions.generated.json` | `export_specimens.py` in mesozoic-labs |
 | Animals and robots to play with | `static/exhibits/` | mesozoic-skins, mesozoic-labs and triceratops-robot, [see below](#add-an-animal-or-a-robot-to-play) |
+| Build guides | `guides/` | The robots' own repositories, [see below](#refresh-the-build-guide) |
 | Octopus trials | `src/data/studies/` | `examples/` in mesozoic-labs |
 | Footfall and anatomy figures | `docs/models/*/img/` | mesozoic-labs, as listed in `scripts/pull-labs-data.mjs` |
 | Text, page layout and other figures | `docs/`, `blog/`, `src/`, `static/img/` | Written here |
@@ -53,6 +54,24 @@ git -C ../mesozoic-labs pull              # an old copy of it would bring old da
 node scripts/pull-labs-data.mjs           # copy its current commit
 node scripts/pull-labs-data.mjs --check   # compare the copy with the recorded commit
 ```
+
+### Refresh the build guide
+
+The pages under `/builds` show a copy of each robot's build guide. The guide is written in the robot's own repository, and its `docs/site.yaml` says which files belong to it. The copy in `guides/` is the same byte for byte. Don't edit it here, because the next copy brings the old text back. `copy.json` in each robot's folder records the commit.
+
+Run the workflow **Build guides of the robots** from the Actions tab. It opens a pull request for each robot whose guide changed, with everything in it that builders have to know. It also looks once a week. For a "Stop" don't wait for Monday: run it yourself, and merge its pull request the same day. It needs the same setting as the workflow above, and its checks also start when you press **Approve workflows to run**.
+
+If the site can't show something in the guide, the workflow fails and names the file and the line. Repair it in the robot's repository.
+
+To do the same by hand, with triceratops-robot checked out next to this repository:
+
+```sh
+git -C ../triceratops-robot pull
+node scripts/take-guide.mjs triceratops --from triceratops-robot=../triceratops-robot           # copy its current commit
+node scripts/take-guide.mjs triceratops --from triceratops-robot=../triceratops-robot --check   # compare the copy with the recorded commit
+```
+
+A copy comes only from a commit on GitHub's main branch. For a look at a guide that isn't there yet, add `--draft`. Its pages then say that they are a draft, search engines are told to leave them out, and the check in GitHub Actions stays red until you take the copy again without it.
 
 ### Add an animal or a robot to Play
 
@@ -89,6 +108,19 @@ However detailed the model is, the export keeps about 50,000 triangles, so that 
 
 `npm test` checks every folder. It says, for example, if an animal can't stand, if a robot falls over by itself or if a skin doesn't fit a new design. [SOURCES.md](static/exhibits/SOURCES.md) records how each model was made.
 
+### Add a robot to Build
+
+`src/data/robots.json` lists the robots. Until a robot has a guide, `plan` says in a sentence or two what is planned, and `/builds` shows that.
+
+1. Write the guide in the robot's own repository. [What a second robot needs](https://github.com/mesozoic-labs/triceratops-robot/blob/main/docs/for-other-robots.md#show-it-on-the-website) explains how, and how two robots share the chapters of the motor rig.
+2. In `src/data/robots.json`, give the robot its `repository` and its `letters`, the two that its part numbers begin with, and remove `plan`.
+3. In `static/_redirects`, remove the two lines that send the robot's address to its place on `/builds`, and send its long name to its own page. `npm test` says which lines it expects.
+4. Take the first copy [by hand](#refresh-the-build-guide), into the same pull request. Without it the site doesn't build.
+
+Its pages, menu, addresses, ticks and downloads and the links from its animal and its toy then appear by themselves. `animal` and `toy` in the list say which ones those are.
+
+`tests/fixtures/guides/` holds three invented robots, which the tests build pages from. To see them, run `node tests/make-guides.mjs ../invented-robots` and then `GUIDES_FROM=../invented-robots npm start`.
+
 ## Publishing
 
 [Cloudflare](https://developers.cloudflare.com/workers/ci-cd/builds/) publishes the site. It watches this repository and runs `npm run build` for every push. Then it publishes `main` and gives every other branch a preview address of its own. [cloudflare.config.ts](cloudflare.config.ts) says what it publishes. [worker/videos.ts](worker/videos.ts) lets browsers jump inside the videos, which turning an animal needs. If a build fails, the site stays as it was and a branch gets no new preview. The build starts with the type check and the unit tests, so code that fails them isn't published.
@@ -122,4 +154,4 @@ After the merge, GitHub runs the checks once more. Then it makes the tag `1.1.0`
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except for `guides/`. Those are copies from the robots' repositories and keep the licenses that stand there.

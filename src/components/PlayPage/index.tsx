@@ -2,6 +2,7 @@ import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
+import {BuildLinks} from '@site/src/components/BuildsPage/links';
 import {ShareImage} from '@site/src/components/SharePreview';
 import BalancePanel from './BalancePanel';
 import {useQuestions} from './links';
@@ -44,6 +45,7 @@ export default function PlayPage({exhibit}: {exhibit: Exhibit}) {
           <section aria-labelledby="follow">
             <h2 id="follow">Follow the build</h2>
             <p>We’re planning a real Triceratops robot, 60 cm tall. So far it exists only as a simulation. The next step is a test of two motors on a table. <Link to="/timeline">See what’s planned</Link>.</p>
+            <p><BuildLinks toy={id} /></p>
             <p>We’ll write about it in <Link to="/blog">our blog</Link>. To hear of new posts, add mesozoiclabs.com/blog/rss.xml to a feed reader, an app that shows them to you.</p>
             <p>Do you teach, or work in a museum? <Link to="/collaborate">Tell us what would help you</Link>.</p>
           </section>

@@ -1,0 +1,117 @@
+name: Build guides of the robots
+
+# Copies new versions of the build guides into guides/, and opens one pull request for each robot. It looks once a week.
+# Run it from the Actions tab when builders have to know something at once. It needs one setting of the organization and
+# of this repository: Settings > Actions > General > Allow GitHub Actions to create and approve pull requests.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "47 5 * * 1"
+  pull_request:
+    paths:
+      - "guides/**"
+      - "src/data/robots.json"
+      - "scripts/take-guide.mjs"
+      - "plugins/build-guides.cjs"
+      - "plugins/guide-*.cjs"
+      - ".github/workflows/guides.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guides-${{ github.ref }}
+
+jobs:
+  # A pull request that changes a copy must take it from a published commit. A draft can be looked at, but not merged.
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Compare the copies with the robots' repositories
+        run: |
+          for repository in $(jq --raw-output '.robots[].repository // empty' src/data/robots.json); do
+            git clone --quiet --filter=blob:none "https://github.com/$repository.git" "../${repository#*/}"
+            from="$from --from ${repository#*/}=../${repository#*/}"
+          done
+          for robot in $(jq --raw-output '.robots[] | select(.repository) | .id' src/data/robots.json); do
+            node scripts/take-guide.mjs "$robot" $from --check || failed=1
+          done
+          exit ${failed:-0}
+
+  robots:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      ids: ${{ steps.list.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - id: list
+        run: echo "ids=$(jq --compact-output '[.robots[] | select(.repository) | .id]' src/data/robots.json)" >> "$GITHUB_OUTPUT"
+
+  # One run for each robot, so that a mistake in one guide holds up no other.
+  update:
+    needs: robots
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        robot: ${{ fromJSON(needs.robots.outputs.ids) }}
+    env:
+      ROBOT: ${{ matrix.robot }}
+      BRANCH: guide-${{ matrix.robot }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Take the newest guide
+        run: |
+          for repository in $(jq --raw-output '.robots[].repository // empty' src/data/robots.json); do
+            git clone --quiet --filter=blob:none "https://github.com/$repository.git" "../${repository#*/}"
+            from="$from --from ${repository#*/}=../${repository#*/}"
+          done
+          node scripts/take-guide.mjs "$ROBOT" $from --news ../news.md
+      - name: Open or update its pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: github-actions[bot]
+          MAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          git add --all guides
+          if git diff --cached --quiet; then exit 0; fi
+          open=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            if git diff --cached --quiet "origin/$BRANCH" -- guides; then exit 0; fi
+            # The branch belongs to this job. If somebody else has worked on it, their work stays.
+            if git log --format=%ae "origin/main..origin/$BRANCH" | grep --quiet --invert-match --line-regexp --fixed-strings "$MAIL"; then
+              gh pr comment "$open" --body "There is a newer version of the guide. This job has not put it here, because somebody else has committed to this branch. Merge or close this pull request, then run the job again."
+              exit 0
+            fi
+          fi
+          name=$(jq --raw-output '.robots[] | select(.id == env.ROBOT) | .name' src/data/robots.json)
+          git config user.name "$NAME"
+          git config user.email "$MAIL"
+          git switch --quiet --force-create "$BRANCH"
+          git commit --quiet --message "Update the build guide of the $name"
+          git push --quiet --force origin "$BRANCH"
+          if [ -n "$open" ]; then
+            gh pr edit "$open" --body-file ../news.md
+          elif ! gh pr create --base main --head "$BRANCH" --title "Update the build guide of the $name" --body-file ../news.md; then
+            echo "::error::GitHub does not let this job open pull requests. Turn it on, first in the organization and then in this repository: Settings > Actions > General > Allow GitHub Actions to create and approve pull requests."
+            exit 1
+          fi

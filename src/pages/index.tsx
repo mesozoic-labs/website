@@ -3,6 +3,7 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import Layout from '@theme/Layout';
+import {useBuilds} from '@site/src/components/BuildsPage/links';
 import {useQuestions} from '@site/src/components/PlayPage/links';
 import SharePreview from '@site/src/components/SharePreview';
 import {capsuleRenderNotes, capsuleSideImage} from '@site/src/data/triceratops';
@@ -168,7 +169,11 @@ export default function Home(): React.JSX.Element {
           <section aria-labelledby="roadmap">
             <SectionHeading id="roadmap">Build roadmap</SectionHeading>
             <p>The next hardware test measures two motors on a table. One hind leg of the Triceratops comes after that. The target for a walking demonstration of the 60 cm robot is Q3 2027.</p>
-            <Link className={styles.textLink} to="/timeline">Explore the project timeline</Link>
+            <span>
+              <Link className={styles.textLink} to="/timeline">Explore the project timeline</Link>
+              {' · '}
+              <Link className={styles.textLink} to={useBuilds().address}>See how to build one yourself</Link>
+            </span>
           </section>
         </div>
       </main>
