@@ -130,6 +130,9 @@ test('a browser that keeps nothing holds the ticks on the page and says so', asy
 test('a picture opens large and gives the focus back', async ({page}) => {
   await visit(page, guide.root);
   const small = page.getByRole('button', {name: /^Open the picture large: /}).first();
+  // The plus has a strip of its own. On the picture it would lie on the words of a drawing.
+  const [button, picture] = [await small.boundingBox(), await small.locator('img').boundingBox()];
+  expect(button.y + button.height - picture.y - picture.height).toBeGreaterThanOrEqual(32);
   await small.press('Enter');
   const large = page.getByRole('dialog');
   await expect(large.getByRole('button', {name: 'Close'})).toBeFocused();

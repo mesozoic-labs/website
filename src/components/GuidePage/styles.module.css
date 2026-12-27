@@ -83,8 +83,8 @@
 }
 
 /* The drawings are black on white. They keep their paper in the dark. The plus stands below them, not on their words. */
-.picture { position: relative; display: block; width: fit-content; max-width: 100%; padding: 0 0 32px; border: 1px solid var(--museum-rule); background: #fff; cursor: zoom-in; }
-.picture img { display: block; height: auto; }
+.picture { position: relative; display: block; width: fit-content; max-width: 100%; padding: 0 0 32px; border: 1px solid var(--museum-rule); background: var(--museum-panel); cursor: zoom-in; }
+.picture img { display: block; height: auto; background: #fff; }
 .picture::after { content: '+'; position: absolute; right: 4px; bottom: 4px; width: 24px; height: 24px; border-radius: 50%; background: #235842; color: #fff; font: 1.125rem/23px var(--ifm-font-family-base); }
 .large { width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; background: var(--museum-paper); color: var(--museum-ink); }
 .large > button { min-width: 44px; min-height: 44px; margin: .5rem; }

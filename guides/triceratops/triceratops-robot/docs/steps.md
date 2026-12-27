@@ -188,7 +188,7 @@ it holds less, the robot has to get lighter before anybody pays for a front leg.
 
 | Question | Go on when | If not |
 | --- | --- | --- |
-| Does it stop? [`stops`](guide/13-zero-and-test-the-leg.md#part-c-the-stop-buttons) | 20 of 20 for each red button, and 10 of 10 while the leg stands | This stop circuit goes into no robot |
+| Does it stop? [`stops`](guide/13-zero-and-test-the-leg.md#part-c-the-stop-buttons) | 20 of 20 for each red button, and 10 of 10 with `--standing --sit-down`: the leg stands, and its relay waits as in the robot | This stop circuit goes into no robot |
 | Does the foot press as it is told? [`press`](guide/13-zero-and-test-the-leg.md#how-hard-does-the-foot-press) | it does from 20 to 91 N, within 15 % | Something in this leg is wrong. Find it |
 | Does the knee stay cool enough? [`warm`](guide/13-zero-and-test-the-leg.md#part-f-heat) | it holds at least 90 % of what the motor held on the rig | Read the table of gate B again, with the torque that the knee held here |
 | What does the gear survive? [`stumble`](guide/13-zero-and-test-the-leg.md#part-h-the-stumble-test) | nothing breaks when the foot hits a bar at up to 1.0 m/s | **Order no other X4.** First a softer sole, a rod that gives, or a larger motor |

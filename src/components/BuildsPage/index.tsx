@@ -41,7 +41,7 @@ function Entry({robot: {id, name, animal, toy, plan, guide}, picture}: {robot: R
           <p>{guide.what}</p>
           <p><strong>{guide.status}</strong></p>
           <p className={styles.warning}>{guide.warning}</p>
-          <p>{guide.costs.map(({name, low, likely, high}) => <span key={name}>{name}: <strong>{likely}</strong> ({low} to {high})<br /></span>)}
+          <p>{guide.costs.map(({name, low, likely, high}) => <span key={name}>{name}: <strong>{likely}</strong> ({low}&nbsp;to&nbsp;{high})<br /></span>)}
             <small>Estimates in US dollars, from the version of {readable(guide.day)}</small></p>
           <Mine guide={guide} />
         </>}

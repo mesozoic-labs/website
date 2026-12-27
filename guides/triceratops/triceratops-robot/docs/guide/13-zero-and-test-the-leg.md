@@ -160,28 +160,33 @@ python -m trike_bench load --profile leg
 ## Part C: The stop buttons
 
 Now motors work for the first time. The leg sways by a few degrees where it hangs. When somebody presses a red button,
-two things happen: the board brakes the joints for a second and lets go, and a relay cuts the power a little later,
-whatever the board does. The joints must be at rest before that.
+the stop relay takes the 48 V away from all three motors at once, whatever the board does. The leg goes limp and sinks.
+[Chapter 12](12-wire-the-leg.md#at-once-not-after-a-delay) says why it does not wait.
 
 1. All pins are out, everybody is outside the tape.
-2. Start, and press the button at the computer twenty times, whenever you like. After each time turn it back and press
-   START.
+2. Start, and press the button at the computer each time the program asks for it. The first press comes while the motors
+   are still limp, so it tries the stop relay alone. Then the leg moves, and you press twenty times: wait a little
+   before it, now longer, now shorter. After each press turn the button back and press START.
 
    ```bash
    python -m trike_bench stops --profile leg --button "red button at the computer"
    ```
 
    Right when it ends with `20 of 20 presses of the red button at the computer are right. Passed.` The power goes off
-   after 1.1 to 1.3 s, with 0.2 s and more to spare.
+   after 0.1 s at most. The program also looks whether the 48 V are really gone, and whether every joint had moved
+   before the press. If a joint stands still, a pin is still in.
 3. The same with the other one:
 
    ```bash
    python -m trike_bench stops --profile leg --button "red button on the heel side"
    ```
 
-**`NOT PASSED` ends the day.** No motor moves again before you know why. Compare the switches of the stop relay with
+**`TOO LATE` or `NOT PASSED` ends the day.** No motor moves again before you know why. If the power went off after more
+than a second, the stop relay still waits: its switch t belongs on 0 s. Compare its switches with
 [step A6 of chapter 12](12-wire-the-leg.md#a6-prepare-the-modules) and repeat its
 [part E4](12-wire-the-leg.md#e4-every-stop).
+
+**`THE CONTACTOR DOES NOT OPEN`:** switch OUTPUT off at once. Nobody goes to the leg before BUS LIVE is dark.
 
 ## Part D: Slow motions and gestures
 
@@ -371,24 +376,33 @@ foot of the standing robot.
 
    Right when the carriage goes up by about 9 cm without a jerk, the foot stays on its cross, and the leg sinks softly
    at the end, until its knee lies on its rubber stop.
-4. End ROS with Ctrl-C. Now the stop button while the leg carries weight, ten times:
-
-   ```bash
-   python -m trike_bench stops --profile leg --standing --times 10
-   ```
-
-   The leg stands up before each press. Right when all ten are right, with 0.2 s and more to spare. This is the real
-   test of the stop: the joints have to brake a falling weight.
-5. **Power gone.** Start ROS once more, `arm` and `move stand`. Then switch off the power strip, on which both supplies
-   hang. The leg drops on the rubber stop of its knee: this is what happens to the robot when its battery fails. Do it
-   three times. The Teensy loses its power too. So in between, switch the strip on, end ROS with Ctrl-C and start it
-   again.
+4. **Power gone.** `arm` and `move stand` once more. Then switch off the power strip, on which both supplies hang. The
+   leg drops on the rubber stop of its knee: this is what happens to the robot when its battery fails, and to this leg
+   when somebody presses a red button. Do it three times. The Teensy loses its power too. So in between, switch the
+   strip on, end ROS with Ctrl-C and start it again.
 
    Right when nothing has come loose, no plate is bent, and the knee's rubber stop has no crack.
-6. **With more weight, if everything held.** Screw the steel disc on the carriage
+5. **With more weight, if everything held.** Red button, OUTPUT off, BUS LIVE dark. Screw the steel disc on the carriage
    ([step 9](../../cad/stand/BUILD.md#step-9-the-extra-weight)). Now it is 8 kg, nearly the 91 N of a trot. Repeat step
-   3 with `--times 5`. **Take the disc off before anybody cuts the power on purpose:** with it, twice as much energy
-   goes into the stop of the knee as in the robot (calculated).
+   3 with `--times 5`. **Then take the disc off again,** in the same order. Nobody cuts the power on purpose while it is
+   on: twice as much energy would go into the stop of the knee as in the robot (calculated).
+6. **The stop of the whole robot, ten times.** A limp robot falls. So in the robot the stop relay will wait until the
+   board has let it sit down. This leg shows once that relay and board can do that, **without the steel disc:**
+
+   - End ROS with Ctrl-C. OUTPUT off, BUS LIVE dark, power strip off. Set the switch t of the stop relay to 0.3 s, as in
+     [step E5 of chapter 12](12-wire-the-leg.md#e5-the-delay-once). Close the box.
+   - Strip on. Then:
+
+     ```bash
+     python -m trike_bench stops --profile leg --standing --sit-down --times 10
+     ```
+
+     The first press comes with limp motors again. Now the power goes off after 1.2 to 1.8 s. Then the leg stands up
+     before each press. Right when all ten are right: the joints were at rest 0.2 s and more before the power went.
+     They have to brake a falling weight.
+   - OUTPUT off, BUS LIVE dark, strip off. **Set t back to 0 s,** otherwise the motors go on for a second and a half
+     with a hand between them. Then do rows 1 to 4 of
+     [part E4 of chapter 12](12-wire-the-leg.md#e4-every-stop): the contactors click at once.
 7. Has anything slipped? Back in setup A, put the pins in and take the zero once more, as in part B. The program tells
    how far each zero has moved. Right when it is less than 0.2°. More means that a motor or a link has turned in its
    screws.
@@ -468,7 +482,7 @@ front leg, are hit harder still (simulated).
 | --- | --- | --- |
 | What the gear survives | `stumble` | Whether the other seven X4 are ordered, or what has to change before |
 | Torque for good in the leg | `warm`, with `hold` of the rig | Which motor the hind knees get |
-| Stops in time | `stops`, in the air and while it stands | Whether this stop circuit may go into a robot. Until every press passes: no |
+| Stops in time | `stops`, at once in the air, with the delay while it stands | Whether this stop circuit may go into a robot. Until every press passes: no |
 | Force at the foot | `press` | Nothing, if it fits. If not, something in this leg is wrong |
 | Looks alive, sounds quiet | part D | Which gestures the robot can have, and how fast |
 | The drop without power | part G | Whether the rubber stop of the knee is strong enough |
@@ -514,7 +528,8 @@ said.
 
 - [ ] `direction`: three joints `as on the rig`.
 - [ ] `zero`: the three pins are out, and their place is empty.
-- [ ] `stops`: 20 of 20 for each red button, and 10 of 10 while the leg stands.
+- [ ] `stops`: 20 of 20 for each red button, and 10 of 10 with `--standing --sit-down`.
+- [ ] The switch t of the stop relay is back on 0 s, and the contactors click at once.
 - [ ] Every joint has gone to both of its ends, and no cable has pulled.
 - [ ] `press`: within 15 %.
 - [ ] `warm`: the knee holds at least 90 % of what the motor held on the rig.

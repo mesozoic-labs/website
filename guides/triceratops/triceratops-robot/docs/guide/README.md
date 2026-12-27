@@ -7,10 +7,10 @@ This guide is to take you from a first look to a robot of your own, also if you 
 ask. You begin on your computer, for nothing. Then you build one stage at a time, and pay for the next one only when the
 last one works. Each stage has its chapters, and each chapter takes you step by step.
 
-![Twelve moods of the simulated robot, such as curious, proud, shy and asleep](../images/expression/poses.jpg)
+![The simulated robot, a green Triceratops with an orange frill, tilts its head](../images/expression/curious.jpg)
 
-**What it is going to be:** an animal, 60 cm tall and 1.2 m long, not a walking frame. It is meant to tilt its head at a
-stranger, bow, flinch at a noise and fall asleep. [Expression](../expression.md) says how.
+**What it is going to be:** a Triceratops that walks on four legs, 60 cm tall and 1.2 m long. It is meant to behave like
+an animal: tilt its head at a stranger, bow, flinch at a noise and fall asleep. [Expression](../expression.md) says how.
 
 ## What is true today
 
@@ -74,7 +74,7 @@ Nothing for the next stage has to be bought before the tests of this one have pa
 | --- | --- | --- |
 | **A** before the rig | You have pressed the red button of the virtual rig. Room, table, money and a second person are there | [the check of chapter 1](01-before-you-start.md#check-before-you-go-on) |
 | **B** before the hind leg | Both motors let go every time. Their numbers say which motors the leg gets | [chapter 9](09-test-the-motors.md), [what the answers decide](../../cad/rig/README.md#what-the-answers-decide) |
-| **C** before the front leg | The leg stands, sits down when somebody presses a red button, and lives through a stumble | [chapter 13](13-zero-and-test-the-leg.md) |
+| **C** before the front leg | The leg stands, each red button takes its power at once, and it lives through a stumble | [chapter 13](13-zero-and-test-the-leg.md) |
 | **D** before the other two legs and the body | The front leg has passed its tests too, and nothing in the body's plan is open | not written yet |
 
 Gate B has a second half: before more motors are ordered, the simulated robot has to walk once more, with the measured

@@ -137,7 +137,7 @@ function firstScreen(guide, page, tree) {
   for (const node of [holder, what]) children.splice(children.indexOf(node), 1);
   const facts = {
     'How far it is': [paragraph(...structuredClone(status.children[0].children))],
-    'What it costs': [...costs(guide).map(({name, low, likely, high}) => paragraph(text(`${name}: `), strong(likely), text(` (${low} to ${high})`))),
+    'What it costs': [...costs(guide).map(({name, low, likely, high}) => paragraph(text(`${name}: `), strong(likely), text(` (${low}\u00a0to\u00a0${high})`))),
       paragraph(text(`Estimates in US dollars, from the version of ${readable(page.source.day)}`))],
     'Who may use it': [structuredClone(may)],
   };

@@ -1,4 +1,4 @@
-# Which pages of this repository mesozoiclabs.com shows under /build/triceratops, and in which order.
+# Which pages of this repository https://mesozoiclabs.com/builds/triceratops shows, and in which order.
 #
 # Only names and places stand here. Words, prices and states stand in the files that are named, and the website copies
 # them as they are. After a change run
@@ -11,7 +11,8 @@ schema: mesozoic.guide/v1
 robot: triceratops              # the address of the robot. It never changes
 letters: TR                     # every part number of this robot begins with them, and no other robot may use them
 
-# Four pages about the whole robot. Their addresses: /build/triceratops, and below it /safety, /stages, /changes
+# Four pages about the whole robot. The overview has the address above, the others stand below it: /safety, /stages,
+# /changes. The page that `license` names stands there too: /license
 pages:
   overview: docs/guide/README.md
   safety: SAFETY.md
@@ -69,11 +70,16 @@ blocks:
       - {file: docs/guide/12-wire-the-leg.md, safety_first: true}
       - {file: docs/guide/13-zero-and-test-the-leg.md, safety_first: true}
 
-# "Something wrong or unclear?" opens this form, with two of its fields filled in
-help: {form: .github/ISSUE_TEMPLATE/1-step-did-not-work.yml, where: where, version: version}
+# "Something wrong or unclear?" opens this form, with two of its fields filled in. `contribute` is the page for people
+# who would rather help than build, and may be left out
+help:
+  form: .github/ISSUE_TEMPLATE/1-step-did-not-work.yml
+  where: where
+  version: version
+  contribute: CONTRIBUTING.md
 
 license:
-  credit: Triceratops robot by Michael Kudlaty, Mesozoic Labs           # as in LICENSE.md. It stands on every page
+  credit: Triceratops robot by Michael Kudlaty, Mesozoic Labs           # as in LICENSE.md. It goes into every download
   page: LICENSE.md
   downloads: [NOTICE, LICENSES/CERN-OHL-P-2.0.txt]        # these go into every download
 
