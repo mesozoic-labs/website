@@ -1,42 +1,19 @@
 // Run on the production build. See ACCESSIBILITY.md for setup and manual checks.
 import {readFileSync, readdirSync} from 'node:fs';
-import {createRequire} from 'node:module';
 import loadMujoco from '@mujoco/mujoco';
 import {test, expect} from '@playwright/test';
 import sharp from 'sharp';
+import {audit, visit} from './page.mjs';
 
-const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 const pages = readdirSync(new URL('../../build/', import.meta.url), {recursive: true})
   .filter(path => path.endsWith('.html'))
   .map(path => path === 'index.html' ? '/' : '/' + path.slice(0, -5).replaceAll('\\', '/'));
-
-async function visit(page, path) {
-  const response = await page.goto(path);
-  expect(response.ok()).toBe(true);
-  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true', {timeout: 15_000});
-}
 
 /** The cookie question shows only in builds with analytics (see ACCESSIBILITY.md). */
 async function requireAnalytics(page) {
   const measurementId = await page.evaluate(() => window.mzAnalytics?.id);
   if (process.env.CI) expect(measurementId).toBe('G-A11YTEST');
   else test.skip(!measurementId, 'Analytics are disabled in this build');
-}
-
-async function audit(page) {
-  await page.addScriptTag({path: axePath});
-  // While the dark colors still fade in, axe would compare the light theme's text with the dark background.
-  await page.waitForFunction(() => !document.getAnimations().some(animation => animation instanceof CSSTransition));
-  const findings = await page.evaluate(async () => {
-    const {violations} = await window.axe.run({
-      runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']},
-      resultTypes: ['violations'],
-    });
-    return violations.flatMap(rule => rule.nodes.map(node => ({
-      rule: rule.id, element: node.target, problem: node.failureSummary,
-    })));
-  });
-  expect(findings).toEqual([]);
 }
 
 for (const path of [...pages, '/animals?habitat=marine&sort=za', '/animals/triceratops?version=75-cm',

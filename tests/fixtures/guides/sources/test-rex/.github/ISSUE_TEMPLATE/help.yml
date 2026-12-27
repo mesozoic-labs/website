@@ -1,0 +1,5 @@
+name: Help
+description: Something does not work
+body:
+  - {type: input, id: where, attributes: {label: Where?}}
+  - {type: input, id: version, attributes: {label: Version?}}

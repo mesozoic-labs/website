@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<title>Where everything stands on the table, seen from above</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="8" y="23.2" font-size="15" fill="#1b1f24" font-weight="bold">Where everything stands on the table, seen from above</text>
+<rect x="20" y="40" width="961" height="440.2" fill="#fbf7ee" stroke="#b9c0c8" stroke-width="1.4" rx="6"/>
+<text x="28" y="471.9" font-size="11" fill="#5b636d">table, at least 1.6 × 0.7 m</text>
+<rect x="38.6" y="77.2" width="136.4" height="93" fill="#fdeeee" stroke="#1b1f24" stroke-width="1.5" rx="4"/>
+<text x="106.8" y="120.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">48 V supply PS1</text>
+<text x="106.8" y="135.2" font-size="10" fill="#5b636d" text-anchor="middle">OUTPUT button in front</text>
+<rect x="224.6" y="64.8" width="315" height="125.9" fill="#eef4fb" stroke="#1b1f24" stroke-width="1.5" rx="4"/>
+<text x="382.1" y="124.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Electronics box</text>
+<text x="382.1" y="139.2" font-size="10" fill="#5b636d" text-anchor="middle">START on top, voltmeter in the door, door toward you</text>
+<rect x="596.6" y="108.2" width="372" height="372" fill="#f3e3c3" stroke="#1b1f24" stroke-width="1.5" rx="4"/>
+<circle cx="782.6" cy="294.2" r="29.8" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.5"/>
+<text x="782.6" y="298.1" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">motor</text>
+<text x="606.6" y="469.9" font-size="10.5" fill="#5b636d">the rig on its board, clamped to the table</text>
+<rect x="863.9" y="422" width="42" height="42" fill="#ffe066" stroke="#1b1f24" stroke-width="1.5" rx="3"/>
+<circle cx="884.9" cy="443" r="12" fill="#d3222a" stroke="#1b1f24" stroke-width="1.5"/>
+<text x="884.9" y="416.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">S0</text>
+<rect x="38.6" y="350" width="204.6" height="37.2" fill="#f4f5f7" stroke="#1b1f24" stroke-width="1.5" rx="4"/>
+<text x="140.9" y="372.8" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Switched power strip</text>
+<rect x="311.4" y="306.6" width="186" height="124" fill="#ebf7ef" stroke="#1b1f24" stroke-width="1.5" rx="4"/>
+<text x="404.4" y="365.8" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Computer</text>
+<text x="404.4" y="380.1" font-size="10" fill="#5b636d" text-anchor="middle">you sit here</text>
+<path d="M175 109.7L224.6 109.7" fill="none" stroke="#d3222a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="199.8" y="101.4" font-size="10.5" fill="#1b1f24" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1.5 m</text>
+<path d="M539.6 93.7L772.6 93.7Q782.6 93.7 782.6 103.7L782.6 264.4" fill="none" stroke="#d3222a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="615.6" y="85.4" font-size="10.5" fill="#1b1f24" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">motor lead 3 m</text>
+<path d="M539.6 133.7L553.6 133.7Q563.6 133.7 563.6 143.7L563.6 433Q563.6 443 573.6 443L863.9 443" fill="none" stroke="#8d3fb0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="615.6" y="434.7" font-size="10.5" fill="#1b1f24" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">stop cable 3 m</text>
+<path d="M404.4 190.7L404.4 306.6" fill="none" stroke="#1f9a48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="412.4" y="248.3" font-size="10.5" fill="#1b1f24" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">USB 2 m</text>
+<path d="M76.8 170.2L76.8 350" fill="none" stroke="#1b1f24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="84.8" y="260.7" font-size="10.5" fill="#1b1f24" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">mains</text>
+<rect x="169.8" y="226.6" width="60" height="36" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5" rx="4"/>
+<text x="199.8" y="248.4" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">PS2</text>
+<path d="M199.8 226.6L199.8 157.7Q199.8 147.7 209.8 147.7L224.6 147.7" fill="none" stroke="#8d3fb0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="191.8" y="208.3" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">24 V, 1.2 m</text>
+<path d="M199.8 262.6L199.8 350" fill="none" stroke="#1b1f24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="199.8" y="248.3" font-size="10.5" fill="#1b1f24" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+<text x="8" y="503.9" font-size="11" fill="#1b1f24" font-weight="bold">Within your reach while you sit: the emergency stop S0, the switch of the strip, the OUTPUT button.</text>
+<text x="8" y="523.9" font-size="11" fill="#5b636d">The wire from the box to the frame of the rig is 2.5 m long, the leads of the load cell and the thermistors 2 m.</text>
+</svg>

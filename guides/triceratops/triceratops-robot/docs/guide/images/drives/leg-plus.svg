@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<title>Which way is plus? Roll: the leg swings outward. Pitch: the foot swings back. Flexion: the knee bends more</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="190" y="40" font-size="24" font-weight="bold" fill="#1b1f24" text-anchor="middle">roll +</text>
+<text x="190" y="66" font-size="16" font-weight="normal" fill="#1b1f24" text-anchor="middle">seen from the toe side</text>
+<text x="610" y="40" font-size="24" font-weight="bold" fill="#1b1f24" text-anchor="middle">pitch +</text>
+<text x="610" y="66" font-size="16" font-weight="normal" fill="#1b1f24" text-anchor="middle">seen from the clear sheet</text>
+<text x="1010" y="40" font-size="24" font-weight="bold" fill="#1b1f24" text-anchor="middle">flexion +</text>
+<text x="1010" y="66" font-size="16" font-weight="normal" fill="#1b1f24" text-anchor="middle">seen from the clear sheet</text>
+<rect x="85" y="85" width="34" height="330" fill="#d9d2bd" stroke="#1b1f24" stroke-width="1.2"/>
+<text x="102" y="442" font-size="16" font-weight="normal" fill="#1b1f24" text-anchor="middle">post</text>
+<rect x="372" y="165" width="6" height="250" fill="#dfe9ee" stroke="#1b1f24" stroke-width="1"/>
+<text x="375" y="442" font-size="16" font-weight="normal" fill="#1b1f24" text-anchor="middle">clear sheet</text>
+<path d="M 206.3 379.9 L 206.3 402.6" stroke="#a9acb3" stroke-width="11" stroke-linecap="round" fill="none"/>
+<path d="M 206.3 379.9 L 206.3 402.6" stroke="#c9cbd0" stroke-width="8" stroke-linecap="round" fill="none"/>
+<path d="M 189.3 402.6 L 223.3 402.6" stroke="#a9acb3" stroke-width="16" stroke-linecap="round" fill="none"/>
+<path d="M 189.3 402.6 L 223.3 402.6" stroke="#c9cbd0" stroke-width="13" stroke-linecap="round" fill="none"/>
+<path d="M 206.3 130.0 L 206.3 379.9" stroke="#a9acb3" stroke-width="23" stroke-linecap="round" fill="none"/>
+<path d="M 206.3 130.0 L 206.3 379.9" stroke="#c9cbd0" stroke-width="20" stroke-linecap="round" fill="none"/>
+<path d="M 150.0 130.0 L 206.3 130.0" stroke="#a9acb3" stroke-width="25" stroke-linecap="round" fill="none"/>
+<path d="M 150.0 130.0 L 206.3 130.0" stroke="#c9cbd0" stroke-width="22" stroke-linecap="round" fill="none"/>
+<circle cx="150.0" cy="130.0" r="13" fill="#e6e7ea" stroke="#a9acb3" stroke-width="1.4"/>
+<path d="M 288.4 345.6 L 288.4 368.3" stroke="#1b1f24" stroke-width="11" stroke-linecap="round" fill="none"/>
+<path d="M 288.4 345.6 L 288.4 368.3" stroke="#e08a2e" stroke-width="8" stroke-linecap="round" fill="none"/>
+<path d="M 271.4 368.3 L 305.4 368.3" stroke="#1b1f24" stroke-width="16" stroke-linecap="round" fill="none"/>
+<path d="M 271.4 368.3 L 305.4 368.3" stroke="#e08a2e" stroke-width="13" stroke-linecap="round" fill="none"/>
+<path d="M 202.9 110.7 L 288.4 345.6" stroke="#1b1f24" stroke-width="23" stroke-linecap="round" fill="none"/>
+<path d="M 202.9 110.7 L 288.4 345.6" stroke="#8f9299" stroke-width="20" stroke-linecap="round" fill="none"/>
+<path d="M 150.0 130.0 L 202.9 110.7" stroke="#1b1f24" stroke-width="25" stroke-linecap="round" fill="none"/>
+<path d="M 150.0 130.0 L 202.9 110.7" stroke="#8f9299" stroke-width="22" stroke-linecap="round" fill="none"/>
+<circle cx="150.0" cy="130.0" r="13" fill="#3a3f3e" stroke="#1b1f24" stroke-width="1.4"/>
+<path d="M 229.2 425.6 A 306 306 0 0 0 308.8 391.6" fill="none" stroke="#c8321f" stroke-width="7"/>
+<path d="M 325.5 380.7 L 302.0 380.5 L 315.5 402.7 Z" fill="#c8321f"/>
+<path d="M 610.0 379.9 L 607.0 396.6" stroke="#a9acb3" stroke-width="11" stroke-linecap="round" fill="none"/>
+<path d="M 610.0 379.9 L 607.0 396.6" stroke="#c9cbd0" stroke-width="8" stroke-linecap="round" fill="none"/>
+<path d="M 636.0 402.6 L 566.0 402.6" stroke="#a9acb3" stroke-width="16" stroke-linecap="round" fill="none"/>
+<path d="M 636.0 402.6 L 566.0 402.6" stroke="#c9cbd0" stroke-width="13" stroke-linecap="round" fill="none"/>
+<path d="M 504.3 257.3 L 610.0 379.9" stroke="#a9acb3" stroke-width="18" stroke-linecap="round" fill="none"/>
+<path d="M 504.3 257.3 L 610.0 379.9" stroke="#c9cbd0" stroke-width="15" stroke-linecap="round" fill="none"/>
+<path d="M 610.0 130.0 L 504.3 257.3" stroke="#a9acb3" stroke-width="29" stroke-linecap="round" fill="none"/>
+<path d="M 610.0 130.0 L 504.3 257.3" stroke="#c9cbd0" stroke-width="26" stroke-linecap="round" fill="none"/>
+<circle cx="610.0" cy="130.0" r="15" fill="#e6e7ea" stroke="#a9acb3" stroke-width="1.4"/>
+<circle cx="504.3" cy="257.3" r="11" fill="#e6e7ea" stroke="#a9acb3" stroke-width="1.4"/>
+<circle cx="610.0" cy="379.9" r="7" fill="#e6e7ea" stroke="#a9acb3" stroke-width="1.4"/>
+<path d="M 715.6 356.5 L 712.6 373.2" stroke="#1b1f24" stroke-width="11" stroke-linecap="round" fill="none"/>
+<path d="M 715.6 356.5 L 712.6 373.2" stroke="#e08a2e" stroke-width="8" stroke-linecap="round" fill="none"/>
+<path d="M 741.6 379.2 L 671.6 379.2" stroke="#1b1f24" stroke-width="16" stroke-linecap="round" fill="none"/>
+<path d="M 741.6 379.2 L 671.6 379.2" stroke="#e08a2e" stroke-width="13" stroke-linecap="round" fill="none"/>
+<path d="M 568.0 290.0 L 715.6 356.5" stroke="#1b1f24" stroke-width="18" stroke-linecap="round" fill="none"/>
+<path d="M 568.0 290.0 L 715.6 356.5" stroke="#8f9299" stroke-width="15" stroke-linecap="round" fill="none"/>
+<path d="M 610.0 130.0 L 568.0 290.0" stroke="#1b1f24" stroke-width="29" stroke-linecap="round" fill="none"/>
+<path d="M 610.0 130.0 L 568.0 290.0" stroke="#8f9299" stroke-width="26" stroke-linecap="round" fill="none"/>
+<circle cx="610.0" cy="130.0" r="15" fill="#3a3f3e" stroke="#1b1f24" stroke-width="1.4"/>
+<circle cx="568.0" cy="290.0" r="11" fill="#3a3f3e" stroke="#1b1f24" stroke-width="1.4"/>
+<circle cx="715.6" cy="356.5" r="7" fill="#3a3f3e" stroke="#1b1f24" stroke-width="1.4"/>
+<path d="M 640.5 420.4 A 292 292 0 0 0 738.4 392.3" fill="none" stroke="#c8321f" stroke-width="7"/>
+<path d="M 756.0 382.9 L 732.6 380.6 L 744.1 404.0 Z" fill="#c8321f"/>
+<path d="M 1010.0 379.9 L 1007.0 396.6" stroke="#a9acb3" stroke-width="11" stroke-linecap="round" fill="none"/>
+<path d="M 1010.0 379.9 L 1007.0 396.6" stroke="#c9cbd0" stroke-width="8" stroke-linecap="round" fill="none"/>
+<path d="M 1036.0 402.6 L 966.0 402.6" stroke="#a9acb3" stroke-width="16" stroke-linecap="round" fill="none"/>
+<path d="M 1036.0 402.6 L 966.0 402.6" stroke="#c9cbd0" stroke-width="13" stroke-linecap="round" fill="none"/>
+<path d="M 904.3 257.3 L 1010.0 379.9" stroke="#a9acb3" stroke-width="18" stroke-linecap="round" fill="none"/>
+<path d="M 904.3 257.3 L 1010.0 379.9" stroke="#c9cbd0" stroke-width="15" stroke-linecap="round" fill="none"/>
+<path d="M 1010.0 130.0 L 904.3 257.3" stroke="#a9acb3" stroke-width="29" stroke-linecap="round" fill="none"/>
+<path d="M 1010.0 130.0 L 904.3 257.3" stroke="#c9cbd0" stroke-width="26" stroke-linecap="round" fill="none"/>
+<circle cx="1010.0" cy="130.0" r="15" fill="#e6e7ea" stroke="#a9acb3" stroke-width="1.4"/>
+<circle cx="904.3" cy="257.3" r="11" fill="#e6e7ea" stroke="#a9acb3" stroke-width="1.4"/>
+<circle cx="1010.0" cy="379.9" r="7" fill="#e6e7ea" stroke="#a9acb3" stroke-width="1.4"/>
+<path d="M 1057.2 310.6 L 1054.2 327.3" stroke="#1b1f24" stroke-width="11" stroke-linecap="round" fill="none"/>
+<path d="M 1057.2 310.6 L 1054.2 327.3" stroke="#e08a2e" stroke-width="8" stroke-linecap="round" fill="none"/>
+<path d="M 1083.2 333.3 L 1013.2 333.3" stroke="#1b1f24" stroke-width="16" stroke-linecap="round" fill="none"/>
+<path d="M 1083.2 333.3 L 1013.2 333.3" stroke="#e08a2e" stroke-width="13" stroke-linecap="round" fill="none"/>
+<path d="M 904.3 257.3 L 1057.2 310.6" stroke="#1b1f24" stroke-width="18" stroke-linecap="round" fill="none"/>
+<path d="M 904.3 257.3 L 1057.2 310.6" stroke="#8f9299" stroke-width="15" stroke-linecap="round" fill="none"/>
+<path d="M 1010.0 130.0 L 904.3 257.3" stroke="#1b1f24" stroke-width="29" stroke-linecap="round" fill="none"/>
+<path d="M 1010.0 130.0 L 904.3 257.3" stroke="#8f9299" stroke-width="26" stroke-linecap="round" fill="none"/>
+<circle cx="1010.0" cy="130.0" r="15" fill="#3a3f3e" stroke="#1b1f24" stroke-width="1.4"/>
+<circle cx="904.3" cy="257.3" r="11" fill="#3a3f3e" stroke="#1b1f24" stroke-width="1.4"/>
+<circle cx="1057.2" cy="310.6" r="7" fill="#3a3f3e" stroke="#1b1f24" stroke-width="1.4"/>
+<path d="M 1058.3 407.3 A 215 215 0 0 0 1101.4 343.3" fill="none" stroke="#c8321f" stroke-width="7"/>
+<path d="M 1108.5 324.6 L 1089.4 338.1 L 1113.3 348.5 Z" fill="#c8321f"/>
+<text x="610" y="470" font-size="17" font-weight="normal" fill="#1b1f24" text-anchor="middle">the leg swings back: its foot goes to the heel side</text>
+<text x="1010" y="470" font-size="17" font-weight="normal" fill="#1b1f24" text-anchor="middle">the knee bends more</text>
+<text x="190" y="470" font-size="17" font-weight="normal" fill="#1b1f24" text-anchor="middle">the leg swings outward</text>
+<text x="460" y="440" font-size="16" font-weight="normal" fill="#1b1f24" text-anchor="start">&#8592; toe side</text>
+<text x="860" y="440" font-size="16" font-weight="normal" fill="#1b1f24" text-anchor="start">&#8592; toe side</text>
+<text x="600" y="505" font-size="16" font-weight="normal" fill="#1b1f24" text-anchor="middle">Pale: the leg at zero, as with its three pins in</text>
+</svg>

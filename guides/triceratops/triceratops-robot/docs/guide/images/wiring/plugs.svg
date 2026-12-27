@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="330" viewBox="0 0 1000 330" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<title>Which contact is which</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="8" y="23.2" font-size="15" fill="#1b1f24" font-weight="bold">Which contact is which</text>
+<text x="190" y="70.5" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">On the X4 drive</text>
+<polygon points="51,85.8 197.2,85.8 221,109.6 221,150.4 197.2,174.2 51,174.2" fill="#f3d36b" stroke="#1b1f24" stroke-width="1.6"/>
+<polygon points="224.4,87.5 287.3,87.5 287.3,172.5 224.4,172.5" fill="#f3d36b" stroke="#1b1f24" stroke-width="1.6"/>
+<circle cx="91.8" cy="130" r="17" fill="#d9b64a" stroke="#1b1f24" stroke-width="1.4"/>
+<text x="91.8" y="135.6" font-size="16" fill="#1b1f24" text-anchor="middle" font-weight="bold">+</text>
+<text x="91.8" y="200.9" font-size="13" fill="#d3222a" text-anchor="middle" font-weight="bold">VCC</text>
+<circle cx="176.8" cy="130" r="17" fill="#d9b64a" stroke="#1b1f24" stroke-width="1.4"/>
+<text x="176.8" y="135.6" font-size="16" fill="#1b1f24" text-anchor="middle" font-weight="bold">−</text>
+<text x="176.8" y="200.9" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">GND</text>
+<circle cx="255.8" cy="113" r="7.1" fill="#d9b64a" stroke="#1b1f24" stroke-width="1.2"/>
+<path d="M255.8 113L299.9 113" fill="none" stroke="#1d63c4" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="303.9" y="117.5" font-size="13" fill="#1d63c4" font-weight="bold">CANH</text>
+<circle cx="255.8" cy="147" r="7.1" fill="#d9b64a" stroke="#1b1f24" stroke-width="1.2"/>
+<path d="M255.8 147L299.9 147" fill="none" stroke="#1d63c4" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="303.9" y="151.6" font-size="13" fill="#1d63c4" font-weight="bold">CANL</text>
+<text x="500" y="70.5" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">On the X6 drive: turned half a turn</text>
+<polygon points="639,174.2 492.8,174.2 469,150.4 469,109.6 492.8,85.8 639,85.8" fill="#f3d36b" stroke="#1b1f24" stroke-width="1.6"/>
+<polygon points="465.6,172.5 402.7,172.5 402.7,87.5 465.6,87.5" fill="#f3d36b" stroke="#1b1f24" stroke-width="1.6"/>
+<circle cx="598.2" cy="130" r="17" fill="#d9b64a" stroke="#1b1f24" stroke-width="1.4"/>
+<text x="598.2" y="135.6" font-size="16" fill="#1b1f24" text-anchor="middle" font-weight="bold">+</text>
+<text x="598.2" y="200.9" font-size="13" fill="#d3222a" text-anchor="middle" font-weight="bold">VCC</text>
+<circle cx="513.2" cy="130" r="17" fill="#d9b64a" stroke="#1b1f24" stroke-width="1.4"/>
+<text x="513.2" y="135.6" font-size="16" fill="#1b1f24" text-anchor="middle" font-weight="bold">−</text>
+<text x="513.2" y="200.9" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">GND</text>
+<circle cx="434.1" cy="147" r="7.1" fill="#d9b64a" stroke="#1b1f24" stroke-width="1.2"/>
+<path d="M434.1 147L390.1 147" fill="none" stroke="#1d63c4" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="386.1" y="151.6" font-size="13" fill="#1d63c4" text-anchor="end" font-weight="bold">CANH</text>
+<circle cx="434.1" cy="113" r="7.1" fill="#d9b64a" stroke="#1b1f24" stroke-width="1.2"/>
+<path d="M434.1 113L390.1 113" fill="none" stroke="#1d63c4" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="386.1" y="117.5" font-size="13" fill="#1d63c4" text-anchor="end" font-weight="bold">CANL</text>
+<text x="8" y="239.8" font-size="11" fill="#5b636d">Drive standing on its output side, seen from outside. Read from the maker&#x27;s 3D models and not yet seen on a real drive.</text>
+<text x="8" y="256.9" font-size="11" fill="#5b636d">The two cut corners are at the GND contact. Compare this with your drive and its sheet before you solder a plug.</text>
+<text x="850" y="62.5" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">XT60, the leg&#x27;s power plug</text>
+<polygon points="738.5,74.2 919.7,74.2 961.5,107.7 961.5,152.3 919.7,185.8 738.5,185.8" fill="#f3d36b" stroke="#1b1f24" stroke-width="1.6"/>
+<circle cx="799.8" cy="130" r="30.7" fill="#d9b64a" stroke="#1b1f24" stroke-width="1.4"/>
+<text x="799.8" y="136.3" font-size="18" fill="#1b1f24" text-anchor="middle" font-weight="bold">+</text>
+<text x="799.8" y="209.8" font-size="13" fill="#d3222a" text-anchor="middle" font-weight="bold">plus</text>
+<circle cx="900.2" cy="130" r="30.7" fill="#d9b64a" stroke="#1b1f24" stroke-width="1.4"/>
+<text x="900.2" y="136.3" font-size="18" fill="#1b1f24" text-anchor="middle" font-weight="bold">−</text>
+<text x="900.2" y="209.8" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">minus</text>
+<text x="8" y="283.9" font-size="11" fill="#5b636d">XT60: + and − are molded into the plug. Trust the marks, not the shape.</text>
+</svg>

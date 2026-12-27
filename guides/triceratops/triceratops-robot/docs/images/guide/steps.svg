@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="372" viewBox="0 0 960 372" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<title>The ten stages from a look at the computer to the first public demo, and the gates between them</title>
+<desc>Stages 0 to 9 in a line: look at it on your computer, motor rig, first hind leg with its control box, first front leg, the other two legs, body with computer, battery and wireless stop button, head, tail with voice, lights and skin, and spares for the first public demo. Stages 0 and 1 are ready. A gate stands before each next stage: go on only when the tests of the stage before have passed.</desc>
+<rect width="960" height="372" fill="#ffffff"/>
+<path d="M104 115H856" fill="none" stroke="#1d4f9c" stroke-width="3"/>
+<path d="M104 289H856" fill="none" stroke="#1d4f9c" stroke-width="3"/>
+<path d="M856 178V202H104V226" fill="none" stroke="#1d4f9c" stroke-width="3"/>
+<rect x="24" y="52" width="160" height="126" rx="8" fill="#e8f0fe" stroke="#1d4f9c" stroke-width="2.4"/>
+<text x="35" y="79" font-size="21" fill="#1d4f9c" font-weight="bold">0</text>
+<text x="35" y="102" font-size="14.5" fill="#1b1f24" font-weight="bold">Look at it on</text>
+<text x="35" y="119" font-size="14.5" fill="#1b1f24" font-weight="bold">your computer</text>
+<text x="35" y="141" font-size="13" fill="#5b646e">the simulated robot</text>
+<text x="35" y="157" font-size="13" fill="#5b646e">and the virtual rig</text>
+<rect x="212" y="52" width="160" height="126" rx="8" fill="#e8f0fe" stroke="#1d4f9c" stroke-width="2.4"/>
+<text x="223" y="79" font-size="21" fill="#1d4f9c" font-weight="bold">1</text>
+<text x="223" y="102" font-size="14.5" fill="#1b1f24" font-weight="bold">Motor rig</text>
+<text x="223" y="124" font-size="13" fill="#5b646e">you know which motors</text>
+<text x="223" y="140" font-size="13" fill="#5b646e">the robot needs</text>
+<rect x="400" y="52" width="160" height="126" rx="8" fill="#ffffff" stroke="#5b646e" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="411" y="79" font-size="21" fill="#5b646e" font-weight="bold">2</text>
+<text x="411" y="102" font-size="14.5" fill="#1b1f24" font-weight="bold">First hind leg with</text>
+<text x="411" y="119" font-size="14.5" fill="#1b1f24" font-weight="bold">its control box</text>
+<text x="411" y="141" font-size="13" fill="#5b646e">one leg that steps,</text>
+<text x="411" y="157" font-size="13" fill="#5b646e">presses and gestures</text>
+<rect x="588" y="52" width="160" height="126" rx="8" fill="#ffffff" stroke="#5b646e" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="599" y="79" font-size="21" fill="#5b646e" font-weight="bold">3</text>
+<text x="599" y="102" font-size="14.5" fill="#1b1f24" font-weight="bold">First front leg</text>
+<text x="599" y="124" font-size="13" fill="#5b646e">the other design, tested</text>
+<text x="599" y="140" font-size="13" fill="#5b646e">before you buy its copy</text>
+<rect x="776" y="52" width="160" height="126" rx="8" fill="#ffffff" stroke="#5b646e" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="787" y="79" font-size="21" fill="#5b646e" font-weight="bold">4</text>
+<text x="787" y="102" font-size="14.5" fill="#1b1f24" font-weight="bold">The other two legs</text>
+<text x="787" y="124" font-size="13" fill="#5b646e">all four legs</text>
+<rect x="24" y="226" width="160" height="126" rx="8" fill="#ffffff" stroke="#5b646e" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="35" y="253" font-size="21" fill="#5b646e" font-weight="bold">5</text>
+<text x="35" y="276" font-size="14.5" fill="#1b1f24" font-weight="bold">Body with</text>
+<text x="35" y="293" font-size="14.5" fill="#1b1f24" font-weight="bold">computer</text>
+<text x="35" y="315" font-size="13" fill="#5b646e">it stands, bows and</text>
+<text x="35" y="331" font-size="13" fill="#5b646e">walks on a power cable</text>
+<rect x="212" y="226" width="160" height="126" rx="8" fill="#ffffff" stroke="#5b646e" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="223" y="253" font-size="21" fill="#5b646e" font-weight="bold">6</text>
+<text x="223" y="276" font-size="14.5" fill="#1b1f24" font-weight="bold">Battery and wireless</text>
+<text x="223" y="293" font-size="14.5" fill="#1b1f24" font-weight="bold">stop button</text>
+<text x="223" y="315" font-size="13" fill="#5b646e">it walks without</text>
+<text x="223" y="331" font-size="13" fill="#5b646e">the cable</text>
+<rect x="400" y="226" width="160" height="126" rx="8" fill="#ffffff" stroke="#5b646e" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="411" y="253" font-size="21" fill="#5b646e" font-weight="bold">7</text>
+<text x="411" y="276" font-size="14.5" fill="#1b1f24" font-weight="bold">Head</text>
+<text x="411" y="298" font-size="13" fill="#5b646e">a face with moods</text>
+<text x="411" y="314" font-size="13" fill="#5b646e">that looks around</text>
+<rect x="588" y="226" width="160" height="126" rx="8" fill="#ffffff" stroke="#5b646e" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="599" y="253" font-size="21" fill="#5b646e" font-weight="bold">8</text>
+<text x="599" y="276" font-size="14.5" fill="#1b1f24" font-weight="bold">Tail, voice,</text>
+<text x="599" y="293" font-size="14.5" fill="#1b1f24" font-weight="bold">lights, skin</text>
+<text x="599" y="315" font-size="13" fill="#5b646e">the finished animal</text>
+<rect x="776" y="226" width="160" height="126" rx="8" fill="#ffffff" stroke="#5b646e" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="787" y="253" font-size="21" fill="#5b646e" font-weight="bold">9</text>
+<text x="787" y="276" font-size="14.5" fill="#1b1f24" font-weight="bold">Spares, road case,</text>
+<text x="787" y="293" font-size="14.5" fill="#1b1f24" font-weight="bold">barriers</text>
+<text x="787" y="315" font-size="13" fill="#5b646e">the first public demo</text>
+<path d="M185 115L198 102L211 115L198 128Z" fill="#1d4f9c" stroke="#ffffff" stroke-width="2"/><text x="198" y="120" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle">A</text>
+<path d="M373 115L386 102L399 115L386 128Z" fill="#1d4f9c" stroke="#ffffff" stroke-width="2"/><text x="386" y="120" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle">B</text>
+<path d="M561 115L574 102L587 115L574 128Z" fill="#1d4f9c" stroke="#ffffff" stroke-width="2"/><text x="574" y="120" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle">C</text>
+<path d="M749 115L762 102L775 115L762 128Z" fill="#1d4f9c" stroke="#ffffff" stroke-width="2"/><text x="762" y="120" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle">D</text>
+<path d="M473 202L480 195L487 202L480 209Z" fill="#1d4f9c" stroke="#ffffff" stroke-width="2"/>
+<path d="M191 289L198 282L205 289L198 296Z" fill="#1d4f9c" stroke="#ffffff" stroke-width="2"/>
+<path d="M379 289L386 282L393 289L386 296Z" fill="#1d4f9c" stroke="#ffffff" stroke-width="2"/>
+<path d="M567 289L574 282L581 289L574 296Z" fill="#1d4f9c" stroke="#ffffff" stroke-width="2"/>
+<path d="M755 289L762 282L769 289L762 296Z" fill="#1d4f9c" stroke="#ffffff" stroke-width="2"/>
+<rect x="24" y="16" width="26" height="18" rx="4" fill="#e8f0fe" stroke="#1d4f9c" stroke-width="2.4"/>
+<text x="60" y="30" font-size="14" fill="#1b1f24">you can do it with this repository today</text>
+<rect x="340" y="16" width="26" height="18" rx="4" fill="#ffffff" stroke="#5b646e" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="376" y="30" font-size="14" fill="#1b1f24">not ready yet</text>
+<path d="M475 25L482 18L489 25L482 32Z" fill="#1d4f9c" stroke="#ffffff" stroke-width="2"/>
+<text x="498" y="30" font-size="14" fill="#1b1f24">gate: go on, and pay, only when the stage before it has passed its tests</text>
+</svg>

@@ -1,0 +1,27 @@
+# The first of three invented robots. It owns the block that the second one takes.
+schema: mesozoic.guide/v1
+robot: test-trike
+letters: TK
+pages: {overview: docs/guide/README.md, safety: SAFETY.md, stages: docs/stages.md, changes: docs/CHANGES.md}
+stages:
+  data: docs/stages.json
+  table: docs/guide/README.md#the-stages
+  path:
+    - {number: 0, ready: true, begin: docs/guide/README.md#play-first}
+    - {number: 1, ready: true, block: motor-rig, before: docs/stages.md#before-stage-1}
+    - {number: 2, block: first-leg, before: docs/stages.md#before-stage-2}
+    - {number: 3, before: docs/stages.md#before-stage-2}
+blocks:
+  motor-rig:
+    chapters:
+      - {file: docs/guide/01-decide.md, group: Decide and order}
+      - {file: parts/rig.md, as: rig-parts, list: parts/rig.csv, safety_first: true}
+      - {file: docs/guide/02-order.md, workshop: [machine/rig], safety_first: true}
+      - {file: docs/guide/03-build-the-rig.md, group: When everything is there, safety_first: true}
+  first-leg:
+    chapters:
+      - {coming: docs/guide/10-order-the-leg.md, name: 10. Order the leg}
+      - {file: docs/guide/11-wire-the-leg.md, safety_first: true}
+help: {form: .github/ISSUE_TEMPLATE/help.yml, where: where, version: version, contribute: CONTRIBUTING.md}
+license: {credit: "Test trike by Somebody, Mesozoic Labs", page: LICENSE.md, downloads: [NOTICE, LICENSES/CERN-OHL-P-2.0.txt]}
+renamed: {}

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="390" viewBox="0 0 900 390" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<title>Teensy 4.1 from above: USB socket and button</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="184.72" y="107.21" width="670.56" height="195.58" rx="6" fill="#e9f1ea" stroke="#1b1f24" stroke-width="1.4"/>
+<circle cx="198.69" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="198.69" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="226.63" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="226.63" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="254.57" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="254.57" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="282.51" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="282.51" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="310.45" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="310.45" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="338.39" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="338.39" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="366.33" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="366.33" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="394.27" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="394.27" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="422.21" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="422.21" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="450.15" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="450.15" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="478.09" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="478.09" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="506.03" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="506.03" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="533.97" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="533.97" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="561.91" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="561.91" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="589.85" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="589.85" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="617.79" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="617.79" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="645.73" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="645.73" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="673.67" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="673.67" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="701.61" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="701.61" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="729.55" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="729.55" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="757.49" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="757.49" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="785.43" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="785.43" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="813.37" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="813.37" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="841.31" cy="121.18" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<circle cx="841.31" cy="288.82" r="6" fill="#fff" stroke="#5b636d" stroke-width="1.6"/>
+<text x="198.69" y="322.82" font-size="12" fill="#5b636d" text-anchor="middle">GND</text>
+<text x="198.69" y="99.18" font-size="12" fill="#5b636d" text-anchor="middle">VIN</text>
+<path d="M 24 205 H 107.5" stroke="#1b1f24" stroke-width="9" fill="none"/>
+<rect x="96.5" y="167.6" width="70.4" height="74.8" rx="4" fill="#3c444d" stroke="#1b1f24" stroke-width="1.4"/>
+<rect x="170.75" y="163.09" width="69.85" height="83.82" rx="3" fill="#c9ced4" stroke="#1b1f24" stroke-width="1.4"/>
+<text x="205.4" y="210" font-size="13" fill="#1b1f24" text-anchor="middle">USB</text>
+<text x="24" y="155" font-size="13" fill="#5b636d" text-anchor="start">to the computer</text>
+<rect x="436.18" y="135.15" width="139.7" height="139.7" rx="3" fill="#3c444d" stroke="#1b1f24" stroke-width="1.4"/>
+<text x="506.03" y="210" font-size="13" fill="#ffffff" text-anchor="middle">processor</text>
+<rect x="715.58" y="135.15" width="139.7" height="139.7" rx="3" fill="#dfe3e7" stroke="#1b1f24" stroke-width="1.4"/>
+<text x="785.43" y="202" font-size="13" fill="#1b1f24" text-anchor="middle">SD card</text>
+<text x="785.43" y="219" font-size="12" fill="#5b636d" text-anchor="middle">stays empty</text>
+<rect x="631.76" y="186.03" width="41.91" height="37.94" rx="3" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4"/>
+<circle cx="652.715" cy="205" r="11" fill="#ffffff" stroke="#1b1f24" stroke-width="1.6"/>
+<circle cx="652.715" cy="205" r="36" fill="none" stroke="#c4302b" stroke-width="4"/>
+<path d="M 652.715 169 V 62" stroke="#c4302b" stroke-width="3" fill="none"/>
+<text x="652.715" y="34" font-size="17" fill="#c4302b" text-anchor="middle" font-weight="bold">The button.</text>
+<text x="652.715" y="54" font-size="14" fill="#c4302b" text-anchor="middle">Press it once and let go</text>
+<text x="520" y="372" font-size="13" fill="#5b636d" text-anchor="middle">Teensy 4.1 from above, 61 mm long. The button is on the half away from the USB socket</text>
+</svg>

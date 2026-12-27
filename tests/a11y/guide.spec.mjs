@@ -1,0 +1,156 @@
+// The build guide of the first robot in a browser. site.spec.mjs scans its pages too. The names of chapters and steps
+// come from the copy in guides/, so that a new version of the guide does not break these tests.
+import {createRequire} from 'node:module';
+import {test, expect} from '@playwright/test';
+import {audit, visit} from './page.mjs';
+
+const plugins = createRequire(new URL('../../plugins/x.cjs', import.meta.url));
+const {readGuide} = plugins('./build-guides.cjs'), {readList} = plugins('./guide-manifest.cjs'), {CHECK} = plugins('./guide-words.cjs');
+const list = readList(), guide = readGuide(list.robots.find(({repository}) => repository), list);
+const chapter = guide.pages.find(({kind, ready, steps, needs, safety_first}) => kind === 'chapter' && ready && safety_first && steps.length > 2 && needs[0].startsWith(CHECK));
+const order = guide.pages.find(({kind}) => kind === 'list'), safety = `${guide.root}/safety`;
+const {steps, needs} = chapter, lower = label => label.replace(/^(Step|Part)/, word => word.toLowerCase());
+const bar = (page, {label}) => page.getByRole('checkbox', {name: `${label} is done`, exact: true});
+const check = page => page.locator('main li').filter({has: page.locator('label')}).filter({hasNot: page.locator('li')}).getByRole('checkbox');
+
+test('ticks stay and show the way on, until the reader forgets them', async ({page}) => {
+  await visit(page, chapter.address);
+  await expect(page.getByText(`of ${steps.length} steps done`)).toHaveCount(0);
+  await bar(page, steps[0]).press('Space');
+  await bar(page, steps[1]).check();
+  await expect(page.locator(`[id="${steps[0].slug}"]`)).toHaveAccessibleName(/, done$/);
+  await page.reload();
+  await expect(bar(page, steps[1])).toBeChecked();
+  await expect(bar(page, steps[2])).not.toBeChecked();
+  await expect(page.getByText(`2 of ${steps.length} steps done.`)).toBeVisible();
+  await expect(page.getByRole('link', {name: `Go on with ${lower(steps[2].label)}`})).toBeVisible();
+  await audit(page);
+
+  const next = {name: `${chapter.title}, ${lower(steps[2].label)}`, exact: true};
+  await visit(page, list.address);
+  await expect(page.getByRole('link', next)).toBeVisible();
+  await visit(page, guide.root);
+  await audit(page);
+  await page.getByRole('link', next).press('Enter');
+  await expect(page).toHaveURL(`${chapter.address}#${steps[2].slug}`);
+  await expect(page.locator(`[id="${steps[2].slug}"]`)).toBeInViewport();
+  // The same from another site: the notes with the ticks come late, and must not push the step away.
+  await page.goto('about:blank');
+  await visit(page, `${chapter.address}#${steps[2].slug}`);
+  await expect(page.locator(`[id="${steps[2].slug}"]`)).toBeInViewport();
+
+  await visit(page, guide.root);
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', {name: 'Forget all my ticks'}).press('Enter');
+  await expect(page.getByRole('complementary', {name: 'Your build'})).toHaveCount(0);
+  await visit(page, chapter.address);
+  await expect(bar(page, steps[0])).not.toBeChecked();
+});
+
+test('a chapter is done when its check is ticked, also in the menu', async ({page}) => {
+  await page.setViewportSize({width: 1280, height: 800});
+  await visit(page, chapter.address);
+  for (const box of (await check(page).all()).slice(-needs.length)) await box.check();
+  await expect(page.getByText('You finished this chapter on')).toBeVisible();
+  await expect(page.getByRole('link', {name: `${chapter.title}, done`, exact: true})).toBeVisible();
+  await visit(page, guide.root);
+  await expect(page.locator(`[id="stage-${chapter.stage}"]`)).toContainText(/1 of \d+ chapters done/);
+});
+
+test('an order list counts what is there and shows what is missing', async ({page}) => {
+  await visit(page, order.address);
+  const row = page.getByRole('row').filter({has: page.getByRole('checkbox', {name: `Have it: ${order.rows[0]}`, exact: true})}), other = page.getByRole('row').filter({has: page.getByRole('checkbox', {name: `Have it: ${order.rows.at(-1)}`, exact: true})});
+  await row.getByRole('checkbox').check();
+  await expect(page.getByText(`You have 1 of ${order.rows.length}.`)).toBeVisible();
+  await page.getByRole('checkbox', {name: 'Show only what is missing'}).press('Space');
+  await expect(row).toBeHidden();
+  await expect(other).toBeVisible();
+  await audit(page);
+  await expect(page.getByText('You have everything of this section.').first()).toBeHidden();
+  for (const box of await page.locator('table').filter({has: page.getByRole('checkbox')}).first().getByRole('checkbox', {includeHidden: true}).all()) await box.evaluate(box => box.checked || box.click());
+  await expect(page.getByText('You have everything of this section.').first()).toBeVisible();
+  await visit(page, guide.root);
+  await expect(page.getByText('Parts that you have:')).toBeVisible();
+});
+
+test('the red box becomes one line for somebody who has read Safety, but not on paper', async ({page}) => {
+  await visit(page, chapter.address);
+  const red = page.getByText(guide.about.warning).first(), read = page.getByRole('checkbox', {name: 'I have read this page'});
+  await expect(red).toBeVisible();
+  await visit(page, safety);
+  await read.check();
+  // What has to be true before every session is asked for each time.
+  const each = check(page).first();
+  if (await each.count()) await each.check();
+  await page.reload();
+  await expect(read).toBeChecked();
+  if (await each.count()) await expect(each).not.toBeChecked();
+  await visit(page, chapter.address);
+  await expect(page.getByText('You read Safety on')).toBeVisible();
+  await expect(red).toBeHidden();
+  await page.emulateMedia({media: 'print'});
+  await expect(red).toBeVisible();
+  await expect(page.getByText('You read Safety on')).toBeHidden();
+});
+
+test('paper gets the chapter and nothing to press', async ({page}) => {
+  await visit(page, chapter.address);
+  await page.emulateMedia({media: 'print'});
+  await expect(page.getByRole('heading', {level: 1})).toBeVisible();
+  for (const hidden of [page.getByRole('navigation'), page.getByRole('button', {name: 'Decline cookies'}), page.getByText(`${steps[0].label} is done`), page.getByText('Something wrong or unclear?')]) {
+    for (const element of await hidden.all()) await expect(element).toBeHidden();
+  }
+  await expect(page.getByText(`mesozoiclabs.com${chapter.address}`)).toBeVisible();
+});
+
+test('a second tab shows a new tick at once, and drops none', async ({page, context}) => {
+  const other = await context.newPage();
+  await visit(page, chapter.address);
+  await visit(other, chapter.address);
+  await bar(page, steps[0]).check();
+  await expect(bar(other, steps[0])).toBeChecked();
+  await bar(other, steps[1]).check();
+  await expect(bar(page, steps[1])).toBeChecked();
+  await expect(bar(page, steps[0])).toBeChecked();
+});
+
+test('a browser that keeps nothing holds the ticks on the page and says so', async ({page}) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => { Object.defineProperty(window, 'localStorage', {get() { throw new DOMException('off', 'SecurityError'); }}); });
+  await visit(page, chapter.address);
+  await bar(page, steps[0]).check();
+  await expect(bar(page, steps[0])).toBeChecked();
+  await expect(page.getByText('This browser does not keep your ticks. They are gone when you close the page.')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('a picture opens large and gives the focus back', async ({page}) => {
+  await visit(page, guide.root);
+  const small = page.getByRole('button', {name: /^Open the picture large: /}).first();
+  await small.press('Enter');
+  const large = page.getByRole('dialog');
+  await expect(large.getByRole('button', {name: 'Close'})).toBeFocused();
+  await audit(page);
+  await page.keyboard.press('Escape');
+  await expect(large).toHaveCount(0);
+  await expect(small).toBeFocused();
+});
+
+test('nothing on a phone scrolls sideways', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  for (const {address} of guide.pages.filter(({kind, name}) => kind !== 'chapter' || name === chapter.name)) {
+    await visit(page, address);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), address).toBeLessThanOrEqual(1);
+  }
+});
+
+test.describe('without JavaScript', () => {
+  test.use({javaScriptEnabled: false});
+  test('every word of a chapter is there, and its links work', async ({page}) => {
+    await page.goto(chapter.address);
+    await expect(page.getByText(guide.about.warning).first()).toBeVisible();
+    await expect(bar(page, steps[0])).toBeDisabled();
+    await expect(page.getByRole('link', {name: new RegExp(`^Something wrong or unclear in ${lower(steps[0].label)} ?\\?$`)})).toHaveAttribute('href', /^https:\/\/github\.com\/.+\/issues\/new\?template=/);
+  });
+});

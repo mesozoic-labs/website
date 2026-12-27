@@ -1,0 +1,82 @@
+# Which pages of this repository mesozoiclabs.com shows under /build/triceratops, and in which order.
+#
+# Only names and places stand here. Words, prices and states stand in the files that are named, and the website copies
+# them as they are. After a change run
+#
+#     python docs/check_site.py
+#
+# A place is `file#heading`, written as in a link on GitHub, from the root of the repository.
+
+schema: mesozoic.guide/v1
+robot: triceratops              # the address of the robot. It never changes
+letters: TR                     # every part number of this robot begins with them, and no other robot may use them
+
+# Four pages about the whole robot. Their addresses: /build/triceratops, and below it /safety, /stages, /changes
+pages:
+  overview: docs/guide/README.md
+  safety: SAFETY.md
+  stages: docs/steps.md
+  changes: docs/CHANGES.md
+
+# The stages, from the first look to the finished robot. `parts/steps.yaml` calls them steps.
+stages:
+  data: parts/steps.json        # name, what it brings, state, costs: made by `python -m parts.steps --json`
+  table: docs/guide/README.md#the-stages      # the website puts its ladder in the place of this table and its picture
+  path:                         # one line for each stage in the data, in the same order
+    # ready    a stranger can do it today. Nothing may be ordered from the pages of a stage without this word
+    # block    its chapters, see below. `from: owner/repository` takes the block of that repository
+    # begin    for a stage without chapters: where it is described
+    # before   what has to be true before anybody pays for it
+    - {number: 0, ready: true, begin: docs/guide/README.md#what-you-can-do-today-for-nothing}
+    - {number: 1, ready: true, block: motor-rig, before: docs/steps.md#gate-a-before-stage-1-you-are-ready}
+    - {number: 2, block: first-hind-leg, before: docs/steps.md#gate-b-before-stage-2-the-motors-have-answered}
+    - {number: 3, before: docs/steps.md#gate-c-before-stage-3-the-first-leg-has-lived-through-a-stumble}
+    - {number: 4, before: docs/steps.md#gate-d-before-stages-4-and-5-the-front-leg-has-passed-too}
+    - {number: 5, before: docs/steps.md#gate-d-before-stages-4-and-5-the-front-leg-has-passed-too}
+    - {number: 6, before: docs/steps.md#before-stages-6-to-9-the-robot-walks-on-its-cable-and-stops-every-time}
+    - {number: 7, before: docs/steps.md#before-stages-6-to-9-the-robot-walks-on-its-cable-and-stops-every-time}
+    - {number: 8, before: docs/steps.md#before-stages-6-to-9-the-robot-walks-on-its-cable-and-stops-every-time}
+    - {number: 9, before: docs/steps.md#before-stages-6-to-9-the-robot-walks-on-its-cable-and-stops-every-time}
+
+# A block is a set of chapters that other robots can use too. Its name never changes: the readers' ticks hang on it.
+# The chapters stand in the order in which a person does them.
+#
+#   file           the page. Its address is the file name without the number in front
+#   as             another address, for a file with a name like README.md, or for one that got a new name
+#   group          from this chapter on the menu has a heading of its own
+#   safety_first   whoever has not read the safety page is asked to, on top of this chapter
+#   list           this page is an order list, and this is the same list as a spreadsheet
+#   workshop       the folders with the files that this chapter orders. They become one download
+#   coming, name   a chapter that is not written yet: its file and its title
+blocks:
+  motor-rig:
+    chapters:
+      - {file: docs/guide/01-before-you-start.md, group: Decide and order}
+      - {file: docs/guide/02-order-the-rig.md, safety_first: true}
+      - {file: parts/rig.md, as: rig-parts, list: parts/rig.csv, safety_first: true}
+      - {file: docs/guide/03-order-made-parts.md, workshop: [machine/rig], safety_first: true}
+      - {file: docs/guide/06-set-up-the-computer.md, group: While the parcels travel}
+      - {file: docs/guide/07-flash-the-teensy.md}
+      - {file: docs/guide/04-build-the-rig.md, group: When everything is there}
+      - {file: docs/guide/05-wire-the-rig.md, safety_first: true}
+      - {file: docs/guide/08-set-up-the-drives.md, safety_first: true}
+      - {file: docs/guide/09-test-the-motors.md, safety_first: true}
+  first-hind-leg:
+    chapters:
+      - {coming: docs/guide/10-order-the-leg.md, name: 10. Order the leg}
+      - {file: cad/stand/BUILD.md, as: leg-stand, safety_first: true}
+      - {coming: docs/guide/11-build-the-leg.md, name: 11. Build the leg}
+      - {file: docs/guide/12-wire-the-leg.md, safety_first: true}
+      - {file: docs/guide/13-zero-and-test-the-leg.md, safety_first: true}
+
+# "Something wrong or unclear?" opens this form, with two of its fields filled in
+help: {form: .github/ISSUE_TEMPLATE/1-step-did-not-work.yml, where: where, version: version}
+
+license:
+  credit: Triceratops robot by Michael Kudlaty, Mesozoic Labs           # as in LICENSE.md. It stands on every page
+  page: LICENSE.md
+  downloads: [NOTICE, LICENSES/CERN-OHL-P-2.0.txt]        # these go into every download
+
+# Chapters and steps that got another name after readers had ticked them, or that are gone (null):
+#   build-the-rig#spacers-and-face-plate: build-the-rig#face-plate
+renamed: {}

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="938" height="453" viewBox="0 0 938 453" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<title>Aluminium plate TR-E-103</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="8" y="23.2" font-size="15" fill="#1b1f24" font-weight="bold">Aluminium plate TR-E-103</text>
+<rect x="56" y="62" width="792" height="331.2" fill="#e6eaee" stroke="#1b1f24" stroke-width="1.6" rx="2"/>
+<rect x="567.2" y="83.6" width="115.2" height="115.2" fill="#ffffff" stroke="#1b1f24" stroke-width="1.2" rx="3"/>
+<text x="624.8" y="132.8" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">D1</text>
+<text x="624.8" y="147.2" font-size="11.5" fill="#1b1f24" text-anchor="middle">Diode against a</text>
+<text x="624.8" y="160.2" font-size="11.5" fill="#1b1f24" text-anchor="middle">swapped supply</text>
+<rect x="77.6" y="263.6" width="266.4" height="108" fill="#ffffff" stroke="#1b1f24" stroke-width="1.2" rx="3"/>
+<text x="210.8" y="315.7" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">R1</text>
+<text x="210.8" y="330.1" font-size="11.5" fill="#1b1f24" text-anchor="middle">Precharge resistor 22 Ω</text>
+<rect x="77.6" y="83.6" width="266.4" height="108" fill="#ffffff" stroke="#1b1f24" stroke-width="1.2" rx="3"/>
+<text x="210.8" y="135.7" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">R2</text>
+<text x="210.8" y="150.1" font-size="11.5" fill="#1b1f24" text-anchor="middle">Brake resistor 2 Ω</text>
+<rect x="380" y="267.2" width="187.2" height="100.8" fill="#ffffff" stroke="#1b1f24" stroke-width="1.2" rx="3"/>
+<text x="473.6" y="315.7" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">R3</text>
+<text x="473.6" y="330.1" font-size="11.5" fill="#1b1f24" text-anchor="middle">Input bleeder 1 kΩ</text>
+<rect x="624.8" y="267.2" width="187.2" height="100.8" fill="#ffffff" stroke="#1b1f24" stroke-width="1.2" rx="3"/>
+<text x="718.4" y="315.7" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">R4</text>
+<text x="718.4" y="330.1" font-size="11.5" fill="#1b1f24" text-anchor="middle">Bus bleeder 1 kΩ</text>
+<rect x="365.6" y="83.6" width="86.4" height="108" fill="#ffffff" stroke="#1b1f24" stroke-width="1.2" rx="3"/>
+<text x="408.8" y="129.2" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">TH1</text>
+<text x="408.8" y="143.6" font-size="11.5" fill="#1b1f24" text-anchor="middle">Thermal</text>
+<text x="408.8" y="156.6" font-size="11.5" fill="#1b1f24" text-anchor="middle">switch 85 °C</text>
+<circle cx="92" cy="227.6" r="7.7" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<text x="92" y="215.6" font-size="11.5" fill="#1b1f24" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">10 / 46</text>
+<circle cx="502.4" cy="112.4" r="7.7" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<text x="502.4" y="100.4" font-size="11.5" fill="#1b1f24" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">124 / 14</text>
+<circle cx="596" cy="342.8" r="7.7" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<text x="596" y="363.8" font-size="11.5" fill="#1b1f24" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">150 / 78</text>
+<circle cx="804.8" cy="170" r="7.7" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<text x="804.8" y="158" font-size="11.5" fill="#1b1f24" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">208 / 30</text>
+<path d="M56 419.2L848 419.2" fill="none" stroke="#5b636d" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="849.5,419.2 841,422.3 841,416.1" fill="#5b636d"/>
+<polygon points="54.5,419.2 63,416.1 63,422.3" fill="#5b636d"/>
+<path d="M56 413.2L56 425.2" fill="none" stroke="#5b636d" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M848 413.2L848 425.2" fill="none" stroke="#5b636d" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="452" y="414.1" font-size="11" fill="#5b636d" text-anchor="middle">220</text>
+<path d="M878 62L878 393.2" fill="none" stroke="#5b636d" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="878,394.7 874.9,386.2 881.1,386.2" fill="#5b636d"/>
+<polygon points="878,60.5 881.1,69 874.9,69" fill="#5b636d"/>
+<path d="M872 62L884 62" fill="none" stroke="#5b636d" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M872 393.2L884 393.2" fill="none" stroke="#5b636d" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="885" y="231.4" font-size="11" fill="#5b636d">92</text>
+<text x="56" y="45.9" font-size="11" fill="#5b636d">Four holes 4.3 mm for the spacers: distance from the left edge / from the upper edge, in mm</text>
+</svg>

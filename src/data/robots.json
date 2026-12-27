@@ -1,0 +1,29 @@
+{
+  "address": "/builds",
+  "robots": [
+    {
+      "id": "triceratops",
+      "name": "Triceratops",
+      "repository": "mesozoic-labs/triceratops-robot",
+      "letters": "TR",
+      "animal": "triceratops",
+      "toy": "triceratops_robot",
+      "also": ["triceratops_horridus"]
+    },
+    {
+      "id": "t-rex",
+      "name": "T. rex",
+      "animal": "tyrannosaurus_rex",
+      "toy": "tyrannosaurus_rex",
+      "also": ["tyrannosaurus_rex"],
+      "plan": "Planned after the Triceratops. There is nothing to build yet."
+    },
+    {
+      "id": "velociraptor",
+      "name": "Velociraptor",
+      "animal": "velociraptor_mongoliensis",
+      "also": ["velociraptor_mongoliensis"],
+      "plan": "Planned later. There is nothing to build yet."
+    }
+  ]
+}

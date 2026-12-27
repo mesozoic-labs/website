@@ -1,0 +1,9 @@
+{
+  "address": "/workshop",
+  "robots": [
+    {"id": "test-trike", "name": "Test trike", "repository": "mesozoic-labs/test-trike", "letters": "TK", "animal": "triceratops", "toy": "triceratops_robot", "also": []},
+    {"id": "test-rex", "name": "Test rex", "repository": "mesozoic-labs/test-rex", "letters": "TX", "animal": "tyrannosaurus_rex", "also": []},
+    {"id": "test-head", "name": "Test head", "repository": "mesozoic-labs/test-head", "letters": "TH", "also": []},
+    {"id": "test-egg", "name": "Test egg", "also": [], "plan": "Planned later."}
+  ]
+}

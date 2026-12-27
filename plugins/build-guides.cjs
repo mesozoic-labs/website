@@ -1,0 +1,153 @@
+// Makes the pages under /builds. src/data/robots.json lists the robots and has the first word of these addresses. Of a
+// robot with a guide, guides/ holds a copy of the files that its repository names in docs/site.yaml, taken by
+// scripts/take-guide.mjs. It becomes one more instance of the docs plugin. README.md says how to add a robot.
+const {createHash} = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const sharp = require('sharp');
+const {readFiles} = require('./guide-files.cjs');
+const {GUIDES, assemble, readList} = require('./guide-manifest.cjs');
+const {concerns, costs, enlarge, translate} = require('./guide-translate.cjs');
+const {CHECK, readWords} = require('./guide-words.cjs');
+
+const posix = file => file.split(path.sep).join('/');
+const stop = (source, file, line, problem) => { throw new Error(`${source.repository}, ${file}:${line}: ${problem}`); };
+
+/** One guide, read from its copy. */
+function readGuide(robot, list) {
+  const folder = path.join(GUIDES, robot.id), record = path.join(folder, 'copy.json'), name = robot.repository.split('/')[1];
+  if (!fs.existsSync(record)) throw new Error(`There is no copy of the guide of the ${robot.name}. This takes one: node scripts/take-guide.mjs ${robot.id} --from ${name}=FOLDER`);
+  const {draft = false, commits} = JSON.parse(fs.readFileSync(record, 'utf8'));
+  const guide = assemble(robot, list, repository => {
+    const name = repository.split('/')[1], place = file => path.join(folder, name, file);
+    return {...commits[name], read: file => fs.readFileSync(place(file)), has: file => fs.existsSync(place(file))};
+  }, stop);
+  return readFiles(readWords({...guide, folder, draft}, stop), stop);
+}
+
+// Read once, and only when the site is built.
+let known;
+const guides = () => {
+  if (!known) { const list = readList(); known = list.robots.filter(({repository}) => repository).map(robot => readGuide(robot, list)); }
+  return known;
+};
+
+/** The stages as the ladder shows them, with the steps by which a browser finds the place where a reader stopped. */
+const ladder = ({stages}) => stages.map(({number, name, brings, state, likely, about, ready, begin, before, block, chapters}) => ({
+  number, name, brings, state, ready, block, begin, before, costs: likely ? about : null,
+  chapters: chapters.map(({coming, name, title, address, kind, steps, needs, rows}) => coming ? {title} : {name, title, address, steps, check: needs[0]?.startsWith(CHECK), ...kind === 'list' && {rows}}),
+}));
+
+/** What the components need to know about a page. The rest of the site does not load it. */
+function factsOf(guide, page) {
+  const {id, name, root, builds, draft, stages, own} = guide, {source, kind, steps, needs, rows, csv} = page, robot = `robot/${id}`;
+  const list = (source, here) => ({address: `${source.home}/changes`, renamed: source.manifest.renamed ?? {},
+    entries: source.changes.map(entry => ({slug: entry.slug, title: entry.title, urgent: entry.urgent, here: here(entry)}))});
+  const all = ['overview', 'changes'].includes(kind) ? stages.filter(({source}) => source) : [];
+  const safety = guide.pages.find(({kind}) => kind === 'safety');
+  return {
+    robot: {id, name, address: root}, builds, kind, name: page.name, block: page.block ?? robot, steps, needs, rows, csv,
+    stage: page.block && {number: page.stage, name: stages.find(({number}) => number === page.stage).name},
+    draft, day: source.day, commit: source.commit.slice(0, 7), home: page.home,
+    source: `https://github.com/${source.repository}/blob/${source.commit}/${page.file}`, license: {name: source.license, address: `${source.home}/license`},
+    blocks: {
+      ...Object.fromEntries(all.map(({block, source}) => [block, list(source, ({blocks}) => blocks.includes(block))])),
+      ...page.block && {[page.block]: list(source, entry => concerns(guide, page, entry))},
+      [robot]: list(own, entry => concerns(guide, safety, entry)),
+    },
+    ...kind === 'overview' && {stages: ladder(guide)},
+  };
+}
+
+/** The menu of a robot: its own pages, and its stages with their chapters. */
+function menu({pages, stages}) {
+  const safe = text => text.replace(/[&<>"]/g, sign => `&#${sign.charCodeAt()};`);
+  const doc = ({path, block, name, title}, label = title) => ({type: 'doc', id: path.replace(/\.md$/, ''), label, ...block && {customProps: {block, chapter: name}}});
+  const own = (kind, label) => doc(pages.find(page => page.kind === kind), label);
+  return [
+    own('overview', 'Overview'), own('safety', 'Safety'), own('stages', 'Stages and costs'),
+    ...stages.map(({number, name, ready, begin, chapters}) => {
+      const label = `Stage ${number}. ${name}${ready ? '' : ' (not ready yet)'}`;
+      return !chapters.length ? {type: 'link', href: begin.address, label} : {type: 'category', label, collapsed: !ready, items: chapters.flatMap(chapter => [
+        ...chapter.group ? [{type: 'html', value: safe(chapter.group), className: 'guide-group'}] : [],
+        chapter.coming ? {type: 'html', value: `${safe(chapter.title)} (not written yet)`, className: 'guide-coming'} : doc(chapter),
+      ])};
+    }),
+    own('changes', 'What has changed'), own('license', 'License and credit'),
+  ];
+}
+
+/** /builds, the files that the guides offer, and what other pages need to link to a robot. */
+function buildPages() {
+  const {address, robots} = readList();
+  return {
+    name: 'build-guides',
+    async loadContent() {
+      return Promise.all(robots.map(async ({id, name, animal, toy, plan, repository}) => {
+        if (!repository) return {id, name, animal, toy, plan};
+        const guide = guides().find(guide => guide.id === id), {picture, alt, what, status, warning} = guide.about, file = path.join(guide.folder, guide.own.name, picture);
+        const {width, height} = await sharp(file).metadata();
+        return {id, name, animal, toy, file, guide: {address: guide.root, draft: guide.draft, day: guide.own.day, alt, width, height, what, status, warning, costs: costs(guide), stages: ladder(guide),
+          blocks: factsOf(guide, guide.pages[0]).blocks, shared: guide.stages.filter(({source}) => source?.owner).map(({block}) => block)}};
+      }));
+    },
+    async contentLoaded({content, actions}) {
+      actions.setGlobalData({address, robots: content.map(({id, name, animal, toy, guide}) => ({id, name, animal, toy, guide: Boolean(guide)}))});
+      const data = await actions.createData('robots.json', JSON.stringify(content.map(({file, ...robot}) => robot)));
+      const pictures = content.filter(({file}) => file).map(({file}) => ({picture: file}));
+      actions.addRoute({path: address, component: '@site/src/components/BuildsPage', exact: true, modules: {robots: data, pictures}});
+    },
+    // Webpack keeps finished pages between builds and looks only at their files. They also depend on the commit and on this code.
+    configureWebpack(config) {
+      const stamp = createHash('sha256').update(JSON.stringify(guides().map(({id, draft, sources}) => [id, draft, Object.values(sources).map(({commit}) => commit)])));
+      for (const file of fs.readdirSync(__dirname).filter(file => file.includes('guide')).sort()) stamp.update(fs.readFileSync(path.join(__dirname, file)));
+      return config.cache ? {cache: {...config.cache, version: `${config.cache.version}-${stamp.digest('hex')}`}} : {};
+    },
+    async postBuild({outDir}) {
+      for (const {root, files} of guides()) for (const [name, bytes] of files) {
+        const file = path.join(outDir, root, 'files', name);
+        fs.mkdirSync(path.dirname(file), {recursive: true});
+        fs.writeFileSync(file, bytes);
+      }
+    },
+  };
+}
+
+module.exports = {
+  readGuide,
+  factsOf,
+  menu,
+  /** The word before every robot, for docusaurus.config.ts. */
+  address: readList().address,
+  /** For "plugins" in docusaurus.config.ts. */
+  guidePlugins: () => [buildPages, ...guides().map(guide => ['@docusaurus/plugin-content-docs', {
+    id: guide.id,
+    path: guide.folder,
+    routeBasePath: guide.root.slice(1),
+    include: guide.pages.map(({path}) => path),
+    numberPrefixParser: false,
+    breadcrumbs: false,
+    versions: {current: {noIndex: guide.draft}},
+    sidebarItemsGenerator: () => menu(guide),
+    docItemComponent: '@site/src/components/GuidePage',
+    beforeDefaultRemarkPlugins: [[translate, {guide, report: stop}]],
+    remarkPlugins: [enlarge],
+  }])],
+  /** For the sitemap in docusaurus.config.ts: the pages that a robot takes from another one stand there once. */
+  borrowedPages: () => guides().flatMap(({pages}) => pages.filter(({address, home}) => address !== home).map(({address}) => address)),
+  /** For "markdown" in docusaurus.config.ts. The copies have no front matter, so that they stay equal to their source. */
+  async parseFrontMatter(params) {
+    const result = await params.defaultParseFrontMatter(params);
+    for (const guide of guides()) {
+      const page = guide.pages.find(({path: file}) => file === posix(path.relative(guide.folder, params.filePath))), {picture} = guide.about;
+      if (page) result.frontMatter = {
+        mdx: {format: 'md'},
+        slug: page.kind === 'overview' ? '/' : `/${page.name}`,
+        description: page.description,
+        ...!picture.endsWith('.svg') && {image: `./${path.posix.relative(path.posix.dirname(page.path), `${guide.own.name}/${picture}`)}`},
+        guide: factsOf(guide, page),
+      };
+    }
+    return result;
+  },
+};

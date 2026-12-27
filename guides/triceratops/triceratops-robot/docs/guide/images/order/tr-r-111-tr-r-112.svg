@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="406" viewBox="0 0 900 406" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<title>TR-R-111 Spacer X4 and TR-R-112 Spacer X6</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="225.0" y="26.0" font-size="17" fill="#1b1f24" font-weight="bold" text-anchor="middle">TR-R-111  Spacer X4</text>
+<text x="225.0" y="46.0" font-size="13" fill="#4b5563" font-weight="normal" text-anchor="middle">2 pieces, 35.5 mm across, aluminium, 5 mm plate, or 3/16 in</text>
+<g transform="translate(225.0 200.0) scale(4.8649 -4.8649) translate(-0.000 -0.000)"><path fill="#dfe3e8" fill-rule="evenodd" stroke="#1b1f24" stroke-width="1.2" vector-effect="non-scaling-stroke" d="M 3.839 -6.650 L 7.679 0.000 L 3.839 6.650 L -3.839 6.650 L -7.679 0.000 L -3.839 -6.650 L 3.839 -6.650 Z M -17.750 0.000 a 17.750 17.750 0 1 0 35.500 0 a 17.750 17.750 0 1 0 -35.500 0 Z M -1.700 -13.000 a 1.700 1.700 0 1 0 3.400 0 a 1.700 1.700 0 1 0 -3.400 0 Z M -12.958 -6.500 a 1.700 1.700 0 1 0 3.400 0 a 1.700 1.700 0 1 0 -3.400 0 Z M 4.800 -11.258 a 1.700 1.700 0 1 0 3.400 0 a 1.700 1.700 0 1 0 -3.400 0 Z M 9.558 -6.500 a 1.700 1.700 0 1 0 3.400 0 a 1.700 1.700 0 1 0 -3.400 0 Z M -14.700 0.000 a 1.700 1.700 0 1 0 3.400 0 a 1.700 1.700 0 1 0 -3.400 0 Z M -12.958 6.500 a 1.700 1.700 0 1 0 3.400 0 a 1.700 1.700 0 1 0 -3.400 0 Z M 9.558 6.500 a 1.700 1.700 0 1 0 3.400 0 a 1.700 1.700 0 1 0 -3.400 0 Z M -1.700 13.000 a 1.700 1.700 0 1 0 3.400 0 a 1.700 1.700 0 1 0 -3.400 0 Z M 4.800 11.258 a 1.700 1.700 0 1 0 3.400 0 a 1.700 1.700 0 1 0 -3.400 0 Z"/></g>
+<circle cx="161.8" cy="200.0" r="8.3" fill="none" stroke="#0b63ce" stroke-width="2.4"/>
+<circle cx="170.2" cy="168.4" r="8.3" fill="none" stroke="#0b63ce" stroke-width="2.4"/>
+<circle cx="170.2" cy="231.6" r="8.3" fill="none" stroke="#0b63ce" stroke-width="2.4"/>
+<circle cx="225.0" cy="263.2" r="8.3" fill="none" stroke="#0b63ce" stroke-width="2.4"/>
+<circle cx="225.0" cy="136.8" r="8.3" fill="none" stroke="#0b63ce" stroke-width="2.4"/>
+<circle cx="256.6" cy="254.8" r="8.3" fill="none" stroke="#0b63ce" stroke-width="2.4"/>
+<circle cx="256.6" cy="145.2" r="8.3" fill="none" stroke="#0b63ce" stroke-width="2.4"/>
+<circle cx="279.8" cy="231.6" r="8.3" fill="none" stroke="#0b63ce" stroke-width="2.4"/>
+<circle cx="279.8" cy="168.4" r="8.3" fill="none" stroke="#0b63ce" stroke-width="2.4"/>
+<text x="299.5" y="236.1" font-size="13" fill="#0b63ce" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">M3</text>
+<circle cx="26.0" cy="359.5" r="5" fill="#0b63ce"/>
+<text x="38.0" y="364.0" font-size="13" fill="#1b1f24" font-weight="normal" text-anchor="start">9 holes 3.4 mm, circle of 26 mm: M3 goes through</text>
+<circle cx="26.0" cy="380.5" r="5" fill="#4b5563"/>
+<text x="38.0" y="385.0" font-size="13" fill="#1b1f24" font-weight="normal" text-anchor="start">six-sided hole, 13.3 mm across: for the head of the M8 × 70</text>
+<text x="675.0" y="26.0" font-size="17" fill="#1b1f24" font-weight="bold" text-anchor="middle">TR-R-112  Spacer X6</text>
+<text x="675.0" y="46.0" font-size="13" fill="#4b5563" font-weight="normal" text-anchor="middle">2 pieces, 55.5 mm across, aluminium, 5 mm plate, or 3/16 in</text>
+<g transform="translate(675.0 200.0) scale(4.8649 -4.8649) translate(-0.000 -0.000)"><path fill="#dfe3e8" fill-rule="evenodd" stroke="#1b1f24" stroke-width="1.2" vector-effect="non-scaling-stroke" d="M 3.839 -6.650 L 7.679 -0.000 L 3.839 6.650 L -3.839 6.650 L -7.679 0.000 L -3.839 -6.650 L 3.839 -6.650 Z M -27.750 0.000 a 27.750 27.750 0 1 0 55.500 0 a 27.750 27.750 0 1 0 -55.500 0 Z M -17.806 -15.556 a 2.250 2.250 0 1 0 4.500 0 a 2.250 2.250 0 1 0 -4.500 0 Z M -7.944 -21.250 a 2.250 2.250 0 1 0 4.500 0 a 2.250 2.250 0 1 0 -4.500 0 Z M -23.500 -5.694 a 2.250 2.250 0 1 0 4.500 0 a 2.250 2.250 0 1 0 -4.500 0 Z M 3.444 -21.250 a 2.250 2.250 0 1 0 4.500 0 a 2.250 2.250 0 1 0 -4.500 0 Z M 13.306 -15.556 a 2.250 2.250 0 1 0 4.500 0 a 2.250 2.250 0 1 0 -4.500 0 Z M 19.000 -5.694 a 2.250 2.250 0 1 0 4.500 0 a 2.250 2.250 0 1 0 -4.500 0 Z M -23.500 5.694 a 2.250 2.250 0 1 0 4.500 0 a 2.250 2.250 0 1 0 -4.500 0 Z M -17.806 15.556 a 2.250 2.250 0 1 0 4.500 0 a 2.250 2.250 0 1 0 -4.500 0 Z M -7.944 21.250 a 2.250 2.250 0 1 0 4.500 0 a 2.250 2.250 0 1 0 -4.500 0 Z M 19.000 5.694 a 2.250 2.250 0 1 0 4.500 0 a 2.250 2.250 0 1 0 -4.500 0 Z M 3.444 21.250 a 2.250 2.250 0 1 0 4.500 0 a 2.250 2.250 0 1 0 -4.500 0 Z M 13.306 15.556 a 2.250 2.250 0 1 0 4.500 0 a 2.250 2.250 0 1 0 -4.500 0 Z"/></g>
+<circle cx="571.6" cy="227.7" r="10.9" fill="none" stroke="#b45309" stroke-width="2.4"/>
+<circle cx="571.6" cy="172.3" r="10.9" fill="none" stroke="#b45309" stroke-width="2.4"/>
+<circle cx="599.3" cy="275.7" r="10.9" fill="none" stroke="#b45309" stroke-width="2.4"/>
+<circle cx="599.3" cy="124.3" r="10.9" fill="none" stroke="#b45309" stroke-width="2.4"/>
+<circle cx="647.3" cy="96.6" r="10.9" fill="none" stroke="#b45309" stroke-width="2.4"/>
+<circle cx="647.3" cy="303.4" r="10.9" fill="none" stroke="#b45309" stroke-width="2.4"/>
+<circle cx="702.7" cy="303.4" r="10.9" fill="none" stroke="#b45309" stroke-width="2.4"/>
+<circle cx="702.7" cy="96.6" r="10.9" fill="none" stroke="#b45309" stroke-width="2.4"/>
+<circle cx="750.7" cy="275.7" r="10.9" fill="none" stroke="#b45309" stroke-width="2.4"/>
+<circle cx="750.7" cy="124.3" r="10.9" fill="none" stroke="#b45309" stroke-width="2.4"/>
+<circle cx="778.4" cy="227.7" r="10.9" fill="none" stroke="#b45309" stroke-width="2.4"/>
+<circle cx="778.4" cy="172.3" r="10.9" fill="none" stroke="#b45309" stroke-width="2.4"/>
+<text x="800.8" y="232.2" font-size="13" fill="#b45309" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">M4</text>
+<circle cx="476.0" cy="359.5" r="5" fill="#b45309"/>
+<text x="488.0" y="364.0" font-size="13" fill="#1b1f24" font-weight="normal" text-anchor="start">12 holes 4.5 mm, circle of 44 mm: M4 goes through</text>
+<circle cx="476.0" cy="380.5" r="5" fill="#4b5563"/>
+<text x="488.0" y="385.0" font-size="13" fill="#1b1f24" font-weight="normal" text-anchor="start">six-sided hole, 13.3 mm across: for the head of the M8 × 70</text>
+</svg>

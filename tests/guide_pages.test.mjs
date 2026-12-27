@@ -1,0 +1,162 @@
+// How the pages of a guide come about: from the words of a robot's repository to what the website shows.
+import {after, test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync, rmSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import React, {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import * as jsx from 'react/jsx-runtime';
+import remarkDirective from 'remark-directive';
+import remarkGfm from 'remark-gfm';
+import remarkParse from 'remark-parse';
+import {unified} from 'unified';
+import * as rules from '../src/components/GuidePage/ticks.ts';
+import {load} from './load-typescript.mjs';
+import {git, makeClones, take} from './make-guides.mjs';
+
+const folder = process.env.GUIDES_FROM = mkdtempSync(join(tmpdir(), 'pages-'));
+after(() => rmSync(folder, {recursive: true, force: true}));
+makeClones(folder);
+for (const id of ['test-trike', 'test-rex', 'test-head']) assert.equal(take(folder, id).code, 0);
+
+const plugins = createRequire(new URL('../plugins/x.cjs', import.meta.url));
+const {factsOf, menu, readGuide} = plugins('./build-guides.cjs'), {readList} = plugins('./guide-manifest.cjs');
+const {translate} = plugins('./guide-translate.cjs'), {outline} = plugins('./guide-words.cjs'), list = readList();
+const [trike, rex, head] = list.robots.filter(({repository}) => repository).map(robot => readGuide(robot, list));
+const commit = git(join(folder, 'repos/test-trike'), 'rev-parse', 'HEAD'), GITHUB = `https://github.com/mesozoic-labs/test-trike/blob/${commit}`;
+
+const TAGS = {paragraph: 'p', strong: 'b', list: 'ul', listItem: 'li', link: 'a', table: 'table', tableRow: 'tr', tableCell: 'td', image: 'img', inlineCode: 'code'};
+/** The tree of a page as short HTML. */
+function html({type, value, depth, name, url, attributes, data, children = []}) {
+  if (type === 'text') return value;
+  if (type === 'root') return children.map(html).join('\n');
+  const tag = data?.hName ?? (depth ? `h${depth}` : name ?? TAGS[type] ?? type), {className, ...more} = {...url && {url}, ...attributes, ...data?.hProperties};
+  return `<${[tag, ...Object.entries({...className && {className}, ...more}).map(([key, value]) => value === '' ? key : `${key}="${value}"`)].join(' ')}>${value ?? children.map(html).join('')}</${tag}>`;
+}
+/** A page of a guide on the website. */
+function show(guide, name) {
+  const page = guide.pages.find(page => page.name === name), text = page.source.read(page.file).toString();
+  const report = (source, file, line, problem) => assert.fail(`${file}:${line}: ${problem}`), read = unified().use(remarkParse).use(remarkGfm).use(remarkDirective);
+  const tree = read.parse(text);
+  translate({guide, report})(tree, {path: join(guide.folder, page.path), value: text});
+  return html(tree);
+}
+/** Every piece has to stand in the text, one after the other. */
+function inOrder(text, ...pieces) {
+  let place = 0;
+  for (const piece of pieces) {
+    const at = text.indexOf(piece, place);
+    assert.ok(at >= 0, `${piece}\nhas to stand ${place ? 'behind the piece before it ' : ''}in\n${text}`);
+    place = at + piece.length;
+  }
+}
+
+test('what a reader can tick gets a name from its words', () => {
+  const names = text => outline(unified().use(remarkParse).use(remarkGfm).parse(text)).steps.map(({label, name, slug}) => [label, name, slug]);
+  // docs/check_site.py in the robot's repository has the same three.
+  assert.deepEqual(names("## Step 05. The coil's line\n## F3. The test of the day\n## Part D: See the leg move"), [
+    ['Step 05', 'the-coils-line', 'step-05-the-coils-line'], ['F3', 'the-test-of-the-day', 'f3-the-test-of-the-day'], ['Part D', 'see-the-leg-move', 'part-d-see-the-leg-move']]);
+  assert.deepEqual(names('## Part A. Try it\n### A1. On\n### A2. Off\n## Part B. Look\n## 5.1. Not a step\n## Step one'), [['A1', 'on', 'a1-on'], ['A2', 'off', 'a2-off'], ['Part B', 'look', 'part-b-look']]);
+  const tick = words => outline(unified().use(remarkParse).use(remarkGfm).parse(`## Check before you go on\n\n- [ ] ${words}`)).needs[0];
+  assert.match(tick('The light is **off**'), /^check-before-you-go-on:[0-9a-f]{8}$/);
+  assert.equal(tick('The light is **off**'), tick('The light is off.'), 'Signs and bold letters do not count');
+  assert.notEqual(tick('The light is off'), tick('The light is on'));
+});
+
+test('links lead to the website where it has the page, and else to GitHub at the same commit', () => {
+  const page = show(trike, 'decide'), order = show(trike, 'order');
+  inOrder(page, '<a url="/workshop/test-trike/safety">Safety</a>', '<a url="/workshop/test-trike/rig-parts#motors">the order list</a>', ' and what comes later.');
+  inOrder(order, '<a url="pathname:///workshop/test-trike/files/test-trike/machine/rig/TK-R-101_plate.pdf">the drawing</a>',
+    '<a url="pathname:///workshop/test-trike/files/test-trike/machine/rig/TK-R-101_plate.dxf" download target="_self">for the laser</a>', `<a url="${GITHUB}/machine/rig">machine/rig</a>`);
+  const strange = show(rex, 'two-legs'), own = `https://github.com/mesozoic-labs/test-rex/blob/${rex.own.commit}`;
+  inOrder(strange, `<a url="${own}/docs/guide/images">folder</a>`, `<a url="${own}/SAFETY.md?plain=1#L3">line</a>`, `<a url="${own}/docs/guide/images/clear.svg">file</a>`,
+    `<a url="https://github.com/mesozoic-labs/test-rex/tree/${rex.own.commit}">everything</a>`, ', walk</td>');
+});
+
+test('GitHub\'s Markdown looks on the website as it does there', () => {
+  const page = show(rex, 'two-legs');
+  assert.ok(!page.includes('made by a program'), 'Comments vanish');
+  inOrder(page, '<guide-title>10. Größe', '<warning title="Warning"><p>More than 3 N·m', '<danger title="Caution"><p><b>The motor breaks fingers.</b>',
+    '<blockquote><p>A usual quote stays a quote. [!NOTE] in the middle is only text.', '{like these} and a < b stay as they are. So does K1:A1, 12:30, U2:OUT and see:this.',
+    '<ul className="contains-task-list"><li className="task-list-item"><p><guide-tick name="python--m-bench-find---port-port:', ':wrench: H₂O');
+});
+
+test('steps, boxes and rows can be ticked', () => {
+  const page = show(trike, 'build-the-rig');
+  inOrder(page, '<guide-heading as="h2" name="plate">Step 1. Plate</guide-heading>', '<guide-tick name="plate:', '>The plate is flat</guide-tick>', 'Words inside step 1.',
+    '<guide-step name="plate" label="Step 1" help="https://github.com/mesozoic-labs/test-trike/issues/new?template=help.yml&title=build-the-rig%2C%20step%201%3A%20&where=motor-rig%2C%20build-the-rig%2C%20step%201&version=',
+    '<guide-heading as="h2" name="the-coils-line">Step 05. The coil', '<h2>Part A. Try it</h2>', '<guide-heading as="h3" name="the-test-of-the-day">A1. The test of the day', 'name="the-test-of-the-day" label="A1"', '>A2: Turn it off', '<h2>Check before you go on</h2>');
+  assert.equal(page.match(/<guide-step /g).length, 4);
+  inOrder(page, '<div className="guide-help" dataAdded><p><a url="https://github.com/mesozoic-labs/test-trike/issues/new?', '>Something wrong or unclear?</a>', '>What others asked here</a>');
+
+  const rows = show(trike, 'rig-parts');
+  inOrder(rows, '<guide-list></guide-list>\n<h2>Motors</h2>', '<td role="cell" dataLabel="Order"><div><guide-tick name="RMD-X4" label="Have it: RMD-X4"></guide-tick> <b>1</b></div>',
+    '<p className="guide-all" dataAdded>You have everything of this section.</p>', '<h2>Screws</h2>', 'name="M3x12" label="Have it: M3x12"', '>You have everything of this section.');
+  const safety = show(trike, 'safety');
+  inOrder(safety, 'Nobody touches the motor', '<p className="guide-forgets" dataAdded>These ticks are not kept.', '<guide-read></guide-read>');
+});
+
+test('a chapter begins with what a reader has to know before anything else', () => {
+  const page = show(trike, 'build-the-rig');
+  inOrder(page, '</guide-title>', '<danger title="Stop"><p><b>14 Mar 2027: the clamp needs another resistor</b>. Do not switch it on again before you have done what the entry says. <a url="/workshop/test-trike/changes#14-mar-2027-the-clamp-needs-another-resistor">',
+    '<guide-red><danger title="Caution"><p><b>Not a toy.</b> Read <a url="/workshop/test-trike/safety#fingers">Safety</a> and <a url="/workshop/test-trike#the-stages">the stages</a>', '<guide-progress></guide-progress>', 'December 2026: written.');
+  assert.ok(!show(trike, 'order').includes('title="Stop"'), 'The entry names another chapter');
+  assert.ok(!show(trike, 'decide').includes('guide-red'), 'Nothing can hurt anybody here');
+  inOrder(show(trike, 'wire-the-leg'), '<warning title="Not ready yet"><p>In design: it is made lighter. You can read this chapter, but order nothing from it.');
+  inOrder(show(trike, 'order'), '<info title="Workshop files"><p><a className="button button--primary" url="pathname:///workshop/test-trike/files/test-trike-motor-rig-2027-03-14-', ' download target="_self">Download all workshop files</a>', 'version of 14 Mar 2027. 2 parts, 3 files (DXF, PDF), sorted by how the parts are made.');
+  assert.ok(!show(trike, 'order').includes('click the arrow'));
+});
+
+test('the page of a robot answers first what everybody asks', () => {
+  const page = show(trike, 'overview');
+  inOrder(page, '<guide-go></guide-go>', '<div className="guide-first"><p><img url="../images/robot.png">', '<p><b>What it is going to be:</b> a robot of 1.2 m, that walks.', '<dt>How far it is</dt><dd><p>Status, December 2026: drawn. Nobody has built it.</p></dd>',
+    '<dt>What it costs</dt><dd><p>Stage 1. Motor rig: <b>$2,800</b> ($2,300 to $4,800)</p><p>All stages together: <b>$15,800</b> ($12,300 to $25,800)</p>', '<dt>Who may use it</dt><dd><p><b>You may build it and sell it,</b>',
+    'These pages lead you', '<a className="button button--primary" url="/workshop/test-trike#play-first">Play first</a>', '<a className="button button--primary button--outline" url="/workshop/test-trike#the-stages">',
+    `<a url="${GITHUB}/CONTRIBUTING.md">Contribute to the Test trike</a>, or to <a url="https://github.com/mesozoic-labs/mesozoic-labs">`, '<h2>What is true today</h2>', '<h2>The stages</h2>\n<guide-ladder></guide-ladder>\n<p>The words below the table stay.</p>');
+  assert.equal(page.match(/What it is going to be:/g).length, 1, 'These words have moved up');
+  const small = show(head, 'overview');
+  inOrder(small, '<dt>What it costs</dt><dd><p>All stages together: <b>$300</b>', '<p><a className="button button--primary button--outline" url="/workshop/test-head#stages">', 'Would you rather help? Contribute to <a url="https://github.com/mesozoic-labs/mesozoic-labs">');
+});
+
+test('a block that two robots share belongs to the robot that somebody builds', () => {
+  const page = show(rex, 'build-the-rig');
+  inOrder(page, 'title="Stop"', '<a url="/workshop/test-trike/changes#14-mar-2027', '<guide-red><danger title="Caution"><p><b>It falls.</b> Read <a url="/workshop/test-rex/safety">', '<a url="/workshop/test-trike/wire-the-leg?from=test-rex">11. Wire the leg (Test trike)</a>');
+  inOrder(show(rex, 'decide'), '<a url="/workshop/test-rex/safety">Safety</a>', '<a url="/workshop/test-rex/rig-parts#motors">');
+  const {home, address, block, blocks, license, source} = factsOf(rex, rex.pages.find(({name}) => name === 'build-the-rig'));
+  assert.deepEqual([home, address, block], ['/workshop/test-trike/build-the-rig', undefined, 'motor-rig'], 'Search engines find the page of its owner, and the ticks are the same');
+  assert.deepEqual(blocks['motor-rig'].entries.map(({here}) => here), [true, true, false]);
+  assert.equal(license.address, '/workshop/test-trike/license');
+  assert.equal(source, `${GITHUB}/docs/guide/03-build-the-rig.md`);
+  inOrder(show(rex, 'changes'), '<a url="/workshop/test-trike/changes">What has changed in stage 1, which this robot shares with the Test trike</a>');
+});
+
+test('the menu shows the stages, and what nobody has written yet', () => {
+  const items = menu(trike), names = items => items.map(({label, value, items}) => items ? [label, names(items)] : label ?? value);
+  assert.deepEqual(names(items), ['Overview', 'Safety', 'Stages and costs', 'Stage 0. Look at it',
+    ['Stage 1. Motor rig', ['Decide and order', '1. Decide', 'Everything to order', '2. Order the made parts', 'When everything is there', '3. Build the rig']],
+    ['Stage 2. First leg (not ready yet)', ['10. Order the leg (not written yet)', '11. Wire the leg']], 'Stage 3. The other legs (not ready yet)', 'What has changed', 'License and credit']);
+  assert.deepEqual([items[3].href, items[4].collapsed, items[5].collapsed, items[6].href], ['/workshop/test-trike#play-first', false, true, '/workshop/test-trike/stages#3-the-other-legs']);
+  assert.deepEqual(items[4].items[1].customProps, {block: 'motor-rig', chapter: 'decide'});
+});
+
+test('the ladder says of each stage what it brings, what it costs and where it begins', () => {
+  const Link = ({to, children}) => createElement('a', {href: to}, children), anchors = [], modules = {react: React, 'react/jsx-runtime': jsx, './ticks': rules};
+  const store = load('components/GuidePage/store.ts', modules);
+  const {Ladder} = load('components/GuidePage/Ladder.tsx', {...modules, './store': store, './styles.module.css': {default: {}},
+    '@docusaurus/Link': {default: Link}, '@docusaurus/useBrokenLinks': {default: () => ({collectAnchor: anchor => anchors.push(anchor)})}});
+  const ladder = guide => {
+    const facts = factsOf(guide, guide.pages[0]);
+    facts.stages.at(-1).name = 'The <b>last</b> one';
+    return renderToStaticMarkup(createElement(store.Guide.Provider, {value: facts}, createElement(Ladder)));
+  };
+  inOrder(ladder(trike), 'Estimates from the version of 14 Mar 2027.', '<h3>You can do these today</h3><ol><li id="stage-0">', '<h4>Stage 0. Look at it</h4><p>A robot on your screen</p>', '<strong>Costs nothing</strong>', '<p>Works today</p><p><a href="/workshop/test-trike#play-first">Play first</a></p>',
+    '<li id="stage-1">', '<strong>$2,800</strong> <span>$2,300 to $4,800</span>', 'What has to be true first: <a href="/workshop/test-trike/stages#before-stage-1">Before stage 1</a>', '<a href="/workshop/test-trike/decide">Begin with 1. Decide</a>. 3 chapters',
+    '</ol><h3>Not ready yet: order nothing for these</h3><ol><li id="stage-2"', '<p>In design: it is made lighter</p>', '<a href="/workshop/test-trike/wire-the-leg">Read what is there: 11. Wire the leg</a>. 1 of 2 chapters are written',
+    'Stage 3. The &lt;b&gt;last&lt;/b&gt; one', '<a href="/workshop/test-trike/stages#3-the-other-legs">What it consists of<span class="sr-only">: stage 3</span></a>');
+  assert.deepEqual(anchors, ['stage-0', 'stage-1', 'stage-2', 'stage-3']);
+  const small = ladder(head);
+  assert.ok(!small.includes('You can do these today'));
+  assert.equal(small.match(/<li /g).length, 3);
+});

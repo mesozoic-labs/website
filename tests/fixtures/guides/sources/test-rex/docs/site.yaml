@@ -1,0 +1,19 @@
+# The second invented robot: two legs, and its first stage is a block of the first one.
+schema: mesozoic.guide/v1
+robot: test-rex
+letters: TX
+pages: {overview: docs/guide/README.md, safety: SAFETY.md, stages: docs/stages.md, changes: docs/CHANGES.md}
+stages:
+  data: docs/stages.json
+  table: docs/guide/README.md#the-stages
+  path:
+    - {number: 0, ready: true, begin: docs/guide/README.md#play-first}
+    - {number: 1, ready: true, block: motor-rig, from: mesozoic-labs/test-trike, before: docs/stages.md#before-stage-1}
+    - {number: 2, block: two-legs, before: docs/stages.md#before-stage-2}
+blocks:
+  two-legs:
+    chapters:
+      - {file: docs/guide/10-two-legs.md, safety_first: true}
+      - {coming: docs/guide/11-walk.md, name: 11. Walk}
+help: {form: .github/ISSUE_TEMPLATE/help.yml, where: where, version: version}
+license: {credit: "Test rex by Mesozoic Labs", page: LICENSE.md, downloads: [NOTICE, LICENSES/CERN-OHL-P-2.0.txt]}

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="218" viewBox="0 0 900 218" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<title>What the red and the green lamp mean</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="12" y="14" width="164" height="190" rx="8" fill="#fbfbfc" stroke="#b9c0c8" stroke-width="1.4"/>
+<circle cx="59" cy="62" r="17" fill="#e6e9ec" stroke="#1b1f24" stroke-width="1.6"/>
+<path d="M 153.0 62.0 L 161.0 62.0" stroke="#25a244" stroke-width="3" stroke-linecap="round"/>
+<path d="M 146.0 79.0 L 151.6 84.6" stroke="#25a244" stroke-width="3" stroke-linecap="round"/>
+<path d="M 129.0 86.0 L 129.0 94.0" stroke="#25a244" stroke-width="3" stroke-linecap="round"/>
+<path d="M 112.0 79.0 L 106.4 84.6" stroke="#25a244" stroke-width="3" stroke-linecap="round"/>
+<path d="M 105.0 62.0 L 97.0 62.0" stroke="#25a244" stroke-width="3" stroke-linecap="round"/>
+<path d="M 112.0 45.0 L 106.4 39.4" stroke="#25a244" stroke-width="3" stroke-linecap="round"/>
+<path d="M 129.0 38.0 L 129.0 30.0" stroke="#25a244" stroke-width="3" stroke-linecap="round"/>
+<path d="M 146.0 45.0 L 151.6 39.4" stroke="#25a244" stroke-width="3" stroke-linecap="round"/>
+<circle cx="129" cy="62" r="17" fill="#25a244" stroke="#1b1f24" stroke-width="1.6"/>
+<text x="59" y="110" font-size="12" fill="#5b636d" text-anchor="middle">red</text>
+<text x="129" y="110" font-size="12" fill="#5b636d" text-anchor="middle">green</text>
+<text x="94" y="142" font-size="15" fill="#1b1f24" text-anchor="middle" font-weight="bold">Waiting for</text>
+<text x="94" y="162" font-size="15" fill="#1b1f24" text-anchor="middle" font-weight="bold">the computer</text>
+<text x="94" y="188" font-size="12" fill="#5b636d" text-anchor="middle">SETUP</text>
+<rect x="190" y="14" width="164" height="190" rx="8" fill="#fbfbfc" stroke="#b9c0c8" stroke-width="1.4"/>
+<circle cx="237" cy="62" r="17" fill="#e6e9ec" stroke="#1b1f24" stroke-width="1.6"/>
+<circle cx="307" cy="62" r="17" fill="#25a244" stroke="#1b1f24" stroke-width="1.6"/>
+<text x="237" y="110" font-size="12" fill="#5b636d" text-anchor="middle">red</text>
+<text x="307" y="110" font-size="12" fill="#5b636d" text-anchor="middle">green</text>
+<text x="272" y="142" font-size="15" fill="#1b1f24" text-anchor="middle" font-weight="bold">Ready.</text>
+<text x="272" y="162" font-size="15" fill="#1b1f24" text-anchor="middle" font-weight="bold">Motors limp</text>
+<text x="272" y="188" font-size="12" fill="#5b636d" text-anchor="middle">OFF</text>
+<rect x="368" y="14" width="164" height="190" rx="8" fill="#fbfbfc" stroke="#b9c0c8" stroke-width="1.4"/>
+<circle cx="415" cy="62" r="17" fill="#e0322b" stroke="#1b1f24" stroke-width="1.6"/>
+<circle cx="485" cy="62" r="17" fill="#e6e9ec" stroke="#1b1f24" stroke-width="1.6"/>
+<text x="415" y="110" font-size="12" fill="#5b636d" text-anchor="middle">red</text>
+<text x="485" y="110" font-size="12" fill="#5b636d" text-anchor="middle">green</text>
+<text x="450" y="142" font-size="15" fill="#1b1f24" text-anchor="middle" font-weight="bold">Motors hold</text>
+<text x="450" y="162" font-size="15" fill="#1b1f24" text-anchor="middle" font-weight="bold">or brake</text>
+<text x="450" y="188" font-size="12" fill="#5b636d" text-anchor="middle">ARMING, SITTING</text>
+<rect x="546" y="14" width="164" height="190" rx="8" fill="#fbfbfc" stroke="#b9c0c8" stroke-width="1.4"/>
+<circle cx="593" cy="62" r="17" fill="#e0322b" stroke="#1b1f24" stroke-width="1.6"/>
+<circle cx="663" cy="62" r="17" fill="#25a244" stroke="#1b1f24" stroke-width="1.6"/>
+<text x="593" y="110" font-size="12" fill="#5b636d" text-anchor="middle">red</text>
+<text x="663" y="110" font-size="12" fill="#5b636d" text-anchor="middle">green</text>
+<text x="628" y="142" font-size="15" fill="#1b1f24" text-anchor="middle" font-weight="bold">Motors follow</text>
+<text x="628" y="162" font-size="15" fill="#1b1f24" text-anchor="middle" font-weight="bold">the computer</text>
+<text x="628" y="188" font-size="12" fill="#5b636d" text-anchor="middle">ACTIVE</text>
+<rect x="724" y="14" width="164" height="190" rx="8" fill="#fbfbfc" stroke="#b9c0c8" stroke-width="1.4"/>
+<path d="M 795.0 62.0 L 803.0 62.0" stroke="#e0322b" stroke-width="3" stroke-linecap="round"/>
+<path d="M 788.0 79.0 L 793.6 84.6" stroke="#e0322b" stroke-width="3" stroke-linecap="round"/>
+<path d="M 771.0 86.0 L 771.0 94.0" stroke="#e0322b" stroke-width="3" stroke-linecap="round"/>
+<path d="M 754.0 79.0 L 748.4 84.6" stroke="#e0322b" stroke-width="3" stroke-linecap="round"/>
+<path d="M 747.0 62.0 L 739.0 62.0" stroke="#e0322b" stroke-width="3" stroke-linecap="round"/>
+<path d="M 754.0 45.0 L 748.4 39.4" stroke="#e0322b" stroke-width="3" stroke-linecap="round"/>
+<path d="M 771.0 38.0 L 771.0 30.0" stroke="#e0322b" stroke-width="3" stroke-linecap="round"/>
+<path d="M 788.0 45.0 L 793.6 39.4" stroke="#e0322b" stroke-width="3" stroke-linecap="round"/>
+<circle cx="771" cy="62" r="17" fill="#e0322b" stroke="#1b1f24" stroke-width="1.6"/>
+<circle cx="841" cy="62" r="17" fill="#e6e9ec" stroke="#1b1f24" stroke-width="1.6"/>
+<text x="771" y="110" font-size="12" fill="#5b636d" text-anchor="middle">red</text>
+<text x="841" y="110" font-size="12" fill="#5b636d" text-anchor="middle">green</text>
+<text x="806" y="142" font-size="15" fill="#1b1f24" text-anchor="middle" font-weight="bold">Fault.</text>
+<text x="806" y="162" font-size="15" fill="#1b1f24" text-anchor="middle" font-weight="bold">Motors limp</text>
+<text x="806" y="188" font-size="12" fill="#5b636d" text-anchor="middle">FAULT</text>
+</svg>

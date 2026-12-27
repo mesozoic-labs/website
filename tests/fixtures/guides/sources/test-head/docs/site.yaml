@@ -1,0 +1,9 @@
+# The third invented robot, as small as a guide can be: no stage 0, nothing ready, no chapters.
+schema: mesozoic.guide/v1
+robot: test-head
+letters: TH
+pages: {overview: README.md, safety: docs/safety.md, stages: docs/stages.md, changes: docs/changes.md}
+stages: {data: docs/stages.json, table: README.md#stages, path: [{number: 1, before: docs/stages.md#first}, {number: 2, before: docs/stages.md#first}, {number: 3, before: docs/stages.md#first}]}
+blocks: {}
+help: {form: .github/ISSUE_TEMPLATE/help.yml, where: where, version: version}
+license: {credit: Test head by Mesozoic Labs, page: LICENSE.md, downloads: [LICENSES/MIT.txt]}

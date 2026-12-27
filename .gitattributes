@@ -9,3 +9,6 @@
 *.png binary
 *.webp binary
 *.svg text
+
+# Copies from the robots' repositories stay as they are, byte for byte.
+guides/** -text

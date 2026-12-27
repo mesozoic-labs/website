@@ -1,0 +1,5 @@
+.done :global(.menu__link)::after { content: '✓'; margin-left: .4rem; color: var(--museum-green); }
+
+/* The menu of a build guide has small headings, and chapters that nobody has written yet. */
+:global(.guide-group), :global(.guide-coming) { padding: var(--ifm-menu-link-padding-vertical) var(--ifm-menu-link-padding-horizontal); color: var(--museum-muted); }
+:global(.guide-group) { padding-top: .75rem; font-size: .85rem; font-style: italic; }

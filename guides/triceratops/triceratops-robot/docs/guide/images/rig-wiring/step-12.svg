@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="614" height="192" viewBox="0 0 614 192" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<title>Step 12: Cable of the emergency stop</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="8" y="23.2" font-size="15" fill="#1b1f24" font-weight="bold">Step 12: Cable of the emergency stop</text>
+<rect x="188" y="63" width="238" height="100" fill="#eef0f3" stroke="#b9c0c8" stroke-width="1.2" rx="10"/>
+<text x="307" y="58.9" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">C03, 3 m</text>
+<path d="M142 74L472 74" fill="none" stroke="#ffffff" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M142 74L472 74" fill="none" stroke="#8a5324" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150" y="69.7" font-size="10.5" fill="#1b1f24" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">302</text>
+<text x="464" y="69.7" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">302</text>
+<path d="M142 100L472 100" fill="none" stroke="#ffffff" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M142 100L472 100" fill="none" stroke="#1d63c4" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150" y="95.7" font-size="10.5" fill="#1b1f24" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">303</text>
+<text x="464" y="95.7" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">303</text>
+<path d="M142 126L472 126" fill="none" stroke="#ffffff" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M142 126L472 126" fill="none" stroke="#1b1b1b" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150" y="121.7" font-size="10.5" fill="#1b1f24" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">309</text>
+<text x="464" y="121.7" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">309</text>
+<path d="M142 152L472 152" fill="none" stroke="#ffffff" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M142 152L472 152" fill="none" stroke="#8b9299" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150" y="147.7" font-size="10.5" fill="#1b1f24" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">310</text>
+<text x="464" y="147.7" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">310</text>
+<rect x="14" y="62" width="128" height="102" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="4"/>
+<text x="136" y="77.8" font-size="11" fill="#1b1f24" text-anchor="end">1</text>
+<text x="136" y="103.8" font-size="11" fill="#1b1f24" text-anchor="end">2</text>
+<text x="136" y="129.8" font-size="11" fill="#1b1f24" text-anchor="end">4</text>
+<text x="136" y="155.8" font-size="11" fill="#1b1f24" text-anchor="end">5</text>
+<text x="74.9" y="104.4" font-size="12.5" fill="#1b1f24" text-anchor="middle" font-weight="bold">XS</text>
+<text x="74.9" y="117.7" font-size="10.5" fill="#1b1f24" text-anchor="middle">Terminals of the stop</text>
+<text x="74.9" y="130.2" font-size="10.5" fill="#1b1f24" text-anchor="middle">cable</text>
+<rect x="472" y="62" width="128" height="102" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="4"/>
+<text x="478" y="77.8" font-size="11" fill="#1b1f24">11</text>
+<text x="478" y="103.8" font-size="11" fill="#1b1f24">12</text>
+<text x="478" y="129.8" font-size="11" fill="#1b1f24">21</text>
+<text x="478" y="155.8" font-size="11" fill="#1b1f24">22</text>
+<text x="542.2" y="110.6" font-size="12.5" fill="#1b1f24" text-anchor="middle" font-weight="bold">S0</text>
+<text x="542.2" y="123.9" font-size="10.5" fill="#1b1f24" text-anchor="middle">Emergency stop</text>
+</svg>

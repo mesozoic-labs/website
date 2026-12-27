@@ -1,0 +1,5 @@
+[
+  {"number": 0, "name": "Look at it", "brings": "A picture", "state": "works today", "likely": 0, "about": {"low": "$0", "likely": "$0", "high": "$0"}, "about_so_far": {"low": "$0", "likely": "$0", "high": "$0"}},
+  {"number": 1, "name": "Motor rig", "brings": "A motor on a table", "state": "shared", "likely": 2783, "about": {"low": "$2,300", "likely": "$2,800", "high": "$4,800"}, "about_so_far": {"low": "$2,300", "likely": "$2,800", "high": "$4,800"}},
+  {"number": 2, "name": "Two legs", "brings": "Two legs", "state": "not designed yet", "likely": 5000, "about": {"low": "$4,000", "likely": "$5,000", "high": "$8,000"}, "about_so_far": {"low": "$6,300", "likely": "$7,800", "high": "$12,800"}}
+]

@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="334" viewBox="0 0 1000 334" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<title>Step 01: 48 V main path</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="-2.8" y="1.4" width="1236" height="983.1" fill="#f7f8f9" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="8.4" y="134.8" width="455.1" height="98.3" fill="#e9ecef" stroke="#d3d8dd" stroke-width="1"/>
+<rect x="761.2" y="134.8" width="320.2" height="98.3" fill="#e9ecef" stroke="#d3d8dd" stroke-width="1"/>
+<rect x="8.4" y="455.1" width="932.6" height="98.3" fill="#e9ecef" stroke="#d3d8dd" stroke-width="1"/>
+<rect x="70.2" y="698" width="618" height="258.4" fill="#e6eaee" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="19.7" y="-178.4" width="370.8" height="118" fill="#eef4fb" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="14" y="1018.3" width="646.1" height="129.2" fill="#eef4fb" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="469.1" y="714.9" width="89.9" height="89.9" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="362.4" y="77.2" width="84.3" height="213.5" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="404.5" y="175.7" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">K5</text>
+<text x="404.5" y="190" font-size="11" fill="#5b636d" text-anchor="middle">Precharge</text>
+<text x="404.5" y="203.4" font-size="11" fill="#5b636d" text-anchor="middle">relay</text>
+<rect x="87.1" y="855.3" width="207.9" height="84.3" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="87.1" y="714.9" width="207.9" height="84.3" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="323" y="858.1" width="146.1" height="78.7" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="514" y="858.1" width="146.1" height="78.7" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="1103.9" y="125" width="106.7" height="106.7" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="772.5" y="119.4" width="95.5" height="129.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="820.2" y="182.4" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XD0</text>
+<text x="820.2" y="196.7" font-size="11" fill="#5b636d" text-anchor="middle">0 V star point</text>
+<rect x="997.2" y="85.7" width="28.1" height="196.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="300.6" y="405.9" width="28.1" height="196.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="351.1" y="439.6" width="95.5" height="129.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="463.5" y="439.6" width="95.5" height="129.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="19.7" y="361" width="73" height="280.9" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="115.2" y="394.7" width="84.3" height="213.5" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="311.8" y="714.9" width="67.4" height="84.3" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="36.5" y="-141.9" width="78.7" height="70.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="693.8" y="434" width="95.5" height="140.4" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="165.7" y="-141.9" width="78.7" height="70.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="294.9" y="-141.9" width="78.7" height="70.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="221.9" y="377.8" width="56.2" height="252.8" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="575.8" y="627.8" width="89.9" height="56.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="575.8" y="439.6" width="95.5" height="129.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="868" y="658.7" width="342.7" height="292.1" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="716.3" y="658.7" width="140.4" height="292.1" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="1092.7" y="344.1" width="129.2" height="118" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="969.1" y="310.4" width="95.5" height="36.5" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="984.6" y="326.7" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XA</text>
+<rect x="969.1" y="389" width="95.5" height="36.5" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="986" y="495.8" width="174.2" height="73" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="806.2" y="434" width="123.6" height="140.4" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<path d="M33.7 282.3L33.7 284.2Q33.7 286.1 38.7 286.1L50.5 286.1Q55.5 286.1 55.5 281.1L55.5 72.8Q55.5 67.8 60.5 67.8L96.8 67.8Q101.8 67.8 101.8 71.1L101.8 74.4" fill="none" stroke="#ffffff" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M33.7 282.3L33.7 284.2Q33.7 286.1 38.7 286.1L50.5 286.1Q55.5 286.1 55.5 281.1L55.5 72.8Q55.5 67.8 60.5 67.8L96.8 67.8Q101.8 67.8 101.8 71.1L101.8 74.4" fill="none" stroke="#d3222a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M101.8 293.5L101.8 296.9Q101.8 300.2 96.8 300.2L67.5 300.2Q62.5 300.2 62.5 295.2L62.5 65.7Q62.5 60.7 67.5 60.7L117.9 60.7Q122.9 60.7 122.9 65.7L122.9 74.4" fill="none" stroke="#ffffff" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M101.8 293.5L101.8 296.9Q101.8 300.2 96.8 300.2L67.5 300.2Q62.5 300.2 62.5 295.2L62.5 65.7Q62.5 60.7 67.5 60.7L117.9 60.7Q122.9 60.7 122.9 65.7L122.9 74.4" fill="none" stroke="#d3222a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M122.9 293.5L122.9 302.3Q122.9 307.3 127.9 307.3L198.7 307.3Q203.7 307.3 203.7 302.3L203.7 69.9Q203.7 64.9 198.7 64.9L149 64.9Q144 64.9 144 69.7L144 74.4" fill="none" stroke="#ffffff" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M122.9 293.5L122.9 302.3Q122.9 307.3 127.9 307.3L198.7 307.3Q203.7 307.3 203.7 302.3L203.7 69.9Q203.7 64.9 198.7 64.9L149 64.9Q144 64.9 144 69.7L144 74.4" fill="none" stroke="#d3222a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M144 293.5L144 309.3Q144 314.3 149 314.3L353.9 314.3Q358.9 314.3 358.9 309.3L358.9 58.7Q358.9 53.7 353.9 53.7L252.9 53.7Q247.9 53.7 247.9 58.7L247.9 74.4" fill="none" stroke="#ffffff" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M144 293.5L144 309.3Q144 314.3 149 314.3L353.9 314.3Q358.9 314.3 358.9 309.3L358.9 58.7Q358.9 53.7 353.9 53.7L252.9 53.7Q247.9 53.7 247.9 58.7L247.9 74.4" fill="none" stroke="#d3222a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M247.9 293.5L247.9 296.9Q247.9 300.2 242.9 300.2L215.7 300.2Q210.7 300.2 210.7 295.2L210.7 65.7Q210.7 60.7 215.7 60.7L264 60.7Q269 60.7 269 65.7L269 74.4" fill="none" stroke="#ffffff" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M247.9 293.5L247.9 296.9Q247.9 300.2 242.9 300.2L215.7 300.2Q210.7 300.2 210.7 295.2L210.7 65.7Q210.7 60.7 215.7 60.7L264 60.7Q269 60.7 269 65.7L269 74.4" fill="none" stroke="#d3222a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M269 293.5L269 302.3Q269 307.3 274 307.3L346.8 307.3Q351.8 307.3 351.8 302.3L351.8 69.9Q351.8 64.9 346.8 64.9L295 64.9Q290 64.9 290 69.7L290 74.4" fill="none" stroke="#ffffff" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M269 293.5L269 302.3Q269 307.3 274 307.3L346.8 307.3Q351.8 307.3 351.8 302.3L351.8 69.9Q351.8 64.9 346.8 64.9L295 64.9Q290 64.9 290 69.7L290 74.4" fill="none" stroke="#d3222a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 293.5L290 296.9Q290 300.2 295 300.2L452.7 300.2Q457.7 300.2 457.7 295.2L457.7 114.8Q457.7 109.8 462.7 109.8L481 109.8Q486 109.8 486 114.6L486 119.4" fill="none" stroke="#ffffff" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 293.5L290 296.9Q290 300.2 295 300.2L452.7 300.2Q457.7 300.2 457.7 295.2L457.7 114.8Q457.7 109.8 462.7 109.8L481 109.8Q486 109.8 486 114.6L486 119.4" fill="none" stroke="#d3222a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M525.3 119.4L525.3 114.6Q525.3 109.8 530.3 109.8L544.4 109.8Q549.4 109.8 549.4 114.8L549.4 143.9Q549.4 148.9 554.4 148.9L564.6 148.9" fill="none" stroke="#ffffff" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M525.3 119.4L525.3 114.6Q525.3 109.8 530.3 109.8L544.4 109.8Q549.4 109.8 549.4 114.8L549.4 143.9Q549.4 148.9 554.4 148.9L564.6 148.9" fill="none" stroke="#d3222a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M750 148.9L763.1 148.9Q768.1 148.9 768.1 143.9L768.1 114.8Q768.1 109.8 773.1 109.8L886.7 109.8Q891.7 109.8 891.7 114.6L891.7 119.4" fill="none" stroke="#ffffff" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M750 148.9L763.1 148.9Q768.1 148.9 768.1 143.9L768.1 114.8Q768.1 109.8 773.1 109.8L886.7 109.8Q891.7 109.8 891.7 114.6L891.7 119.4" fill="none" stroke="#d3222a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="19.7" y="85.7" width="28.1" height="196.6" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
+<text x="37.4" y="89.7" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 37.4 89.7)">1</text>
+<text x="37.9" y="278.3" font-size="12" fill="#1b1f24" transform="rotate(-90 37.9 278.3)">2</text>
+<text x="37.9" y="266.6" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 37.9 266.6)">106</text>
+<text x="33.7" y="188.5" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">F1</text>
+<rect x="70.2" y="74.4" width="126.4" height="219.1" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
+<text x="106" y="78.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 106.0 78.4)">1</text>
+<text x="106" y="90.2" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 106.0 90.2)">106</text>
+<text x="127.1" y="78.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 127.1 78.4)">3</text>
+<text x="127.1" y="90.2" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 127.1 90.2)">107</text>
+<text x="148.2" y="78.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 148.2 78.4)">5</text>
+<text x="148.2" y="90.2" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 148.2 90.2)">108</text>
+<text x="84.4" y="78.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 84.4 78.4)">A1</text>
+<text x="168.7" y="78.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 168.7 78.4)">13</text>
+<text x="189.8" y="78.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 189.8 78.4)">21</text>
+<text x="106" y="289.5" font-size="12" fill="#1b1f24" transform="rotate(-90 106.0 289.5)">2</text>
+<text x="106" y="277.8" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 106.0 277.8)">107</text>
+<text x="127.1" y="289.5" font-size="12" fill="#1b1f24" transform="rotate(-90 127.1 289.5)">4</text>
+<text x="127.1" y="277.8" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 127.1 277.8)">108</text>
+<text x="148.2" y="289.5" font-size="12" fill="#1b1f24" transform="rotate(-90 148.2 289.5)">6</text>
+<text x="148.2" y="277.8" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 148.2 277.8)">109</text>
+<text x="84.4" y="289.5" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 84.4 289.5)">A2</text>
+<text x="168.7" y="289.5" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 168.7 289.5)">14</text>
+<text x="189.8" y="289.5" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 189.8 289.5)">22</text>
+<text x="133.4" y="182.4" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">K1</text>
+<text x="133.4" y="196.7" font-size="11" fill="#1b1f24" text-anchor="middle">Contactor 1</text>
+<rect x="216.3" y="74.4" width="126.4" height="219.1" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
+<text x="252.1" y="78.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 252.1 78.4)">1</text>
+<text x="252.1" y="90.2" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 252.1 90.2)">109</text>
+<text x="273.2" y="78.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 273.2 78.4)">3</text>
+<text x="273.2" y="90.2" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 273.2 90.2)">110</text>
+<text x="294.2" y="78.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 294.2 78.4)">5</text>
+<text x="294.2" y="90.2" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 294.2 90.2)">111</text>
+<text x="230.5" y="78.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 230.5 78.4)">A1</text>
+<text x="314.8" y="78.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 314.8 78.4)">13</text>
+<text x="335.8" y="78.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 335.8 78.4)">21</text>
+<text x="252.1" y="289.5" font-size="12" fill="#1b1f24" transform="rotate(-90 252.1 289.5)">2</text>
+<text x="252.1" y="277.8" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 252.1 277.8)">110</text>
+<text x="273.2" y="289.5" font-size="12" fill="#1b1f24" transform="rotate(-90 273.2 289.5)">4</text>
+<text x="273.2" y="277.8" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 273.2 277.8)">111</text>
+<text x="294.2" y="289.5" font-size="12" fill="#1b1f24" transform="rotate(-90 294.2 289.5)">6</text>
+<text x="294.2" y="277.8" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 294.2 277.8)">112</text>
+<text x="230.5" y="289.5" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 230.5 289.5)">A2</text>
+<text x="314.8" y="289.5" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 314.8 289.5)">14</text>
+<text x="335.8" y="289.5" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 335.8 289.5)">22</text>
+<text x="279.5" y="182.4" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">K2</text>
+<text x="279.5" y="196.7" font-size="11" fill="#1b1f24" text-anchor="middle">Contactor 2</text>
+<rect x="466.3" y="119.4" width="78.7" height="129.2" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
+<text x="490.2" y="123.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 490.2 123.4)">IP+</text>
+<text x="490.2" y="146.6" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 490.2 146.6)">112</text>
+<text x="529.5" y="123.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 529.5 123.4)">IP-</text>
+<text x="529.5" y="144" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 529.5 144.0)">113</text>
+<text x="483.1" y="244.6" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 483.1 244.6)">VCC</text>
+<text x="509.3" y="244.6" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 509.3 244.6)">GND</text>
+<text x="535.5" y="244.6" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 535.5 244.6)">OUT</text>
+<text x="505.6" y="182.8" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">U1</text>
+<text x="505.6" y="197.1" font-size="11" fill="#1b1f24" text-anchor="middle">Current</text>
+<text x="505.6" y="210.5" font-size="11" fill="#1b1f24" text-anchor="middle">sensor</text>
+<rect x="564.6" y="113.8" width="185.4" height="140.4" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
+<text x="614.6" y="250.2" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 614.6 250.2)">BR1</text>
+<text x="707.3" y="250.2" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 707.3 250.2)">BR2</text>
+<text x="568.6" y="153.1" font-size="12" fill="#1b1f24">IN+</text>
+<text x="592.6" y="153.1" font-size="12" fill="#1b1f24" font-weight="bold">113</text>
+<text x="568.6" y="222.8" font-size="10.5" fill="#9aa2ab">IN-</text>
+<text x="746" y="153.1" font-size="12" fill="#1b1f24" text-anchor="end">OUT+</text>
+<text x="709" y="153.1" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold">115</text>
+<text x="746" y="222.8" font-size="10.5" fill="#9aa2ab" text-anchor="end">OUT-</text>
+<text x="657.3" y="182.4" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">U2</text>
+<text x="657.3" y="196.7" font-size="11" fill="#1b1f24" text-anchor="middle">Regen clamp</text>
+<rect x="884.8" y="119.4" width="95.5" height="129.2" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
+<text x="895.9" y="123.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 895.9 123.4)">F</text>
+<text x="895.9" y="135.6" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 895.9 135.6)">115</text>
+<text x="909" y="123.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 909.0 123.4)">1</text>
+<text x="922.6" y="123.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 922.6 123.4)">2</text>
+<text x="936.3" y="123.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 936.3 123.4)">3</text>
+<text x="949.9" y="123.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 949.9 123.4)">4</text>
+<text x="963.5" y="123.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 963.5 123.4)">5</text>
+<text x="977.2" y="123.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 977.2 123.4)">6</text>
+<text x="896.5" y="244.6" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 896.5 244.6)">7</text>
+<text x="912.4" y="244.6" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 912.4 244.6)">8</text>
+<text x="928.3" y="244.6" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 928.3 244.6)">9</text>
+<text x="944.2" y="244.6" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 944.2 244.6)">10</text>
+<text x="960.1" y="244.6" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 960.1 244.6)">11</text>
+<text x="976.1" y="244.6" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 976.1 244.6)">12</text>
+<text x="932.6" y="175.7" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">XD1</text>
+<text x="932.6" y="190" font-size="11" fill="#1b1f24" text-anchor="middle">BUS + distribution</text>
+<text x="932.6" y="203.4" font-size="11" fill="#1b1f24" text-anchor="middle">block</text>
+<text x="674.2" y="711.2" font-size="12" fill="#5b636d" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">plate TR-E-103</text>
+<text x="646.1" y="1031.5" font-size="12" fill="#5b636d" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">in the door</text>
+<rect x="0" y="0" width="1000" height="32" fill="#ffffff"/>
+<text x="8" y="21.2" font-size="15" fill="#1b1f24" font-weight="bold">Step 01: 48 V main path</text>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="448" viewBox="0 0 900 448" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<title>TR-R-121 Lever arm and TR-R-122 Disc</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="225.0" y="26.0" font-size="17" fill="#1b1f24" font-weight="bold" text-anchor="middle">TR-R-121  Lever arm</text>
+<text x="225.0" y="46.0" font-size="13" fill="#4b5563" font-weight="normal" text-anchor="middle">1 piece, 225 × 100 mm, aluminium, 6 mm plate, or 1/4 in</text>
+<g transform="translate(225.0 200.0) scale(0.8438 -0.8438) translate(-62.500 -0.000)"><path fill="#dfe3e8" fill-rule="evenodd" stroke="#1b1f24" stroke-width="1.2" vector-effect="non-scaling-stroke" d="M 10.938 48.789 L 163.281 14.637 A 15.000 15.000 0 0 0 163.281 -14.637 L 10.938 -48.789 A 50.000 50.000 0 1 0 10.937 48.789 Z M -23.300 -34.641 a 3.300 3.300 0 1 0 6.600 0 a 3.300 3.300 0 1 0 -6.600 0 Z M 16.700 -34.641 a 3.300 3.300 0 1 0 6.600 0 a 3.300 3.300 0 1 0 -6.600 0 Z M -43.300 0.000 a 3.300 3.300 0 1 0 6.600 0 a 3.300 3.300 0 1 0 -6.600 0 Z M -4.500 0.000 a 4.500 4.500 0 1 0 9.000 0 a 4.500 4.500 0 1 0 -9.000 0 Z M 36.700 0.000 a 3.300 3.300 0 1 0 6.600 0 a 3.300 3.300 0 1 0 -6.600 0 Z M -23.300 34.641 a 3.300 3.300 0 1 0 6.600 0 a 3.300 3.300 0 1 0 -6.600 0 Z M 16.700 34.641 a 3.300 3.300 0 1 0 6.600 0 a 3.300 3.300 0 1 0 -6.600 0 Z M 105.800 0.000 a 4.200 4.200 0 1 0 8.400 0 a 4.200 4.200 0 1 0 -8.400 0 Z M 155.800 0.000 a 4.200 4.200 0 1 0 8.400 0 a 4.200 4.200 0 1 0 -8.400 0 Z"/></g>
+<circle cx="138.5" cy="200.0" r="2.8" fill="none" stroke="#15803d" stroke-width="2.4"/>
+<circle cx="155.4" cy="229.2" r="2.8" fill="none" stroke="#15803d" stroke-width="2.4"/>
+<circle cx="155.4" cy="170.8" r="2.8" fill="none" stroke="#15803d" stroke-width="2.4"/>
+<circle cx="189.1" cy="229.2" r="2.8" fill="none" stroke="#15803d" stroke-width="2.4"/>
+<circle cx="189.1" cy="170.8" r="2.8" fill="none" stroke="#15803d" stroke-width="2.4"/>
+<circle cx="206.0" cy="200.0" r="2.8" fill="none" stroke="#15803d" stroke-width="2.4"/>
+<circle cx="265.1" cy="200.0" r="3.5" fill="none" stroke="#7a4b00" stroke-width="2.4"/>
+<circle cx="307.3" cy="200.0" r="3.5" fill="none" stroke="#7a4b00" stroke-width="2.4"/>
+<circle cx="172.3" cy="200.0" r="3.8" fill="none" stroke="#7a4b00" stroke-width="2.4"/>
+<text x="220.3" y="204.5" font-size="13" fill="#15803d" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">M6</text>
+<text x="280.1" y="204.5" font-size="13" fill="#7a4b00" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">M8</text>
+<text x="307.3" y="191.0" font-size="13" fill="#7a4b00" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">M8</text>
+<text x="187.6" y="204.5" font-size="13" fill="#7a4b00" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">M8</text>
+<circle cx="26.0" cy="359.5" r="5" fill="#15803d"/>
+<text x="38.0" y="364.0" font-size="13" fill="#1b1f24" font-weight="normal" text-anchor="start">6 holes 6.6 mm, circle of 80 mm: M6 goes through</text>
+<circle cx="26.0" cy="380.5" r="5" fill="#7a4b00"/>
+<text x="38.0" y="385.0" font-size="13" fill="#1b1f24" font-weight="normal" text-anchor="start">1 hole 8.4 mm, 110 mm from the middle hole: M8 goes through</text>
+<circle cx="26.0" cy="401.5" r="5" fill="#7a4b00"/>
+<text x="38.0" y="406.0" font-size="13" fill="#1b1f24" font-weight="normal" text-anchor="start">1 hole 8.4 mm, 160 mm from the middle hole: M8 goes through</text>
+<circle cx="26.0" cy="422.5" r="5" fill="#7a4b00"/>
+<text x="38.0" y="427.0" font-size="13" fill="#1b1f24" font-weight="normal" text-anchor="start">1 hole 9 mm, in the middle: M8 goes through</text>
+<text x="675.0" y="26.0" font-size="17" fill="#1b1f24" font-weight="bold" text-anchor="middle">TR-R-122  Disc</text>
+<text x="675.0" y="46.0" font-size="13" fill="#4b5563" font-weight="normal" text-anchor="middle">1 piece, 320 mm across, steel, 6 mm plate, or 1/4 in</text>
+<g transform="translate(675.0 200.0) scale(0.8438 -0.8438) translate(-0.000 -0.000)"><path fill="#aab1ba" fill-rule="evenodd" stroke="#1b1f24" stroke-width="1.2" vector-effect="non-scaling-stroke" d="M -160.000 0.000 a 160.000 160.000 0 1 0 320.000 0 a 160.000 160.000 0 1 0 -320.000 0 Z M -23.300 -34.641 a 3.300 3.300 0 1 0 6.600 0 a 3.300 3.300 0 1 0 -6.600 0 Z M 16.700 -34.641 a 3.300 3.300 0 1 0 6.600 0 a 3.300 3.300 0 1 0 -6.600 0 Z M -43.300 0.000 a 3.300 3.300 0 1 0 6.600 0 a 3.300 3.300 0 1 0 -6.600 0 Z M -23.300 34.641 a 3.300 3.300 0 1 0 6.600 0 a 3.300 3.300 0 1 0 -6.600 0 Z M -4.200 0.000 a 4.200 4.200 0 1 0 8.400 0 a 4.200 4.200 0 1 0 -8.400 0 Z M 16.700 34.641 a 3.300 3.300 0 1 0 6.600 0 a 3.300 3.300 0 1 0 -6.600 0 Z M 36.700 0.000 a 3.300 3.300 0 1 0 6.600 0 a 3.300 3.300 0 1 0 -6.600 0 Z M 105.800 0.000 a 4.200 4.200 0 1 0 8.400 0 a 4.200 4.200 0 1 0 -8.400 0 Z"/></g>
+<circle cx="641.2" cy="200.0" r="2.8" fill="none" stroke="#15803d" stroke-width="2.4"/>
+<circle cx="658.1" cy="229.2" r="2.8" fill="none" stroke="#15803d" stroke-width="2.4"/>
+<circle cx="658.1" cy="170.8" r="2.8" fill="none" stroke="#15803d" stroke-width="2.4"/>
+<circle cx="691.9" cy="229.2" r="2.8" fill="none" stroke="#15803d" stroke-width="2.4"/>
+<circle cx="691.9" cy="170.8" r="2.8" fill="none" stroke="#15803d" stroke-width="2.4"/>
+<circle cx="708.8" cy="200.0" r="2.8" fill="none" stroke="#15803d" stroke-width="2.4"/>
+<circle cx="675.0" cy="200.0" r="3.5" fill="none" stroke="#7a4b00" stroke-width="2.4"/>
+<circle cx="767.8" cy="200.0" r="3.5" fill="none" stroke="#7a4b00" stroke-width="2.4"/>
+<text x="723.0" y="204.5" font-size="13" fill="#15803d" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">M6</text>
+<text x="690.0" y="204.5" font-size="13" fill="#7a4b00" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">M8</text>
+<text x="782.9" y="204.5" font-size="13" fill="#7a4b00" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">M8</text>
+<circle cx="476.0" cy="359.5" r="5" fill="#15803d"/>
+<text x="488.0" y="364.0" font-size="13" fill="#1b1f24" font-weight="normal" text-anchor="start">6 holes 6.6 mm, circle of 80 mm: M6 goes through</text>
+<circle cx="476.0" cy="380.5" r="5" fill="#7a4b00"/>
+<text x="488.0" y="385.0" font-size="13" fill="#1b1f24" font-weight="normal" text-anchor="start">1 hole 8.4 mm, in the middle: M8 goes through</text>
+<circle cx="476.0" cy="401.5" r="5" fill="#7a4b00"/>
+<text x="488.0" y="406.0" font-size="13" fill="#1b1f24" font-weight="normal" text-anchor="start">1 hole 8.4 mm, 110 mm from the middle: M8 goes through</text>
+</svg>

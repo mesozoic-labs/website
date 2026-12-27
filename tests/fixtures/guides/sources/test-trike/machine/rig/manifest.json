@@ -1,0 +1,4 @@
+{"design_revision": "0.1.0", "parts": {
+  "TK-R-101": {"name": "Plate", "material": "aluminium", "process": "cut", "quantity": 2, "finish": "as cut", "stock": "6 mm plate", "size_mm": [165.0, 165.5, 6.0], "notes": ["Flat.", "Straight."], "files": ["TK-R-101_plate.dxf", "TK-R-101_plate.pdf"]},
+  "TK-R-102": {"name": "Board", "material": "plywood", "process": "hand", "quantity": 1, "notes": [], "files": ["TK-R-102_board.pdf"]}
+}}

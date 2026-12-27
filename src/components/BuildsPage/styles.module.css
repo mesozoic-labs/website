@@ -1,0 +1,14 @@
+.page { width: min(100%, 66rem); margin-inline: auto; padding: 1.5rem clamp(1rem, 3.2vw, 2.5rem) 3rem; }
+.page h1 { font-weight: 400; font-size: clamp(2.25rem, 5vw, 3.25rem); line-height: 1.05; letter-spacing: -.04em; }
+.lead { max-width: 60ch; margin-bottom: 1.5rem; font-size: 1.15rem; }
+.page article { padding: 1.5rem 0; border-top: 1px solid var(--museum-rule); scroll-margin-top: var(--ifm-navbar-height); }
+.page h2 { margin-bottom: .4rem; font-size: 1.75rem; font-weight: 400; }
+.page article p { margin-bottom: .75rem; }
+.robot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem 1.75rem; align-items: start; }
+.robot img { width: 100%; height: auto; border: 1px solid var(--museum-rule); }
+.warning { color: #a4262c; font-weight: 650; }
+:global([data-theme='dark']) .warning { color: #ffb3ab; }
+.ways { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.ways a:not(:global(.button)) { text-decoration: underline; text-underline-offset: .17em; line-height: 2; }
+.ways :global(.button) { background: var(--museum-green); border-color: var(--museum-green); color: var(--museum-paper); }
+.mine { font-weight: 650; }

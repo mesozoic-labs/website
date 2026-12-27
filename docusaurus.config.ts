@@ -1,6 +1,7 @@
 import {themes as prismThemes, type PrismTheme} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import {address as builds, borrowedPages, guidePlugins, parseFrontMatter} from './plugins/build-guides.cjs';
 import {consentHeadScript, measurementIdFor} from './src/components/CookieConsent/headScript';
 import {SITE_REPOSITORY} from './src/data/siteRepository';
 
@@ -35,7 +36,9 @@ const config: Config = {
   trailingSlash: false,
 
   onBrokenLinks: 'throw',
+  onBrokenAnchors: 'throw',
   markdown: {
+    parseFrontMatter,
     hooks: {
       onBrokenMarkdownLinks: 'warn',
     },
@@ -64,7 +67,7 @@ const config: Config = {
 
   clientModules: ['./src/clientModules/accessibility.ts'],
 
-  plugins: [require.resolve('./plugins/animal-pages.cjs'), require.resolve('./plugins/play-pages.cjs')],
+  plugins: [require.resolve('./plugins/animal-pages.cjs'), require.resolve('./plugins/play-pages.cjs'), ...guidePlugins()],
 
   presets: [
     [
@@ -83,7 +86,7 @@ const config: Config = {
           editUrl,
         },
         // /play shows the first question, which also has an address of its own.
-        sitemap: {ignorePatterns: ['/play']},
+        sitemap: {ignorePatterns: ['/play', ...borrowedPages()]},
         theme: {
           customCss: './src/css/custom.css',
         },
@@ -105,6 +108,7 @@ const config: Config = {
       items: [
         {to: '/play', label: 'Play', position: 'right'},
         {to: '/animals', label: 'Animals', position: 'right'},
+        {to: builds, label: 'Build', position: 'right'},
         {href: '/#journal', label: 'Build journal', position: 'right'},
         {to: '/timeline', label: 'Timeline', position: 'right'},
         {type: 'docSidebar', sidebarId: 'docsSidebar', label: 'Docs', position: 'right'},
@@ -162,6 +166,7 @@ const config: Config = {
       copyright: `Copyright © ${new Date().getFullYear()} Mesozoic Labs. Built with Docusaurus.`,
     },
     prism: {
+      additionalLanguages: ['bash'], // for the build guides
       theme: codeTheme(prismThemes.github, {
         '#999988': '#546454',
         '#e3116c': '#b11056',

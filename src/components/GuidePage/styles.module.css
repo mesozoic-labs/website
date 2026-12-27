@@ -1,0 +1,104 @@
+/* A build guide is read at a bench, on a phone too: large boxes to tick, one row under the other where a table is too
+   wide, and everything that matters also on paper. Red and yellow have a contrast of 4.5 and more on their paper. */
+.guide { --guide-red: #a4262c; --guide-red-paper: #fbeeea; --guide-yellow: #6b5000; --guide-yellow-line: #a37a00; --guide-yellow-paper: #fbf4dc; }
+:global([data-theme='dark']) .guide { --guide-red: #ffb3ab; --guide-red-paper: #3b201d; --guide-yellow: #ecd48a; --guide-yellow-line: #c49a2c; --guide-yellow-paper: #342c14; }
+.guide :global(.alert--danger) { --ifm-alert-background-color: var(--guide-red-paper); --ifm-alert-border-color: var(--guide-red); --ifm-alert-foreground-color: var(--museum-ink); }
+.guide :global(.alert--warning) { --ifm-alert-background-color: var(--guide-yellow-paper); --ifm-alert-border-color: var(--guide-yellow-line); --ifm-alert-foreground-color: var(--museum-ink); }
+.guide :global(.alert--info) { --ifm-alert-background-color: var(--museum-panel); --ifm-alert-border-color: var(--museum-green); --ifm-alert-foreground-color: var(--museum-ink); }
+.guide :global(.alert--danger) > div:first-child { color: var(--guide-red); }
+.guide :global(.alert--warning) > div:first-child { color: var(--guide-yellow); }
+.guide :global(.alert) > div:first-child svg { fill: currentColor; }
+
+.draft { margin: 0 0 1rem; padding: .5rem .9rem; border: 1px solid #d9c27a; background: #f6e7b8; color: #4a3a00; font-weight: 650; }
+:global([data-theme='dark']) .draft { border-color: #7d6a2a; background: #40371a; color: #f5e6b4; }
+
+.path, .quiet, .end { color: var(--museum-muted); font-size: .9rem; }
+.path { margin: 0 0 .5rem; }
+.path a { text-decoration: underline; text-underline-offset: .17em; }
+.end { border-top: 1px solid var(--museum-rule); margin-top: 1.5rem; padding-top: .75rem; }
+.end p { margin: 0 0 .25rem; }
+.paper, .onlyPaper { display: none; }
+
+.panel { margin: 0 0 1.25rem; padding: .75rem 1rem; border: 1px solid var(--museum-rule); background: var(--museum-panel); }
+.panel :is(p, ul) { margin: 0 0 .35rem; }
+.panel > :last-child { margin-bottom: 0; }
+.panel button { min-height: 36px; margin-left: .35rem; padding: .25rem .75rem; border: 1px solid var(--museum-green); border-radius: .2rem; background: var(--museum-paper); color: var(--museum-green); font: inherit; font-size: .9rem; cursor: pointer; }
+.goOn { font-size: 1.15rem; font-weight: 650; }
+
+/* The first screen of a robot: picture and facts beside each other where there is room for both. */
+.guide :global(.guide-first) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem 1.75rem; align-items: start; margin-bottom: 1.5rem; }
+.guide :global(.guide-first) :is(dl, dd, dd > p, p:first-child) { margin: 0; }
+.guide :global(.guide-first) dl { margin-top: .75rem; }
+.guide :global(.guide-first) dt { margin-top: .6rem; color: var(--museum-muted); font-size: .9rem; font-weight: 650; }
+.guide :global(.markdown a.button) { margin: 0 .5rem .5rem 0; text-decoration: none; white-space: normal; }
+.guide :global(.button--primary) { background: var(--museum-green); border-color: var(--museum-green); color: var(--museum-paper); }
+.guide :global(.button--outline) { background: transparent; color: var(--museum-green); }
+
+/* Boxes to tick. Below a step the whole left part of the bar is one. */
+.guide input[type='checkbox'] { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--museum-green); vertical-align: -.25em; }
+.guide :global(.contains-task-list) { list-style: none; padding-left: 0; }
+.guide :global(.contains-task-list .contains-task-list) { padding-left: 1.85rem; }
+.tick { display: grid; grid-template-columns: auto 1fr; gap: .6rem; align-items: start; padding-block: .3rem; cursor: pointer; }
+.tick input { margin-top: .2rem; }
+.step { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin: 1rem 0 2rem; border: 1px solid var(--museum-rule); background: var(--museum-panel); }
+.step label { display: flex; flex: 1 1 13rem; align-items: center; gap: .75rem; min-height: 48px; padding: .5rem .9rem; font-weight: 650; cursor: pointer; }
+.step a { padding: .75rem .9rem; font-size: .9rem; }
+.done::after { content: ' ✓'; content: ' ✓' / ', done'; color: var(--museum-green); } /* The second one also says what to read aloud. */
+.new { width: fit-content; margin-bottom: .75rem; padding: .1rem .5rem; border-radius: .2rem; background: var(--museum-green); color: var(--museum-paper); font-size: .85rem; font-weight: 650; }
+.guide :global(.guide-forgets) { color: var(--museum-muted); font-size: .9rem; }
+.guide :global(.guide-help) { margin-top: 2rem; }
+.guide :global(.guide-help) p { margin: 0; }
+.guide :global(.guide-help) a { margin-right: 1rem; line-height: 2; }
+.guide :global(.guide-help) p + p { color: var(--museum-muted); font-size: .9rem; }
+
+/* The stages, in three columns or one block under the other. */
+.ladder { container-type: inline-size; margin-bottom: 1.5rem; }
+.ladder h3 { margin: 1.25rem 0 .5rem; font: 650 1.05rem/1.4 var(--ifm-font-family-base); }
+.ladder ol { margin: 0; padding: 0; border-top: 1px solid var(--museum-rule); list-style: none; }
+.ladder li { display: grid; grid-template-columns: minmax(0, 1.2fr) 8.5rem minmax(0, 1.1fr); gap: .25rem 1.25rem; margin: 0; padding: .9rem 0; border-bottom: 1px solid var(--museum-rule); scroll-margin-top: calc(var(--ifm-navbar-height) + .5rem); }
+.ladder h4 { margin: 0 0 .25rem; font-size: 1.1rem; }
+.ladder li p { margin: 0 0 .35rem; font-size: .95rem; }
+.costs strong { display: block; font-size: 1.1rem; }
+.later :is(h4, .costs strong) { color: var(--museum-muted); }
+@container (max-width: 34rem) {
+  .ladder li { display: block; }
+  .costs strong { display: inline; }
+}
+
+/* Smaller cells, so that most tables fit on a phone. Lines of 24 px: a finger can hit one of two links under each other.
+   plugins/guide-translate.cjs counts with these letters when it decides which tables are too wide. */
+.guide :global(.markdown) table { font-size: .85rem; line-height: 1.5rem; }
+.guide :global(.markdown) table :is(th, td) { padding: .35rem .45rem; }
+.guide :global(.guide-all) { display: none; }
+.guide:has(.only input:checked) tr:has(td input:checked) { display: none; }
+.guide:has(.only input:checked) table:not(:has(td input:not(:checked))) { display: none; }
+.guide:has(.only input:checked) table:not(:has(td input:not(:checked))) + :global(.guide-all) { display: block; }
+.only { margin-left: .75rem; cursor: pointer; }
+@media screen and (max-width: 600px) {
+  .guide :global(.guide-stack), .guide :global(.guide-stack) :is(tbody, tr, td) { display: block; }
+  .guide :global(.guide-stack) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .guide :global(.guide-stack) tr { margin-bottom: .9rem; padding: .25rem 0; border: 1px solid var(--museum-rule); }
+  .guide :global(.markdown .guide-stack) td { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: .5rem; border: 0; overflow-wrap: anywhere; }
+  .guide :global(.guide-stack) td::before { content: attr(data-label); color: var(--museum-muted); }
+}
+
+/* The drawings are black on white. They keep their paper in the dark. */
+.picture { position: relative; display: block; width: fit-content; max-width: 100%; padding: 0; border: 1px solid var(--museum-rule); background: #fff; cursor: zoom-in; }
+.picture img { display: block; height: auto; }
+.picture::after { content: '+'; position: absolute; right: .5rem; bottom: .5rem; width: 28px; height: 28px; border-radius: 50%; background: #235842; color: #fff; font: 1.25rem/27px var(--ifm-font-family-base); }
+.large { width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; background: var(--museum-paper); color: var(--museum-ink); }
+.large > button { min-width: 44px; min-height: 44px; margin: .5rem; }
+.scroll { height: calc(100dvh - 60px); overflow: auto; }
+.scroll img { max-width: none; background: #fff; }
+
+/* On paper: black on white also from the dark site, no heading without its text, the head of a table on every sheet,
+   the whole red box, and nothing to press. */
+@media print {
+  .guide, .guide :global(.markdown) { color: #000; --ifm-heading-color: #000; --ifm-link-color: #000; --ifm-table-head-color: #000; --ifm-code-color: #000; --museum-ink: #000; --museum-muted: #000; --museum-panel: #fff; --museum-paper: #fff; }
+  .guide :global(.markdown) table { display: table; }
+  .guide :global(.markdown) :is(h2, h3, h4) { break-after: avoid; }
+  .guide :global(.markdown) :is(tr, img, pre, li) { break-inside: avoid; }
+  .guide img { width: auto; max-height: 21cm; }
+  .done::after, .picture::after, .guide :is(.step, .panel, .quiet), .guide :global(:is(.guide-help, .guide-forgets, .button)) { display: none; }
+  .onlyPaper, .paper { display: block; }
+}

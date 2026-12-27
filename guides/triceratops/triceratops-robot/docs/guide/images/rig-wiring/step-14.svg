@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="614" height="371" viewBox="0 0 614 371" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<title>Step 14: Motor lead and the two CAN resistors</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="8" y="23.2" font-size="15" fill="#1b1f24" font-weight="bold">Step 14: Motor lead and the two CAN resistors</text>
+<rect x="188" y="63" width="238" height="126" fill="#eef0f3" stroke="#b9c0c8" stroke-width="1.2" rx="10"/>
+<text x="307" y="58.9" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">C21, 3 m</text>
+<path d="M142 74L472 74" fill="none" stroke="#ffffff" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M142 74L472 74" fill="none" stroke="#d3222a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150" y="69.7" font-size="10.5" fill="#1b1f24" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">711</text>
+<text x="464" y="69.7" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">711</text>
+<path d="M142 100L472 100" fill="none" stroke="#ffffff" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M142 100L472 100" fill="none" stroke="#1b1b1b" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150" y="95.7" font-size="10.5" fill="#1b1f24" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">712</text>
+<text x="464" y="95.7" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">712</text>
+<path d="M142 126L472 126" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M142 126L472 126" fill="none" stroke="#1b1f24" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M142 126L472 126" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150" y="121.7" font-size="10.5" fill="#1b1f24" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">713</text>
+<text x="464" y="121.7" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">713</text>
+<path d="M142 152L472 152" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M142 152L472 152" fill="none" stroke="#1d63c4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150" y="147.7" font-size="10.5" fill="#1b1f24" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">714</text>
+<text x="464" y="147.7" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">714</text>
+<path d="M142 178L472 178" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M142 178L472 178" fill="none" stroke="#1b1b1b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150" y="173.7" font-size="10.5" fill="#1b1f24" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">715</text>
+<text x="464" y="173.7" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">715</text>
+<path d="M142 235.2L472 235.2" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M142 235.2L472 235.2" fill="none" stroke="#1b1f24" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M142 235.2L472 235.2" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150" y="230.9" font-size="10.5" fill="#1b1f24" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">778</text>
+<text x="307" y="230.1" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">20 mm</text>
+<text x="464" y="230.9" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">778</text>
+<path d="M142 261.2L472 261.2" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M142 261.2L472 261.2" fill="none" stroke="#1d63c4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150" y="256.9" font-size="10.5" fill="#1b1f24" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">779</text>
+<text x="307" y="256.1" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">25 mm</text>
+<text x="464" y="256.9" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">779</text>
+<path d="M142 305.4L472 305.4" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M142 305.4L472 305.4" fill="none" stroke="#1b1f24" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M142 305.4L472 305.4" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150" y="301.1" font-size="10.5" fill="#1b1f24" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">780</text>
+<text x="307" y="300.2" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">20 mm</text>
+<text x="464" y="301.1" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">780</text>
+<path d="M142 331.4L472 331.4" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M142 331.4L472 331.4" fill="none" stroke="#1d63c4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150" y="327.1" font-size="10.5" fill="#1b1f24" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">781</text>
+<text x="307" y="326.3" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">25 mm</text>
+<text x="464" y="327.1" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">781</text>
+<rect x="14" y="62" width="128" height="24" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="4"/>
+<text x="136" y="77.8" font-size="11" fill="#1b1f24" text-anchor="end">2</text>
+<text x="74.9" y="78.4" font-size="12.5" fill="#1b1f24" text-anchor="middle" font-weight="bold">XD1</text>
+<rect x="472" y="62" width="128" height="128" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="4"/>
+<text x="478" y="77.8" font-size="11" fill="#1b1f24">VCC</text>
+<text x="478" y="103.8" font-size="11" fill="#1b1f24">GND</text>
+<text x="478" y="129.8" font-size="11" fill="#1b1f24">CANH</text>
+<text x="478" y="155.8" font-size="11" fill="#1b1f24">CANL</text>
+<text x="478" y="181.8" font-size="11" fill="#1b1f24">SH</text>
+<text x="551.7" y="117.4" font-size="12.5" fill="#1b1f24" text-anchor="middle" font-weight="bold">P11</text>
+<text x="551.7" y="130.7" font-size="10.5" fill="#1b1f24" text-anchor="middle">Plug of the</text>
+<text x="551.7" y="143.2" font-size="10.5" fill="#1b1f24" text-anchor="middle">motor lead</text>
+<rect x="14" y="88" width="128" height="24" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="4"/>
+<text x="136" y="103.8" font-size="11" fill="#1b1f24" text-anchor="end">6</text>
+<text x="74.9" y="104.4" font-size="12.5" fill="#1b1f24" text-anchor="middle" font-weight="bold">XD0</text>
+<rect x="14" y="166" width="128" height="24" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="4"/>
+<text x="136" y="181.8" font-size="11" fill="#1b1f24" text-anchor="end">7</text>
+<text x="74.9" y="182.4" font-size="12.5" fill="#1b1f24" text-anchor="middle" font-weight="bold">XD0</text>
+<rect x="14" y="114" width="128" height="24" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="4"/>
+<text x="136" y="129.8" font-size="11" fill="#1b1f24" text-anchor="end">1</text>
+<text x="74.9" y="130.4" font-size="12.5" fill="#1b1f24" text-anchor="middle" font-weight="bold">WH</text>
+<rect x="14" y="223.2" width="128" height="24" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="4"/>
+<text x="136" y="239.1" font-size="11" fill="#1b1f24" text-anchor="end">3</text>
+<text x="74.9" y="239.6" font-size="12.5" fill="#1b1f24" text-anchor="middle" font-weight="bold">WH</text>
+<rect x="14" y="293.4" width="128" height="24" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="4"/>
+<text x="136" y="309.2" font-size="11" fill="#1b1f24" text-anchor="end">4</text>
+<text x="74.9" y="309.8" font-size="12.5" fill="#1b1f24" text-anchor="middle" font-weight="bold">WH</text>
+<rect x="14" y="140" width="128" height="24" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="4"/>
+<text x="136" y="155.8" font-size="11" fill="#1b1f24" text-anchor="end">1</text>
+<text x="74.9" y="156.4" font-size="12.5" fill="#1b1f24" text-anchor="middle" font-weight="bold">WL</text>
+<rect x="14" y="249.2" width="128" height="24" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="4"/>
+<text x="136" y="265.1" font-size="11" fill="#1b1f24" text-anchor="end">3</text>
+<text x="74.9" y="265.6" font-size="12.5" fill="#1b1f24" text-anchor="middle" font-weight="bold">WL</text>
+<rect x="14" y="319.4" width="128" height="24" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="4"/>
+<text x="136" y="335.3" font-size="11" fill="#1b1f24" text-anchor="end">4</text>
+<text x="74.9" y="335.8" font-size="12.5" fill="#1b1f24" text-anchor="middle" font-weight="bold">WL</text>
+<rect x="472" y="223.2" width="128" height="50" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="4"/>
+<text x="478" y="239.1" font-size="11" fill="#1b1f24">1</text>
+<text x="478" y="265.1" font-size="11" fill="#1b1f24">2</text>
+<text x="539.1" y="239.6" font-size="12.5" fill="#1b1f24" text-anchor="middle" font-weight="bold">R12</text>
+<text x="539.1" y="252.9" font-size="10.5" fill="#1b1f24" text-anchor="middle">CAN end resistor</text>
+<text x="539.1" y="265.4" font-size="10.5" fill="#1b1f24" text-anchor="middle">120 Ω</text>
+<rect x="472" y="293.4" width="128" height="50" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="4"/>
+<text x="478" y="309.2" font-size="11" fill="#1b1f24">1</text>
+<text x="478" y="335.3" font-size="11" fill="#1b1f24">2</text>
+<text x="539.1" y="309.8" font-size="12.5" fill="#1b1f24" text-anchor="middle" font-weight="bold">R13</text>
+<text x="539.1" y="323.1" font-size="10.5" fill="#1b1f24" text-anchor="middle">CAN end resistor</text>
+<text x="539.1" y="335.6" font-size="10.5" fill="#1b1f24" text-anchor="middle">120 Ω</text>
+</svg>

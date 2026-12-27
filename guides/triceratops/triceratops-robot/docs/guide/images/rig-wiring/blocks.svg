@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<title>The motor rig: what is joined with what</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="8" y="23.2" font-size="15" fill="#1b1f24" font-weight="bold">The motor rig: what is joined with what</text>
+<rect x="186" y="44" width="610" height="396" fill="#fbfbfc" stroke="#b9c0c8" stroke-width="1.4" rx="8" stroke-dasharray="7 5"/>
+<text x="196" y="431.9" font-size="11" fill="#5b636d">electronics box</text>
+<rect x="12" y="150" width="142" height="52" fill="#f4f5f7" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="83" y="173.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Switched power strip</text>
+<text x="83" y="187.2" font-size="10" fill="#5b636d" text-anchor="middle">your second way to stop</text>
+<rect x="12" y="64" width="142" height="60" fill="#f4f5f7" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="83" y="92" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">48 V supply PS1</text>
+<text x="83" y="105.2" font-size="10" fill="#5b636d" text-anchor="middle">set to 48 V, 10 A at most</text>
+<rect x="12" y="228" width="142" height="52" fill="#f4f5f7" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="83" y="258.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">24 V adapter PS2</text>
+<rect x="12" y="310" width="142" height="56" fill="#f5ecfa" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="83" y="335.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Emergency stop S0</text>
+<text x="83" y="349.2" font-size="10" fill="#5b636d" text-anchor="middle">2 contacts that open</text>
+<rect x="212" y="64" width="150" height="60" fill="#fdeeee" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="287" y="92" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Contactor K1</text>
+<text x="287" y="105.2" font-size="10" fill="#5b636d" text-anchor="middle">behind fuse F1, 10 A</text>
+<rect x="412" y="64" width="150" height="60" fill="#fdeeee" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="487" y="92" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Regen clamp U2</text>
+<text x="487" y="105.2" font-size="10" fill="#5b636d" text-anchor="middle">burns braking energy in R2</text>
+<rect x="612" y="64" width="160" height="60" fill="#fdeeee" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="692" y="92" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">BUS + and star point XD0</text>
+<text x="692" y="105.2" font-size="10" fill="#5b636d" text-anchor="middle">voltmeter H3 shows this voltage</text>
+<rect x="846" y="64" width="142" height="60" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="917" y="92" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">One motor M1</text>
+<text x="917" y="105.2" font-size="10" fill="#5b636d" text-anchor="middle">X4 or X6</text>
+<rect x="212" y="228" width="150" height="138" fill="#f5ecfa" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="287" y="276.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Relay module KR</text>
+<text x="287" y="289.5" font-size="10" fill="#5b636d" text-anchor="middle">behind fuse F4, 1 A</text>
+<text x="287" y="302" font-size="10" fill="#5b636d" text-anchor="middle">relay 1: button released</text>
+<text x="287" y="314.5" font-size="10" fill="#5b636d" text-anchor="middle">relay 2: contactor open</text>
+<text x="287" y="327" font-size="10" fill="#5b636d" text-anchor="middle">relay 3: permit</text>
+<rect x="432" y="228" width="130" height="138" fill="#ebf7ef" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="497" y="294.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Teensy 4.1</text>
+<text x="497" y="308.2" font-size="10" fill="#5b636d" text-anchor="middle">on its terminal adapter TA</text>
+<rect x="612" y="228" width="160" height="40" fill="#ebf7ef" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="692" y="252.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">CAN module U3</text>
+<rect x="612" y="282" width="160" height="40" fill="#ebf7ef" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="692" y="306.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Load-cell amplifier U5</text>
+<rect x="612" y="336" width="160" height="40" fill="#ebf7ef" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="692" y="360.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">USB isolator U6</text>
+<rect x="846" y="180" width="142" height="40" fill="#f4f5f7" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="917" y="204.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">3 thermistors</text>
+<rect x="846" y="282" width="142" height="40" fill="#f4f5f7" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="917" y="306.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Load cell BT1</text>
+<rect x="846" y="336" width="142" height="40" fill="#f4f5f7" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="917" y="360.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Computer</text>
+<rect x="212" y="462" width="150" height="36" fill="#f5ecfa" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="287" y="484.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">START S2</text>
+<path d="M83 150L83 124" fill="none" stroke="#5b636d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="83,122.5 87,133 79,133" fill="#5b636d"/>
+<path d="M83 202L83 228" fill="none" stroke="#5b636d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="83,229.5 79,219 87,219" fill="#5b636d"/>
+<path d="M154 94L212 94" fill="none" stroke="#d3222a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="213.5,94 203,98 203,90" fill="#d3222a"/>
+<text x="172" y="87.5" font-size="10" fill="#d3222a" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">48 V</text>
+<path d="M362 94L412 94" fill="none" stroke="#d3222a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="413.5,94 403,98 403,90" fill="#d3222a"/>
+<path d="M562 94L612 94" fill="none" stroke="#d3222a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="613.5,94 603,98 603,90" fill="#d3222a"/>
+<path d="M772 94L846 94" fill="none" stroke="#d3222a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="847.5,94 837,98 837,90" fill="#d3222a"/>
+<text x="820" y="87.5" font-size="10" fill="#d3222a" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3 m</text>
+<path d="M154 254L212 254.2" fill="none" stroke="#8d3fb0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="213.5,254.2 203,258.2 203,250.1" fill="#8d3fb0"/>
+<text x="172" y="247.5" font-size="10" fill="#8d3fb0" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">24 V</text>
+<path d="M154 338L212 338.4" fill="none" stroke="#8d3fb0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="213.5,338.4 203,342.4 203,334.3" fill="#8d3fb0"/>
+<polygon points="152.5,338 163,334 163,342.1" fill="#8d3fb0"/>
+<text x="172" y="331.5" font-size="10" fill="#8d3fb0" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3 m</text>
+<path d="M287 228L287 124" fill="none" stroke="#8d3fb0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="287,122.5 291.1,133 282.9,133" fill="#8d3fb0"/>
+<text x="296" y="179.5" font-size="10" fill="#8d3fb0" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">coil</text>
+<path d="M287 462L287 366" fill="none" stroke="#8d3fb0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="287,364.5 291.1,375 282.9,375" fill="#8d3fb0"/>
+<path d="M362 269.4L432 269.4" fill="none" stroke="#1f9a48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="433.5,269.4 423,273.4 423,265.3" fill="#1f9a48"/>
+<text x="397" y="249.5" font-size="10" fill="#1f9a48" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">stop,</text>
+<text x="397" y="261.5" font-size="10" fill="#1f9a48" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">feedback</text>
+<path d="M432 331.5L362 331.5" fill="none" stroke="#1f9a48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="360.5,331.5 371,327.4 371,335.6" fill="#1f9a48"/>
+<text x="397" y="323.5" font-size="10" fill="#1f9a48" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">permit</text>
+<path d="M644 124L644 176L536 176L536 228" fill="none" stroke="#1f9a48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="536,229.5 532,219 540,219" fill="#1f9a48"/>
+<text x="590" y="170.5" font-size="10" fill="#1f9a48" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">bus voltage</text>
+<path d="M562 248L612 248" fill="none" stroke="#1d63c4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="613.5,248 603,252.1 603,244" fill="#1d63c4"/>
+<polygon points="560.5,248 571,244 571,252.1" fill="#1d63c4"/>
+<path d="M562 301.8L612 302" fill="none" stroke="#1f9a48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="613.5,302 603,306 603,297.9" fill="#1f9a48"/>
+<path d="M562 356.3L612 356" fill="none" stroke="#1f9a48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="613.5,356 603,360.1 603,352" fill="#1f9a48"/>
+<polygon points="560.5,356.4 571,352.2 571,360.3" fill="#1f9a48"/>
+<path d="M772 248L820 248L820 150L863 150L863 124" fill="none" stroke="#1d63c4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="863,122.5 867.1,133 859,133" fill="#1d63c4"/>
+<polygon points="770.5,248 781,243.9 781,252.1" fill="#1d63c4"/>
+<text x="806" y="217.5" font-size="10" fill="#1d63c4" text-anchor="end" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">CAN</text>
+<path d="M846 200L553 200L552.9 228" fill="none" stroke="#1f9a48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="552.9,229.5 548.9,219 557,219" fill="#1f9a48"/>
+<text x="700" y="194.5" font-size="10" fill="#1f9a48" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">case, plate, air</text>
+<path d="M846 302L772 302" fill="none" stroke="#1f9a48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="770.5,302 781,297.9 781,306.1" fill="#1f9a48"/>
+<path d="M846 356L772 356" fill="none" stroke="#1f9a48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="770.5,356 781,351.9 781,360.1" fill="#1f9a48"/>
+<polygon points="847.5,356 837,360.1 837,351.9" fill="#1f9a48"/>
+<text x="809" y="350.5" font-size="10" fill="#1f9a48" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">USB</text>
+<path d="M400 480L426 480" fill="none" stroke="#d3222a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="432" y="483.7" font-size="10.5" fill="#1b1f24">48 V power</text>
+<path d="M550 480L576 480" fill="none" stroke="#8d3fb0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="582" y="483.7" font-size="10.5" fill="#1b1f24">stop circuit, 24 V</text>
+<path d="M700 480L726 480" fill="none" stroke="#1f9a48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="732" y="483.7" font-size="10.5" fill="#1b1f24">signals</text>
+<path d="M850 480L876 480" fill="none" stroke="#1d63c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="882" y="483.7" font-size="10.5" fill="#1b1f24">CAN</text>
+</svg>

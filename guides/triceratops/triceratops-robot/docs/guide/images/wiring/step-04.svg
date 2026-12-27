@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="533" height="1211" viewBox="0 0 533 1211" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<title>Step 04: Precharge path</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="-68.4" y="-16.6" width="1584" height="1260" fill="#f7f8f9" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-54" y="154.4" width="583.2" height="126" fill="#e9ecef" stroke="#d3d8dd" stroke-width="1"/>
+<rect x="910.8" y="154.4" width="410.4" height="126" fill="#e9ecef" stroke="#d3d8dd" stroke-width="1"/>
+<rect x="-54" y="564.8" width="1195.2" height="126" fill="#e9ecef" stroke="#d3d8dd" stroke-width="1"/>
+<rect x="25.2" y="876.2" width="792" height="331.2" fill="#e6eaee" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-39.6" y="-247" width="475.2" height="151.2" fill="#eef4fb" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-46.8" y="1286.6" width="828" height="165.6" fill="#eef4fb" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-39.6" y="91.4" width="36" height="252" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="536.4" y="897.8" width="115.2" height="115.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="532.8" y="134.6" width="100.8" height="165.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="658.8" y="127.4" width="237.6" height="180" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="46.8" y="897.8" width="266.4" height="108" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="180" y="950.3" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">R2</text>
+<text x="180" y="964.6" font-size="11" fill="#5b636d" text-anchor="middle">Brake resistor 2 Ω</text>
+<rect x="349.2" y="1081.4" width="187.2" height="100.8" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="441.1" y="1130.3" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">R3</text>
+<text x="441.1" y="1144.6" font-size="11" fill="#5b636d" text-anchor="middle">Input bleeder 1 kΩ</text>
+<rect x="594" y="1081.4" width="187.2" height="100.8" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="1350" y="141.8" width="136.8" height="136.8" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="1069.2" y="134.6" width="122.4" height="165.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="925.2" y="134.6" width="122.4" height="165.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="1213.2" y="91.4" width="36" height="252" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="320.4" y="501.8" width="36" height="252" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="338.4" y="614.1" font-size="12" fill="#5b636d" text-anchor="middle" font-weight="bold">F4</text>
+<text x="338.4" y="627.2" font-size="10" fill="#5b636d" text-anchor="middle">Fuse</text>
+<text x="338.4" y="639.5" font-size="10" fill="#5b636d" text-anchor="middle">4</text>
+<text x="338.4" y="651.8" font-size="10" fill="#5b636d" text-anchor="middle">(24 V)</text>
+<rect x="385.2" y="545" width="122.4" height="165.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="446.4" y="626.3" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XD2</text>
+<text x="446.4" y="640.6" font-size="11" fill="#5b636d" text-anchor="middle">24 V + block</text>
+<rect x="529.2" y="545" width="122.4" height="165.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-39.6" y="444.2" width="93.6" height="360" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="27" y="615.9" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">KS</text>
+<text x="27" y="630.2" font-size="11" fill="#5b636d" text-anchor="middle">Stop</text>
+<text x="27" y="643.7" font-size="11" fill="#5b636d" text-anchor="middle">relay</text>
+<rect x="82.8" y="487.4" width="108" height="273.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="136.8" y="622.7" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">K3</text>
+<text x="136.8" y="637" font-size="11" fill="#5b636d" text-anchor="middle">Supervisor relay</text>
+<rect x="334.8" y="897.8" width="86.4" height="108" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="378" y="943.5" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">TH1</text>
+<text x="378" y="957.8" font-size="11" fill="#5b636d" text-anchor="middle">Thermal switch</text>
+<text x="378" y="971.3" font-size="11" fill="#5b636d" text-anchor="middle">85 °C</text>
+<rect x="-18" y="-200.2" width="100.8" height="90" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="824.4" y="537.8" width="122.4" height="180" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="147.6" y="-200.2" width="100.8" height="90" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="313.2" y="-200.2" width="100.8" height="90" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="219.6" y="465.8" width="72" height="324" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="255.6" y="619.5" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">U4</text>
+<text x="255.6" y="633.8" font-size="11" fill="#5b636d" text-anchor="middle">24 V to 5 V</text>
+<text x="255.6" y="647.3" font-size="11" fill="#5b636d" text-anchor="middle">converter</text>
+<rect x="673.2" y="786.2" width="115.2" height="72" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="673.2" y="545" width="122.4" height="165.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="1047.6" y="825.8" width="439.2" height="374.4" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="853.2" y="825.8" width="180" height="374.4" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="1335.6" y="422.6" width="165.6" height="151.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="1177.2" y="379.4" width="122.4" height="46.8" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="1177.2" y="480.2" width="122.4" height="46.8" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="1198.8" y="617" width="223.2" height="93.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="968.4" y="537.8" width="158.4" height="180" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<path d="M119.7 357.8L119.7 361.7Q119.7 365.6 124.7 365.6L202.5 365.6Q207.5 365.6 207.5 360.6L207.5 73.4Q207.5 68.4 212.5 68.4L401.4 68.4Q406.4 68.4 406.4 73.4L406.4 80.6" fill="none" stroke="#ffffff" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M119.7 357.8L119.7 361.7Q119.7 365.6 124.7 365.6L202.5 365.6Q207.5 365.6 207.5 360.6L207.5 73.4Q207.5 68.4 212.5 68.4L401.4 68.4Q406.4 68.4 406.4 73.4L406.4 80.6" fill="none" stroke="#d3222a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M460.4 80.6L460.4 73.4Q460.4 68.4 455.4 68.4L424.9 68.4Q419.9 68.4 419.9 73.4L419.9 80.6" fill="none" stroke="#ffffff" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M460.4 80.6L460.4 73.4Q460.4 68.4 455.4 68.4L424.9 68.4Q419.9 68.4 419.9 73.4L419.9 80.6" fill="none" stroke="#d3222a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M473.9 80.6L473.9 64.2Q473.9 59.2 468.9 59.2L203.4 59.2Q198.4 59.2 198.4 64.2L198.4 883.3Q198.4 888.3 193.4 888.3L39.6 888.3Q34.6 888.3 34.6 893.3L34.6 1126.8Q34.6 1131.8 39.6 1131.8L46.8 1131.8" fill="none" stroke="#ffffff" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M473.9 80.6L473.9 64.2Q473.9 59.2 468.9 59.2L203.4 59.2Q198.4 59.2 198.4 64.2L198.4 883.3Q198.4 888.3 193.4 888.3L39.6 888.3Q34.6 888.3 34.6 893.3L34.6 1126.8Q34.6 1131.8 39.6 1131.8L46.8 1131.8" fill="none" stroke="#d3222a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M313.2 1131.8L320.4 1131.8Q325.4 1131.8 325.4 1126.8L325.4 767.1Q325.4 762.1 320.4 762.1L311.9 762.1Q306.9 762.1 306.9 757.1L306.9 357.8" fill="none" stroke="#ffffff" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M313.2 1131.8L320.4 1131.8Q325.4 1131.8 325.4 1126.8L325.4 767.1Q325.4 762.1 320.4 762.1L311.9 762.1Q306.9 762.1 306.9 757.1L306.9 357.8" fill="none" stroke="#d3222a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="25.2" y="77" width="162" height="280.8" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
+<text x="42.4" y="81" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 42.4 81.0)">A1</text>
+<text x="69.4" y="81" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 69.4 81.0)">1</text>
+<text x="96.4" y="81" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 96.4 81.0)">3</text>
+<text x="123.4" y="81" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 123.4 81.0)">5</text>
+<text x="150.4" y="81" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 150.4 81.0)">13</text>
+<text x="177.4" y="81" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 177.4 81.0)">21</text>
+<text x="123.9" y="353.8" font-size="12" fill="#1b1f24" transform="rotate(-90 123.9 353.8)">6</text>
+<text x="123.9" y="342.1" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 123.9 342.1)">119</text>
+<text x="42.4" y="353.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 42.4 353.8)">A2</text>
+<text x="69.4" y="353.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 69.4 353.8)">2</text>
+<text x="96.4" y="353.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 96.4 353.8)">4</text>
+<text x="150.4" y="353.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 150.4 353.8)">14</text>
+<text x="177.4" y="353.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 177.4 353.8)">22</text>
+<text x="106.2" y="215.9" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">K1</text>
+<text x="106.2" y="230.2" font-size="11" fill="#1b1f24" text-anchor="middle">Contactor 1</text>
+<rect x="212.4" y="77" width="162" height="280.8" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
+<text x="229.6" y="81" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 229.6 81.0)">A1</text>
+<text x="256.6" y="81" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 256.6 81.0)">1</text>
+<text x="283.6" y="81" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 283.6 81.0)">3</text>
+<text x="310.6" y="81" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 310.6 81.0)">5</text>
+<text x="337.6" y="81" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 337.6 81.0)">13</text>
+<text x="364.6" y="81" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 364.6 81.0)">21</text>
+<text x="311.1" y="353.8" font-size="12" fill="#1b1f24" transform="rotate(-90 311.1 353.8)">6</text>
+<text x="311.1" y="342.1" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 311.1 342.1)">122</text>
+<text x="229.6" y="353.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 229.6 353.8)">A2</text>
+<text x="256.6" y="353.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 256.6 353.8)">2</text>
+<text x="283.6" y="353.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 283.6 353.8)">4</text>
+<text x="337.6" y="353.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 337.6 353.8)">14</text>
+<text x="364.6" y="353.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 364.6 353.8)">22</text>
+<text x="293.4" y="215.9" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">K2</text>
+<text x="293.4" y="230.2" font-size="11" fill="#1b1f24" text-anchor="middle">Contactor 2</text>
+<rect x="399.6" y="80.6" width="108" height="273.6" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
+<text x="410.6" y="84.6" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 410.6 84.6)">11</text>
+<text x="410.6" y="103.1" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 410.6 103.1)">119</text>
+<text x="424.1" y="84.6" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 424.1 84.6)">21</text>
+<text x="424.1" y="103.1" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 424.1 103.1)">120</text>
+<text x="464.6" y="84.6" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 464.6 84.6)">14</text>
+<text x="464.6" y="103.1" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 464.6 103.1)">120</text>
+<text x="478.1" y="84.6" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 478.1 84.6)">24</text>
+<text x="478.1" y="103.1" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 478.1 103.1)">121</text>
+<text x="437" y="84.6" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 437.0 84.6)">31</text>
+<text x="450.5" y="84.6" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 450.5 84.6)">41</text>
+<text x="491" y="84.6" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 491.0 84.6)">34</text>
+<text x="504.5" y="84.6" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 504.5 84.6)">42</text>
+<text x="430.3" y="350.2" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 430.3 350.2)">A1</text>
+<text x="484.3" y="350.2" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 484.3 350.2)">A2</text>
+<text x="453.6" y="215.9" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">K5</text>
+<text x="453.6" y="230.2" font-size="11" fill="#1b1f24" text-anchor="middle">Precharge relay</text>
+<rect x="46.8" y="1077.8" width="266.4" height="108" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
+<text x="50.8" y="1136" font-size="12" fill="#1b1f24">1</text>
+<text x="62.5" y="1136" font-size="12" fill="#1b1f24" font-weight="bold">121</text>
+<text x="309.2" y="1136" font-size="12" fill="#1b1f24" text-anchor="end">2</text>
+<text x="297.5" y="1136" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold">122</text>
+<text x="180" y="1130.3" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">R1</text>
+<text x="180" y="1144.6" font-size="11" fill="#1b1f24" text-anchor="middle">Precharge resistor 22 Ω</text>
+<text x="519" y="889.4" font-size="12" fill="#5b636d" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">plate TR-E-103</text>
+<text x="519" y="1299.8" font-size="12" fill="#5b636d" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">in the door</text>
+<rect x="0" y="0" width="533" height="32" fill="#ffffff"/>
+<text x="8" y="21.2" font-size="15" fill="#1b1f24" font-weight="bold">Step 04: Precharge path</text>
+</svg>
