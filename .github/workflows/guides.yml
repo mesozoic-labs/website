@@ -94,7 +94,8 @@ jobs:
         run: |
           git add --all guides
           if git diff --cached --quiet; then exit 0; fi
-          open=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          # Only our own pull request counts. Anybody can open one from a fork whose branch has the same name.
+          open=$(gh pr list --head "$BRANCH" --state open --json number,isCrossRepository --jq 'map(select(.isCrossRepository | not)) | .[0].number // empty')
           if [ -n "$open" ]; then
             if git diff --cached --quiet "origin/$BRANCH" -- guides; then exit 0; fi
             # The branch belongs to this job. If somebody else has worked on it, their work stays.

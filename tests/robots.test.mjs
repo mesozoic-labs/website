@@ -37,3 +37,20 @@ test('other names of a robot, and the short address, lead to its page', () => {
   assert.deepEqual(lines.toSorted(), [...expected, last].toSorted());
   assert.deepEqual(lines.at(-1), last, 'Cloudflare takes the first line that fits, so the one with the star has to come last');
 });
+
+test('what comes from the repository of a robot can run nothing', () => {
+  const rules = {};
+  let place;
+  for (const line of readFileSync(here('static/_headers'), 'utf8').split('\n').filter(line => line && !line.startsWith('#'))) {
+    if (/^\//.test(line)) rules[place = line] = {}; else { const [, name, value = null] = /^ +(! [\w-]+|[\w-]+(?=:))(?:: (.+))?$/.exec(line); rules[place][name] = value; }
+  }
+  const files = `${address}/:robot/files/*`, both = ['/assets/images/*', files];
+  assert.deepEqual(Object.keys(rules), [...both, `${files}.pdf`], 'Cloudflare takes one star in a rule');
+  for (const place of both) {
+    assert.equal(rules[place]['X-Content-Type-Options'], 'nosniff');
+    const policy = rules[place]['Content-Security-Policy'].split('; ');
+    assert.deepEqual(policy.slice(0, 2), ['sandbox', "default-src 'none'"]);
+    for (const line of policy.slice(2)) assert.match(line, /^(style|img|font)-src( 'self'| 'unsafe-inline'| data:)+$/);
+  }
+  assert.deepEqual(rules[`${files}.pdf`], {'! Content-Security-Policy': null});
+});

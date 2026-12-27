@@ -19,19 +19,14 @@ import {parseArgs} from 'node:util';
 import remarkDirective from 'remark-directive';
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
+import sharp from 'sharp';
 import {unified} from 'unified';
-import {visit} from 'unist-util-visit';
 
 const require = createRequire(import.meta.url);
 const {count, readFiles, readable} = require('../plugins/guide-files.cjs');
 const {GUIDES, MANIFEST, assemble, readList} = require('../plugins/guide-manifest.cjs');
 const {translate} = require('../plugins/guide-translate.cjs');
 const {URGENT, changes, outline, readWords} = require('../plugins/guide-words.cjs');
-
-const LARGEST = 500_000; // bytes of one picture
-const BEGINS = {svg: /^\s*(<\?xml|<!--|<!DOCTYPE svg|<svg)/, png: /^\x89PNG/, jpg: /^\xff\xd8\xff/, jpeg: /^\xff\xd8\xff/, webp: /^RIFF[^]{4}WEBP/};
-/** A drawing that holds a program or loads something from another place. docs/check_site.py in the robot's repository finds the same. */
-const RUNS = /<script|<foreignObject|\son\w+\s*=|javascript:|(?:href|src)\s*=\s*["'](?!#|data:image\/)|@import|url\(\s*["']?(?!["']?(?:#|data:image\/))|<!ENTITY/i;
 
 /** The files of a repository at one commit, and whether everybody can see this commit. */
 function openRepository(repository, folder, recorded, draft, wrong) {
@@ -55,26 +50,27 @@ function openRepository(repository, folder, recorded, draft, wrong) {
 }
 
 /** Every file that the pages need, by its place in the copy. */
-function collect(guide, say) {
-  const copy = new Map(), add = (source, file) => { if (source.has(file)) copy.set(`${source.name}/${file}`, source.read(file)); };
-  const text = unified().use(remarkParse).use(remarkGfm).use(remarkDirective), bare = translate({guide, report: say, bare: true});
+async function collect(guide, say) {
+  const copy = new Map(), pictures = new Map(), text = unified().use(remarkParse).use(remarkGfm).use(remarkDirective);
+  const bare = translate({guide, report: say, bare: true, picture: (source, file, line, place, bytes) => pictures.set(`${source.name}/${place}`, {source, file, line, place, bytes})});
+  /** A file with words. Whoever saves it in an old way of writing letters gets U+FFFD for each one that is more than a plain letter. */
+  const add = (source, file) => {
+    if (!source.has(file) || copy.has(`${source.name}/${file}`)) return;
+    const bytes = source.read(file);
+    copy.set(`${source.name}/${file}`, bytes);
+    bytes.toString().split('\n').forEach((line, i) => { if (line.includes('\ufffd')) say(source, file, i + 1, 'A letter is broken. This file has to be saved as UTF-8.'); });
+  };
   for (const source of Object.values(guide.sources)) for (const file of [MANIFEST, source.manifest.pages.changes, ...source.manifest.license.downloads]) add(source, file);
   add(guide.own, guide.own.manifest.stages.data);
   for (const {source, file, path, list, workshop = []} of guide.pages) {
     for (const name of [file, list, ...workshop.map(folder => `${folder}/manifest.json`)]) if (name) add(source, name);
-    const words = source.read(file).toString().replace(/\r\n/g, '\n'), tree = text.parse(words);
-    bare(tree, {path: `${guide.id}/${path}`, value: words}); // What the site cannot show would stop its build.
-    visit(tree, 'image', ({url, position}) => {
-      const place = posix.join(posix.dirname(file), decodeURI(url)), wrong = problem => say(source, file, position.start.line, `${url} ${problem}`);
-      if (/^([a-z][a-z0-9+.-]*:|\/)/i.test(url)) return;
-      if (!source.has(place)) return wrong('leads nowhere.');
-      const bytes = source.read(place), kind = posix.extname(place).slice(1).toLowerCase();
-      if (!BEGINS[kind]?.test(bytes.subarray(0, 200).toString('latin1'))) return wrong('is no picture that a browser shows: SVG, PNG, JPG or WebP, with the ending that fits.');
-      if (bytes.length > LARGEST) wrong(`is too large: ${Math.round(bytes.length / 1000)} kB, and ${LARGEST / 1000} are allowed.`);
-      if (kind === 'svg' && RUNS.test(bytes.toString())) wrong('holds a program, or loads something from another place.');
-      add(source, place);
-    });
+    const words = source.read(file).toString().replace(/\r\n/g, '\n');
+    bare(text.parse(words), {path: `${guide.id}/${path}`, value: words}); // What the site cannot show would stop its build.
   }
+  await Promise.all([...pictures].map(async ([name, {source, file, line, place, bytes}]) => {
+    copy.set(name, bytes);
+    try { await sharp(bytes, {failOn: 'error'}).stats(); } catch (error) { say(source, file, line, `${place} cannot be read: ${error.message.split('\n')[0]}.`); }
+  }));
   for (const [name, bytes] of guide.files) if (name.includes('/')) copy.set(name, bytes); // The archives are made for each build.
   return copy;
 }
@@ -106,7 +102,7 @@ function news(guide, {before, old, older, changed, added, gone}) {
   ].join('\n');
 }
 
-function main() {
+async function main() {
   const {values: {from, check, draft, back, news: words}, positionals: [id]} = parseArgs({allowPositionals: true, options: {
     from: {type: 'string', multiple: true, default: []}, check: {type: 'boolean', default: false}, draft: {type: 'boolean', default: false}, back: {type: 'boolean', default: false}, news: {type: 'string'}}});
   const list = readList(), robot = list.robots.find(robot => robot.id === id && robot.repository);
@@ -130,7 +126,7 @@ function main() {
     return open;
   }, say);
   if (guide) Object.assign(guide, {draft});
-  const copy = guide ? collect(readFiles(readWords(guide, say), say), say) : new Map();
+  const copy = guide ? await collect(readFiles(readWords(guide, say), say), say) : new Map();
   for (const warning of warnings) console.warn(`Left as it is in a draft: ${warning}`);
   if (problems.size) throw new Error(`${id}: ${count(problems.size, 'problem')}, nothing has been copied.\n  ${[...problems].join('\n  ')}`);
 
@@ -161,4 +157,4 @@ function main() {
   console.log(`${id}: ${count(copy.size, 'file')}, ${(size / 1e6).toFixed(1)} MB. Changed: ${changed.length}, new: ${added.length}, gone: ${gone.length}.`);
 }
 
-try { main(); } catch (error) { console.error(error.message); process.exitCode = 1; }
+try { await main(); } catch (error) { console.error(error.message); process.exitCode = 1; }

@@ -6,6 +6,7 @@
 const {posix} = require('node:path');
 const {SKIP, visit} = require('unist-util-visit');
 const {readable, count} = require('./guide-files.cjs');
+const {UNREADABLE, isUnreadable, lookAt} = require('./guide-pictures.cjs');
 const {about, bold, outline, section, words} = require('./guide-words.cjs');
 
 /** GitHub's boxes and what the site calls them. "caution" would be yellow here, as "warning" is. */
@@ -25,11 +26,11 @@ const added = (...children) => part('div', {dataAdded: ''}, ...children);
 
 /** Where a link in a file of the source leads on the website. */
 function follow(guide, source, file, url) {
+  if (isUnreadable(url)) return {problem: `${url}: ${UNREADABLE}`};
   if (/^(https:|mailto:)/.test(url)) return {url};
   if (/^([a-z][a-z0-9+.-]*:|\/)/i.test(url)) return {problem: `${url} leads to a place that a guide must not link to.`};
-  const [, way, query, hash = ''] = url.match(/^([^?#]*)(\?[^#]*)?(#[^]*)?$/);
-  let goal, name;
-  try { [goal, name] = [way ? posix.join(posix.dirname(file), decodeURIComponent(way)).replace(/\/$/, '') : file, decodeURIComponent(hash.slice(1))]; } catch { goal = '..'; }
+  const [, way, query, hash = ''] = url.match(/^([^?#]*)(\?[^#]*)?(#[^]*)?$/), name = decodeURIComponent(hash.slice(1));
+  const goal = way ? posix.join(posix.dirname(file), decodeURIComponent(way)).replace(/\/$/, '') : file;
   if (/^\.\.(\/|$)/.test(goal)) return {problem: `${url} leads out of the repository.`};
   const place = `${source.name}/${goal}`, known = guide.places[place];
   if (guide.coming.has(place)) return {gone: true}; // A page that nobody has written yet: its words stay, the link goes.
@@ -45,7 +46,7 @@ function follow(guide, source, file, url) {
 }
 
 /** What GitHub shows, in the words of Docusaurus. */
-function convert(guide, source, file, tree, stop) {
+function convert(guide, source, file, tree, stop, picture = () => {}) {
   visit(tree, (node, index, parent) => {
     switch (node.type) {
       case 'link': case 'definition': {
@@ -60,9 +61,11 @@ function convert(guide, source, file, tree, stop) {
       case 'listItem':
         if (node.checked != null && node.children[0]?.type !== 'paragraph') stop(node, 'A box to tick needs words.');
         return;
-      case 'image': case 'imageReference':
-        if (!node.url || /^([a-z][a-z0-9+.-]*:|\/)/i.test(node.url)) stop(node, 'A picture has to lie in the repository, and its place has to stand beside it.');
+      case 'image': case 'imageReference': {
+        const {problem, place, bytes} = lookAt(source, file, {url: '/', ...node}); // A reference has no place beside it.
+        if (problem) stop(node, problem); else picture(node, place, bytes);
         return;
+      }
       case 'blockquote': {
         const [first] = node.children, [line] = first?.type === 'paragraph' ? first.children : [];
         const [mark, kind] = line?.type === 'text' ? line.value.match(/^\[!([A-Z]+)\][ \t]*(?:\n|$)/) ?? [] : [];
@@ -239,14 +242,14 @@ function concerns(guide, page, {blocks, pages}) {
   return pages.some(page => chapters.includes(page)) ? pages.includes(page.path) : blocks.includes(page.block);
 }
 
-/** The remark plugin. `report` gets everything that cannot be translated: the page, its line, the problem. `bare` looks for that only. */
-function translate({guide, report, bare}) {
+/** The remark plugin. `report` gets everything that cannot be translated: the page, its line, the problem. `bare` looks for that only, and gives each picture to `picture`. */
+function translate({guide, report, bare, picture}) {
   return (tree, file) => {
     const page = guide.pages.find(({path}) => file.path.split(/[\\/]/).join('/').endsWith(`${guide.id}/${path}`));
     const stop = (node, problem, dead) => report(page.source, page.file, node.position?.start.line ?? 1, problem, dead);
     plain(tree, String(file.value), stop);
     const ticks = outline(tree, page.kind === 'list'); // Their names come from the words of the source.
-    convert(guide, page.source, page.file, tree, stop);
+    convert(guide, page.source, page.file, tree, stop, picture && ((node, place, bytes) => picture(page.source, page.file, node.position.start.line, place, bytes)));
     if (!bare) complete(guide, page, tree, ticks);
   };
 }

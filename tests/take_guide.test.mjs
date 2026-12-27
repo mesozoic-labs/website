@@ -104,6 +104,9 @@ test('words, links and pictures that the website cannot show are refused', () =>
   writeFileSync(clone(images + 'big.png'), Buffer.concat([readFileSync(clone(images + 'robot.png')), Buffer.alloc(500_000)]));
   writeFileSync(clone(images + 'robot.jpg'), readFileSync(clone(images + 'robot.png')));
   writeFileSync(clone(images + 'runs.svg'), '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+  const robot = readFileSync(clone(images + 'robot.png')), end = robot.subarray(-12);
+  writeFileSync(clone(images + 'cut.png'), robot.subarray(0, -12));
+  writeFileSync(clone(images + 'hole.png'), Buffer.concat([robot.subarray(0, -40), end])); // Its end is there, and the row before it is not.
   refuses('test-trike', [
     [page, 'Open it. [Safety](../../SAFETY.md#fingers) counts here too.', '<script>alert(1)</script>\n\n<!-- a --><script>alert(2)</script><!-- b -->', 'HTML is not allowed: <script>alert(1)</script>'],
     [page, '<!-- a -->', '<!-- a -->', 'HTML is not allowed: <!-- a --><script>alert(2)</script><!-- b -->'],
@@ -115,12 +118,39 @@ test('words, links and pictures that the website cannot show are refused', () =>
     ['docs/stages.md', 'A motor.', '[out](../../passwd)', '../../passwd leads out of the repository.'],
     ['docs/stages.md', 'A leg.', '[gone](nowhere.md)', 'nowhere.md leads nowhere.'],
     ['docs/stages.md', 'Three legs.', '[gone](../SAFETY.md#toes)', '../SAFETY.md#toes: that page has no such heading.'],
-    ['SAFETY.md', 'This robot works with 48 V.', '![big](docs/images/big.png)', 'docs/images/big.png is too large: 500 kB, and 500 are allowed.'],
-    ['SAFETY.md', 'Keep them away from the motor.', '![no JPG](docs/images/robot.jpg)', 'docs/images/robot.jpg is no picture that a browser shows: SVG, PNG, JPG or WebP, with the ending that fits.'],
-    ['SAFETY.md', '- [ ] Nobody touches the motor', '![runs](docs/images/runs.svg)', 'docs/images/runs.svg holds a program, or loads something from another place.'],
-    ['docs/guide/01-decide.md', 'a clear yes or no.', '![elsewhere](https://example.com/a.png)', 'A picture has to lie in the repository, and its place has to stand beside it.'],
+    ['SAFETY.md', 'This robot works with 48 V.', '![A picture without end](docs/images/big.png)', 'docs/images/big.png is too large: 500 kB, and 500 are allowed.'],
+    ['SAFETY.md', 'Keep them away from the motor.', '![This is no JPG](docs/images/robot.jpg)', 'docs/images/robot.jpg is no picture that a browser shows: SVG, PNG, JPG or WebP, with the ending that fits.'],
+    ['SAFETY.md', '- [ ] Nobody touches the motor', '![This drawing can run](docs/images/runs.svg)', 'docs/images/runs.svg holds <script>. Only shapes and words belong in a drawing. plugins/guide-pictures.cjs lists them.'],
+    ['docs/guide/01-decide.md', 'a clear yes or no.', '![A picture from elsewhere](https://example.com/a.png)', 'A picture has to lie in the repository, and its place has to stand beside it.'],
     ['docs/guide/03-build-the-rig.md', '../images/robot.png', '../images/gone.png', '../images/gone.png leads nowhere.'],
   ]);
+  writeFileSync(clone(images + 'cut.png'), robot.subarray(0, -12));
+  writeFileSync(clone(images + 'hole.png'), Buffer.concat([robot.subarray(0, -40), end]));
+  writeFileSync(clone('test-trike/NOTICE'), Buffer.from('Test trike\n\u00a9 2027\n', 'latin1'));
+  const letter = 'A letter is broken. This file has to be saved as UTF-8.', address = 'a browser cannot read this address. A percent sign is %25 there.';
+  refuses('test-trike', [
+    ['docs/stages.md', 'You are ready.', '[half](SAFETY%.md)', `SAFETY%.md: ${address}`],
+    ['docs/stages.md', 'The motor has answered.', '[all](https://example.com/100%)', `https://example.com/100%: ${address}`],
+    ['docs/stages.md', 'A motor.', '[a part](../SAFETY.md#%)', `../SAFETY.md#%: ${address}`],
+    ['docs/stages.md', 'A leg.', '![A picture of everything](100%.png)', `100%.png: ${address}`],
+    ['docs/stages.md', 'Three legs.', 'Three legs, 2 \ufffd each.', letter],
+    ['SAFETY.md', 'This robot works with 48 V.', '![](docs/images/robot.png)', 'docs/images/robot.png needs words that say what it shows, for everybody who cannot see it.'],
+    ['SAFETY.md', 'Keep them away from the motor.', '![This picture has no end](docs/images/cut.png)', 'docs/images/cut.png is cut off: its end is missing.'],
+    ['SAFETY.md', '- [ ] Nobody touches the motor', '![This picture has a hole](docs/images/hole.png)', 'docs/images/hole.png cannot be read: vipspng: libpng read error.'],
+    ['NOTICE', '\ufffd 2027', '\ufffd 2027', letter],
+  ]);
+});
+
+test('a workshop gets only files that cannot run', () => {
+  const list = 'machine/rig/manifest.json', opens = 'a workshop opens dxf, pdf, step, stp, stl, 3mf, with plain letters in the name.';
+  for (const file of ['evil.html', 'evil.svg', 'more.zip']) writeFileSync(clone('test-trike/machine/rig', file), '<script>alert(1)</script>');
+  refuses('test-trike', [
+    [list, '"TK-R-101_plate.pdf"', '"evil.html"', [`${list}:1`, `evil.html of TK-R-101: ${opens}`]],
+    [list, '"TK-R-101_plate.dxf"', '"evil.svg", "more.zip", "../rig/TK-R-101_plate.dxf"', [`${list}:1`, `evil.svg of TK-R-101: ${opens}`], [`${list}:1`, `more.zip of TK-R-101: ${opens}`], [`${list}:1`, `../rig/TK-R-101_plate.dxf of TK-R-101: ${opens}`]],
+    [list, '"process": "hand"', '"process": "../hand"', [`${list}:1`, 'The process of TK-R-102 may have small letters, digits and "-". The download has a folder for each.']],
+    ['docs/site.yaml', 'list: parts/rig.csv', 'list: NOTICE', 'NOTICE: an order list is a table with the ending .csv, and has plain letters in its name.'],
+  ]);
+  refuses('test-trike', [['docs/site.yaml', 'workshop: [machine/rig]', 'workshop: ["machine/my rig"]', 'machine/my rig: the name of a folder for a workshop has only letters, digits, "-" and "_".']]);
 });
 
 test('pages without the words that the website repeats are refused', () => {

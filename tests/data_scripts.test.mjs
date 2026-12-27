@@ -143,3 +143,10 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
   write(root, {'src/data/species.generated.json': catalog('new')});
   assert.equal((await run('--check', '--from', labs)).code, 0, '--check compares with the recorded commit, not with the newest');
 });
+
+test('a job asks only for pull requests of our own repository', () => {
+  // Everybody may open one from a fork, with the same name of the branch.
+  const jobs = new URL('../.github/workflows/', import.meta.url), asks = readdirSync(jobs).flatMap(file => readFileSync(new URL(file, jobs), 'utf8').match(/gh pr list.*/g)?.map(line => [file, line]) ?? []);
+  assert.ok(asks.length);
+  for (const [file, line] of asks) assert.match(line, /--json \S*isCrossRepository.*select\(\.isCrossRepository \| not\)/, file);
+});

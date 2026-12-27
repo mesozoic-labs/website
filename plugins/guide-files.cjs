@@ -3,6 +3,12 @@ const {basename} = require('node:path').posix;
 const {crc32, deflateRawSync} = require('node:zlib');
 
 const LIMIT = 25 * 2 ** 20; // Cloudflare takes no larger file.
+/**
+ * What a workshop opens. A browser that gets one of these saves or shows it, and never runs anything in it. The website
+ * adds a ZIP and a text of its own. docs/check_site.py in the robot's repository has the same rules.
+ */
+const MAKES = ['dxf', 'pdf', 'step', 'stp', 'stl', '3mf'], isFile = name => /^[\w-][\w.-]*$/.test(name) && MAKES.includes(name.split('.').at(-1).toLowerCase());
+const isFolder = path => path.split('/').every(name => /^[\w-]+$/.test(name));
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** "2026-12-24" as people read it: 24 Dec 2026. */
@@ -77,14 +83,18 @@ function readFiles(guide, say) {
   guide.files = new Map();
   for (const page of guide.pages) {
     const {source, list, workshop} = page, offer = (name, bytes) => { guide.files.set(name, bytes); return {address: `${guide.root}/files/${name}`, size: bytes.length}; };
-    if (list) {
+    if (list && !/^[\w-][\w.-]*\.csv$/.test(basename(list))) source.complain(list, `${list}: an order list is a table with the ending .csv, and has plain letters in its name.`);
+    else if (list) {
       const rows = readCsv(source.read(list).toString()), dates = rows.map(({date}) => date).filter(Boolean).sort();
       if (!rows.length || rows.some(row => row.id === undefined || row.date === undefined)) say(source, list, 1, 'An order list needs the columns "id" and "date".');
       page.csv = {...offer(`${source.name}/${list}`, source.read(list)), day: dates[0]};
     }
     if (!workshop) continue;
     const sets = workshop.map(folder => {
-      const place = `${folder}/manifest.json`, wrong = problem => say(source, place, 1, problem);
+      const place = `${folder}/manifest.json`;
+      let isRight = true;
+      const wrong = problem => { isRight = false; say(source, place, 1, problem); };
+      if (!isFolder(folder)) { source.complain(folder, `${folder}: the name of a folder for a workshop has only letters, digits, "-" and "_".`); return {parts: []}; }
       if (!source.has(place)) { source.complain(folder, `${place} is missing. Without it there is no download.`); return {parts: []}; }
       let manifest;
       try { manifest = JSON.parse(source.read(place)); } catch (error) { wrong(`cannot be read: ${error.message}.`); return {parts: []}; }
@@ -92,17 +102,19 @@ function readFiles(guide, say) {
       if (!parts.length) wrong('names no parts.');
       for (const {number, process, files} of parts) {
         if (!number.startsWith(source.manifest.letters + '-')) wrong(`${number} does not begin with ${source.manifest.letters}.`);
-        if (!process || !Array.isArray(files) || !files.length) wrong(`${number} needs "process" and "files".`);
-        for (const file of files ?? []) {
+        if (!process || !Array.isArray(files) || !files.length) { wrong(`${number} needs "process" and "files".`); continue; }
+        if (!/^[a-z0-9-]+$/.test(process)) wrong(`The process of ${number} may have small letters, digits and "-". The download has a folder for each.`);
+        for (const file of files) {
+          if (!isFile(file)) { wrong(`${file} of ${number}: a workshop opens ${MAKES.join(', ')}, with plain letters in the name.`); continue; }
           if (!source.has(`${folder}/${file}`)) { wrong(`${file} of ${number} is missing.`); continue; }
           if (offer(`${source.name}/${folder}/${file}`, source.read(`${folder}/${file}`)).size > LIMIT) wrong(`${file} is larger than 25 MiB.`);
         }
       }
-      return {folder, parts, design: manifest.design_revision};
+      return {folder, parts: isRight ? parts : [], design: manifest.design_revision};
     });
     const {downloads} = source.manifest.license, pack = (name, sets) => {
-      const {commit, day} = source, files = sets.flatMap(({folder, parts}) => parts.flatMap(({process, files = []}) => files
-        .filter(file => source.has(`${folder}/${file}`)).map(file => [`${process}/${file.split('.').at(-1).toLowerCase()}/${file}`, source.read(`${folder}/${file}`)])));
+      const {commit, day} = source, files = [...new Map(sets.flatMap(({folder, parts}) => parts.flatMap(({process, files}) => files
+        .map(file => [`${process}/${file.split('.').at(-1).toLowerCase()}/${file}`, source.read(`${folder}/${file}`)]))))]; // Two parts may share a drawing.
       const top = [['READ-ME-FIRST.txt', Buffer.from(letter(guide, page, sets))], ...downloads.map(file => [basename(file), source.read(file)])];
       return {...offer(`${source.name}-${name}-${day}-${commit.slice(0, 7)}.zip`, zip([...top, ...files], day)), parts: count(sets.flatMap(({parts}) => parts).length, 'part'),
         files: count(files.length, 'file'), kinds: [...new Set(files.map(([name]) => name.split('/')[1].toUpperCase()))].sort().join(', ')};

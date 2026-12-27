@@ -1,5 +1,6 @@
 // The build guide of the first robot in a browser. site.spec.mjs scans its pages too. The names of chapters and steps
 // come from the copy in guides/, so that a new version of the guide does not break these tests.
+import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {test, expect} from '@playwright/test';
 import {audit, visit} from './page.mjs';
@@ -203,6 +204,36 @@ test('a picture opens large and gives the focus back', async ({page}) => {
   await page.keyboard.press('Escape');
   await expect(large).toHaveCount(0);
   await expect(small).toBeFocused();
+});
+
+test('pictures and files work under the rules of static/_headers, and a program in one of them does not', async ({page}) => {
+  const [, policy] = /^\/assets\/images\/\*\n +Content-Security-Policy: (.+)$/m.exec(readFileSync(new URL('../../static/_headers', import.meta.url), 'utf8'));
+  await page.route(/\/assets\/images\/|\/files\/(?!.*\.pdf$)/, async route => {
+    const response = await route.fetch();
+    await route.fulfill({response, headers: {...response.headers(), 'content-security-policy': policy, 'x-content-type-options': 'nosniff'}});
+  });
+  const evil = '<svg xmlns="http://www.w3.org/2000/svg"><title>quiet</title><script>document.querySelector("title").textContent = "ran"</script></svg>', title = page.locator('title');
+  for (const [headers, words] of [[{}, 'ran'], [{'content-security-policy': policy}, 'quiet']]) {
+    await page.route('**/img/evil.svg', route => route.fulfill({contentType: 'image/svg+xml', headers, body: evil}));
+    await page.goto('/img/evil.svg');
+    await expect(title).toHaveText(words);
+    await page.unroute('**/img/evil.svg');
+  }
+
+  await visit(page, chapter.address);
+  const pictures = page.locator('main img');
+  expect(await pictures.count()).toBeGreaterThan(0);
+  for (const picture of await pictures.all()) { // They load when they come near.
+    await picture.scrollIntoViewIfNeeded();
+    await expect.poll(() => picture.evaluate(picture => picture.complete && picture.naturalWidth), await picture.getAttribute('src')).toBeGreaterThan(0);
+  }
+  await visit(page, guide.pages.find(({archives}) => archives).address);
+  for (const ending of ['zip', 'dxf']) {
+    const link = page.locator(`main a[href$=".${ending}"]`).first(), download = page.waitForEvent('download');
+    await link.click();
+    expect((await download).suggestedFilename()).toBe((await link.getAttribute('href')).split('/').at(-1));
+    expect(await (await download).failure()).toBeNull();
+  }
 });
 
 test('nothing on a phone scrolls sideways', async ({page}) => {

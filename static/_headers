@@ -1,0 +1,13 @@
+# Pictures and files from the repositories of our robots. scripts/take-guide.mjs has looked at each of them. If it ever
+# misses something, this holds: opened on its own, none of them can run a program or load anything from another place, and
+# a browser never guesses what a file is. "self" is for the page that says that a file is gone: it comes with the same rule.
+# A rule may have only one star. "/builds" is the word of src/data/robots.json.
+/assets/images/*
+  Content-Security-Policy: sandbox; default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'
+  X-Content-Type-Options: nosniff
+/builds/:robot/files/*
+  Content-Security-Policy: sandbox; default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'
+  X-Content-Type-Options: nosniff
+# Some browsers show no PDF under "sandbox". A PDF cannot run anything on our pages.
+/builds/:robot/files/*.pdf
+  ! Content-Security-Policy

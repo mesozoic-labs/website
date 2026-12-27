@@ -45,6 +45,7 @@
     "remark-directive": "^3.0.1",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
+    "sax": "^1.6.1",
     "sharp": "^0.35.5",
     "typescript": "~5.9.3",
     "unified": "^11.0.5",
