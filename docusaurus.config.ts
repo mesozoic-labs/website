@@ -109,7 +109,7 @@ const config: Config = {
         {to: '/play', label: 'Play', position: 'right'},
         {to: '/animals', label: 'Animals', position: 'right'},
         {to: builds, label: 'Build', position: 'right'},
-        {href: '/#journal', label: 'Build journal', position: 'right'},
+        {href: '/#journal', label: 'Journal', position: 'right'},
         {to: '/timeline', label: 'Timeline', position: 'right'},
         {type: 'docSidebar', sidebarId: 'docsSidebar', label: 'Docs', position: 'right'},
       ],

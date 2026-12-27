@@ -21,6 +21,7 @@ The [README](README.md#versions) explains how to make a new version.
 
 - The first public demo of the *Triceratops* robot is planned for 2028. The plan was the third quarter of 2027. The robot is now to be built in nine stages, each tested before the next one is paid for.
 - The *T. rex* robot has no year on the timeline any more. It comes after the *Triceratops* robot.
+- The build journal is called *Journal* in the menu, because *Build* now stands beside it.
 
 ## [1.0.0] - 2026-12-26
 
