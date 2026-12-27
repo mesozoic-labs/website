@@ -188,8 +188,8 @@ function firstScreen(guide, page, tree) {
       paragraph(text(`Estimates in US dollars, from the version of ${readable(page.source.day)}`))],
     'Who may use it': [structuredClone(may)],
   };
-  return added(part('div', {className: 'guide-first'}, holder, part('div', {}, what,
-    part('dl', {}, ...Object.entries(facts).flatMap(([name, words]) => [part('dt', {}, text(name)), part('dd', {}, ...words)])))));
+  return added(part('div', {className: 'guide-first'}, holder, what,
+    part('dl', {}, ...Object.entries(facts).map(([name, words]) => part('div', {}, part('dt', {}, text(name)), part('dd', {}, ...words))))));
 }
 
 /** What the website adds to a page, and what gives way to it. */

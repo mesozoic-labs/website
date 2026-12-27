@@ -28,11 +28,13 @@
 /* As high without a tick as with some, so that the first one does not move the page away from under a finger. */
 .far { display: flex; align-items: center; min-height: 2.4rem; }
 
-/* The first screen of a robot: picture and facts beside each other where there is room for both. */
-.guide :global(.guide-first) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem 1.75rem; align-items: start; margin-bottom: 1.5rem; }
-.guide :global(.guide-first) :is(dl, dd, dd > p, p:first-child) { margin: 0; }
-.guide :global(.guide-first) dl { margin-top: .75rem; }
-.guide :global(.guide-first) dt { margin-top: .6rem; color: var(--museum-muted); font-size: .9rem; font-weight: 650; }
+/* The first screen of a robot: its picture beside what it is going to be, and below them the facts, two in a row where
+   there is room. So the warning stands before the first price, for the eye and for a screen reader. */
+.guide :global(.guide-first), .guide :global(.guide-first) dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(17rem, 40%)), 1fr)); gap: 1rem 1.75rem; align-items: start; }
+.guide :global(.guide-first) { margin-bottom: 1.5rem; }
+.guide :global(.guide-first) dl { grid-column: 1 / -1; }
+.guide :global(.guide-first) :is(dl, dd, p) { margin: 0; }
+.guide :global(.guide-first) dt { color: var(--museum-muted); font-size: .9rem; font-weight: 650; }
 .guide :global(.guide-first dd .guide-warning) { margin: .2rem 0; padding: .5rem .75rem; border: 1px solid var(--guide-red); border-left-width: 5px; background: var(--guide-red-paper); }
 .guide :global(.guide-warning strong) { color: var(--guide-red); }
 .guide :global(.markdown a.button) { margin: 0 .5rem .5rem 0; text-decoration: none; white-space: normal; }
@@ -135,6 +137,8 @@
    word. No heading without its text, the head of a table on every sheet, the whole red box, a box at each step, room for
    what somebody measures, and nothing to press. */
 @media print {
+  /* A color that changes slowly may still be the dark one when the sheet is drawn. */
+  :global(html):has(.guide), :global(html):has(.guide) * { transition: none !important; }
   :global(html):has(.guide) { color-scheme: light; --ifm-background-color: #fff; --ifm-background-surface-color: #fff; }
   .guide, .guide :global(.markdown) { color: #000; --ifm-heading-color: #000; --ifm-link-color: #000; --ifm-table-head-color: #000; --ifm-code-color: #000; --museum-ink: #000; --museum-muted: #000; --museum-panel: #fff; --museum-paper: #fff; --guide-red: #a4262c; --guide-red-paper: #fff; --guide-yellow: #6b5000; --guide-yellow-line: #a37a00; --guide-yellow-paper: #fff; }
   .guide .draft { border-color: #a37a00; background: #fff; color: #000; }

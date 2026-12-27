@@ -21,7 +21,7 @@ To focus on one flow, use a test title or route, for example `npm run test:a11y 
 
 ## Continuous integration
 
-Site pull requests run all interactions in both viewports, and three of them also in WebKit. After building with the placeholder ID above, reproduce that selection with
+Site pull requests run all interactions in both viewports, and four of them also in WebKit. After building with the placeholder ID above, reproduce that selection with
 
 ```sh
 CI=true npm run test:a11y -- --forbid-only --grep-invert @scan

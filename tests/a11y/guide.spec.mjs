@@ -14,7 +14,7 @@ const {steps, needs} = chapter, lower = label => label.replace(/^(Step|Part)/, w
 const bar = (page, {label}) => page.getByRole('checkbox', {name: `${label} is done`, exact: true});
 const check = page => page.locator('main li').filter({has: page.locator('label')}).filter({hasNot: page.locator('li')}).getByRole('checkbox');
 
-test('ticks stay and show the way on, until the reader forgets them', async ({page}) => {
+test('ticks stay and show the way on, until the reader forgets them', {tag: '@safari'}, async ({page}) => {
   await visit(page, chapter.address);
   await expect(page.getByText(`of ${steps.length} steps done`)).toHaveCount(0);
   await bar(page, steps[0]).press('Space');
@@ -184,7 +184,7 @@ test('paper gets the chapter with its ticks, on white, and nothing to press', as
   expect(await page.evaluate(() => [getComputedStyle(document.documentElement).backgroundColor, getComputedStyle(document.documentElement).colorScheme])).toEqual(['rgb(255, 255, 255)', 'light']);
   // Warnings, commands and letters take their colors from elsewhere. Somebody has to read them on paper too.
   const commands = guide.pages.find(({source, file, kind}) => kind === 'chapter' && /^```/m.test(source.read(file)));
-  await page.emulateMedia({media: 'screen', colorScheme: 'dark'});
+  await page.emulateMedia({media: 'screen', colorScheme: 'dark', reducedMotion: 'reduce'}); // custom.css then lets each color change within 0.01 ms.
   await visit(page, commands.address);
   await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
   await page.emulateMedia({media: 'print', colorScheme: 'dark'});
@@ -306,6 +306,15 @@ test('an address with an end that nobody can read opens its page', async ({page}
   await expect(page.getByRole('heading', {level: 1, name: chapter.title})).toBeVisible();
   await bar(page, steps[0]).check();
   await expect(bar(page, steps[0])).toBeChecked();
+});
+
+test('on the first screen of a robot the warning stands above the first price', async ({page}) => {
+  for (const width of [320, 820, 1000, 1200, 1920]) {
+    await page.setViewportSize({width, height: 900});
+    await visit(page, guide.root);
+    const first = page.locator('.guide-first'), top = async part => (await part.boundingBox()).y;
+    expect(await top(first.locator('.guide-warning')), `${width} pixels`).toBeLessThan(await top(first.getByText('$').first()));
+  }
 });
 
 test('nothing on a phone scrolls sideways, also with letters twice as large', async ({page}) => {
