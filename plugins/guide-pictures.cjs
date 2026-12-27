@@ -3,7 +3,7 @@
 const {posix} = require('node:path');
 const sax = require('sax');
 
-const LARGEST = 500_000; // bytes
+const LARGEST = 500_000, LINKED = 2_000_000; // bytes: a picture on a page, and one that opens from a link
 const BEGINS = {svg: /^\s*(<\?xml|<!--|<svg)/, png: /^\x89PNG/, jpg: /^\xff\xd8\xff/, jpeg: /^\xff\xd8\xff/, webp: /^RIFF[^]{4}WEBP/};
 const hasEnd = bytes => bytes.subarray(-64).includes('\xff\xd9', 0, 'latin1');
 /** Is the end of the file there? */
@@ -64,18 +64,25 @@ function strange(bytes) {
 const isUnreadable = address => { try { decodeURIComponent(address); return false; } catch { return true; } };
 const UNREADABLE = 'a browser cannot read this address. A percent sign is %25 there.';
 
-/** A picture on a page: its place in the repository, or what is wrong with it. */
-function lookAt(source, file, {url, alt}) {
+/** Does this link lead to a picture that the website can show? A larger one stays on GitHub. */
+function isPicture(source, file, url) {
+  if (/^([a-z][a-z0-9+.-]*:|\/)/i.test(url) || isUnreadable(url)) return false;
+  const place = posix.join(posix.dirname(file), decodeURIComponent(url));
+  return Object.hasOwn(BEGINS, posix.extname(place).slice(1).toLowerCase()) && source.has(place) && source.read(place).length <= LINKED;
+}
+
+/** A picture on a page, or behind a link: its place in the repository, or what is wrong with it. */
+function lookAt(source, file, {type, url, alt}) {
   if (/^([a-z][a-z0-9+.-]*:|\/)/i.test(url)) return {problem: 'A picture has to lie in the repository, and its place has to stand beside it.'};
   if (isUnreadable(url)) return {problem: `${url}: ${UNREADABLE}`};
   const place = posix.join(posix.dirname(file), decodeURIComponent(url)), wrong = problem => ({problem: `${url} ${problem}`});
   if (/^\.\.(\/|$)/.test(place) || !source.has(place)) return wrong('leads nowhere.');
-  if ((alt ?? '').trim().split(/\s+/).length < 3) return wrong('needs words that say what it shows, for everybody who cannot see it.');
+  if (type !== 'link' && (alt ?? '').trim().split(/\s+/).length < 3) return wrong('needs words that say what it shows, for everybody who cannot see it.');
   const bytes = source.read(place), kind = posix.extname(place).slice(1).toLowerCase();
   if (!BEGINS[kind]?.test(bytes.subarray(0, 200).toString('latin1'))) return wrong('is no picture that a browser shows: SVG, PNG, JPG or WebP, with the ending that fits.');
-  if (bytes.length > LARGEST) return wrong(`is too large: ${Math.round(bytes.length / 1000)} kB, and ${LARGEST / 1000} are allowed.`);
+  if (type !== 'link' && bytes.length > LARGEST) return wrong(`is too large: ${Math.round(bytes.length / 1000)} kB, and ${LARGEST / 1000} are allowed.`);
   const problem = kind === 'svg' ? strange(bytes) : !ENDS[kind](bytes) && 'is cut off: its end is missing.';
   return problem ? wrong(problem) : {place, bytes};
 }
 
-module.exports = {UNREADABLE, isUnreadable, lookAt, strange};
+module.exports = {UNREADABLE, isPicture, isUnreadable, lookAt, strange};

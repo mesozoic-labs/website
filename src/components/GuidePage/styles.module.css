@@ -33,9 +33,32 @@
 .guide :global(.guide-first) :is(dl, dd, dd > p, p:first-child) { margin: 0; }
 .guide :global(.guide-first) dl { margin-top: .75rem; }
 .guide :global(.guide-first) dt { margin-top: .6rem; color: var(--museum-muted); font-size: .9rem; font-weight: 650; }
+.guide :global(.guide-first dd .guide-warning) { margin: .2rem 0; padding: .5rem .75rem; border: 1px solid var(--guide-red); border-left-width: 5px; background: var(--guide-red-paper); }
+.guide :global(.guide-warning strong) { color: var(--guide-red); }
 .guide :global(.markdown a.button) { margin: 0 .5rem .5rem 0; text-decoration: none; white-space: normal; }
 .guide :global(.button--primary) { background: var(--museum-green); border-color: var(--museum-green); color: var(--museum-paper); }
 .guide :global(.button--outline) { background: transparent; color: var(--museum-green); }
+/* A link that leaves the website says so. The second "content" also gives the words to read aloud. */
+.guide a[href^='https:']::after { content: '\a0↗'; content: '\a0↗' / ', on another website'; font-size: .85em; }
+
+/* Where somebody is in a long chapter. A table of contents does this where there is room for one. */
+.here { display: none; }
+@media screen and (max-width: 996px) {
+  .here { position: fixed; z-index: calc(var(--ifm-z-index-fixed) - 1); inset: var(--ifm-navbar-height) 0 auto; display: flex; gap: .75rem; margin: 0; padding: .3rem 1rem; border-bottom: 1px solid var(--museum-rule); background: var(--museum-paper); color: var(--museum-muted); font-size: .85rem; white-space: nowrap; }
+  .here span { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .guide :global(.markdown) :is(h2, h3, h4) { scroll-margin-top: calc(var(--ifm-navbar-height) + 2.5rem); }
+}
+
+/* Commands and letters to a shop: the button to copy them stands above the words where nobody can point at it first,
+   and on a phone a long line goes on in the next one, a little further in, so that it does not look like a new command. */
+@media screen and (hover: none) {
+  .guide :global(.theme-code-block) code { padding-top: 3rem; }
+  .guide :global(.theme-code-block) button { justify-content: center; min-width: 36px; min-height: 36px; opacity: 1; }
+}
+@media screen and (max-width: 600px) {
+  .guide :global(.theme-code-block) code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .guide :global(.theme-code-block .token-line) { padding-left: 1.25rem; text-indent: -1.25rem; }
+}
 
 /* Boxes to tick. Below a step the whole left part of the bar is one. */
 .guide input[type='checkbox'] { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--museum-green); vertical-align: -.25em; }
@@ -100,15 +123,26 @@
 .scroll { height: calc(100dvh - 60px); overflow: auto; }
 .scroll img { max-width: none; background: #fff; }
 
-/* On paper: black on white also from the dark site, no heading without its text, the head of a table on every sheet,
-   the whole red box, and nothing to press. */
+.guide :global(.guide-paper) { display: none !important; }
+
+/* On paper: black on white also from the dark site, with its commands and letters to a shop, whose colors stand at each
+   word. No heading without its text, the head of a table on every sheet, the whole red box, a box at each step, room for
+   what somebody measures, and nothing to press. */
 @media print {
-  .guide, .guide :global(.markdown) { color: #000; --ifm-heading-color: #000; --ifm-link-color: #000; --ifm-table-head-color: #000; --ifm-code-color: #000; --museum-ink: #000; --museum-muted: #000; --museum-panel: #fff; --museum-paper: #fff; }
+  :global(html):has(.guide) { color-scheme: light; --ifm-background-color: #fff; --ifm-background-surface-color: #fff; }
+  .guide, .guide :global(.markdown) { color: #000; --ifm-heading-color: #000; --ifm-link-color: #000; --ifm-table-head-color: #000; --ifm-code-color: #000; --museum-ink: #000; --museum-muted: #000; --museum-panel: #fff; --museum-paper: #fff; --guide-red: #a4262c; --guide-red-paper: #fff; --guide-yellow: #6b5000; --guide-yellow-line: #a37a00; --guide-yellow-paper: #fff; }
+  .guide .draft { border-color: #a37a00; background: #fff; color: #000; }
+  .guide :global(.theme-code-block), .guide :global(.theme-code-block) * { background: none !important; color: #000 !important; }
+  .guide :global(.alert), .guide :global(.theme-code-block) { border: 1px solid #888; box-shadow: none; }
+  .guide :global(.alert) { border-color: var(--ifm-alert-border-color); border-left-width: 5px; }
   .guide :global(.markdown) table { display: table; }
   .guide :global(.markdown) :is(h2, h3, h4) { break-after: avoid; }
   .guide :global(.markdown) :is(tr, img, pre, li) { break-inside: avoid; }
   .guide img { width: auto; max-height: 21cm; }
   .picture { padding: 0; }
-  .mark::after, .picture::after, .guide :is(.step, .panel, .quiet), .guide :global(:is(.guide-help, .guide-forgets, .button)) { display: none; }
+  .mark::after, .picture::after, .guide a[href^='https:']::after, .guide :is(.panel, .onlyScreen, .step a), .guide :global(:is(.guide-help, .guide-forgets, .button)) { display: none; }
   .onlyPaper, .paper { display: block; }
+  .guide :global(.guide-paper) { display: table-cell !important; min-width: 5rem; }
+  .step, .step label { margin: .25rem 0; padding: 0; min-height: 0; border: 0; background: none; break-before: avoid; }
+  .end { break-before: avoid; break-inside: avoid; }
 }

@@ -23,7 +23,7 @@ for (const id of ['test-trike', 'test-rex', 'test-head']) assert.equal(take(fold
 
 const plugins = createRequire(new URL('../plugins/x.cjs', import.meta.url));
 const {apart, factsOf, menu, readGuide, redirects} = plugins('./build-guides.cjs'), {readList} = plugins('./guide-manifest.cjs');
-const {translate} = plugins('./guide-translate.cjs'), {outline} = plugins('./guide-words.cjs'), list = readList();
+const {enlarge, translate} = plugins('./guide-translate.cjs'), {outline} = plugins('./guide-words.cjs'), list = readList();
 const [trike, rex, head] = list.robots.filter(({repository}) => repository).map(robot => readGuide(robot, list));
 const commit = git(join(folder, 'repos/test-trike'), 'rev-parse', 'HEAD'), GITHUB = `https://github.com/mesozoic-labs/test-trike/blob/${commit}`;
 
@@ -80,7 +80,7 @@ test('links lead to the website where it has the page, and else to GitHub at the
   inOrder(order, '<a url="pathname:///workshop/test-trike/files/test-trike/machine/rig/TK-R-101_plate.pdf">the drawing</a>',
     '<a url="pathname:///workshop/test-trike/files/test-trike/machine/rig/TK-R-101_plate.dxf" download target="_self">for the laser</a>', `<a url="${GITHUB}/machine/rig">machine/rig</a>`);
   const strange = show(rex, 'two-legs'), own = `https://github.com/mesozoic-labs/test-rex/blob/${rex.own.commit}`;
-  inOrder(strange, `<a url="${own}/docs/guide/images">folder</a>`, `<a url="${own}/SAFETY.md?plain=1#L3">line</a>`, `<a url="${own}/docs/guide/images/clear.svg">file</a>`,
+  inOrder(strange, `<a url="${own}/docs/guide/images">folder</a>`, `<a url="${own}/SAFETY.md?plain=1#L3">line</a>`, '<guide-open><img url="images/clear.svg"></img></guide-open>',
     `<a url="https://github.com/mesozoic-labs/test-rex/tree/${rex.own.commit}">everything</a>`, ', walk</td>');
 });
 
@@ -90,6 +90,20 @@ test('GitHub\'s Markdown looks on the website as it does there', () => {
   inOrder(page, '<guide-title>10. Größe', '<warning title="Warning"><p>More than 3 N·m', '<danger title="Caution"><p><b>The motor breaks fingers.</b>',
     '<blockquote><p>A usual quote stays a quote. [!NOTE] in the middle is only text.', '{like these} and a < b stay as they are. So does K1:A1, 12:30, U2:OUT and see:this.',
     '<ul className="contains-task-list"><li className="task-list-item"><p><guide-tick name="python--m-bench-find---port-port:', ':wrench: H₂O');
+});
+
+test('a picture opens on the page, with its own words, also from a link', () => {
+  const picture = (alt, up) => ({type: 'guidePart', data: {hName: up}, children: [{type: 'mdxJsxTextElement', name: 'img', attributes: [{name: 'alt', value: alt}, {name: 'width', value: '40'}], children: []}]});
+  // Docusaurus writes the words of a picture as HTML.
+  const [step, link] = [picture('The motor&#39;s plug &amp; &lt;lead&gt;, &quot;off&quot;. &amp;#39;', 'p'), picture('48 V', 'guide-open')];
+  enlarge()({type: 'root', children: [step, link]});
+  assert.deepEqual([step, link].map(({children: [{name, attributes}]}) => [name, ...attributes.map(({value}) => value)]), [['guide-picture', 'The motor\'s plug & <lead>, "off". &#39;', '40'], ['img', '48 V', '40']]);
+});
+
+test('paper has room for what somebody measures', () => {
+  const page = show(trike, 'build-the-rig');
+  inOrder(page, '<tr><td>Measure</td><td>Right</td><td className="guide-paper" dataAdded>You read</td><td>If not</td></tr>', '<td>0 V</td><td className="guide-paper" dataAdded></td><td>off, and ask</td>');
+  assert.ok(!show(trike, 'rig-parts').includes('guide-paper'), 'Only where the source says what is right');
 });
 
 test('steps, boxes and rows can be ticked', () => {
@@ -146,6 +160,7 @@ test('a page knows what a further motor goes through once more', () => {
 test('the page of a robot answers first what everybody asks', () => {
   const page = show(trike, 'overview');
   inOrder(page, '<guide-go></guide-go>', '<div className="guide-first"><p><img url="../images/robot.png">', '<p><b>What it is going to be:</b> a robot of 1.2 m, that walks.', '<dt>How far it is</dt><dd><p>Status, December 2026: drawn. Nobody has built it.</p></dd>',
+    '<dt>Safety</dt><dd><p className="guide-warning"><b>Not a toy.</b> <a url="/workshop/test-trike/safety">Read this before you buy anything</a>.</p></dd>',
     '<dt>What it costs</dt><dd><p>Stage 1. Motor rig: <b>$2,800</b> ($2,300\u00a0to\u00a0$4,800)</p><p>All stages together: <b>$15,800</b> ($12,300\u00a0to\u00a0$25,800)</p>', '<dt>Who may use it</dt><dd><p><b>You may build it and sell it,</b>',
     'These pages lead you', '<a className="button button--primary" url="/workshop/test-trike#play-first">Play first</a>', '<a className="button button--primary button--outline" url="/workshop/test-trike#the-stages">',
     `<a url="${GITHUB}/CONTRIBUTING.md">Contribute to the Test trike</a>, or to <a url="https://github.com/mesozoic-labs/mesozoic-labs">`, '<h2>What is true today</h2>', '<h2>The stages</h2>\n<guide-ladder></guide-ladder>\n<p>The words below the table stay.</p>');

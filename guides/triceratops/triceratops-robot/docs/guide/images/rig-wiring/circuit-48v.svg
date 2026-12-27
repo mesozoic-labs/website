@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="590" viewBox="0 0 1000 590" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<title>48 V: from the supply to the motor</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="8" y="23.2" font-size="15" fill="#1b1f24" font-weight="bold">48 V: from the supply to the motor</text>
+<text x="8" y="41.9" font-size="11" fill="#5b636d">Drawn without power. The blue numbers are the wires, the small grey ones the terminals.</text>
+<rect x="14" y="90" width="96" height="360" fill="#ffffff" stroke="#1b1f24" stroke-width="1.8" rx="3"/>
+<text x="62" y="267.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">PS1</text>
+<text x="62" y="280.5" font-size="10" fill="#5b636d" text-anchor="middle">48 V supply</text>
+<text x="105" y="123.3" font-size="9.5" fill="#1b1f24" text-anchor="end">+</text>
+<text x="105" y="423.3" font-size="9.5" fill="#1b1f24" text-anchor="end">-</text>
+<text x="105" y="438.3" font-size="9.5" fill="#1b1f24" text-anchor="end">EARTH</text>
+<path d="M150 120L194 120" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="158,114 186,114 186,126 158,126" fill="#ffffff" stroke="#1b1f24" stroke-width="1.8"/>
+<path d="M158 120L186 120" fill="none" stroke="#1b1f24" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="172" y="103.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">F1</text>
+<text x="172" y="144.5" font-size="10" fill="#5b636d" text-anchor="middle">10 A</text>
+<text x="154.5" y="131" font-size="8.5" fill="#5b636d" text-anchor="middle">1</text>
+<text x="189.5" y="131" font-size="8.5" fill="#5b636d" text-anchor="middle">2</text>
+<path d="M110 120L150 120" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="130" y="116.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">101</text>
+<path d="M262 120L273 120" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M295 120L306 120" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M273 120L294 109" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="284" y="103.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">K1</text>
+<text x="284" y="144.5" font-size="10" fill="#5b636d" text-anchor="middle">pole</text>
+<text x="266.5" y="131" font-size="8.5" fill="#5b636d" text-anchor="middle">1</text>
+<text x="301.5" y="131" font-size="8.5" fill="#5b636d" text-anchor="middle">2</text>
+<path d="M344 120L355 120" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M377 120L388 120" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M355 120L376 109" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="366" y="103.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">K1</text>
+<text x="366" y="144.5" font-size="10" fill="#5b636d" text-anchor="middle">pole</text>
+<text x="348.5" y="131" font-size="8.5" fill="#5b636d" text-anchor="middle">3</text>
+<text x="383.5" y="131" font-size="8.5" fill="#5b636d" text-anchor="middle">4</text>
+<path d="M426 120L437 120" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M459 120L470 120" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M437 120L458 109" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="448" y="103.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">K1</text>
+<text x="448" y="144.5" font-size="10" fill="#5b636d" text-anchor="middle">pole</text>
+<text x="430.5" y="131" font-size="8.5" fill="#5b636d" text-anchor="middle">5</text>
+<text x="465.5" y="131" font-size="8.5" fill="#5b636d" text-anchor="middle">6</text>
+<path d="M194 120L262 120" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="228" y="116.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">106</text>
+<path d="M306 120L344 120" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="325" y="116.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">107</text>
+<path d="M388 120L426 120" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="407" y="116.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">108</text>
+<rect x="530" y="90" width="140" height="120" fill="#ffffff" stroke="#1b1f24" stroke-width="1.8" rx="3"/>
+<text x="600" y="147.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">U2</text>
+<text x="600" y="160.5" font-size="10" fill="#5b636d" text-anchor="middle">regen clamp</text>
+<text x="535" y="123.3" font-size="9.5" fill="#1b1f24">IN+</text>
+<text x="535" y="183.3" font-size="9.5" fill="#1b1f24">IN-</text>
+<text x="665" y="123.3" font-size="9.5" fill="#1b1f24" text-anchor="end">OUT+</text>
+<text x="665" y="183.3" font-size="9.5" fill="#1b1f24" text-anchor="end">OUT-</text>
+<text x="570" y="204.3" font-size="9.5" fill="#1b1f24" text-anchor="middle">BR1</text>
+<text x="630" y="204.3" font-size="9.5" fill="#1b1f24" text-anchor="middle">BR2</text>
+<path d="M470 120L530 120" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="500" y="116.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">701</text>
+<path d="M578 262L622 262" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="586,256 614,256 614,268 586,268" fill="#ffffff" stroke="#1b1f24" stroke-width="1.8"/>
+<text x="600" y="285.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">R2, 2 Ω</text>
+<text x="600" y="297.5" font-size="10" fill="#5b636d" text-anchor="middle">brakes</text>
+<text x="582.5" y="273" font-size="8.5" fill="#5b636d" text-anchor="middle">1</text>
+<text x="617.5" y="273" font-size="8.5" fill="#5b636d" text-anchor="middle">2</text>
+<path d="M570 210L570 262L578 262" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="556" y="243.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">117</text>
+<path d="M630 210L630 262L622 262" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="644" y="243.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">118</text>
+<path d="M730 104L730 290" fill="none" stroke="#1b1f24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="738" y="105.8" font-size="11" fill="#1b1f24" font-weight="bold">XD1: BUS +</text>
+<circle cx="730" cy="120" r="3" fill="#1b1f24"/>
+<circle cx="730" cy="150" r="3" fill="#1b1f24"/>
+<circle cx="730" cy="214" r="3" fill="#1b1f24"/>
+<circle cx="730" cy="274" r="3" fill="#1b1f24"/>
+<path d="M670 120L730 120" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="700" y="116.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">115</text>
+<path d="M134 420L984 420" fill="none" stroke="#1b1f24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="300" y="439.9" font-size="11" fill="#1b1f24" font-weight="bold">XD0: 0 V star point</text>
+<rect x="876" y="104" width="46" height="250" fill="#ffffff" stroke="#1b1f24" stroke-width="1.8" rx="3"/>
+<text x="899" y="226.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">P11</text>
+<text x="899" y="239.5" font-size="10" fill="#5b636d" text-anchor="middle">plug</text>
+<text x="881" y="153.3" font-size="9.5" fill="#1b1f24">VCC</text>
+<text x="881" y="197.3" font-size="9.5" fill="#1b1f24">GND</text>
+<rect x="922" y="104" width="64" height="250" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.8" rx="3"/>
+<text x="954" y="226.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">M1</text>
+<text x="954" y="239.5" font-size="10" fill="#5b636d" text-anchor="middle">the motor</text>
+<path d="M730 150L876 150" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="850" y="146.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">711</text>
+<circle cx="856" cy="420" r="3" fill="#1b1f24"/>
+<path d="M856 420L856 194L876 194" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="843" y="323.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">712</text>
+<text x="866" y="93.5" font-size="10" fill="#5b636d" text-anchor="middle">motor lead, 3 m</text>
+<path d="M748 214L792 214" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="756,208 784,208 784,220 756,220" fill="#ffffff" stroke="#1b1f24" stroke-width="1.8"/>
+<text x="770" y="197.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">R6</text>
+<text x="770" y="238.5" font-size="10" fill="#5b636d" text-anchor="middle">100 kΩ</text>
+<text x="752.5" y="225" font-size="8.5" fill="#5b636d" text-anchor="middle">1</text>
+<text x="787.5" y="225" font-size="8.5" fill="#5b636d" text-anchor="middle">2</text>
+<path d="M730 214L748 214" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="743" y="232.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">431</text>
+<polygon points="792,214 800,203 822.4,203 822.4,225 800,225" fill="#eef4fb" stroke="#5b636d" stroke-width="1.2"/>
+<text x="811.2" y="217.8" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">WV</text>
+<path d="M780 274L780 322" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="780" cy="298" r="12" fill="#ffffff" stroke="#1b1f24" stroke-width="1.8"/>
+<text x="780" y="302.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">V</text>
+<text x="798" y="302.2" font-size="12" fill="#1b1f24" font-weight="bold">H3</text>
+<path d="M730 274L780 274" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="755" y="269.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">702</text>
+<circle cx="780" cy="420" r="3" fill="#1b1f24"/>
+<path d="M780 322L780 420" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="793" y="374.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">703</text>
+<path d="M238 230L238 274" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="245,259 231,259 238,246" fill="#ffffff" stroke="#1b1f24" stroke-width="1.8"/>
+<path d="M246 246L230 246" fill="none" stroke="#1b1f24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="252" y="250.2" font-size="12" fill="#1b1f24" font-weight="bold">D1</text>
+<text x="252" y="263.5" font-size="10" fill="#5b636d">against a swapped supply</text>
+<text x="234" y="232" font-size="8.5" fill="#5b636d" text-anchor="end">+</text>
+<text x="234" y="278" font-size="8.5" fill="#5b636d" text-anchor="end">-</text>
+<path d="M262 120L238 120L238 230" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="251" y="179.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">704</text>
+<circle cx="238" cy="120" r="3" fill="#1b1f24"/>
+<circle cx="134" cy="420" r="3" fill="#1b1f24"/>
+<circle cx="238" cy="420" r="3" fill="#1b1f24"/>
+<circle cx="510" cy="420" r="3" fill="#1b1f24"/>
+<circle cx="690" cy="420" r="3" fill="#1b1f24"/>
+<path d="M110 420L134 420" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="122" y="415.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">102</text>
+<path d="M238 274L238 420" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="251" y="350.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">130</text>
+<path d="M530 180L510 180L510 420" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="523" y="303.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">114</text>
+<path d="M670 180L690 180L690 420" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="703" y="303.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">116</text>
+<path d="M150 510L560 510" fill="none" stroke="#1b1f24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="300" y="499.9" font-size="11" fill="#1b1f24" font-weight="bold">PE: earth stud of the box</text>
+<path d="M110 435L130 435L130 510L150 510" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="143" y="473.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">103</text>
+<circle cx="200" cy="510" r="3" fill="#1b1f24"/>
+<circle cx="200" cy="420" r="3" fill="#1b1f24"/>
+<circle cx="440" cy="510" r="3" fill="#1b1f24"/>
+<circle cx="540" cy="510" r="3" fill="#1b1f24"/>
+<path d="M200 510L200 420" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="213" y="468.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">104</text>
+<text x="212" y="479.5" font-size="10" fill="#5b636d">the one link</text>
+<path d="M440 510L440 552" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="453" y="534.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">105</text>
+<text x="440" y="569.9" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">frame</text>
+<path d="M540 510L540 552" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="553" y="534.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">137</text>
+<text x="540" y="569.9" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">door</text>
+<circle cx="620" cy="420" r="3" fill="#1b1f24"/>
+<path d="M620 480L620 420" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="633" y="453.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">204</text>
+<text x="620" y="497.9" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">XD3: 24 V −</text>
+<circle cx="750" cy="420" r="3" fill="#1b1f24"/>
+<path d="M750 480L750 420" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="763" y="453.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">406</text>
+<text x="750" y="497.9" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">XD4: 0 V of the logic</text>
+<circle cx="900" cy="420" r="3" fill="#1b1f24"/>
+<path d="M900 480L900 420" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="913" y="453.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">715</text>
+<text x="900" y="497.9" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">shield of the motor lead</text>
+</svg>

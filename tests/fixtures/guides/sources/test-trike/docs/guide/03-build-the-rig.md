@@ -30,6 +30,10 @@ Words inside step 1.
 
 Turn it on. See [step 05](#step-05-the-coils-line).
 
+| Measure | Right | If not |
+| --- | --- | --- |
+| Between plate and board | 0 V | off, and ask |
+
 ### A2: Turn it off
 
 Wait.

@@ -1,4 +1,4 @@
-import {useEffect, type ComponentProps} from 'react';
+import {useEffect, useState, type ComponentProps} from 'react';
 import Link from '@docusaurus/Link';
 import {useLocation} from '@docusaurus/router';
 import {PageMetadata} from '@docusaurus/theme-common';
@@ -11,7 +11,7 @@ import type {Props} from '@theme/DocItem';
 import {placeOf} from '../place';
 import {GoOn} from './GoOn';
 import {Ladder} from './Ladder';
-import {Picture} from './Picture';
+import {Picture, PictureLink} from './Picture';
 import {ListBar, News, NewForYou, Progress, ReadSafety, RedBox, StepBar, StepHeading, TickBox} from './Ticking';
 import {Guide, useAwake, useGuide, type GuideFacts} from './store';
 import {readable} from './ticks';
@@ -40,9 +40,22 @@ function Visitor() {
   return awake && from ? <p className={styles.panel}>This page is about the {robot.name}, not the {from.name}. <Link to={robot.address.replace(/[^/]+$/, from.id)}>Back to the {from.name}</Link></p> : null;
 }
 
+/** One line below the bar of a phone: where somebody is who looks at a long chapter again after a while. A step begins when its heading has reached this line. */
+function Here() {
+  const {steps} = useGuide(), [here, setHere] = useState<HTMLElement>();
+  useEffect(() => {
+    const isPlace = ({tagName, id}: HTMLElement) => tagName === 'H2' || steps.some(({slug}) => slug === id);
+    const look = () => setHere(Array.from(document.querySelectorAll<HTMLElement>('.markdown :is(h2, h3)')).filter(heading => isPlace(heading) && heading.getBoundingClientRect().top < 110).at(-1));
+    addEventListener('scroll', look, {passive: true});
+    return () => removeEventListener('scroll', look);
+  }, []);
+  const number = steps.findIndex(({slug}) => slug === here?.id) + 1;
+  return here ? <p className={styles.here} aria-hidden="true"><span>{here.textContent}</span>{number > 0 && ` ${number} of ${steps.length}`}</p> : null;
+}
+
 /** What plugins/guide-translate.cjs puts into the pages. */
 const PARTS = {
-  'guide-title': Title, 'guide-picture': Picture, 'guide-tick': TickBox, 'guide-step': StepBar, 'guide-heading': StepHeading, 'guide-red': RedBox, 'guide-progress': Progress,
+  'guide-title': Title, 'guide-picture': Picture, 'guide-open': PictureLink, 'guide-tick': TickBox, 'guide-step': StepBar, 'guide-heading': StepHeading, 'guide-red': RedBox, 'guide-progress': Progress,
   'guide-list': ListBar, 'guide-read': ReadSafety, 'guide-news': News, 'guide-new': NewForYou, 'guide-go': GoOn, 'guide-ladder': Ladder,
 };
 
@@ -53,7 +66,7 @@ export function Draft({day}: {day: string}) {
 /** One page of a robot's build guide: the docs page, with ticks that stay and pictures that open large. */
 export default function GuidePage(props: Props) {
   const {frontMatter, contentTitle: title} = props.content, {guide: facts} = frontMatter as unknown as {guide: GuideFacts};
-  const {robot, draft, day, commit, source, home, license} = facts, {withBaseUrl} = useBaseUrlUtils(), {pathname, hash} = useLocation(), awake = useAwake();
+  const {robot, kind, draft, day, commit, source, home, license} = facts, {withBaseUrl} = useBaseUrlUtils(), {pathname, hash} = useLocation(), awake = useAwake();
   // The notes below the title come with the reader's ticks and move the page. Who came to a step should still see it.
   useEffect(() => {
     const goal = awake && placeOf(hash);
@@ -63,6 +76,7 @@ export default function GuidePage(props: Props) {
     <Guide.Provider value={facts}>
       <MDXProvider components={PARTS as unknown as ComponentProps<typeof MDXProvider>['components']}>
         <div className={styles.guide}>
+          {['chapter', 'list'].includes(kind) && <Here />}
           {draft && <Draft day={day} />}
           <DocItem {...props} />
           {/* After the page, so that it wins over what the page says about itself. */}

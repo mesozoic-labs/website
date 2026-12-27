@@ -1,5 +1,8 @@
 # 13. Zero and test the leg
 
+**You need:** the leg on its stand from [chapter 11](11-build-the-leg.md), wired and checked as in
+[chapter 12](12-wire-the-leg.md), with three motors that have been on the rig ([chapter 9](09-test-the-motors.md)).
+
 **Status, December 2026:** no leg has been built. The programs have been tried on the virtual board only. What a real
 leg should show is calculated or simulated. Nobody has measured it.
 
@@ -8,17 +11,18 @@ and quietly, carries what it will carry in the robot, and has run against a bar.
 are strong enough, **before you order the other seven X4 of the robot.**
 
 **Time:** two days, more if something has to be repaired (estimated). For two hours of that you sit beside the leg
-while it gets warm. **Cost:** nothing new for parts A to G. Part H may break one X4 ($269 by the maker's list) and
-needs a dial gauge (about $18, in [the stand's list](../../cad/stand/README.md#prices)).
+while it gets warm. **Cost:** nothing new for parts A to G. Part H may break one X4
+([$269 by the maker's list](../../parts/rig.md#motors)) and needs a dial gauge (about $18, in
+[the stand's list](../../cad/stand/README.md#prices)).
 
-| You need | |
+| You need | Where it comes from |
 | --- | --- |
 | The leg on its stand, in setup A, with the clear sheet in | [Chapter 11](11-build-the-leg.md) and [the stand](../../cad/stand/BUILD.md) |
 | Its box and cables, all checks passed | [Chapter 12](12-wire-the-leg.md) |
 | Its three motors, measured on the rig, each with the number of its place | [Chapter 8](08-set-up-the-drives.md), and [chapter 9](09-test-the-motors.md), at least parts 1 to 4 |
 | A computer on which the virtual leg has moved | [Chapter 6](06-set-up-the-computer.md), parts A, C and D |
 | A second adult | in the room as long as a motor has power |
-| The three zero pins of the leg, the steel disc of the rig, a kitchen scale, a candle | |
+| Three zero pins, a steel disc, a kitchen scale, a candle | The pins belong to the leg, the disc to the rig, the scale and the candle to your kitchen |
 | Safety glasses for everybody in the room, a dial gauge with a magnetic foot | for part H |
 
 ## Safety
@@ -30,7 +34,8 @@ squeezes with up to 1,200 N, the weight of 120 kg (calculated).
 - **Two adults.** One sits at the computer, a red button in reach. The other one knows both red buttons. Nobody leaves
   the room while the motors have power. No children, no visitors, no audience.
 - **Before you go in,** all three: a red button is pressed, OUTPUT is off, BUS LIVE on the box is dark. The leg sinks
-  when the power goes, and a limp leg still pinches.
+  when the power goes, and a limp leg still pinches. `/trike/sit` or the end of a program alone is not enough: the
+  board can be told to start again.
 - **Four times this page asks for a hand at the leg while it has power:** in `direction`, `zero` and `watch`, where the
   motors are limp, and in `stumble` while you measure the play, where the board holds them to 3 N·m and 20 rpm. That
   still pinches. One person does what the program says, with fingers outside the joints. The other one keeps a hand on
@@ -132,14 +137,22 @@ joint.
    ```
 
 3. Do what it says: switch the power on, confirm each pin, take hold of the foot, and shake the leg for eight seconds.
-   That takes the play out of the pins.
+   That takes the play out of the pins. They allow about 0.1° (calculated). If a joint moves by more than 0.7°, the
+   program ends there: a pin is not through both plates.
+4. **`TAKE ALL 3 PINS OUT`.** The board does not know that they are there. So first a red button, OUTPUT off, BUS LIVE
+   dark, then out with them. Lay them side by side where both of you can see them. Then turn the button back, OUTPUT on,
+   START.
+5. **Now show the program where the rubber stops are.** They sit at angles that the drawing knows, so they tell whether
+   the zero is right. The motors are limp. Move one joint after the other slowly by hand, to both of its ends. Press a
+   little there and stay for two seconds:
+   - `rl_roll`: swing the whole leg sideways.
+   - `rl_pitch`: swing the upper leg forward and back.
+   - `rl_flexion`: bend the knee and stretch it.
 
-   Right when the joints say 0.0° three times, give or take 0.1°, and none moved by more than 0.3° while you shook it.
-   The pins allow about 0.1° (calculated). Above 0.7° the program keeps nothing: a pin is not through both plates.
-
-4. **`TAKE ALL 3 PINS OUT NOW`.** The board does not know that they are there. Power off first, then out with them. Lay
-   them side by side where both of you can see them.
-5. Look at the leg on the screen:
+   Right when the program says `both ends felt` for each joint and then where it has written the zero. It says by how
+   many degrees a zero is wrong, and then it keeps nothing. It notices 2° and more. Smaller errors only the shaking
+   shows.
+6. Look at the leg on the screen:
 
    ```bash
    python -m trike_bench watch --profile leg
@@ -312,7 +325,9 @@ Do it again whenever somebody has moved the plate, its strip or the load cell.
 
 1. Change the stand [to setup B](../../cad/stand/BUILD.md#changing-the-setup). The four screws of the carriage are
    tight.
-2. Start, and go outside the tape:
+2. Measure with the tape how high the middle of the hip pitch axis is above the foot plate. It should be 320 mm. The
+   program asks for it, because it compares your tape with the angles of the leg.
+3. Start, and go outside the tape:
 
    ```bash
    python -m trike_bench press
@@ -321,11 +336,15 @@ Do it again whenever somebody has moved the plate, its strip or the load cell.
    The leg lifts its foot, puts it down and presses with 20 to 91 N, at three places. 41 N are the share of a hind foot
    while the robot of 18.5 kg stands, 91 N while it trots (calculated).
 
-   Right when it says `Within 15 %: levers, zeros and torque per ampere fit together.`
+   Right when it says that the force fits within 15 %, and that the plate lies where the tape says.
 
-This one test finds many mistakes: a wrong zero, a joint that rubs, a motor whose torque per ampere is wrong. **If all
-three motors are off in the same way,** the plate is wrong: calibrate it once more. **If one is off,** look at its
-joint, then at its result from the rig.
+**If it does not fit,** the last lines say what to look at. The forces of all motors are off in the same way: calibrate
+the plate once more. One motor is off: look whether its joint rubs, then at its result from the rig. The plate lies
+somewhere else than the tape says: measure once more, then take the zero again with all three pins in.
+
+**What this test does not find:** a zero that is off by less than 5° (roll: 10°), and a motor whose torque per ampere is
+wrong. While the leg moves, board and motors talk in N·m, so only the rig can see that. Smaller mistakes of a zero show
+in part B, at the rubber stops.
 
 ## Part F: Heat
 
@@ -419,14 +438,19 @@ survives. So one leg finds out before seven more motors are ordered.
 
 It swings the foot against the bar twice at each speed: 0.1, 0.25, 0.5, 0.75 and 1.0 m/s. A foot of the simulated robot
 walks with 0.9 m/s as a rule. Before the first hit and after every hit you measure the play of knee and hip pitch. The
-board holds the motors to 3 N·m and 20 rpm for that.
+leg stands for that, and the board holds its motors to 3 N·m and 20 rpm. **It stands up only after your `yes`, and it
+warns you before it goes limp again.** While it does either, nobody touches it.
 
 **The test ends** at the first of these:
 
-- a joint has 0.10° more play than before the first hit. That is our own choice: 40 % of what the maker allows a new X4
-  to have.
+- a joint has 0.10° more play than before the very first hit of its motor. That is our own choice: 40 % of what the
+  maker allows a new X4 to have. `calibration/leg.yaml` keeps that first number, so it also counts when you go on
+  another day.
 - the leg sounds or feels different than before.
-- a motor reports an error.
+- a motor reports an error, or anything else stops the board in a hit.
+
+What the leg did not take stays the answer. If you start the test again, it asks what has been done since. Only new
+gears or another motor begin anew.
 
 ### Do it
 
@@ -443,23 +467,34 @@ board holds the motors to 3 N·m and 20 rpm for that.
    ```
 
    For the lower bar add `--bar 30`.
-5. The leg looks for the bar, slowly, and then stands still 50 mm behind it. Now measure the play. The program tells
-   you when and where.
+5. The leg feels for the bar, slowly, and lets go. Then it asks for your `yes`, stands up and stays 50 mm behind the
+   bar. Now measure the play. The program tells you when and where.
 
    ![Where the dial gauge stands](images/stand/step-08b.png)
 
    - Place 1, for the hip pitch: the tip of the gauge on the rear edge of the **thigh**, as high as the bolt of the
-     knee.
-   - Place 2, for the knee: on the rear edge of the **lower leg**, 20 mm above the bolt of the ankle. Not on the foot,
-     which has a spring.
-   - Each time push the leg toward the bar with one finger, about as hard as you lift a bag of 1 kg, and read the
-     gauge. Then pull as hard the other way and read again.
+     knee. Push the thigh there with one finger, first toward the bar, then away from it.
+   - Place 2, for the knee: the tip on the round rear edge of the **lower leg**, just above the ankle. Slide the gauge
+     up and down and leave it where the edge reaches farthest back: 3 mm higher it would show twice the play
+     (calculated). Now the finger goes to the front of the **foot**: first lift it straight up, then press it straight
+     down.
+   - **Push as hard as you lift a bag of 1 kg.** To get the feeling, press on the kitchen scale until it shows 1 kg.
+     The leg gives way a little and comes back within a second or two. When the gauge stands still, read it, **and press
+     Enter while you still push,** or let the person at the computer do it. Then let go and type the number. The motors
+     feel your finger, and the program says when it was too hard, too soft or slanting.
 
    Before the first hit it asks for everything twice, and once more as long as two readings are more than 0.05° apart.
-   If that does not end, the foot of the gauge stands badly, or you push differently each time.
-6. **Take the gauge away, go behind the sheet,** and type `yes` for the next hit.
+   If that does not end, the foot of the gauge stands badly. After a hit one reading is enough, unless it comes close to
+   the end of the test or shows less play than at first.
+6. **Take gauge and fingers away** when the program asks for it, and press Enter. The leg goes limp. Go behind the sheet
+   and type `yes` for the next hit.
 7. After each hit say whether it sounded and felt the same, and measure again. Take your time: ten hits need about two
    hours.
+
+   Right when it ends with `The leg took 10 hits up to 1 m/s on a bar of 45 mm.` Damage is an answer too.
+
+**`These motors measure their angle behind their gears`:** then no gauge can show the play, because the motors take it
+away. Your ears, your hands and the motors' own errors decide. The rig's test `gear` finds out the same.
 
 **`THAT IS THE END OF THE TEST`:** leave the leg as it is. Take pictures. Find out which joint it is, open that motor
 only when the maker or somebody with experience says how, and write down what you see.
@@ -487,9 +522,9 @@ front leg, are hit harder still (simulated).
 | Looks alive, sounds quiet | part D | Which gestures the robot can have, and how fast |
 | The drop without power | part G | Whether the rubber stop of the knee is strong enough |
 
-**Send us what you found,** also if something broke. That helps the next builder most. Open a
-[pull request or an issue](https://github.com/mesozoic-labs/triceratops-robot) with `calibration/leg.yaml` and
-`bench_data/leg/`, a picture of the leg, and for part H the serial number of the motor. A film of the leg helps too.
+**Send us what you found,** also if something broke. That helps the next builder most. One command gathers the values
+and the recordings of your leg: [how to send them in](../../CONTRIBUTING.md#send-in-measurements). Add a picture of the
+leg and, for part H, the serial number of the motor. A film of the leg helps too.
 
 ## Put the name on it
 
@@ -511,6 +546,8 @@ with it.
 | `A new motor needs chapter 8 first` | No file in `calibration/` knows this serial number. A typing mistake? Is the rig's file in the same folder? |
 | `The board and ... do not agree about rl_pitch` | The board was flashed, or it belongs to another leg: `python -m trike_bench load --profile leg` |
 | `The board holds rl_pitch to 3 N·m and 20 rpm` | Something about this motor is still missing. The message names it. It is measured on the rig, in parts 1, 3 and 4 of [chapter 9](09-test-the-motors.md) |
+| `its zero is wrong by 28°` | Its pin was not in, or not through both plates. All pins in again, then `zero` once more |
+| `its zero is wrong by 10°`, twice with all pins in | 10° is one turn of the rotor. This motor forgets its angle when it has no power. Do not use the leg, and tell us |
 | `The contactor opened while the board was saving` | That happens about once in a hundred times. Press START when you need the motors |
 | `This does not work: rl_roll would have to go to ...` | The leg cannot do this motion from where it is. `move stand` first |
 | `a joint did not get where it should, although its motor pushed hard`. From ROS: `JOINT_BLOCKED` | For half a second the joint stood more than 9° away from its target and came no nearer. Is a zero pin still in? Is something between the links? Does the leg carry more than this page says? Were two motors changed over, so that each has the zero of the other? Then take the zero again, part B |
@@ -519,10 +556,12 @@ with it.
 | `the motion did not end as planned` | A stop came, or something is in the way. Ask `/trike/why`, as at the end of part D |
 | `the load cell does not feel the weight` | Is its plug in the box, and does the plate lie on the load cell and on the strip? A virtual board has no weights, so there `foot-plate` always ends like this |
 | `The foot found no bar` | Is the bar screwed on, and the hip at the height of setup D? The virtual leg has no bar, so there the test always ends here |
+| `8 pairs of pushes in a row did not count` | Press on a kitchen scale until it shows 1 kg, and push the leg as hard as that, straight, until Enter has been pressed. If the gears rub so much that it does not work at all, go on without the gauge: `without` |
+| `Nobody has answered for 10 minutes, so the leg goes limp` | Nothing is lost. Start `stumble` again: what the motors took so far stands in the calibration file |
 | The leg trembles while it stands | Press a red button. Look for a loose screw between motor and plate, then write to us with the log |
 
-Still stuck? [Open an issue](https://github.com/mesozoic-labs/triceratops-robot/issues) and paste what the terminal
-said.
+Still stuck? [Open an issue](https://github.com/mesozoic-labs/triceratops-robot/issues/new/choose) and paste what the
+terminal said.
 
 ## Check before you go on
 

@@ -158,14 +158,45 @@ test('the red box becomes one line for somebody who has read Safety, but not on 
   await expect(page.getByText('You read Safety on')).toBeHidden();
 });
 
-test('paper gets the chapter and nothing to press', async ({page}) => {
+test('paper gets the chapter with its ticks, on white, and nothing to press', async ({page}) => {
   await visit(page, chapter.address);
+  await bar(page, steps[0]).check();
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
   await page.emulateMedia({media: 'print'});
   await expect(page.getByRole('heading', {level: 1})).toBeVisible();
-  for (const hidden of [page.getByRole('navigation'), page.getByRole('button', {name: 'Decline cookies'}), page.getByText(`${steps[0].label} is done`), page.getByText('Something wrong or unclear?')]) {
+  for (const hidden of [page.getByRole('navigation'), page.getByRole('button', {name: 'Decline cookies'}), page.getByText('Something wrong or unclear?'), page.getByText(`of ${steps.length} steps done`)]) {
     for (const element of await hidden.all()) await expect(element).toBeHidden();
   }
+  await expect(page.getByText(`${steps[0].label} is done`, {exact: true})).toBeVisible();
+  await expect(bar(page, steps[0])).toBeChecked();
+  await expect(bar(page, steps[1])).toBeVisible();
+  await expect(bar(page, steps[1])).not.toBeChecked();
   await expect(page.getByText(`mesozoiclabs.com${chapter.address}`)).toBeVisible();
+  expect(await page.evaluate(() => [getComputedStyle(document.documentElement).backgroundColor, getComputedStyle(document.documentElement).colorScheme])).toEqual(['rgb(255, 255, 255)', 'light']);
+  // Warnings, commands and letters take their colors from elsewhere. Somebody has to read them on paper too.
+  const commands = guide.pages.find(({source, file, kind}) => kind === 'chapter' && /^```/m.test(source.read(file)));
+  await page.emulateMedia({media: 'screen', colorScheme: 'dark'});
+  await visit(page, commands.address);
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  await page.emulateMedia({media: 'print', colorScheme: 'dark'});
+  expect(await page.locator('main :is(.theme-code-block, .alert)').evaluateAll(boxes => {
+    const seen = new Set();
+    for (const box of boxes) for (const element of [box, ...box.querySelectorAll('span, p, strong, a')]) {
+      const {color, backgroundColor} = getComputedStyle(element), [red, green, blue] = color.match(/\d+/g).map(Number);
+      if (red > 170 || green > 100 || blue > 100) seen.add(`words in ${color}`);
+      if (!['rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)'].includes(backgroundColor)) seen.add(`paper in ${backgroundColor}`);
+    }
+    return [...seen];
+  })).toEqual([]);
+
+  const measures = guide.pages.find(({source, file}) => /\| *Right *\|/.test(source.read(file)));
+  if (!measures) return;
+  await page.emulateMedia({media: 'screen'});
+  await visit(page, measures.address);
+  const room = page.locator('th').filter({hasText: /^You read$/}).first();
+  await expect(room).toBeHidden();
+  await page.emulateMedia({media: 'print'});
+  await expect(room).toBeVisible();
 });
 
 test('a second tab shows a new tick at once, and drops none', async ({page, context}) => {
@@ -192,6 +223,7 @@ test('a browser that keeps nothing holds the ticks on the page and says so', asy
 });
 
 test('a picture opens large and gives the focus back', async ({page}) => {
+  await visit(page, safety);
   await visit(page, guide.root);
   const small = page.getByRole('button', {name: /^Open the picture large: /}).first();
   // The plus has a strip of its own. On the picture it would lie on the words of a drawing.
@@ -204,6 +236,30 @@ test('a picture opens large and gives the focus back', async ({page}) => {
   await page.keyboard.press('Escape');
   await expect(large).toHaveCount(0);
   await expect(small).toBeFocused();
+  await small.press('Enter');
+  await large.getByRole('button', {name: 'Close'}).press('Enter');
+  await expect(large).toHaveCount(0);
+  await small.press('Enter');
+  await expect(large).toBeVisible();
+  await page.goBack(); // On a phone this closes what fills the screen.
+  await expect(large).toHaveCount(0);
+  await expect(small).toBeFocused();
+  await expect(page).toHaveURL(guide.root);
+  await page.goBack();
+  await expect(page, 'No picture is left in the history').toHaveURL(safety);
+});
+
+test('a link to a picture opens it on the page', async ({page}) => {
+  const from = guide.pages.find(({source, file}) => /[^!]\[[^\][]+\]\([^()]+\.(svg|png|jpg|webp)\)/.test(source.read(file)));
+  test.skip(!from, 'No page of the guide links to a picture');
+  await visit(page, from.address);
+  const link = page.locator('main a[href^="/assets/images/"]').first(), large = page.getByRole('dialog');
+  await link.press('Enter');
+  await expect.poll(() => large.locator('img').evaluate(picture => picture.complete && picture.naturalWidth)).toBeGreaterThan(0);
+  await expect(large).toHaveAccessibleName(await link.innerText());
+  await page.goBack();
+  await expect(large).toHaveCount(0);
+  await expect(link).toBeFocused();
 });
 
 test('pictures and files work under the rules of static/_headers, and a program in one of them does not', async ({page}) => {
@@ -254,12 +310,34 @@ test('nothing on a phone scrolls sideways, also with letters twice as large', as
   }
 });
 
+test.describe('on a phone', () => {
+  test.use({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
+  test('a long chapter says where one is, and nothing of a command is cut off', async ({page}) => {
+    await visit(page, chapter.address);
+    const place = page.locator('main p[aria-hidden="true"]').filter({hasText: ` of ${steps.length}`});
+    await expect(place).toHaveCount(0);
+    await page.locator(`[id="${steps[2].slug}"]`).evaluate(heading => heading.scrollIntoView());
+    await expect(place).toContainText(`3 of ${steps.length}`);
+    const [line, heading] = [await place.boundingBox(), await page.locator(`[id="${steps[2].slug}"]`).boundingBox()];
+    expect(heading.y, 'The line covers no heading').toBeGreaterThanOrEqual(line.y + line.height);
+
+    const typed = guide.pages.find(({ready, source, file}) => ready && /^```/m.test(source.read(file)));
+    if (!typed) return;
+    await visit(page, typed.address);
+    for (const block of await page.locator('main pre').all()) expect(await block.evaluate(block => block.scrollWidth - block.clientWidth)).toBeLessThanOrEqual(1);
+    const copy = page.getByRole('button', {name: /^Copy/}).first(), words = page.locator('main pre code > *').first();
+    await expect(copy).toHaveCSS('opacity', '1');
+    const [button, first] = [await copy.boundingBox(), await words.boundingBox()];
+    expect(first.y, 'The button stands above the words').toBeGreaterThanOrEqual(button.y + button.height);
+  });
+});
+
 test.describe('without JavaScript', () => {
   test.use({javaScriptEnabled: false});
   test('every word of a chapter is there, and its links work', async ({page}) => {
     await page.goto(chapter.address);
     await expect(page.getByText(guide.about.warning).first()).toBeVisible();
     await expect(bar(page, steps[0])).toBeDisabled();
-    await expect(page.getByRole('link', {name: new RegExp(`^Something wrong or unclear in ${lower(steps[0].label)} ?\\?$`)})).toHaveAttribute('href', /^https:\/\/github\.com\/.+\/issues\/new\?template=/);
+    await expect(page.getByRole('link', {name: new RegExp(`^Something wrong or unclear in ${lower(steps[0].label)} ?\\? ?, on another website$`)})).toHaveAttribute('href', /^https:\/\/github\.com\/.+\/issues\/new\?template=/);
   });
 });

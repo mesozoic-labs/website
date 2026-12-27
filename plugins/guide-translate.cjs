@@ -7,7 +7,7 @@ const {posix} = require('node:path');
 const {toString} = require('mdast-util-to-string');
 const {SKIP, visit} = require('unist-util-visit');
 const {readable, count} = require('./guide-files.cjs');
-const {UNREADABLE, isUnreadable, lookAt} = require('./guide-pictures.cjs');
+const {UNREADABLE, isPicture, isUnreadable, lookAt} = require('./guide-pictures.cjs');
 const {about, bold, outline, section, words} = require('./guide-words.cjs');
 
 /** GitHub's boxes and what the site calls them. "caution" would be yellow here, as "warning" is. */
@@ -54,6 +54,12 @@ function convert(guide, source, file, tree, stop, picture = () => {}) {
   visit(tree, (node, index, parent) => {
     switch (node.type) {
       case 'link': case 'definition': {
+        if (node.type === 'link' && isPicture(source, file, node.url)) { // It opens on the page, and not on GitHub in a new tab.
+          const {problem, place, bytes} = lookAt(source, file, node);
+          if (problem) stop(node, problem); else picture(node, place, bytes);
+          parent.children[index] = part('guide-open', {}, {type: 'image', url: node.url, alt: words(node)});
+          return SKIP;
+        }
         const {url, problem, dead, gone, owner, properties} = follow(guide, source, file, node.url);
         if (problem) { stop(node, problem, dead); return SKIP; }
         if (gone) { parent.children.splice(index, 1, ...(node.children ?? [])); return index; }
@@ -109,8 +115,8 @@ function plain(tree, source, stop) {
   });
 }
 
-/** How many pixels a cell needs at least: its longest piece that cannot be broken, in the letters of a guide's tables. */
-const widest = (node, letter) => node.value === undefined ? Math.max(0, ...(node.children ?? []).map(child => widest(child, node.type === 'strong' ? 7.8 : letter)))
+/** How many pixels a cell needs at least: its longest piece that cannot be broken, in the letters of a guide's tables. A link that leaves the website has an arrow. */
+const widest = (node, letter) => node.value === undefined ? Math.max(0, ...(node.children ?? []).map(child => widest(child, node.type === 'strong' ? 7.8 : letter))) + (/^https:/.test(node.url) ? 16 : 0)
   : Math.max(...node.value.split(/[\s-]/).map(piece => piece.length)) * (node.type === 'inlineCode' ? 8.2 : letter);
 const PHONE = 358;
 
@@ -133,6 +139,16 @@ function stack(tree, rows) {
   }
 }
 
+/** Tables that say what is right get an empty column on paper, for what somebody reads on the meter. */
+function room(tree) {
+  visit(tree, 'table', table => {
+    const at = table.children[0].children.findIndex(cell => words(cell) === 'Right') + 1;
+    if (!at) return;
+    table.align?.splice(at, 0, null);
+    for (const [i, row] of table.children.entries()) row.children.splice(at, 0, {type: 'tableCell', data: {hProperties: {className: 'guide-paper', dataAdded: ''}}, children: i ? [] : [text('You read')]});
+  });
+}
+
 /** The form for something wrong or unclear, with the place filled in, and what others have asked there. */
 function ask({name, block, source: {repository, commit, manifest: {help}}}, step) {
   const place = [name, step?.label.replace(/^(Step|Part)/, word => word.toLowerCase())].filter(Boolean).join(', '), fill = encodeURIComponent;
@@ -152,6 +168,7 @@ function firstScreen(guide, page, tree) {
   for (const node of [holder, what]) children.splice(children.indexOf(node), 1);
   const facts = {
     'How far it is': [paragraph(...structuredClone(status.children[0].children))],
+    Safety: [part('p', {className: 'guide-warning'}, strong(guide.about.warning), text(' '), link(`${guide.root}/safety`, 'Read this before you buy anything'), text('.'))], // Nobody sees a price before it.
     'What it costs': [...costs(guide).map(({name, low, likely, high}) => paragraph(text(`${name}: `), strong(likely), text(` (${low}\u00a0to\u00a0${high})`))),
       paragraph(text(`Estimates in US dollars, from the version of ${readable(page.source.day)}`))],
     'Who may use it': [structuredClone(may)],
@@ -179,6 +196,7 @@ function complete(guide, page, tree, {headings, steps, boxes, rows}) {
   }
   visit(tree, 'list', list => { if (list.children.some(({data}) => data?.hProperties?.className === 'task-list-item')) list.data = {hProperties: {className: 'contains-task-list'}}; });
   stack(tree, rows);
+  room(tree);
   if (kind === 'list') visit(tree, 'table', (table, index, parent) => {
     if (!rows.some(({node}) => table.children.includes(node))) return;
     parent.children.splice(index + 1, 0, part('p', {className: 'guide-all', dataAdded: ''}, text('You have everything of this section.')));
@@ -266,7 +284,15 @@ function translate({guide, report, bare, picture}) {
   };
 }
 
-/** Runs after Docusaurus has given the pictures their files and sizes: they get the component that opens them large. */
-const enlarge = () => tree => visit(tree, 'mdxJsxTextElement', node => { if (node.name === 'img') node.name = 'guide-picture'; });
+const SIGNS = {'&quot;': '"', '&#39;': "'", '&lt;': '<', '&gt;': '>', '&amp;': '&'};
+/**
+ * Runs after Docusaurus has given the pictures their files and sizes: they get the component that opens them large. Their
+ * words have become HTML on the way, and would be read aloud with every "&#39;".
+ */
+const enlarge = () => tree => visit(tree, 'mdxJsxTextElement', (node, index, parent) => {
+  if (node.name !== 'img') return;
+  if (parent.data?.hName !== 'guide-open') node.name = 'guide-picture';
+  for (const attribute of node.attributes) if (attribute.name === 'alt') attribute.value = attribute.value.replace(/&(quot|#39|lt|gt|amp);/g, sign => SIGNS[sign]);
+});
 
 module.exports = {concerns, costs, count, enlarge, translate};

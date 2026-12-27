@@ -1,0 +1,254 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="812" viewBox="0 0 1000 812" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<title>24 V: stop button, relays and the contactor&#x27;s coil</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="8" y="23.2" font-size="15" fill="#1b1f24" font-weight="bold">24 V: stop button, relays and the contactor&#x27;s coil</text>
+<text x="8" y="41.9" font-size="11" fill="#5b636d">Drawn without power. The blue numbers are the wires, the small grey ones the terminals.</text>
+<path d="M56 80L56 600" fill="none" stroke="#1b1f24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M944 80L944 600" fill="none" stroke="#1b1f24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="16" y="69.8" font-size="11" fill="#1b1f24" font-weight="bold">XD2: 24 V +</text>
+<text x="984" y="69.8" font-size="11" fill="#1b1f24" text-anchor="end" font-weight="bold">XD3: 24 V −</text>
+<text x="70" y="93.8" font-size="11" fill="#2f5f9b">The coil&#x27;s line. It carries current only while the button is released and the Teensy agrees.</text>
+<circle cx="56" cy="130" r="3" fill="#1b1f24"/>
+<path d="M236 130L247 130" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M269 130L280 130" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M269 130L269 120" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M247 130L272 122" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="258" y="113.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">S0</text>
+<text x="258" y="154.5" font-size="10" fill="#5b636d" text-anchor="middle">emergency stop</text>
+<text x="240.5" y="141" font-size="8.5" fill="#5b636d" text-anchor="middle">11</text>
+<text x="275.5" y="141" font-size="8.5" fill="#5b636d" text-anchor="middle">12</text>
+<path d="M470 130L481 130" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M503 130L514 130" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M503 130L503 120" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M481 130L506 122" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="492" y="113.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">TH1</text>
+<text x="492" y="154.5" font-size="10" fill="#5b636d" text-anchor="middle">brake resistor too hot</text>
+<text x="474.5" y="141" font-size="8.5" fill="#5b636d" text-anchor="middle">1</text>
+<text x="509.5" y="141" font-size="8.5" fill="#5b636d" text-anchor="middle">2</text>
+<path d="M640 130L651 130" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M673 130L684 130" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M651 130L672 119" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="662" y="113.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">KR</text>
+<text x="662" y="154.5" font-size="10" fill="#5b636d" text-anchor="middle">relay 3: permit</text>
+<text x="644.5" y="141" font-size="8.5" fill="#5b636d" text-anchor="middle">3A-C</text>
+<text x="679.5" y="141" font-size="8.5" fill="#5b636d" text-anchor="middle">3A-NO</text>
+<path d="M56 130L150 130" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="103" y="126.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">721</text>
+<path d="M150 130L236 130" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="193" y="126.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">302</text>
+<path d="M280 130L372 130" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="326" y="126.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">303</text>
+<path d="M372 130L470 130" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="421" y="126.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">722</text>
+<path d="M514 130L640 130" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="577" y="126.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">723</text>
+<circle cx="150" cy="130" r="3.6" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<text x="150" y="147.2" font-size="9" fill="#5b636d" text-anchor="middle">XS.1</text>
+<circle cx="372" cy="130" r="3.6" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<text x="372" y="147.2" font-size="9" fill="#5b636d" text-anchor="middle">XS.2</text>
+<path d="M180 270L191 270" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M213 270L224 270" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M191 270L212 259" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="202" y="253.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">K1</text>
+<text x="202" y="294.5" font-size="10" fill="#5b636d" text-anchor="middle">holds itself</text>
+<text x="184.5" y="281" font-size="8.5" fill="#5b636d" text-anchor="middle">13</text>
+<text x="219.5" y="281" font-size="8.5" fill="#5b636d" text-anchor="middle">14</text>
+<path d="M684 130L800 130L800 180L100 180L100 270L180 270" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="450" y="176.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">724</text>
+<path d="M180 216L191 216" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M213 216L224 216" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M191 216L212 205" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="202" y="199.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">S2 START</text>
+<text x="184.5" y="227" font-size="8.5" fill="#5b636d" text-anchor="middle">3</text>
+<text x="219.5" y="227" font-size="8.5" fill="#5b636d" text-anchor="middle">4</text>
+<path d="M180 270L140 270L140 216L180 216" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="153" y="246.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">727</text>
+<path d="M224 216L264 216L264 270L224 270" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="277" y="246.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">728</text>
+<circle cx="140" cy="270" r="3" fill="#1b1f24"/>
+<circle cx="264" cy="270" r="3" fill="#1b1f24"/>
+<path d="M390 270L434 270" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="398,261 426,261 426,279 398,279" fill="#ffffff" stroke="#1b1f24" stroke-width="1.8"/>
+<path d="M407 261L417 279" fill="none" stroke="#1b1f24" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="412" y="253.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">K1</text>
+<text x="412" y="294.5" font-size="10" fill="#5b636d" text-anchor="middle">coil</text>
+<text x="393" y="281" font-size="8.5" fill="#5b636d" text-anchor="end">A1</text>
+<text x="431" y="281" font-size="8.5" fill="#5b636d">A2</text>
+<path d="M224 270L390 270" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="330" y="266.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">729</text>
+<path d="M560 270L571 270" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M593 270L604 270" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M571 270L592 259" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="582" y="253.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">KR</text>
+<text x="582" y="294.5" font-size="10" fill="#5b636d" text-anchor="middle">relay 1: button released</text>
+<text x="564.5" y="281" font-size="8.5" fill="#5b636d" text-anchor="middle">1B-C</text>
+<text x="599.5" y="281" font-size="8.5" fill="#5b636d" text-anchor="middle">1B-NO</text>
+<path d="M434 270L560 270" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="497" y="266.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">725</text>
+<path d="M740 270L751 270" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M773 270L784 270" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M751 270L772 259" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="762" y="253.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">KR</text>
+<text x="762" y="294.5" font-size="10" fill="#5b636d" text-anchor="middle">relay 3: permit</text>
+<text x="744.5" y="281" font-size="8.5" fill="#5b636d" text-anchor="middle">3B-C</text>
+<text x="779.5" y="281" font-size="8.5" fill="#5b636d" text-anchor="middle">3B-NO</text>
+<path d="M604 270L740 270" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="672" y="266.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">726</text>
+<circle cx="944" cy="270" r="3" fill="#1b1f24"/>
+<path d="M784 270L944 270" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="864" y="266.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">734</text>
+<text x="70" y="337.9" font-size="11" fill="#2f5f9b">The watching contacts. R18 lets through 5 mA at most: too little to hold the coil.</text>
+<circle cx="56" cy="374" r="3" fill="#1b1f24"/>
+<path d="M90 374L134 374" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="98,368 126,368 126,380 98,380" fill="#ffffff" stroke="#1b1f24" stroke-width="1.8"/>
+<text x="112" y="357.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">R18</text>
+<text x="112" y="398.5" font-size="10" fill="#5b636d" text-anchor="middle">4.7 kΩ</text>
+<text x="94.5" y="385" font-size="8.5" fill="#5b636d" text-anchor="middle">1</text>
+<text x="129.5" y="385" font-size="8.5" fill="#5b636d" text-anchor="middle">2</text>
+<path d="M56 374L90 374" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="73" y="370.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">730</text>
+<path d="M170 362L170 456" fill="none" stroke="#1b1f24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="178" y="363.9" font-size="11" fill="#1b1f24" font-weight="bold">XR</text>
+<circle cx="170" cy="374" r="3" fill="#1b1f24"/>
+<circle cx="170" cy="384" r="3" fill="#1b1f24"/>
+<circle cx="170" cy="444" r="3" fill="#1b1f24"/>
+<path d="M134 374L170 374" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="152" y="370.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">731</text>
+<path d="M370 384L381 384" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M403 384L414 384" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M403 384L403 374" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M381 384L406 376" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="392" y="367.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">S0</text>
+<text x="392" y="408.5" font-size="10" fill="#5b636d" text-anchor="middle">emergency stop</text>
+<text x="374.5" y="395" font-size="8.5" fill="#5b636d" text-anchor="middle">21</text>
+<text x="409.5" y="395" font-size="8.5" fill="#5b636d" text-anchor="middle">22</text>
+<path d="M170 384L270 384" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="220" y="380.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">733</text>
+<path d="M270 384L370 384" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="320" y="380.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">309</text>
+<path d="M414 384L510 384" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="462" y="380.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">310</text>
+<path d="M370 444L381 444" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M403 444L414 444" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M403 444L403 434" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M381 444L406 436" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="392" y="427.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">K1</text>
+<text x="392" y="468.5" font-size="10" fill="#5b636d" text-anchor="middle">mirror contact</text>
+<text x="374.5" y="455" font-size="8.5" fill="#5b636d" text-anchor="middle">21</text>
+<text x="409.5" y="455" font-size="8.5" fill="#5b636d" text-anchor="middle">22</text>
+<path d="M170 444L370 444" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="270" y="440.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">741</text>
+<rect x="660" y="358" width="150" height="226" fill="none" stroke="#5b636d" stroke-width="1.2" rx="4" stroke-dasharray="6 4"/>
+<text x="666" y="352.9" font-size="11" fill="#1b1f24" font-weight="bold">KR, relay module</text>
+<path d="M690 384L734 384" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="698,375 726,375 726,393 698,393" fill="#ffffff" stroke="#1b1f24" stroke-width="1.8"/>
+<path d="M707 375L717 393" fill="none" stroke="#1b1f24" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="687" y="395" font-size="8.5" fill="#5b636d" text-anchor="end">IN1</text>
+<text x="712" y="369.9" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">relay 1</text>
+<path d="M734 384L780 384" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="780" cy="384" r="3" fill="#1b1f24"/>
+<path d="M690 444L734 444" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="698,435 726,435 726,453 698,453" fill="#ffffff" stroke="#1b1f24" stroke-width="1.8"/>
+<path d="M707 435L717 453" fill="none" stroke="#1b1f24" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="687" y="455" font-size="8.5" fill="#5b636d" text-anchor="end">IN2</text>
+<text x="712" y="429.9" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">relay 2</text>
+<path d="M734 444L780 444" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="780" cy="444" r="3" fill="#1b1f24"/>
+<path d="M690 504L734 504" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="698,495 726,495 726,513 698,513" fill="#ffffff" stroke="#1b1f24" stroke-width="1.8"/>
+<path d="M707 495L717 513" fill="none" stroke="#1b1f24" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="687" y="515" font-size="8.5" fill="#5b636d" text-anchor="end">IN3</text>
+<text x="712" y="489.9" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">relay 3</text>
+<path d="M734 504L780 504" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="780" cy="504" r="3" fill="#1b1f24"/>
+<path d="M780 384L780 564" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="696" y="552" width="34" height="24" fill="#ffffff" stroke="#1b1f24" stroke-width="1.8"/>
+<text x="713" y="567.1" font-size="9" fill="#1b1f24" text-anchor="middle">supply</text>
+<path d="M690 564L696 564" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M730 564L780 564" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="687" y="575" font-size="8.5" fill="#5b636d" text-anchor="end">V+</text>
+<circle cx="780" cy="564" r="3" fill="#1b1f24"/>
+<text x="786" y="577" font-size="8.5" fill="#5b636d">GND</text>
+<path d="M510 384L690 384" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="600" y="380.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">732</text>
+<path d="M414 444L690 444" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="552" y="440.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">742</text>
+<circle cx="270" cy="384" r="3.6" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<text x="270" y="401.1" font-size="9" fill="#5b636d" text-anchor="middle">XS.4</text>
+<circle cx="510" cy="384" r="3.6" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<text x="510" y="401.1" font-size="9" fill="#5b636d" text-anchor="middle">XS.5</text>
+<circle cx="944" cy="564" r="3" fill="#1b1f24"/>
+<path d="M780 564L944 564" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="880" y="560.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">744</text>
+<circle cx="56" cy="564" r="3" fill="#1b1f24"/>
+<path d="M56 564L690 564" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="373" y="560.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">743</text>
+<polygon points="470,504 462,493 367.6,493 367.6,515 462,515" fill="#eef4fb" stroke="#5b636d" stroke-width="1.2"/>
+<text x="414.8" y="507.9" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">TA 5: permit</text>
+<path d="M470 504L690 504" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="540" y="500.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">755</text>
+<path d="M606 504L606 548" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="612,512 612,540 600,540 600,512" fill="#ffffff" stroke="#1b1f24" stroke-width="1.8"/>
+<text x="620" y="530.2" font-size="12" fill="#1b1f24" font-weight="bold">R11</text>
+<text x="602" y="506" font-size="8.5" fill="#5b636d" text-anchor="end">1</text>
+<text x="602" y="552" font-size="8.5" fill="#5b636d" text-anchor="end">2</text>
+<text x="596" y="529.5" font-size="10" fill="#5b636d" text-anchor="end">1 kΩ</text>
+<path d="M690 504L606 504" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="638" y="500.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">756</text>
+<circle cx="606" cy="504" r="3" fill="#1b1f24"/>
+<path d="M606 548L606 582L780 582L780 564" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="636" y="594.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">757</text>
+<text x="70" y="671.9" font-size="11" fill="#2f5f9b">The adapter, and what relays 1 and 2 tell the Teensy</text>
+<rect x="90" y="688" width="90" height="84" fill="#ffffff" stroke="#1b1f24" stroke-width="1.8" rx="3"/>
+<text x="135" y="727.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">PS2</text>
+<text x="135" y="740.5" font-size="10" fill="#5b636d" text-anchor="middle">24 V adapter</text>
+<text x="175" y="713.3" font-size="9.5" fill="#1b1f24" text-anchor="end">+</text>
+<text x="175" y="753.3" font-size="9.5" fill="#1b1f24" text-anchor="end">-</text>
+<path d="M226 710L270 710" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="234,704 262,704 262,716 234,716" fill="#ffffff" stroke="#1b1f24" stroke-width="1.8"/>
+<path d="M234 710L262 710" fill="none" stroke="#1b1f24" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="248" y="693.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">F4</text>
+<text x="248" y="734.5" font-size="10" fill="#5b636d" text-anchor="middle">1 A</text>
+<text x="230.5" y="721" font-size="8.5" fill="#5b636d" text-anchor="middle">1</text>
+<text x="265.5" y="721" font-size="8.5" fill="#5b636d" text-anchor="middle">2</text>
+<path d="M180 710L226 710" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="203" y="706.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">201</text>
+<polygon points="330,710 338,699 367.6,699 367.6,721 338,721" fill="#eef4fb" stroke="#5b636d" stroke-width="1.2"/>
+<text x="352.8" y="713.9" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">XD2</text>
+<path d="M270 710L330 710" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="300" y="706.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">720</text>
+<polygon points="330,750 338,739 367.6,739 367.6,761 338,761" fill="#eef4fb" stroke="#5b636d" stroke-width="1.2"/>
+<text x="352.8" y="753.9" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">XD3</text>
+<path d="M180 750L330 750" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="255" y="746.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">202</text>
+<polygon points="500,710 492,699 426.4,699 426.4,721 492,721" fill="#eef4fb" stroke="#5b636d" stroke-width="1.2"/>
+<text x="459.2" y="713.9" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">XD4: 0 V</text>
+<path d="M590 710L601 710" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M623 710L634 710" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M601 710L622 699" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="612" y="693.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">KR</text>
+<text x="612" y="734.5" font-size="10" fill="#5b636d" text-anchor="middle">relay 1</text>
+<text x="594.5" y="721" font-size="8.5" fill="#5b636d" text-anchor="middle">1A-C</text>
+<text x="629.5" y="721" font-size="8.5" fill="#5b636d" text-anchor="middle">1A-NO</text>
+<path d="M500 710L590 710" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="530" y="706.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">752</text>
+<path d="M634 710L720 710" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="677" y="706.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">751</text>
+<polygon points="720,710 728,699 930.4,699 930.4,721 728,721" fill="#eef4fb" stroke="#5b636d" stroke-width="1.2"/>
+<text x="829.2" y="713.9" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">TA 2: 0 V = button released</text>
+<path d="M590 776L601 776" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M623 776L634 776" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M623 776L623 766" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M601 776L626 768" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="612" y="759.2" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">KR</text>
+<text x="612" y="800.5" font-size="10" fill="#5b636d" text-anchor="middle">relay 2</text>
+<text x="594.5" y="787" font-size="8.5" fill="#5b636d" text-anchor="middle">2A-C</text>
+<text x="629.5" y="787" font-size="8.5" fill="#5b636d" text-anchor="middle">2A-NC</text>
+<path d="M590 710L562 710L562 776L590 776" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="549" y="746.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">753</text>
+<circle cx="562" cy="710" r="3" fill="#1b1f24"/>
+<path d="M634 776L720 776" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="677" y="772.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">754</text>
+<polygon points="720,776 728,765 930.4,765 930.4,787 728,787" fill="#eef4fb" stroke="#5b636d" stroke-width="1.2"/>
+<text x="829.2" y="779.9" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">TA 3: 0 V = not proven open</text>
+</svg>

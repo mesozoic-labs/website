@@ -26,7 +26,7 @@ export function StepBar({name, label, help}: {name: string; label: string; help:
         <label ref={bar}><Box name={name} /> <span>{label} is done</span></label>
         <Link to={help}>Something wrong or unclear<span className="sr-only"> in {lower(label)}</span>?</Link>
       </div>
-      {open.length > 0 && <p className={`${styles.quiet} ${styles.open}`}>{named(open)} still open. <button type="button" onClick={() => {
+      {open.length > 0 && <p className={`${styles.quiet} ${styles.open} ${styles.onlyScreen}`}>{named(open)} still open. <button type="button" onClick={() => {
         set([...open.map(({name}) => name), name], true);
         bar.current?.querySelector('input')?.focus();
       }}>Tick {open.length > 1 ? 'them' : 'it'} too</button></p>}
@@ -46,7 +46,7 @@ export function Kept({block, fine}: {block: string; fine?: string}) {
     : trouble ? <p>This browser does not keep your ticks. They are gone when you close the page.</p> : fine ? <p>{fine}</p> : null;
 }
 /** The words that explain the ticks, wherever there is room for them. Seven days of using Safari without a visit, to be exact. */
-export const KEPT = 'Your ticks stay in this browser and go nowhere. Safari forgets them after seven days without a visit.';
+export const KEPT = 'Your ticks stay in this browser and go nowhere. Safari forgets them after seven days without a visit. A page that you print keeps them.';
 
 const Entries = ({entries, address}: {entries: Entry[]; address: string}) => (
   <ul>{entries.map(({slug, title, urgent}) => <li key={slug}><Link to={`${address}#${slug}`}>{title}</Link> ({urgent})</li>)}</ul>
@@ -57,7 +57,7 @@ export function RedBox({children}: {children: ReactNode}) {
   const {robot} = useGuide(), {read} = useSafety();
   return (
     <div data-added="">
-      {read && <p className={styles.quiet}>You read <Link to={`${robot.address}/safety`}>Safety</Link> on {readable(read)}.</p>}
+      {read && <p className={`${styles.quiet} ${styles.onlyScreen}`}>You read <Link to={`${robot.address}/safety`}>Safety</Link> on {readable(read)}.</p>}
       <div className={read && styles.onlyPaper}>{children}</div>
     </div>
   );
