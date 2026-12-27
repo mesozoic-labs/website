@@ -10,8 +10,8 @@ const remarkGfm = require('remark-gfm').default;
 const remarkParse = require('remark-parse').default;
 const {DESCRIPTION} = require('./guide-manifest.cjs');
 
-/** "Step 5. Spacers", "Step 16a. The adapter", "A1. Look at it", "Part A. Try it": what a reader can tick. */
-const STEP = /^(Step \d+[a-z]?|[A-Z]\d+|Part (?:[A-Z]|\d+))[.:]\s+(.+)$/;
+/** "Step 5. Spacers", "Step 16a. The adapter", "A1. Look at it", "Part A. Try it": what a reader can tick. "Later: Part B. The leg" too. */
+const STEP = /^(?:Later:\s+)?(Step \d+[a-z]?|[A-Z]\d+|Part (?:[A-Z]|\d+))[.:]\s+(.+)$/;
 /** With this heading a chapter ends. */
 const CHECK = 'check-before-you-go-on';
 /** How urgent a change is for somebody who has already ordered or built. */
@@ -39,13 +39,18 @@ function section({children}, heading) {
  * The headings of a page with their addresses, and everything that a reader can tick. Every tick has a name that stays
  * when the text changes: a step its words without the number, a row of an order list its first ID, and a line with a
  * box its heading and eight digits made of its words.
+ *
+ * `later`: a heading that begins with "Later:", and everything below it, is for another day.
  */
 function outline(tree, isList = false) {
   const slugs = createSlugger(), headings = [], boxes = [], rows = [];
+  let since = 0; // The depth of the heading that began with "Later:".
   visit(tree, node => {
     if (node.type === 'heading') {
       const text = words(node), [, label, name] = text.match(STEP) ?? [];
-      headings.push({node, text, slug: slugs.slug(text), depth: node.depth, label, name: name && slug(name)});
+      if (node.depth <= since) since = 0;
+      if (/^Later:\s/.test(text)) since ||= node.depth;
+      headings.push({node, text, slug: slugs.slug(text), depth: node.depth, label, name: name && slug(name), later: since > 0});
     } else if (node.type === 'listItem' && node.checked != null) boxes.push({node, heading: headings.at(-1)});
     else if (isList && node.type === 'table' && words(node.children[0].children[0]) === 'Order') {
       for (const row of node.children.slice(1)) rows.push({node: row, name: row.children[1]?.children.find(({type}) => type === 'inlineCode')?.value});
@@ -59,8 +64,9 @@ function outline(tree, isList = false) {
     const digits = createHash('sha256').update(words(box.node.children[0] ?? box.node).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')).digest('hex').slice(0, 8);
     box.name = `${steps.includes(box.heading) ? box.heading.name : box.heading?.slug}:${digits}`;
   }
-  const check = boxes.filter(({heading}) => heading?.slug === CHECK);
-  return {headings, steps, boxes, rows, needs: (check.length ? check : steps).map(({name}) => name)}; // Then a chapter is done.
+  const check = boxes.filter(({heading}) => heading?.slug === CHECK), today = steps.filter(({later}) => !later);
+  const later = [...new Set([...steps.filter(({later}) => later).map(({name}) => name), ...boxes.filter(({heading}) => heading?.later).map(({name}) => name.split(':')[0])])];
+  return {headings, steps, today, later, boxes, rows, needs: (check.length ? check : today).map(({name}) => name)}; // Then a chapter is done.
 }
 
 /** The facts about the robot in its overview, as parts of this tree. */
@@ -122,17 +128,17 @@ function readWords(guide, say) {
     const start = heading(source, begin);
     return {what, begin: start && {...start, words: `${find(begin).page?.title}, "${start.words}"`}, places: chapters.map(place => {
       const {name, page} = find(place), step = page?.steps.find(({slug}) => slug === name);
-      if (page && name && !step) source.complain(place, `${place} has no box to tick. "again" needs a step, or a chapter without #.`);
+      if (page && name && !step) source.complain(place, `${place} has no box to tick. "again" needs a step that is not for later, or a chapter without #.`);
       return {chapter: page?.name, step: step?.name, address: page?.address + (name ? `#${name}` : ''), words: page?.title + (step ? `, ${step.label.replace(/^(Step|Part)/, word => word.toLowerCase())}` : '')};
     })};
   };
 
   for (const page of guide.pages) {
-    const {tree, headings, steps, needs, rows, wrong} = read(page.source, page.file, page.kind === 'list'), paragraphs = tree.children.filter(({type}) => type === 'paragraph');
+    const {tree, headings, today, later, needs, rows, wrong} = read(page.source, page.file, page.kind === 'list'), paragraphs = tree.children.filter(({type}) => type === 'paragraph');
     const end = 'What you will have at the end:', goal = paragraphs.find(node => bold(node).startsWith(end));
     if (headings[0]?.depth !== 1) wrong('A page needs a title at the top, with one #.');
     Object.assign(page, {headings, needs, title: headings[0]?.text ?? page.file, rows: rows.map(({name}) => name),
-      steps: steps.map(({name, label, slug}) => ({name, label, slug})),
+      steps: today.map(({name, label, slug}) => ({name, label, slug})), later,
       description: page.source.manifest.about?.[page.name] ?? short(goal ? after(goal, end) : words(paragraphs.find(node => words(node) && !node.children.every(({type}) => type === 'image')) ?? []))});
     for (const {node, name} of rows) if (!name) wrong('This row has no ID in its second cell. The website keeps the tick of a row under its ID.', node);
     if (page.workshop && !paragraphs.some(node => bold(node) === 'Download:')) wrong('The website puts the workshop files in the place of a paragraph that begins with "**Download:**".');

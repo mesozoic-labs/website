@@ -83,6 +83,29 @@ test('a further motor goes through its places once more, and nobody is told befo
   assert.ok(!('again' in parse(JSON.stringify(one))));
 });
 
+test('what stands in a chapter for another day changes nothing about the way through it', () => {
+  const chapters = [chapter('decide', []), {...chapter('build', ['plate', 'coil']), later: ['adapter', 'later-after-the-tests']}, chapter('test', ['on'])], stages = [{...rig, chapters}], at = ticks => place({rig: block(ticks)}, stages);
+  assert.equal(at(['build#adapter']), 'build', 'Nothing of today is ticked yet');
+  assert.equal(at(['build#plate', 'build#adapter']), 'build/coil');
+  assert.equal(at(['build#plate', 'build#coil', 'build#later-after-the-tests:1']), 'build/check');
+  assert.equal(at(['build#plate', done('build'), 'test#on', 'build#adapter']), 'test/check', 'Whoever comes back for a step of another day has not left the place where they work');
+});
+
+test('whoever begins to tick in the middle can tick the rest at once', () => {
+  const {openBefore, named} = rules, steps = ['Step 1', 'Step 2', 'Step 05', 'A1', 'A2', 'A3', 'Part B'].map(label => ({name: label, label, slug: label})), build = {title: '', name: 'build', steps};
+  const open = (...names) => named(openBefore(build, block(names.map(name => `build#${name}`)).ticks, names.at(-1)));
+  assert.deepEqual(openBefore(build, block(['build#Step 1', 'build#Step 2']).ticks, 'Step 2'), []);
+  assert.deepEqual(openBefore(build, block(['build#Step 2', 'build#Step 05']).ticks, 'Step 2').map(({name}) => name), ['Step 1'], 'The line stays where it is when the next step is ticked');
+  assert.deepEqual(openBefore(build, block(['build#Step 1']).ticks, 'Step 05'), [], 'Only below a step that is ticked');
+  assert.deepEqual(openBefore(build, block(['build#Step 1', `${done('build')}:1`]).ticks, 'Step 1'), []);
+  assert.equal(open('Step 2'), 'Step 1 is');
+  assert.equal(open('Step 05'), 'Steps 1 and 2 are');
+  assert.equal(open('A1'), 'Steps 1 to 05 are');
+  assert.equal(open('Step 2', 'A1'), 'Step 05 is', 'Step 1 stands below step 2');
+  assert.equal(open('Step 05', 'Part B'), 'A1 to A3 are');
+  assert.equal(open('Step 2', 'Part B'), '4 steps before this one are');
+});
+
 test('a chapter is done when the lines of its check are ticked', () => {
   const needs = [`${done('build')}:1`, `${done('build')}:2`], more = {now: tick('2027-02-02'), entries: [{slug: 'c', urgent: 'Stop'}, {slug: 'a'}], done: done('build'), needs};
   let kept = change(null, 'build#plate', true, more);
@@ -143,26 +166,26 @@ test('ticks are kept in the browser, and hold on the page where it keeps nothing
   set(one, 'build#plate');
   set(two, 'build#coil');
   assert.deepEqual(names(one), ['build#plate', 'build#coil'], 'A second tab adds its tick and drops none');
-  assert.equal(one.useLoose(), false);
+  assert.equal(one.useTrouble('rig'), null);
 
   // A later version of the site may keep more. This one shows nothing and leaves it alone.
   const newer = '{"v":2,"more":true}';
   kept.set('mesozoic_build:rig', newer);
   set(one, 'build#motor');
-  assert.deepEqual([kept.get('mesozoic_build:rig'), names(one)], [newer, []]);
+  assert.deepEqual([kept.get('mesozoic_build:rig'), names(one), one.useTrouble('rig'), one.useTrouble('leg')], [newer, [], 'newer', null], 'And it says so');
   kept.set('mesozoic_build:rig', 'broken');
   set(one, 'build#motor');
   assert.deepEqual(names(two), ['build#motor']);
 
   const no = () => { throw new Error('storage is off'); };
-  for (const off of [{getItem: no, setItem: no, removeItem: no}, {getItem: () => null, setItem: no, removeItem() {}}]) {
+  for (const [off, before] of [[{getItem: no, setItem: no, removeItem: no}, 'loose'], [{getItem: () => null, setItem: no, removeItem() {}}, null]]) {
     const store = open(off);
-    assert.equal(store.useLoose(), false, 'Nobody is told before the first tick');
+    assert.equal(store.useTrouble('rig'), before, 'Where nothing can be read, everybody is told before the first tick');
     set(store, 'build#plate');
     set(store, 'build#coil');
-    assert.deepEqual([names(store), store.useLoose()], [['build#plate', 'build#coil'], true]);
+    assert.deepEqual([names(store), store.useTrouble('rig')], [['build#plate', 'build#coil'], 'loose']);
     store.update('rig', {}, () => null);
-    assert.deepEqual([names(store), store.useLoose()], [[], false]);
+    assert.deepEqual([names(store), store.useTrouble('rig')], [[], before]);
   }
 });
 

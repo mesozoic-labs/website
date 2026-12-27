@@ -22,8 +22,11 @@
 .panel { margin: 0 0 1.25rem; padding: .75rem 1rem; border: 1px solid var(--museum-rule); background: var(--museum-panel); }
 .panel :is(p, ul) { margin: 0 0 .35rem; }
 .panel > :last-child { margin-bottom: 0; }
-.panel button { min-height: 36px; margin-left: .35rem; padding: .25rem .75rem; border: 1px solid var(--museum-green); border-radius: .2rem; background: var(--museum-paper); color: var(--museum-green); font: inherit; font-size: .9rem; cursor: pointer; }
+.panel button, .open button { min-height: 36px; margin-left: .35rem; padding: .25rem .75rem; border: 1px solid var(--museum-green); border-radius: .2rem; background: var(--museum-paper); color: var(--museum-green); font: inherit; font-size: .9rem; cursor: pointer; }
+.panel :is(p, li) > button:first-child { margin-left: 0; }
 .goOn { font-size: 1.15rem; font-weight: 650; }
+/* As high without a tick as with some, so that the first one does not move the page away from under a finger. */
+.far { display: flex; align-items: center; min-height: 2.4rem; }
 
 /* The first screen of a robot: picture and facts beside each other where there is room for both. */
 .guide :global(.guide-first) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem 1.75rem; align-items: start; margin-bottom: 1.5rem; }
@@ -43,7 +46,12 @@
 .step { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin: 1rem 0 2rem; border: 1px solid var(--museum-rule); background: var(--museum-panel); }
 .step label { display: flex; flex: 1 1 13rem; align-items: center; gap: .75rem; min-height: 48px; padding: .5rem .9rem; font-weight: 650; cursor: pointer; }
 .step a { padding: .75rem .9rem; font-size: .9rem; }
-.done::after { content: ' ✓'; content: ' ✓' / ', done'; color: var(--museum-green); } /* The second one also says what to read aloud. */
+.step:has(+ .open) { margin-bottom: .5rem; }
+.open { margin-bottom: 2rem; }
+/* The check mark has its place before anybody sees it, or a heading would need one more line with the tick. The second
+   "content" also says what to read aloud. */
+.mark::after { content: '\a0✓'; content: '\a0✓' / ', done'; color: var(--museum-green); visibility: hidden; }
+.done::after { visibility: visible; }
 .new { width: fit-content; margin-bottom: .75rem; padding: .1rem .5rem; border-radius: .2rem; background: var(--museum-green); color: var(--museum-paper); font-size: .85rem; font-weight: 650; }
 .guide :global(.guide-forgets) { color: var(--museum-muted); font-size: .9rem; }
 .guide :global(.guide-help) { margin-top: 2rem; }
@@ -75,6 +83,7 @@
 .guide:has(.only input:checked) table:not(:has(td input:not(:checked))) + :global(.guide-all) { display: block; }
 .only { margin-left: .75rem; cursor: pointer; }
 @media screen and (max-width: 600px) {
+  .far { min-height: 4rem; }
   .guide :global(.guide-stack), .guide :global(.guide-stack) :is(tbody, tr, td) { display: block; }
   .guide :global(.guide-stack) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
   .guide :global(.guide-stack) tr { margin-bottom: .9rem; padding: .25rem 0; border: 1px solid var(--museum-rule); }
@@ -100,6 +109,6 @@
   .guide :global(.markdown) :is(tr, img, pre, li) { break-inside: avoid; }
   .guide img { width: auto; max-height: 21cm; }
   .picture { padding: 0; }
-  .done::after, .picture::after, .guide :is(.step, .panel, .quiet), .guide :global(:is(.guide-help, .guide-forgets, .button)) { display: none; }
+  .mark::after, .picture::after, .guide :is(.step, .panel, .quiet), .guide :global(:is(.guide-help, .guide-forgets, .button)) { display: none; }
   .onlyPaper, .paper { display: block; }
 }

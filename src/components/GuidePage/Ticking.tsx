@@ -2,16 +2,13 @@ import {useEffect, useRef, useState, type ChangeEvent, type ComponentProps, type
 import Link from '@docusaurus/Link';
 import {useHistory} from '@docusaurus/router';
 import Heading from '@theme/Heading';
-import {today, update, useAwake, useBlocks, useGuide, useLoose, useSafety, useTicks} from './store';
-import {CHECK, beginAgain, hasBegun, isDone, isOneDone, openStep, readable, seenOf, stepsAgain, unread, type Again, type Entry} from './ticks';
+import {today, update, useAwake, useBlocks, useGuide, useSafety, useTicks, useTrouble} from './store';
+import {CHECK, beginAgain, hasBegun, isDone, isOneDone, lastIn, lower, named, openBefore, openStep, readable, seenOf, stepsAgain, unread, type Again, type Entry} from './ticks';
 import styles from './styles.module.css';
-
-/** "Step 5" inside a sentence: step 5. */
-export const lower = (label: string) => label.replace(/^(Step|Part)/, word => word.toLowerCase());
 
 /** What stands on Safety has to be true each time. A tick from last week would say that it is true today, so none stays there. */
 function Box({name, label}: {name: string; label?: string}) {
-  const {has, set} = useTicks(), kept = useGuide().kind !== 'safety' && {checked: has(name), onChange: ({target}: ChangeEvent<HTMLInputElement>) => set(name, target.checked)};
+  const {has, set} = useTicks(), kept = useGuide().kind !== 'safety' && {checked: has(name), onChange: ({target}: ChangeEvent<HTMLInputElement>) => set([name], target.checked)};
   return <input type="checkbox" autoComplete="off" disabled={!useAwake()} aria-label={label} {...kept} />;
 }
 
@@ -22,22 +19,34 @@ export function TickBox({name, label, children}: {name: string; label?: string; 
 
 /** Below each step: a wide bar to tick, also with dirty hands. */
 export function StepBar({name, label, help}: {name: string; label: string; help: string}) {
+  const guide = useGuide(), {block, set} = useTicks(), bar = useRef<HTMLLabelElement>(null), open = block ? openBefore({title: '', ...guide}, block.ticks, name) : [];
   return (
-    <div className={styles.step} data-added="">
-      <label><Box name={name} /> <span>{label} is done</span></label>
-      <Link to={help}>Something wrong or unclear<span className="sr-only"> in {lower(label)}</span>?</Link>
+    <div data-added="">
+      <div className={styles.step}>
+        <label ref={bar}><Box name={name} /> <span>{label} is done</span></label>
+        <Link to={help}>Something wrong or unclear<span className="sr-only"> in {lower(label)}</span>?</Link>
+      </div>
+      {open.length > 0 && <p className={`${styles.quiet} ${styles.open}`}>{named(open)} still open. <button type="button" onClick={() => {
+        set([...open.map(({name}) => name), name], true);
+        bar.current?.querySelector('input')?.focus();
+      }}>Tick {open.length > 1 ? 'them' : 'it'} too</button></p>}
     </div>
   );
 }
 
 /** The heading of a step. With its tick it carries a check mark. */
 export function StepHeading({name, ...props}: ComponentProps<typeof Heading> & {name: string}) {
-  return <Heading {...props} className={useTicks().has(name) ? styles.done : undefined} />;
+  return <Heading {...props} className={`${styles.mark} ${useTicks().has(name) ? styles.done : ''}`} />;
 }
 
-function Loose() {
-  return useLoose() ? <p>This browser does not keep your ticks. They are gone when you close the page.</p> : null;
+/** Where the ticks are, or what is wrong with them. */
+export function Kept({block, fine}: {block: string; fine?: string}) {
+  const trouble = useTrouble(block);
+  return trouble === 'newer' ? <p>This page is older than your ticks. Load it again.</p>
+    : trouble ? <p>This browser does not keep your ticks. They are gone when you close the page.</p> : fine ? <p>{fine}</p> : null;
 }
+/** The words that explain the ticks, wherever there is room for them. Seven days of using Safari without a visit, to be exact. */
+export const KEPT = 'Your ticks stay in this browser and go nowhere. Safari forgets them after seven days without a visit.';
 
 const Entries = ({entries, address}: {entries: Entry[]; address: string}) => (
   <ul>{entries.map(({slug, title, urgent}) => <li key={slug}><Link to={`${address}#${slug}`}>{title}</Link> ({urgent})</li>)}</ul>
@@ -54,43 +63,50 @@ export function RedBox({children}: {children: ReactNode}) {
   );
 }
 
-/** One motor has been through everything that is done with each of them. Where the next one begins, and a button that makes room for its ticks. */
-export function Turn({block: key, again}: {block: string; again: Again}) {
+/** The button that makes room for the ticks of the next motor. It says before what it takes away, and what stays. */
+function Begin({block: key, again}: {block: string; again: Again}) {
   const {blocks, commit} = useGuide(), {push} = useHistory(), {what, begin, places} = again, words = places.map(({words}) => words);
   const start = () => {
-    if (!confirm(`Take away your ticks of ${words.slice(0, -1).join('; ')}${words.length > 1 ? ' and ' : ''}${words.at(-1)}? What you have measured stays in its files.`)) return;
+    if (!confirm(`Take away your ticks of ${words.slice(0, -1).join('; ')}${words.length > 1 ? ' and ' : ''}${words.at(-1)}? No others, and what you have measured stays in its files.`)) return;
     update(key, blocks[key].renamed, block => block && beginAgain(block, again, {day: today(), commit}));
     push(begin.address);
   };
+  return <button type="button" onClick={start}>Begin with the next {what}</button>;
+}
+
+/** One motor has been through everything that is done with each of them. Where the next one begins, and what it goes through once more. */
+export function Turn({block, again}: {block: string; again: Again}) {
+  const {what, begin, places} = again;
   return (
     <>
       <p className={styles.goOn}>This {what} is done.</p>
       <p>The next {what} begins with <Link to={begin.address}>{begin.words}</Link>. Then it goes once more through:</p>
       <ul>{places.map(({address, words}) => <li key={address}><Link to={address}>{words}</Link></li>)}</ul>
-      <p>The button takes away your ticks of these places, and no others. What you have measured stays in its files. <button type="button" onClick={start}>Begin with the next {what}</button></p>
+      <p>The button takes away your ticks of these places, and no others. What you have measured stays in its files. <Begin block={block} again={again} /></p>
     </>
   );
 }
 
-/** Below the title, for somebody with ticks: what has changed for them, and how far they are. */
+/** Below the title: how to use the boxes, then how far the reader is, always in the same place and as high. What has changed for them stands above it. */
 export function Progress() {
-  const {kind, name, block: key, blocks, steps, needs, again} = useGuide(), {block, has} = useTicks(), {before, changed, address} = useSafety();
+  const guide = useGuide(), {kind, name, block: key, blocks, steps, needs, again} = guide, {block, has} = useTicks(), {before, changed, address} = useSafety(), awake = useAwake(), trouble = useTrouble(key);
   if (kind === 'safety' && before && changed.length) return <div className={styles.panel}><p>Changed since you read this page on {readable(before)}:</p><Entries entries={changed} address={address} /></div>;
-  if (!block || !['chapter', 'list'].includes(kind)) return null;
-  const news = unread(block, blocks[key].entries), done = steps.filter(({name}) => has(name)).length, check = needs[0]?.startsWith(CHECK);
-  const last = kind === 'chapter' && Object.keys(block.ticks).filter(tick => tick.startsWith(`${name}#`)).at(-1), more = stepsAgain(again, name);
-  const finished = isDone(name, block, more) && [CHECK, ...more].flatMap(step => block.ticks[`${name}#${step}`]?.day ?? []).sort().at(-1);
+  const news = ['chapter', 'list'].includes(kind) ? unread(block, blocks[key].entries) : [], chapter = {...guide, title: '', check: needs[0]?.startsWith(CHECK)}, ticks = block?.ticks ?? {};
+  const last = lastIn(chapter, ticks), more = stepsAgain(again, name), done = steps.filter(({name}) => has(name)).length;
+  const finished = isDone(name, block, more) && [CHECK, ...more].flatMap(step => ticks[`${name}#${step}`]?.day ?? []).sort().at(-1);
   // After the check, only a step can be open that the next motor goes through once more.
-  const once = has(CHECK) && steps.find(({name}) => more.includes(name) && !has(name)), step = last && openStep({title: '', name, steps, check}, block.ticks, last), next = step || steps.find(({name}) => !has(name));
-  return !news.length && !last ? null : (
+  const once = has(CHECK) && steps.find(({name}) => more.includes(name) && !has(name)), next = last && openStep(chapter, ticks, last) || steps.find(({name}) => !has(name));
+  const far = !last ? `Tick each ${steps.length ? 'step when it is done' : 'line of the check when it is true'}.${trouble ? '' : ' This device remembers it.'}`
+    : again && isOneDone(again, block) ? <>This {again.what} is done. <Begin block={key} again={again} /></>
+      : finished ? `You finished this chapter on ${readable(finished)}${again ? `, with one ${again.what}` : ''}.${needs.every(has) ? '' : ' Its check has other words since then.'}`
+        : once ? <>The next {again!.what} goes through {lower(once.label)} once more. <Link to={`#${once.slug}`}>Go on with {lower(once.label)}</Link></>
+          : next ? <>{done} of {steps.length} steps done. <Link to={`#${next.slug}`}>Go on with {lower(next.label)}</Link></>
+            : <>{steps.length > 0 && `All ${steps.length} steps done. `}Next: <Link to={`#${CHECK}`}>Check before you go on</Link></>;
+  return !news.length && (kind !== 'chapter' || !needs.length) ? null : (
     <div className={styles.panel}>
-      {news.length > 0 && <><p>Changed since you began on {readable(block.first.day)}:</p><Entries entries={news} address={blocks[key].address} /></>}
-      {last && (again && isOneDone(again, block) ? <Turn block={key} again={again} />
-        : finished ? <p>You finished this chapter on {readable(finished)}{again && `, with one ${again.what}`}.{!needs.every(has) && ' Its check has other words since then.'}</p>
-          : once ? <p>The next {again!.what} goes through {lower(once.label)} once more. <Link to={`#${once.slug}`}>Go on with {lower(once.label)}</Link></p>
-            : next ? <p>{done} of {steps.length} steps done. <Link to={`#${next.slug}`}>Go on with {lower(next.label)}</Link></p>
-              : check && <p>{steps.length > 0 && `All ${steps.length} steps done. `}Next: <Link to={`#${CHECK}`}>Check before you go on</Link></p>)}
-      <Loose />
+      {news.length > 0 && <><p>Changed since you began on {readable(block!.first.day)}:</p><Entries entries={news} address={blocks[key].address} /></>}
+      {kind === 'chapter' && needs.length > 0 && trouble !== 'newer' && <p className={styles.far} style={{visibility: awake ? undefined : 'hidden'}}><span>{far}</span></p>}
+      <Kept block={key} />
     </div>
   );
 }
@@ -99,13 +115,13 @@ const daysSince = (day: string) => Math.round((Date.parse(today()) - Date.parse(
 
 /** Above an order list: how much is there, and how old the prices are. The styles hide the rows that are ticked. */
 export function ListBar() {
-  const {rows, csv} = useGuide(), {has} = useTicks(), days = useAwake() ? daysSince(csv!.day) : 0;
+  const {rows, csv, block} = useGuide(), {has} = useTicks(), days = useAwake() ? daysSince(csv!.day) : 0;
   return (
     <div className={styles.panel} data-added="">
       <p>You have {rows.filter(has).length} of {rows.length}. <label className={styles.only}><input type="checkbox" disabled={!useAwake()} /> Show only what is missing</label></p>
       <p><a href={csv!.address} download="">The list for a spreadsheet (CSV)</a></p>
       <p>Prices read from {readable(csv!.day)} on{days > 1 && `, up to ${days} days ago`}. Ask before you pay.</p>
-      <Loose />
+      <Kept block={block} fine={`Tick a part when it lies on your table, not when you order it. ${KEPT}`} />
     </div>
   );
 }

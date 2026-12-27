@@ -13,8 +13,8 @@ export interface Entry { slug: string; title: string; urgent?: string; here: boo
 export interface Changes { address: string; owner?: string; renamed: Record<string, string | null>; entries: Entry[] }
 
 export interface Step { name: string; label: string; slug: string }
-/** A chapter that nobody has written yet has only a title. */
-export interface Chapter { title: string; name?: string; address?: string; steps?: Step[]; check?: boolean; rows?: string[] }
+/** A chapter that nobody has written yet has only a title. `later`: the names of what stands in it for another day, below a heading "Later:". */
+export interface Chapter { title: string; name?: string; address?: string; steps?: Step[]; later?: string[]; check?: boolean; rows?: string[] }
 /** What each further motor of a stage goes through once more, in this order, and where it begins. */
 export interface Again { what: string; begin: {address: string; words: string}; places: {chapter: string; step?: string; address: string; words: string}[] }
 export interface Stage { number: number; name: string; ready: boolean; block?: string; chapters: Chapter[]; again?: Again }
@@ -78,10 +78,36 @@ export function unread(block: Block | null, entries: Entry[]): Entry[] {
 /** What says "Stop" to everybody who works on this block. It stands there until the entry says something else. */
 export const stopsOf = ({entries}: Changes) => entries.filter(({urgent, here}) => here && urgent === 'Stop');
 
+/** Where a tick stands in its chapter: a step, or the heading above a line with a box. */
+const placeOf = (tick: string) => tick.split('#')[1].split(':')[0];
+/** The last tick of a chapter. What it has for another day says nothing about where somebody works. */
+export const lastIn = ({name, later}: Chapter, ticks: Block['ticks']) => Object.keys(ticks).filter(tick => tick.startsWith(`${name}#`) && !later?.includes(placeOf(tick))).at(-1);
+
 /** The step to go on with in a chapter: the first open one after `last`. Without boxes in its check, any open one is left to do. */
 export function openStep({name, steps = [], check}: Chapter, ticks: Block['ticks'], last: string): Step | undefined {
-  const open = (step: Step) => !(`${name}#${step.name}` in ticks), place = last.split('#')[1].split(':')[0], from = steps.findIndex(({name}) => name === place);
+  const open = (step: Step) => !(`${name}#${step.name}` in ticks), place = placeOf(last), from = steps.findIndex(({name}) => name === place);
   return (place === CHECK ? undefined : steps.slice(Math.max(from, 0)).find(open)) ?? (check ? undefined : steps.find(open));
+}
+
+/**
+ * The steps right before a ticked one that are open: somebody began to tick in the middle, or their browser has forgotten
+ * the rest. Those before the next ticked step belong to that one, so that no tick changes anything further up the page.
+ */
+export function openBefore({name, steps = []}: Chapter, ticks: Block['ticks'], step: string): Step[] {
+  const has = (step: Step) => `${name}#${step.name}` in ticks, at = steps.findIndex(({name}) => name === step), before = steps.slice(0, Math.max(at, 0));
+  return at > 0 && has(steps[at]) ? before.slice(before.map(has).lastIndexOf(true) + 1) : [];
+}
+
+/** "Step 5" inside a sentence: step 5. */
+export const lower = (label: string) => label.replace(/^(Step|Part)/, word => word.toLowerCase());
+
+/** "Step 4 is", "Steps 1 to 4 are", or "3 steps before this one are" if they are of more than one kind. */
+export function named(open: Step[]): string {
+  const [first, last] = [open[0], open.at(-1)!], split = ({label}: Step) => label.match(/^(Step |Part |[A-Z])(.+)$/)!.slice(1), [kind, number] = split(first);
+  if (open.length === 1) return `${first.label} is`;
+  if (open.some(step => split(step)[0] !== kind)) return `${open.length} steps before this one are`;
+  const to = open.length === 2 ? 'and' : 'to';
+  return kind.endsWith(' ') ? `${kind.trim()}s ${number} ${to} ${split(last)[1]} are` : `${first.label} ${to} ${last.label} are`;
 }
 
 /** The steps of a chapter that a further motor goes through once more, if it does not go through the whole chapter. */
@@ -124,7 +150,8 @@ export function goOn(stages: Stage[], blocks: Record<string, Block | null>): {ne
     const place = {stage, chapter: chapterOf(again.places[0].chapter)};
     return {next: {...place, step: openAgain(place), begin: again.begin}};
   }
-  const last = ticks.map(([name]) => name).filter(name => !chapterOf(name).rows).at(-1); // What lies on the table says nothing about where somebody works.
+  // Neither what lies on the table nor what stands below "Later:" says where somebody works.
+  const last = ticks.map(([name]) => name).filter(name => { const {rows, later} = chapterOf(name); return !rows && !later?.includes(placeOf(name)); }).at(-1);
   if (!last) return {next: {stage, chapter: chapterOf(ticks[0][0])}};
   const place = {stage, chapter: chapterOf(last)};
   if (isOpen(place)) {

@@ -2,13 +2,15 @@ import {Fragment} from 'react';
 import Link from '@docusaurus/Link';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {useBlocks, useGuide, type LadderStage} from './store';
-import {chaptersOf, readable, type Block} from './ticks';
+import {chaptersOf, goOn, readable, type Block} from './ticks';
+import {To} from './To';
 import styles from './styles.module.css';
 
 const capital = (text: string) => text.replace(/^./, first => first.toUpperCase());
 
 function Rung({stage, block}: {stage: LadderStage; block: Block | null}) {
   const {number, name, brings, state, ready, costs, before, begin} = stage, {written, all, done} = chaptersOf(stage, block), [first] = written;
+  const {blocks} = useGuide(), way = goOn([stage], {[stage.block!]: block}); // The way through this stage only.
   useBrokenLinks().collectAnchor(`stage-${number}`);
   return (
     <li id={`stage-${number}`} className={ready ? undefined : styles.later}>
@@ -18,7 +20,7 @@ function Rung({stage, block}: {stage: LadderStage; block: Block | null}) {
         <p>{capital(state)}</p>
         {before && <p>What has to be true first: <Link to={before.address}>{before.words}</Link></p>}
         {!first ? begin && <p><Link to={begin.address}>{ready ? begin.words : <>What it consists of<span className="sr-only">: stage {number}</span></>}</Link></p>
-          : ready ? <p><Link to={first.address}>Begin with {first.title}</Link>. {done ? `${done} of ${all} chapters done` : `${all} chapters`}</p>
+          : ready ? <p>{!way ? <><Link to={first.address}>Begin with {first.title}</Link>. </> : way.next && <>Go on with <To next={way.next} blocks={blocks} />. </>}{done ? `${done} of ${all} chapters done` : `${all} chapters`}</p>
             : <p><Link to={first.address}>Read what is there: {first.title}</Link>. {written.length} of {all} chapters are written</p>}
       </div>
     </li>

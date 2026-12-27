@@ -81,7 +81,7 @@ test('what a builder does once more has to be something to tick', () => {
   const rig = 'docs/guide/03-build-the-rig.md';
   refuses('test-trike', [
     ['docs/site.yaml', `begin: ${rig}#later-another-motor`, `begin: ${rig}#later`, `${rig}#later: no such heading.`],
-    ['docs/site.yaml', `chapters: [${rig}#a1-the-test-of-the-day`, `chapters: [${rig}#later-another-motor`, `${rig}#later-another-motor has no box to tick. "again" needs a step, or a chapter without #.`],
+    ['docs/site.yaml', `chapters: [${rig}#a1-the-test-of-the-day`, `chapters: [${rig}#later-another-motor`, `${rig}#later-another-motor has no box to tick. "again" needs a step that is not for later, or a chapter without #.`],
     ['docs/site.yaml', 'docs/guide/02-order.md]}', 'docs/guide/11-wire-the-leg.md]}', ['docs/site.yaml:21', 'docs/guide/11-wire-the-leg.md is in no chapter of motor-rig.']],
   ]);
   refuses('test-trike', [['docs/site.yaml', `chapters: [${rig}#a1-the-test-of-the-day, docs/guide/02-order.md]`, 'chapters: []', '"again" needs one chapter or more.']]);

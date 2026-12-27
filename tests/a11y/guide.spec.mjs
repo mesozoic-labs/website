@@ -31,7 +31,8 @@ test('ticks stay and show the way on, until the reader forgets them', async ({pa
   await expect(page.getByRole('link', next)).toBeVisible();
   await visit(page, guide.root);
   await audit(page);
-  await page.getByRole('link', next).press('Enter');
+  await expect(page.locator(`[id="stage-${chapter.stage}"]`).getByRole('link', next), 'The ladder leads there too').toBeVisible();
+  await page.getByRole('complementary', {name: 'Your build'}).getByRole('link', next).press('Enter');
   await expect(page).toHaveURL(`${chapter.address}#${steps[2].slug}`);
   await expect(page.locator(`[id="${steps[2].slug}"]`)).toBeInViewport();
   // The same from another site: the notes with the ticks come late, and must not push the step away.
@@ -45,6 +46,40 @@ test('ticks stay and show the way on, until the reader forgets them', async ({pa
   await expect(page.getByRole('complementary', {name: 'Your build'})).toHaveCount(0);
   await visit(page, chapter.address);
   await expect(bar(page, steps[0])).not.toBeChecked();
+});
+
+test('a tick moves nothing on the page, and the steps before it can be ticked at once', async ({page}) => {
+  await visit(page, chapter.address);
+  await page.addStyleTag({content: '* { overflow-anchor: none !important; }'}); // Safari does not hold a page in its place.
+  const third = bar(page, steps[2]), place = (box = third) => box.evaluate(box => box.getBoundingClientRect().top);
+  await expect(page.getByText('Tick each step when it is done. This device remembers it.')).toBeVisible();
+  await third.focus();
+  const before = await place();
+  await third.press('Space');
+  await expect(page.getByText(`1 of ${steps.length} steps done.`)).toBeVisible();
+  expect(await place()).toBe(before);
+  for (const step of steps.slice(3)) { // Nor does any other one after it.
+    const box = bar(page, step);
+    await box.focus();
+    const before = await place(box);
+    await box.press('Space');
+    expect(await place(box), step.label).toBe(before);
+    await box.press('Space');
+  }
+  await third.focus();
+  const again = await place();
+  await page.getByRole('button', {name: 'Tick them too'}).press('Enter');
+  await expect(third).toBeFocused();
+  await expect(page.getByText(`3 of ${steps.length} steps done.`)).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Tick them too'})).toHaveCount(0);
+  expect(await place()).toBe(again);
+});
+
+test('an old page says that newer ticks need a newer page', async ({page}) => {
+  await visit(page, chapter.address);
+  await page.evaluate(key => localStorage.setItem(key, '{"v":2}'), `mesozoic_build:${chapter.block}`);
+  await visit(page, chapter.address);
+  await expect(page.getByText('This page is older than your ticks. Load it again.')).toBeVisible();
 });
 
 test('a chapter is done when its check is ticked, also in the menu', async ({page}) => {
@@ -148,9 +183,10 @@ test('a browser that keeps nothing holds the ticks on the page and says so', asy
   page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(() => { Object.defineProperty(window, 'localStorage', {get() { throw new DOMException('off', 'SecurityError'); }}); });
   await visit(page, chapter.address);
+  await expect(page.getByText('Tick each step when it is done.', {exact: true})).toBeVisible();
+  await expect(page.getByText('This browser does not keep your ticks. They are gone when you close the page.')).toBeVisible();
   await bar(page, steps[0]).check();
   await expect(bar(page, steps[0])).toBeChecked();
-  await expect(page.getByText('This browser does not keep your ticks. They are gone when you close the page.')).toBeVisible();
   expect(errors).toEqual([]);
 });
 

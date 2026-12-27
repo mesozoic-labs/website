@@ -44,18 +44,18 @@ const guides = () => {
 /** The stages as the ladder shows them, with the steps by which a browser finds the place where a reader stopped. */
 const ladder = ({stages}) => stages.map(({number, name, brings, state, likely, about, ready, begin, before, block, again, chapters}) => ({
   number, name, brings, state, ready, block, begin, before, again, costs: likely ? about : null,
-  chapters: chapters.map(({coming, name, title, address, kind, steps, needs, rows}) => coming ? {title} : {name, title, address, steps, check: needs[0]?.startsWith(CHECK), ...kind === 'list' && {rows}}),
+  chapters: chapters.map(({coming, name, title, address, kind, steps, later, needs, rows}) => coming ? {title} : {name, title, address, steps, ...later.length && {later}, check: needs[0]?.startsWith(CHECK), ...kind === 'list' && {rows}}),
 }));
 
 /** What the components need to know about a page. The rest of the site does not load it. */
 function factsOf(guide, page) {
-  const {id, name, root, builds, draft, stages, own} = guide, {source, kind, steps, needs, rows, csv} = page, robot = `robot/${id}`;
+  const {id, name, root, builds, draft, stages, own} = guide, {source, kind, steps, later, needs, rows, csv} = page, robot = `robot/${id}`;
   const list = (source, here) => ({address: `${source.home}/changes`, owner: source.owner?.name, renamed: source.manifest.renamed ?? {},
     entries: source.changes.map(entry => ({slug: entry.slug, title: entry.title, urgent: entry.urgent, here: here(entry)}))});
   const all = ['overview', 'changes'].includes(kind) ? stages.filter(({source}) => source) : [];
   const safety = guide.pages.find(({kind}) => kind === 'safety'), stage = page.block && stages.find(({number}) => number === page.stage);
   return {
-    robot: {id, name, address: root}, builds, kind, name: page.name, block: page.block ?? robot, steps, needs, rows, csv,
+    robot: {id, name, address: root}, builds, kind, name: page.name, block: page.block ?? robot, steps, ...later.length && {later}, needs, rows, csv,
     stage: stage && {number: stage.number, name: stage.name}, ...stage?.again?.places.some(({chapter}) => chapter === page.name) && {again: stage.again},
     draft, day: source.day, commit: source.commit.slice(0, 7), home: page.home,
     source: `https://github.com/${source.repository}/blob/${source.commit}/${page.file}`, license: {name: source.license, address: `${source.home}/license`},

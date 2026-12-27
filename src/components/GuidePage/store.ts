@@ -7,7 +7,7 @@ export interface GuideFacts {
   kind: 'overview' | 'safety' | 'stages' | 'changes' | 'license' | 'chapter' | 'list'; name: string;
   /** Under this name the browser keeps the ticks of the page: its block, or the robot. */
   block: string; blocks: Record<string, Changes>;
-  steps: Step[]; needs: string[]; rows: string[]; csv?: {address: string; day: string};
+  steps: Step[]; later?: string[]; needs: string[]; rows: string[]; csv?: {address: string; day: string};
   stage?: {number: number; name: string}; again?: Again; stages?: LadderStage[];
   draft: boolean; day: string; commit: string; source: string; home: string; license: {name: string; address: string};
 }
@@ -53,8 +53,13 @@ export function useBlocks(renamed: Record<string, Changes['renamed']>): Record<s
 const never = () => () => {};
 /** False in the page as it was built, true once it can be used. */
 export const useAwake = () => useSyncExternalStore(never, () => true, () => false);
-/** True when the browser keeps no ticks. */
-export const useLoose = () => useSyncExternalStore(subscribe, () => loose.size > 0, () => false);
+/** What is wrong with the ticks of a block, if anything: the browser keeps none, or a later version of this page has written them. */
+export function useTrouble(key: string): 'loose' | 'newer' | null {
+  const trouble = () => {
+    try { return isNewer(localStorage.getItem(PREFIX + key)) ? 'newer' : loose.size ? 'loose' : null; } catch { return 'loose'; }
+  };
+  return useSyncExternalStore(subscribe, trouble, () => null);
+}
 
 /** The reader's day, not that of Greenwich. */
 export const today = () => { const now = new Date(); return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10); };
@@ -63,12 +68,10 @@ export const today = () => { const now = new Date(); return new Date(now.getTime
 export function useTicks() {
   const {name: page, block: key, blocks, commit, needs} = useGuide(), {renamed, entries} = blocks[key], block = useBlocks({[key]: renamed})[key];
   const full = (name: string) => `${page}#${name}`;
-  return {
-    block,
-    has: (name: string) => Boolean(block && full(name) in block.ticks),
-    set: (name: string, on: boolean) => update(key, renamed, block => change(block, full(name), on,
-      {now: {day: today(), commit}, entries, done: full(CHECK), needs: needs.map(full)})),
-  };
+  /** Several at once, and the last one counts as the last. */
+  const set = (names: string[], on: boolean) => update(key, renamed, block => names.reduce<Block | null>((block, name) =>
+    change(block, full(name), on, {now: {day: today(), commit}, entries, done: full(CHECK), needs: needs.map(full)}), block));
+  return {block, has: (name: string) => Boolean(block && full(name) in block.ticks), set};
 }
 
 /** When the reader has read Safety. Undefined if they have not, or if it has changed since. */

@@ -65,6 +65,15 @@ test('what a reader can tick gets a name from its words', () => {
   assert.notEqual(tick('The light is off'), tick('The light is on'));
 });
 
+test('what stands below "Later:" is for another day', () => {
+  const read = text => { const {steps, today, later, needs} = outline(unified().use(remarkParse).use(remarkGfm).parse(text)); return [steps.map(({label}) => label), today.map(({label}) => label), later, needs.map(need => need.split(':')[0])]; };
+  assert.deepEqual(read('## A1. On\n## Later: the leg\n### A2. Off\n- [ ] Off\n#### Why\n- [ ] Read\n### A3. Again\n## A4. Out'), [['A1', 'A2', 'A3', 'A4'], ['A1', 'A4'], ['off', 'again', 'why'], ['on', 'out']], 'Everything below it, up to the next heading that is as large');
+  assert.deepEqual(read('## Part A. Try it\n## Check before you go on\n- [ ] Ready\n## Later: Part B. ROS 2\n- [ ] It runs'), [['Part A', 'Part B'], ['Part A'], ['ros-2'], ['check-before-you-go-on']]);
+  assert.deepEqual(outline(unified().use(remarkParse).parse('## Later: Part B. ROS 2')).steps.map(({name, slug}) => [name, slug]), [['ros-2', 'later-part-b-ros-2']], 'A step keeps its ticks when it moves there');
+  const facts = factsOf(trike, trike.pages.find(({name}) => name === 'build-the-rig'));
+  assert.deepEqual([facts.steps.map(({label}) => label), facts.later, factsOf(trike, trike.pages[0]).stages[1].chapters.at(-1).later], [['Step 1', 'Step 05', 'A1', 'A2'], ['the-adapter'], ['the-adapter']]);
+});
+
 test('links lead to the website where it has the page, and else to GitHub at the same commit', () => {
   const page = show(trike, 'decide'), order = show(trike, 'order');
   inOrder(page, '<a url="/workshop/test-trike/safety">Safety</a>', '<a url="/workshop/test-trike/rig-parts#motors">the order list</a>', ' and what comes later.');
@@ -88,7 +97,8 @@ test('steps, boxes and rows can be ticked', () => {
   inOrder(page, '<guide-heading as="h2" name="plate">Step 1. Plate</guide-heading>', '<guide-tick name="plate:', '>The plate is flat</guide-tick>', 'Words inside step 1.',
     '<guide-step name="plate" label="Step 1" help="https://github.com/mesozoic-labs/test-trike/issues/new?template=help.yml&title=build-the-rig%2C%20step%201%3A%20&where=motor-rig%2C%20build-the-rig%2C%20step%201&version=',
     '<guide-heading as="h2" name="the-coils-line">Step 05. The coil', '<h2>Part A. Try it</h2>', '<guide-heading as="h3" name="the-test-of-the-day">A1. The test of the day', 'name="the-test-of-the-day" label="A1"', '>A2: Turn it off', '<h2>Check before you go on</h2>');
-  assert.equal(page.match(/<guide-step /g).length, 4);
+  inOrder(page, '<h2>Later: another motor</h2>', '<guide-heading as="h3" name="the-adapter">Step 6. The adapter', 'name="the-adapter" label="Step 6"');
+  assert.equal(page.match(/<guide-step /g).length, 5);
   inOrder(page, '<div className="guide-help" dataAdded><p><a url="https://github.com/mesozoic-labs/test-trike/issues/new?', '>Something wrong or unclear?</a>', '>What others asked here</a>');
 
   const rows = show(trike, 'rig-parts');
@@ -178,7 +188,7 @@ test('the menu shows the stages, and what nobody has written yet', () => {
 test('the ladder says of each stage what it brings, what it costs and where it begins', () => {
   const Link = ({to, children}) => createElement('a', {href: to}, children), anchors = [], modules = {react: React, 'react/jsx-runtime': jsx, './ticks': rules};
   const store = load('components/GuidePage/store.ts', modules);
-  const {Ladder} = load('components/GuidePage/Ladder.tsx', {...modules, './store': store, './styles.module.css': {default: {}},
+  const {Ladder} = load('components/GuidePage/Ladder.tsx', {...modules, './store': store, './To': {}, './styles.module.css': {default: {}},
     '@docusaurus/Link': {default: Link}, '@docusaurus/useBrokenLinks': {default: () => ({collectAnchor: anchor => anchors.push(anchor)})}});
   const ladder = guide => {
     const facts = factsOf(guide, guide.pages[0]);

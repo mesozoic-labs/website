@@ -41,4 +41,8 @@ Wait.
 
 ## Later: another motor
 
+### Step 6. The adapter
+
+- [ ] It fits
+
 Next is [11. Wire the leg](11-wire-the-leg.md).

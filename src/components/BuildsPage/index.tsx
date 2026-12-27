@@ -3,7 +3,7 @@ import Link from '@docusaurus/Link';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import Layout from '@theme/Layout';
 import {Draft} from '@site/src/components/GuidePage';
-import {To} from '@site/src/components/GuidePage/GoOn';
+import {To} from '@site/src/components/GuidePage/To';
 import {useBlocks, type LadderStage} from '@site/src/components/GuidePage/store';
 import {chaptersOf, goOn, hasBegun, readable, stopsOf, type Changes} from '@site/src/components/GuidePage/ticks';
 import {useQuestions} from '@site/src/components/PlayPage/links';
