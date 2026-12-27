@@ -65,7 +65,7 @@ export const KEUPPIA: Animal = {
   name: 'Keuppia',
   scientificName: 'Keuppia levante',
   habitat: 'marine',
-  summary: 'Watch three tendons curl one arm of a 31.6 cm octopus robot concept on a simulated tabletop.',
+  summary: 'Watch three tendons curl one arm of an octopus robot concept on a simulated tabletop. Stretched out, the octopus spans 31.6 cm.',
   image: '/img/animals/keuppia_levante-robot.webp',
   models: [],
 };

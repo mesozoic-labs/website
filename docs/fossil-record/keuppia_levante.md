@@ -5,7 +5,7 @@ sidebar_label: Keuppia levante
 
 Fine-grained limestone at Hâdjoula, Lebanon, preserved the soft body of an octopus that lived about 95 million years ago, in the Late Cretaceous. This fossil, MSNM i26320a, is the type specimen of the species and is kept in Milan. It is pressed flat and shows the outline of the mantle, the head and eight arms.
 
-On the stone the mantle, the body behind the eyes, is 112 mm long and 63 mm wide. The published drawing of the fossil shows two rows of suckers on several arms. Four arms reach a tip in this drawing. We measured 180–194 mm along them from the mouth. The length of about 202 mm that is quoted from the original description fits when it is counted from the eyes.
+On the stone the mantle, the body behind the eyes, is 112 mm long and 63 mm wide. The published drawing of the fossil shows two rows of suckers on several arms. Four arms reach a tip in this drawing. We measured 180–194 mm along them from the mouth. The drawing dots the outer ends of these arms, so their tips are inferred. The length of about 202 mm that is quoted from the original description fits when it is counted from the eyes.
 
 A second fossil, LI2011 from Hâkel, is kept in Linz. Under ultraviolet light its arms show two rows of round suckers as well. No fossil shows the surface or the color of the skin, a funnel or a web between the arms. Rayed crusts on the inner shell of the type specimen have been read as the cartilage of fins, but no fossil shows the outline of a fin.
 

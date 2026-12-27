@@ -51,11 +51,12 @@ export default function KeuppiaPage() {
         <AnatomyDetail title="Head and arms from below" image="/img/animals/keuppia_levante-detail.webp"
           alt="The head and arms seen from below. The yellow eye has a level, bar-shaped pupil. Under it the funnel, a short open tube on the animal’s right side, points forward. Eight arms meet around the mouth, each with two rows of suckers on its underside.">
           <p>One fossil, pressed flat, shows the outline of the body and eight arms. The body measures 11.2 cm from
-            its back end to the eyes, and the arms are about 18.8 cm long from the mouth. The arms of this fossil and of
-            a second one have two rows of suckers. The model follows these lengths and rows. The 5 cm width of its body
-            is an estimate, and so are the sizes of the suckers and their number, 196 on each arm. The bar-shaped pupil
-            and the funnel, the short tube on the animal’s right side, follow living octopuses. The colors are chosen.
-            No fossil shows a web between the arms or the outline of a fin, and the model has neither.{' '}
+            its back end to the eyes, and the arms are about 18.8 cm long from the mouth. The published drawing dots
+            their outer ends, so the tips are inferred. The arms of this fossil and of a second one have two rows of
+            suckers. The model follows these lengths and rows. The 5 cm width of its body is an estimate, and so are the
+            sizes of the suckers and their number, 196 on each arm. The bar-shaped pupil and the funnel, the short tube
+            on the animal’s right side, follow living octopuses. The colors are chosen. No fossil shows a web between
+            the arms or the outline of a fin, and the model has neither.{' '}
             <a href="https://doi.org/10.1111/j.1475-4983.2008.00828.x">Fossil description</a> ·{' '}
             <a href="https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/KEUPPIA_PROPORTIONS_2026_12.md">Proportions review</a></p>
         </AnatomyDetail>
