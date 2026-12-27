@@ -168,7 +168,7 @@ export default function Home(): React.JSX.Element {
           </section>
           <section aria-labelledby="roadmap">
             <SectionHeading id="roadmap">Build roadmap</SectionHeading>
-            <p>The next hardware test measures two motors on a table. One hind leg of the Triceratops comes after that. The target for a walking demonstration of the 60 cm robot is Q3 2027.</p>
+            <p>The next hardware test measures two motors on a table. One hind leg of the Triceratops comes after that. The first public demo of the 60 cm robot comes in late 2027 at the earliest.</p>
             <span>
               <Link className={styles.textLink} to="/timeline">Explore the project timeline</Link>
               {' · '}

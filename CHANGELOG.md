@@ -16,6 +16,10 @@ The [README](README.md#versions) explains how to make a new version.
 - Your ticks stay in your own browser. When a guide changes, it tells you what is new since you began.
 - The home page, the timeline and the pages of an animal or a toy lead to the robot that belongs to them.
 
+### Changed
+
+- The first public demo of the *Triceratops* robot comes in late 2027 at the earliest. The plan was the third quarter of 2027. The robot is now to be built in nine stages, each tested before the next one is paid for.
+
 ## [1.0.0] - 2026-12-26
 
 The first numbered version. It lists the main changes since the site got its own repository on 23 December 2026. The commit history has the older ones.

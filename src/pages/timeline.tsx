@@ -65,9 +65,9 @@ const planned: Milestone[] = [
     toy: 'triceratops_robot',
   },
   {
-    id: 'triceratops-hardware-walk', when: 'Q3 2027', category: 'Hardware target',
-    title: 'Walk the 60 cm Triceratops',
-    description: 'The goal for July through September 2027 is to assemble the four-legged robot and demonstrate a physical walk. The current design measures 1.2 m overall.',
+    id: 'triceratops-hardware-walk', when: 'Late 2027 at the earliest', category: 'Hardware target',
+    title: 'Walk the 60 cm Triceratops in public',
+    description: 'The robot is to be built in nine stages, each tested before the next one is paid for: body and walking first, the head after it walks.',
     href: '/animals/triceratops#scale-comparison', linkText: 'See the 60 cm design to scale',
   },
   {
