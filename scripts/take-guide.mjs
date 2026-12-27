@@ -23,10 +23,19 @@ import sharp from 'sharp';
 import {unified} from 'unified';
 
 const require = createRequire(import.meta.url);
+const {redirects} = require('../plugins/build-guides.cjs');
 const {count, readFiles, readable} = require('../plugins/guide-files.cjs');
 const {GUIDES, MANIFEST, assemble, readList} = require('../plugins/guide-manifest.cjs');
 const {translate} = require('../plugins/guide-translate.cjs');
 const {URGENT, changes, outline, readWords} = require('../plugins/guide-words.cjs');
+
+/** What a run that was stopped in the middle has left. Between the two moves at its end, the old folder is the only copy. */
+function tidy() {
+  for (const name of existsSync(GUIDES) ? readdirSync(GUIDES).filter(name => /\.(new|old)$/.test(name)) : []) {
+    const place = join(GUIDES, name), copy = place.slice(0, -4);
+    if (name.endsWith('.old') && !existsSync(copy)) renameSync(place, copy); else rmSync(place, {recursive: true, force: true});
+  }
+}
 
 /** The files of a repository at one commit, and whether everybody can see this commit. */
 function openRepository(repository, folder, recorded, draft, wrong) {
@@ -75,8 +84,22 @@ async function collect(guide, say) {
   return copy;
 }
 
-/** The text of the pull request. `old` gives a file of the last copy, `older` names repositories of which this copy has an older version. */
-function news(guide, {before, old, older, changed, added, gone}) {
+/** Addresses of the last copy that lead nowhere now. They may stand on paper, so somebody has to say where they lead. */
+function lost(guide, robot, list, before, old) {
+  const last = before && assemble(robot, list, repository => {
+    const name = repository.split('/')[1];
+    return {...before.commits[name], has: file => Boolean(old(`${name}/${file}`)), read: file => old(`${name}/${file}`)};
+  }, () => {});
+  const there = new Set([...guide.pages.map(({address}) => address), ...redirects(list, [guide]).map(line => line.split(' ')[0])]);
+  return (last?.pages ?? []).map(({address}) => address).filter(address => !there.has(address));
+}
+const LOST = 'These addresses lead nowhere any more, and they may stand on paper. "renamed" in docs/site.yaml can say what each page is called now:';
+
+/**
+ * The text of the pull request. `old` gives a file of the last copy, `older` names repositories of which this copy has an
+ * older version, `nowhere` has the addresses that are gone.
+ */
+function news(guide, {before, old, older, nowhere, changed, added, gone}) {
   const sources = Object.values(guide.sources), known = source => {
     const text = old(`${source.name}/${source.manifest.pages.changes}`)?.toString().replace(/\r\n/g, '\n'), tree = text && unified().use(remarkParse).use(remarkGfm).parse(text);
     return tree ? changes(source, {tree, text, headings: outline(tree).headings}, () => {}).filter(({urgent}) => urgent) : [];
@@ -91,6 +114,7 @@ function news(guide, {before, old, older, changed, added, gone}) {
     ...older.length ? [`This copy is OLDER than the one before: ${older.join(', ')}.`, ''] : [],
     ...entries.some(({urgent}) => urgent === 'Stop') ? ['This contains a "Stop" for builders. Please merge it today.', ''] : [],
     ...over.length ? ['These say "Stop" on the website now, and will not any more:', '', ...over.map(({title}) => `- ${title}`), ''] : [],
+    ...nowhere.length ? [LOST, '', ...nowhere.map(address => `- ${address}`), ''] : [],
     ...entries.length ? ['New in "What has changed":', '', ...entries.map(({title, urgent, was}) => `- ${title} (${urgent}${was ? `, until now "${was}"` : ''})`)] : ['Nothing new for builders.'], '',
     ...pages.length ? [`Pages with other words: ${pages.join(', ')}  `] : [],
     `Files: ${changed.length} changed, ${added.length} new, ${gone.length} gone  `,
@@ -107,6 +131,7 @@ async function main() {
     from: {type: 'string', multiple: true, default: []}, check: {type: 'boolean', default: false}, draft: {type: 'boolean', default: false}, back: {type: 'boolean', default: false}, news: {type: 'string'}}});
   const list = readList(), robot = list.robots.find(robot => robot.id === id && robot.repository);
   if (!robot) throw new Error(`Usage: node scripts/take-guide.mjs ROBOT --from REPOSITORY=FOLDER [--check] [--draft] [--back] [--news FILE]\nROBOT is one of: ${list.robots.filter(({repository}) => repository).map(({id}) => id).join(', ')}`);
+  if (!check) tidy();
   const root = join(GUIDES, id), record = join(root, 'copy.json'), before = existsSync(record) ? JSON.parse(readFileSync(record, 'utf8')) : null;
   if (check && !before) throw new Error(`There is no copy of ${id} to check.`);
   const folders = new Map(from.map(pair => pair.split('='))), problems = new Set(), warnings = new Set(), commits = {}, older = [];
@@ -141,11 +166,11 @@ async function main() {
     return console.log(`${id}: ${count(copy.size, 'file')} match their source.`);
   }
   if (!differs.length && before && Boolean(before.draft) === draft) return console.log(`${id}: nothing has changed.`);
-  if (words) writeFileSync(words, news(guide, {before, old, older, changed, added, gone}));
+  const nowhere = lost(guide, robot, list, before, old);
+  if (words) writeFileSync(words, news(guide, {before, old, older, nowhere, changed, added, gone}));
 
   // The new copy is written beside the old one, and they change places at the end: a run that stops in the middle leaves the old one.
   const fresh = `${root}.new`, last = `${root}.old`;
-  for (const folder of [fresh, last]) rmSync(folder, {recursive: true, force: true});
   for (const [path, bytes] of [...copy, ['copy.json', JSON.stringify({...draft && {draft}, commits}, null, 2) + '\n']]) {
     mkdirSync(dirname(join(fresh, path)), {recursive: true});
     writeFileSync(join(fresh, path), bytes);
@@ -155,6 +180,7 @@ async function main() {
   rmSync(last, {recursive: true, force: true});
   const size = [...copy.values()].reduce((sum, {length}) => sum + length, 0);
   console.log(`${id}: ${count(copy.size, 'file')}, ${(size / 1e6).toFixed(1)} MB. Changed: ${changed.length}, new: ${added.length}, gone: ${gone.length}.`);
+  if (nowhere.length) console.warn([LOST, ...nowhere].join('\n  '));
 }
 
 try { await main(); } catch (error) { console.error(error.message); process.exitCode = 1; }

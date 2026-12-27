@@ -115,9 +115,8 @@ However detailed the model is, the export keeps about 50,000 triangles, so that 
 `src/data/robots.json` lists the robots. Until a robot has a guide, `plan` says in a sentence or two what is planned, and `/builds` shows that.
 
 1. Write the guide in the robot's own repository. [What a second robot needs](https://github.com/mesozoic-labs/triceratops-robot/blob/main/docs/for-other-robots.md#show-it-on-the-website) explains how, and how two robots share the chapters of the motor rig.
-2. In `src/data/robots.json`, give the robot its `repository` and its `letters`, the two that its part numbers begin with, and remove `plan`.
-3. In `static/_redirects`, remove the two lines that send the robot's address to its place on `/builds`, and send its long name to its own page. `npm test` says which lines it expects.
-4. Take the first copy [by hand](#refresh-the-build-guide), into the same pull request. Without it the site doesn't build.
+2. In `src/data/robots.json`, give the robot its `repository` and its `letters`, the two that its part numbers begin with, and remove `plan`. The names in `also` lead to its page then.
+3. Take the first copy [by hand](#refresh-the-build-guide), into the same pull request. Without it the site doesn't build.
 
 Its pages, menu, addresses, ticks and downloads and the links from its animal and its toy then appear by themselves. `animal` and `toy` in the list say which ones those are.
 

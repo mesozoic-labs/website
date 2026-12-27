@@ -22,7 +22,7 @@ makeClones(folder);
 for (const id of ['test-trike', 'test-rex', 'test-head']) assert.equal(take(folder, id).code, 0);
 
 const plugins = createRequire(new URL('../plugins/x.cjs', import.meta.url));
-const {apart, factsOf, menu, readGuide} = plugins('./build-guides.cjs'), {readList} = plugins('./guide-manifest.cjs');
+const {apart, factsOf, menu, readGuide, redirects} = plugins('./build-guides.cjs'), {readList} = plugins('./guide-manifest.cjs');
 const {translate} = plugins('./guide-translate.cjs'), {outline} = plugins('./guide-words.cjs'), list = readList();
 const [trike, rex, head] = list.robots.filter(({repository}) => repository).map(robot => readGuide(robot, list));
 const commit = git(join(folder, 'repos/test-trike'), 'rev-parse', 'HEAD'), GITHUB = `https://github.com/mesozoic-labs/test-trike/blob/${commit}`;
@@ -174,6 +174,26 @@ test('a block that two robots share belongs to the robot that somebody builds', 
 test('two robots share a block or give it two names', () => {
   assert.equal(apart([trike, rex, head]).length, 3);
   assert.throws(() => apart([trike, {stages: [{block: 'first-leg', source: rex.own}]}]), /^Error: mesozoic-labs\/test-trike and mesozoic-labs\/test-rex both have a block first-leg\. Give one of them another name/, 'Or the ticks of one leg would count for the other');
+});
+
+test('other names of a robot, and of a chapter, lead to its page', () => {
+  const robots = [{id: 'test-trike', also: ['trike_horridus'], repository: 'x/test-trike'}, {id: 'test-egg', also: ['egg']}];
+  const renamed = {'old-rig': 'build-the-rig', 'old-order': null, 'build-the-rig#a': 'build-the-rig#b', 'old-leg': 'wire-the-leg'};
+  const of = guide => ({...guide, sources: Object.fromEntries(Object.entries(guide.sources).map(([name, source]) => [name, {...source, manifest: {...source.manifest, renamed: name === 'test-trike' ? renamed : {}}}]))});
+  const [own, shared] = [trike, rex].map(of);
+  own.own = own.sources['test-trike'];
+  for (const guide of [own, shared]) guide.pages = guide.pages.map(page => ({...page, source: guide.sources[page.source.name]}));
+  assert.deepEqual(redirects({address: '/workshop', robots}, [own, shared]), [
+    '/build /workshop 301', '/build/ /workshop 301',
+    '/workshop/trike_horridus /workshop/test-trike 301', '/workshop/trike_horridus/ /workshop/test-trike 301',
+    // A robot without a guide gets one some day. A browser must not keep the way to its place on the page of all robots.
+    '/workshop/test-egg /workshop#test-egg 302', '/workshop/test-egg/ /workshop#test-egg 302', '/workshop/egg /workshop#test-egg 302', '/workshop/egg/ /workshop#test-egg 302',
+    '/workshop/test-trike/old-rig /workshop/test-trike/build-the-rig 301', '/workshop/test-trike/old-rig/ /workshop/test-trike/build-the-rig 301',
+    '/workshop/test-trike/old-order /workshop/test-trike 302', '/workshop/test-trike/old-order/ /workshop/test-trike 302',
+    '/workshop/test-trike/old-leg /workshop/test-trike/wire-the-leg 301', '/workshop/test-trike/old-leg/ /workshop/test-trike/wire-the-leg 301',
+    '/workshop/test-rex/old-rig /workshop/test-rex/build-the-rig 301', '/workshop/test-rex/old-rig/ /workshop/test-rex/build-the-rig 301',
+    '/build/* /workshop/:splat 301',
+  ]);
 });
 
 test('the menu shows the stages, and what nobody has written yet', () => {

@@ -24,18 +24,9 @@ test('each robot stands in the list once, with everything that its kind of entry
   }
 });
 
-test('other names of a robot, and the short address, lead to its page', () => {
-  const lines = readFileSync(here('static/_redirects'), 'utf8').split('\n').filter(line => /^\/build/.test(line)).map(line => line.trim().split(/\s+/));
+test('no two robots have the same name', () => {
   const names = robots.flatMap(({id, also}) => [id, ...also]);
-  assert.equal(new Set(names).size, names.length, 'Two robots have the same name');
-  const expected = [['/build', address, '301'], ['/build/', address, '301']];
-  for (const {id, also, repository} of robots) for (const name of repository ? also : [id, ...also]) {
-    // A robot without a guide has only its place on the page of all robots. That changes one day, so browsers must not keep it.
-    for (const end of ['', '/']) expected.push([`${address}/${name}${end}`, repository ? `${address}/${id}` : `${address}#${id}`, repository ? '301' : '302']);
-  }
-  const last = ['/build/*', `${address}/:splat`, '301'];
-  assert.deepEqual(lines.toSorted(), [...expected, last].toSorted());
-  assert.deepEqual(lines.at(-1), last, 'Cloudflare takes the first line that fits, so the one with the star has to come last');
+  assert.equal(new Set(names).size, names.length);
 });
 
 test('what comes from the repository of a robot can run nothing', () => {

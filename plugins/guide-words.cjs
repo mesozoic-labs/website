@@ -8,7 +8,7 @@ const {unified} = require('unified');
 const {visit} = require('unist-util-visit');
 const remarkGfm = require('remark-gfm').default;
 const remarkParse = require('remark-parse').default;
-const {DESCRIPTION} = require('./guide-manifest.cjs');
+const {DESCRIPTION, NAME, nameOf} = require('./guide-manifest.cjs');
 
 /** "Step 5. Spacers", "Step 16a. The adapter", "A1. Look at it", "Part A. Try it": what a reader can tick. "Later: Part B. The leg" too. */
 const STEP = /^(?:Later:\s+)?(Step \d+[a-z]?|[A-Z]\d+|Part (?:[A-Z]|\d+))[.:]\s+(.+)$/;
@@ -163,6 +163,15 @@ function readWords(guide, say) {
   for (const source of Object.values(guide.sources)) {
     const page = read(source, source.manifest.pages.changes);
     source.changes = changes(source, page, page.wrong);
+    // Names that have changed take the ticks of a reader along, and for a chapter its address too.
+    const chapters = Object.values(source.manifest.blocks).flatMap(({chapters}) => chapters.filter(({file}) => file).map(nameOf));
+    for (const [old, now] of Object.entries(source.manifest.renamed ?? {})) {
+      const [chapter, step] = (now ?? '').split('#'), page = guide.pages.find(page => page.source === source && page.name === chapter);
+      const there = page ? [...page.steps.map(({name}) => name), ...page.later, ...page.headings.map(({slug}) => slug), ...page.rows] : [step];
+      if (!NAME.test(old.split('#')[0]) || /\s/.test(old)) source.complain(old, `"${old}" is no old name of a chapter, or of a step like "chapter#step".`);
+      if (chapters.includes(old)) source.complain(`${old}: ${now}`, `${old} is a chapter. Its address cannot lead to another one.`);
+      if (now && (!chapters.includes(chapter) || old.includes('#') !== now.includes('#') || step && !there.includes(step))) source.complain(`${old}: ${now}`, `${now} is no ${old.includes('#') ? 'step' : 'chapter'}.`);
+    }
   }
   return guide;
 }

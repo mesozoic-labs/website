@@ -236,11 +236,21 @@ test('pictures and files work under the rules of static/_headers, and a program 
   }
 });
 
-test('nothing on a phone scrolls sideways', async ({page}) => {
+test('an address with an end that nobody can read opens its page', async ({page}) => {
+  await visit(page, `${chapter.address}#%`);
+  await expect(page.getByRole('heading', {level: 1, name: chapter.title})).toBeVisible();
+  await bar(page, steps[0]).check();
+  await expect(bar(page, steps[0])).toBeChecked();
+});
+
+test('nothing on a phone scrolls sideways, also with letters twice as large', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   for (const {address} of guide.pages.filter(({kind, name}) => kind !== 'chapter' || name === chapter.name)) {
     await visit(page, address);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), address).toBeLessThanOrEqual(1);
+    const over = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(await over(), address).toBeLessThanOrEqual(1);
+    await page.addStyleTag({content: 'html { font-size: 200% !important; }'});
+    expect(await over(), `${address} with large letters`).toBeLessThanOrEqual(1);
   }
 });
 

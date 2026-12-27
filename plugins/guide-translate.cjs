@@ -4,6 +4,7 @@
 // Docusaurus would show in another way than GitHub is translated here, and what cannot be translated is said with file
 // and line. Then the page gets what the website adds. The components for it are in src/components/GuidePage.
 const {posix} = require('node:path');
+const {toString} = require('mdast-util-to-string');
 const {SKIP, visit} = require('unist-util-visit');
 const {readable, count} = require('./guide-files.cjs');
 const {UNREADABLE, isUnreadable, lookAt} = require('./guide-pictures.cjs');
@@ -11,6 +12,8 @@ const {about, bold, outline, section, words} = require('./guide-words.cjs');
 
 /** GitHub's boxes and what the site calls them. "caution" would be yellow here, as "warning" is. */
 const BOXES = {NOTE: 'note', TIP: 'tip', IMPORTANT: 'info', WARNING: 'warning', CAUTION: 'danger'};
+/** What somebody writes in a quote who means a box. docs/check_site.py in the robot's repository finds the same. */
+const ALMOST = /^\s*\[!?\s*(caution|warning|note|tip|important)\s*\]/i;
 /** These a browser would show instead of loading them. */
 const LOADED = /\.(csv|dxf|step|zip)$/i;
 
@@ -47,6 +50,7 @@ function follow(guide, source, file, url) {
 
 /** What GitHub shows, in the words of Docusaurus. */
 function convert(guide, source, file, tree, stop, picture = () => {}) {
+  const quoted = new Set();
   visit(tree, (node, index, parent) => {
     switch (node.type) {
       case 'link': case 'definition': {
@@ -67,12 +71,20 @@ function convert(guide, source, file, tree, stop, picture = () => {}) {
         return;
       }
       case 'blockquote': {
-        const [first] = node.children, [line] = first?.type === 'paragraph' ? first.children : [];
-        const [mark, kind] = line?.type === 'text' ? line.value.match(/^\[!([A-Z]+)\][ \t]*(?:\n|$)/) ?? [] : [];
+        const isInside = quoted.has(node), [first] = node.children, [line] = first?.type === 'paragraph' ? first.children : [];
+        visit(node, inner => { quoted.add(inner); });
+        const [mark, kind] = line?.type === 'text' && !isInside ? line.value.match(/^\[!([A-Z]+)\][ \t]*(?:\n|$)/) ?? [] : [];
         if (!mark) return;
         if (!BOXES[kind]) { stop(node, `GitHub knows no box [!${kind}].`); return SKIP; }
         line.value = line.value.slice(mark.length);
+        if (mark.endsWith('\n')) first.position.start.line++;
         Object.assign(node, box(BOXES[kind], kind[0] + kind.slice(1).toLowerCase(), ...node.children));
+        return;
+      }
+      case 'paragraph': case 'heading': {
+        const lines = node.children.map(child => child.type === 'break' ? '\n' : child.type === 'inlineCode' ? '`' : toString(child, {includeHtml: false})).join('').split('\n');
+        const i = lines.findIndex(line => ALMOST.test(line) && (quoted.has(node) || /^\s*\[!/.test(line)));
+        if (i >= 0) stop({position: {start: {line: node.position.start.line + i}}}, `"${lines[i].trim().slice(0, 40)}" looks like a box and becomes none, so nobody sees that it is a warning. A box is a quote that begins with "> [!CAUTION]", alone in its line.`);
         return;
       }
       // A column without a name: an empty heading would be read aloud as a heading without words.

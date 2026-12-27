@@ -6,6 +6,9 @@ node_modules/
 /.cloudflare/
 /.wrangler/
 /test-results/
+# What scripts/take-guide.mjs leaves when somebody stops it in the middle
+/guides/*.new/
+/guides/*.old/
 
 # Local settings
 .env

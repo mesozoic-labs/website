@@ -1,7 +1,7 @@
 // Runs scripts/take-guide.mjs with the invented robots of tests/fixtures/guides, and with one mistake of each kind.
 import {after, test} from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {commit, git, makeClones, take} from './make-guides.mjs';
@@ -73,6 +73,18 @@ test('a manifest that names something wrong is refused', () => {
     ['docs/site.yaml', 'decide: One evening with a pencil.', `decide: ${'x'.repeat(156)}`, '"about" has 156 characters for decide. Search engines show 155.'],
     ['docs/site.yaml', '[NOTICE,', '[NOTES,', 'NOTES leads nowhere.', 'LICENSE.md leads nowhere.'],
   ]);
+  const old = (words, problem) => ['docs/site.yaml', words, words, problem];
+  change('test-trike', 'docs/site.yaml', 'renamed: {}', ['renamed:', '  decide: rig-parts', '  choose: decided', '  pick: decide#look', '  decide#look: decide#a-look', '  decide#look-again: decide',
+    '  rig-parts#M4: rig-parts#M4x10', '  wire-it: wire-the-leg', '  build-it: null', '  build-the-rig#later-another-motor: null', '  "* https://example.com 302 #": null', '  "a#b c": null'].join('\n'));
+  refuses('test-trike', [
+    old('  decide: rig-parts', 'decide is a chapter. Its address cannot lead to another one.'),
+    old('  choose: decided', 'decided is no chapter.'),
+    old('  pick: decide#look', 'decide#look is no chapter.'),
+    old('  decide#look: decide#a-look', 'decide#a-look is no step.'),
+    old('  decide#look-again: decide', 'decide is no step.'),
+    old('  "* https://example.com 302 #": null', '"* https://example.com 302 #" is no old name of a chapter, or of a step like "chapter#step".'), // It would send all visitors away.
+    old('  "a#b c": null', '"a#b c" is no old name of a chapter, or of a step like "chapter#step".'),
+  ]);
   refuses('test-rex', [['docs/site.yaml', 'mesozoic-labs/test-trike', 'somebody/else', 'somebody/else is not in the website\'s list of robots.']]);
   refuses('test-rex', [['docs/site.yaml', 'block: motor-rig', 'block: other-rig', 'mesozoic-labs/test-trike has no block other-rig.']]);
 });
@@ -139,6 +151,24 @@ test('words, links and pictures that the website cannot show are refused', () =>
     ['SAFETY.md', '- [ ] Nobody touches the motor', '![This picture has a hole](docs/images/hole.png)', 'docs/images/hole.png cannot be read: vipspng: libpng read error.'],
     ['NOTICE', '\ufffd 2027', '\ufffd 2027', letter],
   ]);
+});
+
+test('a warning that would not become a box is refused', () => {
+  const page = 'docs/guide/11-wire-the-leg.md', other = 'docs/guide/01-decide.md', table = 'docs/stages.md';
+  const lost = line => `"${line}" looks like a box and becomes none, so nobody sees that it is a warning. A box is a quote that begins with "> [!CAUTION]", alone in its line.`;
+  change('test-trike', other, 'Read [Safety]', '> [!NOTE]\n> A box with\\\n> **[!warning]** in it.\n>\n> And one more:\n> [Tip] in it.\n\nRead [Safety]');
+  refuses('test-trike', [
+    [page, '**Status, December 2026: written.**', '> [CAUTION]\n> It is hot.', lost('[CAUTION]')],
+    [page, 'Open it.', '> [!WARNING] It is hot.\n\nOpen it.', lost('[!WARNING] It is hot.')],
+    [page, 'Nothing smells.', '> > [!TIP]\n> > Smell at it.', lost('[!TIP]')],
+    [other, '> **[!warning]** in it.', '> **[!warning]** in it.', lost('[!warning] in it.')],
+    [other, '> [Tip] in it.', '> [Tip] in it.', lost('[Tip] in it.')],
+    [table, 'You are ready.', '[!CAUTION]\nYou are not ready.', lost('[!CAUTION]')],
+  ]);
+  // These only speak of a box, or of a note.
+  change('test-trike', table, 'You are ready.', '> `[!CAUTION]` begins a box, and a [note] none.\n\n[Note] this.\n\n```text\n> [CAUTION]\n```');
+  assert.equal(trial('test-trike', ['--draft']).code, 0);
+  rmSync(copy('test-trike'), {recursive: true});
 });
 
 test('a workshop gets only files that cannot run', () => {
@@ -226,12 +256,14 @@ test('a new version replaces the old copy, and says what is new', () => {
   writeFileSync(clone('test-trike', page), read(clone('test-trike', page)).replaceAll('\n', '\r\n').replace('two plates', 'three plates'));
   change('test-trike', 'docs/guide/01-decide.md', 'You have a table', 'You have two tables');
   change('test-trike', 'docs/CHANGES.md', '## 14 Mar 2027', '## 15 Mar 2027: a third plate\n\n- **Concerns:** `motor-rig`\n- **Urgent?** Stop\n\n## 14 Mar 2027');
-  // A run that somebody stopped in the middle has left a folder beside the copy.
+  // One run that somebody stopped in the middle has left a folder beside the copy, and one stopped between the moves at its end.
+  mkdirSync(copy('test-head.new/test-head'), {recursive: true});
   mkdirSync(copy('test-trike.new/test-trike'), {recursive: true});
   writeFileSync(copy('test-trike.new/test-trike/half.md'), 'half');
+  renameSync(copy('test-trike'), copy('test-trike.old'));
   const {code, output} = trial('test-trike', ['--news', news]);
   assert.deepEqual({code, output}, {code: 0, output: 'test-trike: 21 files, 0.0 MB. Changed: 3, new: 0, gone: 0.\n'});
-  assert.ok(!existsSync(copy('test-trike.new')) && !existsSync(copy('test-trike.old')) && !existsSync(copy('test-trike/test-trike/half.md')));
+  for (const left of ['test-trike.new', 'test-trike.old', 'test-head.new', 'test-trike/test-trike/half.md']) assert.ok(!existsSync(copy(left)), left);
   assert.match(read(copy('test-trike/test-trike', page)), /three plates\.\r\n/, 'The copy has the bytes of the source');
   assert.equal(read(news).replace(/\b[0-9a-f]{40}\b/g, 'COMMIT').replace(/\b[0-9a-f]{7}\b/g, 'NEW'), `This contains a "Stop" for builders. Please merge it today.
 
@@ -258,6 +290,27 @@ test('a copy goes back in time only when somebody means it', () => {
   assert.equal(take(folder, 'test-trike', '--back', '--news', news).code, 0);
   assert.match(read(news), /^This copy is OLDER than the one before: test-trike\.\n\nThese say "Stop" on the website now, and will not any more:\n\n- 15 Mar 2027: a third plate\n\nNothing new for builders\.\n/);
   assert.equal(json(copy('test-trike/copy.json')).commits['test-trike'].commit.slice(0, 7), old);
+});
+
+test('somebody is told of each address that leads nowhere any more', () => {
+  const news = copy('news.txt'), site = 'docs/site.yaml', told = `These addresses lead nowhere any more, and they may stand on paper. "renamed" in docs/site.yaml can say what each page is called now:`;
+  const rename = renamed => {
+    change('test-trike', site, '{file: docs/guide/01-decide.md,', '{file: docs/guide/01-decide.md, as: choose,');
+    change('test-trike', site, 'decide: One evening', 'choose: One evening');
+    change('test-trike', site, 'renamed: {}', `renamed: {${renamed}}`);
+    return trial('test-trike', ['--news', news]);
+  };
+  const {code, output} = rename('');
+  assert.equal(code, 0);
+  assert.ok(output.endsWith(`\n${told}\n  /workshop/test-trike/decide\n`), output);
+  assert.ok(read(news).startsWith(`${told}\n\n- /workshop/test-trike/decide\n\nNothing new for builders.\n`), read(news));
+  assert.equal(take(folder, 'test-trike', '--back').code, 0);
+  for (const renamed of ['decide: choose', 'decide: null']) {
+    assert.doesNotMatch(rename(renamed).output, /nowhere/);
+    assert.ok(read(news).startsWith('Nothing new for builders.\n'));
+    assert.equal(take(folder, 'test-trike', '--back', '--news', news).code, 0);
+    assert.match(read(news), /\n- \/workshop\/test-trike\/choose\n/, 'The older version does not know the new address');
+  }
 });
 
 test('an entry that becomes more urgent is new once more', () => {

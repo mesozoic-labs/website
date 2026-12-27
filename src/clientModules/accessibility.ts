@@ -1,4 +1,5 @@
 import type {ClientModule} from '@docusaurus/types';
+import {placeOf} from '@site/src/components/place';
 
 // Infima gives wide tables their own horizontal scrollbar. Only add a tab
 // stop when there is actually something to scroll, including after zoom.
@@ -40,8 +41,7 @@ const accessibility: ClientModule = {
 
     // Docusaurus scrolls the new route before this callback. Keep the next
     // Tab at that destination, including for same-page section links.
-    const anchor = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    const destination = anchor ?? document.querySelector('main');
+    const destination = placeOf(location.hash) ?? document.querySelector<HTMLElement>('main');
     if (destination) {
       if (destination.tabIndex < 0) destination.tabIndex = -1;
       destination.focus({preventScroll: true});

@@ -8,6 +8,7 @@ import {usePluginData} from '@docusaurus/useGlobalData';
 import {MDXProvider} from '@mdx-js/react';
 import DocItem from '@theme/DocItem';
 import type {Props} from '@theme/DocItem';
+import {placeOf} from '../place';
 import {GoOn} from './GoOn';
 import {Ladder} from './Ladder';
 import {Picture} from './Picture';
@@ -55,7 +56,7 @@ export default function GuidePage(props: Props) {
   const {robot, draft, day, commit, source, home, license} = facts, {withBaseUrl} = useBaseUrlUtils(), {pathname, hash} = useLocation(), awake = useAwake();
   // The notes below the title come with the reader's ticks and move the page. Who came to a step should still see it.
   useEffect(() => {
-    const goal = awake && hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+    const goal = awake && placeOf(hash);
     if (goal && Math.abs(goal.getBoundingClientRect().top) < innerHeight) goal.scrollIntoView();
   }, [awake]);
   return (

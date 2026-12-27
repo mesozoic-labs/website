@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const sharp = require('sharp');
 const {readFiles} = require('./guide-files.cjs');
-const {GUIDES, assemble, readList} = require('./guide-manifest.cjs');
+const {GUIDES, SITE, assemble, readList} = require('./guide-manifest.cjs');
 const {concerns, costs, enlarge, translate} = require('./guide-translate.cjs');
 const {CHECK, readWords} = require('./guide-words.cjs');
 
@@ -89,6 +89,24 @@ function menu({pages, stages}) {
   ];
 }
 
+/**
+ * Other addresses of the pages under Build, as lines for Cloudflare: the short one, other names of a robot, and chapters
+ * that have another name now. An address that stands on paper still leads somewhere. Cloudflare goes by these lines
+ * before it looks for a page, and takes the first one that fits, so the one with the star comes last.
+ */
+function redirects({address, robots}, guides) {
+  const lines = [['/build', address, 301]];
+  for (const {id, also, repository} of robots) for (const name of repository ? also : [id, ...also]) {
+    // A robot without a guide has only its place on the page of all robots. That changes one day, so browsers must not keep it.
+    lines.push([`${address}/${name}`, repository ? `${address}/${id}` : `${address}#${id}`, repository ? 301 : 302]);
+  }
+  for (const {root, own, sources, pages} of guides) for (const source of Object.values(sources)) for (const [old, name] of Object.entries(source.manifest.renamed ?? {})) {
+    const page = pages.find(page => page.source === source && page.name === name);
+    if (!old.includes('#') && (page || source === own)) lines.push([`${root}/${old}`, page?.address ?? root, page ? 301 : 302]); // One that is gone leads to the robot.
+  }
+  return [...lines.flatMap(([from, ...to]) => [[from, ...to], [`${from}/`, ...to]]), ['/build/*', `${address}/:splat`, 301]].map(line => line.join(' '));
+}
+
 /** /builds, the files that the guides offer, and what other pages need to link to a robot. */
 function buildPages() {
   const {address, robots} = readList();
@@ -121,6 +139,8 @@ function buildPages() {
         fs.mkdirSync(path.dirname(file), {recursive: true});
         fs.writeFileSync(file, bytes);
       }
+      const file = path.join(outDir, '_redirects'), others = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trimEnd().split('\n') : [];
+      fs.writeFileSync(file, [...others, ...redirects(readList(), guides()), ''].join('\n'));
     },
   };
 }
@@ -130,12 +150,13 @@ module.exports = {
   apart,
   factsOf,
   menu,
+  redirects,
   /** The word before every robot, for docusaurus.config.ts. */
   address: readList().address,
-  /** For "plugins" in docusaurus.config.ts. */
+  /** For "plugins" in docusaurus.config.ts. Every page of the website loads these options, so the guide itself stays out of them. */
   guidePlugins: () => [buildPages, ...guides().map(guide => ['@docusaurus/plugin-content-docs', {
     id: guide.id,
-    path: guide.folder,
+    path: posix(path.relative(SITE, guide.folder)),
     routeBasePath: guide.root.slice(1),
     include: guide.pages.map(({path}) => path),
     numberPrefixParser: false,
@@ -143,7 +164,7 @@ module.exports = {
     versions: {current: {noIndex: guide.draft}},
     sidebarItemsGenerator: () => menu(guide),
     docItemComponent: '@site/src/components/GuidePage',
-    beforeDefaultRemarkPlugins: [[translate, {guide, report: stop}]],
+    beforeDefaultRemarkPlugins: [() => translate({guide, report: stop})],
     remarkPlugins: [enlarge],
   }])],
   /** For the sitemap in docusaurus.config.ts: the pages that a robot takes from another one stand there once. */

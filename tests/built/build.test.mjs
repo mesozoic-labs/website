@@ -5,7 +5,7 @@ import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {inflateRawSync} from 'node:zlib';
+import {gzipSync, inflateRawSync} from 'node:zlib';
 import {load} from 'cheerio';
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
@@ -86,6 +86,32 @@ test('every link, place and picture is there', () => {
       if (!alt || !width || !height || !src.startsWith('data:') && !existsSync(join(build, src))) wrong.push(src);
     });
     assert.deepEqual(wrong, [], address);
+  }
+});
+
+test('other addresses lead to a page, and hide none', () => {
+  // Cloudflare goes by these lines before it looks for a page.
+  const lines = readFileSync(join(build, '_redirects'), 'utf8').trim().split('\n').map(line => line.split(' '));
+  assert.deepEqual(lines.at(-1), ['/build/*', `${list.address}/:splat`, '301'], 'The first line that fits counts, so the one with the star comes last');
+  for (const [from, to] of lines.slice(0, -1)) {
+    const [path, place] = to.split('#'), goal = open(path);
+    assert.ok(goal && (!place || goal(`[id="${place}"]`).length), `${from} leads to ${to}, and that is nowhere`);
+    assert.equal(open(from.replace(/\/$/, '')), null, `Nobody sees the page ${from}, because it leads to ${to}`);
+  }
+});
+
+test('the script that every page of the website loads has the addresses of a guide, and nothing else of it', () => {
+  const folder = join(build, 'assets/js'), main = readFileSync(join(folder, readdirSync(folder).find(name => /^main\..*\.js$/.test(name))), 'utf8');
+  for (const {page, source} of pages) {
+    // One word could also stand in an address, or in another part of the website.
+    const words = [page.description, ...page.headings.map(({text}) => text), ...page.needs, ...source.changes.map(({title}) => title)].filter(text => text.length > 15 && /[ :]/.test(text));
+    assert.deepEqual(words.filter(text => main.includes(text)), [], page.address);
+  }
+  // Docusaurus needs the address and the file of each page. Compressed, as a visitor loads it, a guide of 18 pages costs 1.6 kB.
+  for (const {root, sources} of guides) {
+    const names = [`"${root}`, ...Object.keys(sources).map(name => `${name}/`)].join('|');
+    const more = gzipSync(main).length - gzipSync(main.replace(new RegExp(`[^{}[\\]]*(?:${names})[^{}[\\]]*`, 'g'), '')).length;
+    assert.ok(more < 5_000, `The guide under ${root} makes this script ${more} bytes larger`);
   }
 });
 

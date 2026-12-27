@@ -179,4 +179,4 @@ function assemble(robot, {address, robots}, open, say) {
   return {...robot, builds: address, root, own, sources, pages, stages, places, coming};
 }
 
-module.exports = {DESCRIPTION, GUIDES, KINDS, MANIFEST, SITE, assemble, readList};
+module.exports = {DESCRIPTION, GUIDES, KINDS, MANIFEST, NAME, SITE, assemble, nameOf, readList};
