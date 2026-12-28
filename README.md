@@ -71,10 +71,11 @@ A place is a folder in `places/` with `place.json`, which holds its light, its a
 | Place | Scripts |
 |---|---|
 | `floodplain`: mud, puddles and forest | `tools/floodplain/` |
+| `dry_river`: the last pools of a sand river, and open trees on its banks | `tools/dry_river/` |
 | `dunes`: rippled sand | `tools/dunes/` |
 | `open_sea` and `shelf_sea` | `tools/sea/` |
 
-They need Python with numpy, scipy and Pillow. After you move the sun of the floodplain, run its `mud.py` and `plants.py` again, because the shade of leaves and trees is painted. A place without `plants.bin` has no plants, and one with `"water"` above 0 lies under water.
+They need Python with numpy, scipy and Pillow. After you move the sun of the floodplain, run its `mud.py` and `plants.py` again, because the shade of leaves and trees is painted. In the dry river, `soil.py` and `plants.py` depend on the sun. The plants of both places are built from the forms in `tools/plantkit/`. A place without `plants.bin` has no plants, and one with `"water"` above 0 lies under water.
 
 ## What is known, and what is a choice
 
