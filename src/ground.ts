@@ -106,9 +106,9 @@ export async function makeGround(renderer: WebGLRenderer, {place, file}: PlaceEn
   float hidden = 0.;
   if (${only}) for (float k = 1.; k <= ${steps.toFixed(1)}; k++) { vec2 there = at + k * vec2(${[sun.x, sun.z].map(way => (way / level * metres / wide).toFixed(7))}); hidden = max(hidden, ${look} - k * ${(sun.y / level * metres / high).toFixed(6)}); }`;
   const baking = {
-    // Height, slopes, and how thick the leaves lie, or whether the sun gets past the banks.
-    land: bake(renderer, 1024, {land, ...patches && {patches}}, hilly ? `
-float point(ivec2 p) { ivec2 wide = textureSize(land, 0); vec4 c = texelFetch(land, ((p % wide) + wide) % wide, 0); return (c.r * 255. + c.g * 255. / 256.) / 256.; }
+    // Height, slopes, and how thick the leaves lie, or whether the sun gets past the banks. That takes long, so there are fewer dots then.
+    land: bake(renderer, banks ? 768 : 1024, {land, ...patches && {patches}}, hilly ? `
+float point(ivec2 p) { vec4 c = texelFetch(land, p & (textureSize(land, 0) - 1), 0); return (c.r * 255. + c.g * 255. / 256.) / 256.; } // Its width is a power of 2.
 // Smooth between the dots of the file: each place is a mean of 16 of them. Gives the height and how it changes from one dot to the next.
 vec3 rounded(vec2 place) {
   vec2 p = place * vec2(textureSize(land, 0)) - .5, f = fract(p); ivec2 first = ivec2(floor(p)) - 1;
