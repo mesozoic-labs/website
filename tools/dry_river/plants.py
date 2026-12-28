@@ -107,9 +107,9 @@ def tree(seed, sheet, name, high, thick, bare, limbs, reach, rise, shape, twig=N
     return plant
 
 
-def conifer(seed, sheet, high, thick, bare, limbs, reach, rise, shape, **more):
-    """A conifer whose leaves lie on its shoots like scales."""
-    return tree(seed, sheet, "conifer", high, thick, bare, limbs, reach, rise, shape, ("spray", 1.10), ("bough", 2.0), **more)
+def conifer(seed, sheet, high, thick, bare, limbs, reach, rise, shape, leafy=1.0, **more):
+    """A conifer whose leaves lie on its shoots like scales. leafy says how large the ends of its branches are."""
+    return tree(seed, sheet, "conifer", high, thick, bare, limbs, reach, rise, shape, ("spray", 1.10 * leafy), ("bough", 2.0 * leafy), **more)
 
 
 def ginkgo(seed, sheet, high, thick, bare, limbs, reach, rise, shape, **more):
@@ -239,7 +239,7 @@ def kinds(sheet):
         ("conifer", conifer(6, sheet, 12.0, 0.28, 4.4, 12, 6.0, (0.05, 0.25, 0.60), (0.6, 0.9, 1.05, 0.9), crook=0.10, top=0.82, habit=(0,))),
         ("conifer", conifer(11, sheet, 17.5, 0.25, 5.5, 26, 2.6, (-0.30, 0.0, 0.75), (0.75, 1.0, 0.85, 0.4), crook=0.03, levels=1, habit=(1,))),
         ("conifer", conifer(13, sheet, 12.5, 0.31, 3.6, 11, 4.4, (0.0, 0.35, 0.9), (0.8, 1.0, 0.8, 0.5), crook=0.09, top=0.84, dead=0.55, habit=(0,))),
-        ("young conifer", conifer(8, sheet, 6.0, 0.10, 0.7, 13, 2.2, (0.10, 0.45, 1.0), (1.0, 0.85, 0.6, 0.35), each=(1, 0.8, 0.4))),
+        ("young conifer", conifer(15, sheet, 6.0, 0.09, 0.45, 30, 2.0, (-0.10, 0.12, 0.65), (1.0, 0.74, 0.44, 0.12), 0.55, crook=0.02, levels=1, each=(2, 1.3, 0.6))),
         ("ginkgo", ginkgo(5, sheet, 9.5, 0.21, 2.0, 12, 4.4, (0.55, 0.85, 1.25), (0.8, 1.0, 0.75, 0.45))),
         ("ginkgo", ginkgo(7, sheet, 8.0, 0.17, 1.4, 10, 3.9, (0.70, 1.0, 1.30), (0.9, 1.0, 0.8, 0.5))),
         ("snag", tree(9, sheet, "dead tree", 10.5, 0.27, 2.6, 9, 3.0, (0.1, 0.4, 0.9), (0.7, 1.0, 0.7, 0.4), bark="bleached", crook=0.08, top=0.80)),
@@ -316,6 +316,7 @@ def standing(land, sorts):
     stand.put(number("stick"), ((-5.2, 29.4, 1.6), (-9.8, 29.0, 1.9), (30.0, -40.8, 1.8), (25.6, -39.6, 1.5)), 0.25)
     # In the dry channel behind the animal, something large has died long ago.
     stand.put(number("bones"), ((-6.2, 20.4, 1.0),), 1.6)
+    stand.rows[-1] = (*stand.rows[-1][:4], 0.005, *stand.rows[-1][5:])  # Visitors look at the thigh bone from its side.
     # Driftwood lies on the bars.
     bar = lambda x, z: step(sample(land, x, z), 0.04, 0.10) * step(-at("far", x, z), 3.5, 5)  # noqa: E731
     stand.strew(900, number("log"), lambda x, z: 0.6 * bar(x, z), lambda x, z, r: 0.70 + 0.45 * r, 24, 1.8, 0.09, 0.05, 4.8, 0.6)
