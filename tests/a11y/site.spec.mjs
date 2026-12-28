@@ -1,9 +1,7 @@
 // Run on the production build. See ACCESSIBILITY.md for setup and manual checks.
-import {readFileSync, readdirSync} from 'node:fs';
+import {readdirSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import loadMujoco from '@mujoco/mujoco';
 import {test, expect} from '@playwright/test';
-import sharp from 'sharp';
 
 const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 const pages = readdirSync(new URL('../../build/', import.meta.url), {recursive: true})
@@ -118,89 +116,6 @@ test('arrow buttons turn an animal by mouse', {tag: '@safari'}, async ({page}) =
   }
 });
 
-/** The 3D view. Chromium always has to draw it. The questions also have to work in a browser that can't, and there it is null. */
-async function drawnView(page, browserName) {
-  const draws = browserName === 'chromium' || await page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2')));
-  return draws ? page.locator('[data-drawn="true"] canvas') : null;
-}
-
-/** Presses a button and expects the 3D view to change clearly. Small movements change a few of its pixels all the time. */
-async function changes(view, button) {
-  const picture = async () => sharp(await view.screenshot()).greyscale().raw().toBuffer();
-  await button.focus(); // The ring around it doesn't count.
-  const before = await picture();
-  await button.press('Enter');
-  await expect.poll(async () => {
-    const after = await picture();
-    return after.filter((shade, i) => Math.abs(shade - before[i]) > 25).length / after.length;
-  }, {message: 'The 3D view has to change.', timeout: 20_000}).toBeGreaterThan(0.005);
-}
-
-test('a guess takes the tail off, and the sliders change the animal', {tag: '@safari'}, async ({page, browserName}) => {
-  // Software WebGL and the axe scan share CPU on hosted runners.
-  test.setTimeout(120_000);
-  // The first try to load the model fails, as on a bad connection.
-  await page.route('**/model.glb', route => route.abort(), {times: 1});
-  await visit(page, '/play/tyrannosaurus_rex');
-  await page.getByRole('button', {name: 'Try again'}).press('Enter');
-  const says = text => expect(page.getByRole('status').filter({hasText: text})).toBeVisible({timeout: 60_000});
-  await says('Guess first');
-  const guess = page.getByRole('button', {name: 'On its face'});
-  await guess.press('Enter');
-  await says('You guessed right. It falls on its face.');
-  const answer = page.getByRole('status').filter({hasText: 'You guessed right'}), first = await answer.innerText();
-  await expect(guess).toHaveAttribute('aria-pressed', 'true');
-  await expect(guess).toBeFocused();
-  const view = await drawnView(page, browserName), back = page.getByRole('button', {name: 'Give the tail back'});
-  await (view ? changes(view, back) : back.press('Enter'));
-  await says('It stands.');
-  if (view) await changes(view, page.getByRole('button', {name: 'Turn left'}));
-  await page.getByRole('slider', {name: 'Tail length'}).press('Home');
-  await expect(answer, 'The answer must not depend on how the animal stood when the guess came.').toHaveText(first);
-  await audit(page);
-});
-
-test('the robot falls from a push, and visitors can help it up', {tag: '@safari'}, async ({page, browserName}) => {
-  test.setTimeout(120_000);
-  await visit(page, '/play/triceratops_robot');
-  const says = text => expect(page.getByRole('status').filter({hasText: text})).toBeVisible({timeout: 60_000});
-  await expect(page.getByText('Simulation. Not built yet.')).toBeVisible();
-  await says('It stands on its own.');
-  const view = await drawnView(page, browserName), side = page.getByRole('button', {name: 'From the side'});
-  // The first push may also come from a finger on the robot. The buttons that appear then have to stay.
-  if (view) {
-    const {width, height} = await view.boundingBox();
-    await view.click({position: {x: width / 2, y: 0.62 * height}});
-  } else await side.press('Enter');
-  await says(/It fell|stayed up/);
-  const help = page.getByRole('button', {name: 'Help it up'}), force = page.getByRole('slider', {name: 'How hard'});
-  await help.press('Enter');
-  await says('It stands on its own.');
-  await expect(help).toBeFocused();
-  // The hardest push from the side tips every design over, and the gentlest from behind none.
-  await force.press('End');
-  await side.press('Enter');
-  await says('It fell.');
-  if (view) {
-    await view.press('Enter');
-    await says('It stands on its own.');
-  }
-  await force.press('Home');
-  await page.getByRole('button', {name: 'From behind'}).press('Enter');
-  await says('stayed up');
-  const skin = page.getByRole('button', {name: 'Show skin'}), other = page.getByRole('group', {name: 'Design'}).getByRole('button', {pressed: false});
-  if (await skin.count()) await changes(view, skin);
-  if (await other.count()) {
-    // The oldest design comes last. Its own file says how much it weighs, so the page can't only claim that it changed.
-    const folder = new URL('../../static/exhibits/triceratops_robot/designs/', import.meta.url), [oldest] = readdirSync(folder).filter(file => !file.startsWith('.')).sort();
-    const {body_mass: masses} = (await loadMujoco()).MjModel.from_xml_string(readFileSync(new URL(oldest, folder), 'utf8'));
-    const name = await other.last().innerText();
-    await other.last().press('Enter');
-    await says(`The ${name} weighs ${Number(masses.reduce((sum, mass) => sum + mass, 0).toPrecision(4))} kg.`);
-  }
-  await audit(page);
-});
-
 test('mobile menu and table of contents expose their state', async ({page}) => {
   await page.setViewportSize({width: 320, height: 640});
   await visit(page, '/docs');
@@ -236,25 +151,6 @@ test('wide tables scroll by keyboard', async ({page}) => {
   await expect(table).toHaveAttribute('tabindex', '0');
   await table.press('ArrowRight');
   await expect.poll(() => table.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
-});
-
-test('3D explorer has single-pointer controls and restores focus', async ({page}) => {
-  // Software WebGL and the axe scan share CPU on hosted runners.
-  test.setTimeout(120_000);
-  await visit(page, '/animals/brachiosaurus_altithorax');
-  const open = page.getByRole('button', {name: /Explore in 3D/});
-  await open.press('Enter');
-  const dialog = page.getByRole('dialog', {name: /3D explorer.*Brachiosaurus/});
-  await expect(dialog.getByRole('button', {name: 'Close 3D explorer'})).toBeFocused();
-  await dialog.getByRole('button', {name: 'Rotate up'}).click();
-  await dialog.getByRole('combobox').selectOption({label: 'Pan'});
-  await dialog.getByRole('button', {name: 'Pan right'}).click();
-  await dialog.getByRole('button', {name: 'Reset view'}).click();
-  await dialog.getByLabel('Estimated life size').check();
-  await expect(dialog.getByText('Estimated dimensions')).toBeVisible();
-  await audit(page);
-  await page.keyboard.press('Escape');
-  await expect(open).toBeFocused();
 });
 
 test('the cookie question is there from the start and moves nothing', async ({page}) => {
@@ -310,7 +206,7 @@ test('Google alone counts the pages, and a reset stops it in every open tab', as
   await expect.poll(() => page.evaluate(() => document.cookie)).toContain('_ga=test');
   // Most visitors accepted on an earlier page.
   await visit(page, '/');
-  await page.getByRole('link', {name: 'Open the playground'}).click();
+  await page.getByRole('link', {name: 'Write to us'}).click();
   await expect(page).not.toHaveURL('/');
 
   const policy = await context.newPage();

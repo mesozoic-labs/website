@@ -39,7 +39,7 @@ export default function Animals(): React.JSX.Element {
         <header className={styles.intro}>
           <h1>Animals</h1>
           <div className={styles.introTools}>
-            <p>Turn a preview with the arrow buttons, left and right arrow keys, or by dragging. Open an animal and select <strong>Explore in 3D</strong> to zoom in or compare its size with a person.</p>
+            <p>Turn a preview with the arrow buttons, left and right arrow keys, or by dragging.</p>
             <RotationButton motion={motion} plural />
           </div>
         </header>

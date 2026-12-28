@@ -1,6 +1,4 @@
 import Link from '@docusaurus/Link';
-import {PlayLinks} from '@site/src/components/PlayPage/links';
-import SpecimenExplorer from '@site/src/components/SpecimenExplorer';
 import {RotationButton, Turntable, useTurntableMotion} from './Turntable';
 import styles from './styles.module.css';
 
@@ -27,7 +25,6 @@ export function AnimalHeader({
   image, alt, caption, source, sourceLabel = 'Model source', compact = false,
 }: AnimalHeaderProps) {
   const motion = useTurntableMotion();
-  const modelId = image.slice(image.lastIndexOf('/') + 1).replace(/\.webp$/, '');
   return (
     <>
       <div className={styles.breadcrumb}>
@@ -49,11 +46,8 @@ export function AnimalHeader({
             <p className={styles.meta}>{modelLabel}</p>
             <h2>{title}</h2>
             <p>{description}</p>
-            <div className={styles.explorerAction}>
-              <SpecimenExplorer key={modelId} modelId={modelId} name={name} poster={image}
-                alt={alt} modelLabel={modelLabel} source={source} />
+            <div className={styles.more}>
               <Link to={'/docs/fossil-record/' + researchSlug}>Fossil record and references</Link>
-              <PlayLinks />
             </div>
           </div>
         </div>

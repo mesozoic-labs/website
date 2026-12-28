@@ -12,7 +12,6 @@ export const anatomicalStudy = `${repo}/blob/main/examples/triceratops_horridus/
 export const triceratopsVersions: RobotVersionList = [
   {
     slug: '60-cm',
-    modelId: 'triceratops-60cm-capsule',
     label: '60 cm',
     name: 'Current design',
     studyLabel: 'Design of 22 November · Capsule soles',
@@ -60,7 +59,6 @@ export const triceratopsVersions: RobotVersionList = [
   },
   {
     slug: '75-cm',
-    modelId: 'triceratops-concept',
     label: '75 cm',
     name: 'Earlier concept',
     studyLabel: 'Earlier design · Stance study',

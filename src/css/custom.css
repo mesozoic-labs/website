@@ -105,7 +105,7 @@ h1, h2, h3, h4, h5, h6 {
   .main-wrapper { --ifm-spacing-horizontal: var(--museum-side); }
 }
 html.plugin-docs { --museum-side: 20px; } /* In line with the side menu. */
-@media (max-width: 32em) { .navbar .navbar__link[href^='https:'] { display: none; } } /* The footer has it too. */
+@media (max-width: 32em) { .navbar .navbar__link[href^='https://github.com'] { display: none; } } /* The footer has it too. */
 @media (max-width: 27em) {
   .navbar__inner { gap: 0 12px; }
   .navbar .navbar__items--right { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-start; gap: 0 12px; }

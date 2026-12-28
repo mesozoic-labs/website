@@ -10,7 +10,7 @@ const descriptions = {
 };
 
 /** The picture that appears when someone shares a link to this page. */
-export function ShareImage({image, alt}: {image: string; alt: string}) {
+function ShareImage({image, alt}: {image: string; alt: string}) {
   return (
     <PageMetadata image={image}>
       <meta property="og:image:width" content="1200" />

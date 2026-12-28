@@ -7,7 +7,7 @@ A partial skeleton from Colorado records the limb proportions of *Brachiosaurus 
 
 ## How large was the animal?
 
-From snout to tail tip, the skeleton in Taylor’s figure 7 spans approximately 20 m horizontally in the illustrated pose, using the figure’s 2 m scale bar. The 3D explorer uses that span for its estimated life-size view. Changing the angles of the neck or tail changes the span. Taylor also reconstructed a mass of about 28.7 tonnes, assuming an average body density of 0.8 kg per litre. Both estimates depend on how the missing anatomy is restored. The shoulder blade and coracoid of the type specimen had yet to fuse, which led Taylor to infer that it was still growing. The maximum adult size of the species remains uncertain.
+From snout to tail tip, the skeleton in Taylor’s figure 7 spans approximately 20 m horizontally in the illustrated pose, using the figure’s 2 m scale bar. Changing the angles of the neck or tail changes the span. Taylor also reconstructed a mass of about 28.7 tonnes, assuming an average body density of 0.8 kg per litre. Both estimates depend on how the missing anatomy is restored. The shoulder blade and coracoid of the type specimen had yet to fuse, which led Taylor to infer that it was still growing. The maximum adult size of the species remains uncertain.
 
 The simulation uses a 0.540 m upper arm and a 0.535 m thigh. They are about a quarter the length of the corresponding fossil bones. The simulated body has its own mass of 175.3 kg. Its foot loads and walking speed describe the model at that scale. [Explore the Brachiosaurus model](/animals/brachiosaurus_altithorax)
 

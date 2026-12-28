@@ -25,8 +25,8 @@ export default function Home() {
 
           <Shot id="scale" title="Small next to the original" picture="scale"
             alt="The small robot, dark with metal legs, stands in front of a living Triceratops, which is many times larger.">
-            <p>Our robot will be 1.2 m long. The animal was about 7 m. Until the robot walks, you can play with our 3D models.</p>
-            <Ways><Link className={link} to={PLAYGROUND}>Open the playground</Link></Ways>
+            <p>Our robot will be 1.2 m long. The animal was about 7 m. In our playground, both walk through a 3D landscape.</p>
+            <Ways><Link className={link} to={PLAYGROUND} target="_self">Open the playground</Link></Ways>
             <Caption>Simulation. The next section shows our leg design.</Caption>
           </Shot>
 

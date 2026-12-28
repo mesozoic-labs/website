@@ -1,7 +1,7 @@
 /** Where the menu, the front page and the footer lead. An address that will change stands here once. */
 
-/** The playground. It is to get a repository and an address of its own, and then this is that address. */
-export const PLAYGROUND = '/play';
+/** The playground is a site of its own. Its code and the animals' 3D files are in github.com/mesozoic-labs/playground. */
+export const PLAYGROUND = 'https://play.mesozoiclabs.com/';
 
 export const GITHUB = 'https://github.com/mesozoic-labs';
 export const DISCUSSIONS = `${GITHUB}/mesozoic-labs/discussions`;
