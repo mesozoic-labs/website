@@ -85,6 +85,8 @@ They need Python with numpy, scipy and Pillow. A place without `plants.bin` has 
 
 Cloudflare builds every push with `npm run build` and serves the folder `dist/`, as [`wrangler.jsonc`](wrangler.jsonc) says. The branch `main` goes live, and every other branch gets a test address. If a check in `npm run build` fails, the last good version stays online.
 
+Two settings belong to this. On GitHub, the app **Cloudflare Workers and Pages** needs access to this repository. Otherwise Cloudflare doesn't hear of a push. In the Cloudflare dashboard, the Worker `playground` holds the address play.mesozoiclabs.com.
+
 The page needs no server of its own, sets no cookies and counts nobody.
 
 ## License
