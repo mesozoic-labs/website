@@ -1,0 +1,7 @@
+{
+  "air": {"low": "#cbd5dd", "high": "#5480be", "glow": "#2a2014", "clear": 32, "thick": 64, "top": 400, "dry": 1.35},
+  "light": {"height": 25, "side": 80, "sun": 5.4, "color": "#ffe3bd", "sky": 0.9, "above": "#93b2dc", "below": "#a08a68"},
+  "ground": {"tile": 4, "relief": 0.0288, "water": -0.1, "low": -0.3, "high": 2.5, "dark": "#958469", "light": "#cfbd99", "fine": true,
+    "mud": {"relief": 0.04, "water": "#4c4e44", "wet": "#403b33", "dark": "#5c5347", "light": "#ada288"}, "pebbles": 2,
+    "banks": {"soil": "#806852", "between": [[-56, -39], [25, 46]]}}
+}
