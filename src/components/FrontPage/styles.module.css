@@ -6,7 +6,15 @@
 /* Where the change from animal to robot stands. Registered, so that it can move smoothly. */
 @property --x { syntax: '<percentage>'; inherits: false; initial-value: 104%; }
 
-.page { overflow-x: clip; font-size: 1.0625rem; line-height: 1.5; }
+.page {
+  --screen: 100vh;
+  overflow-x: clip;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  -webkit-print-color-adjust: exact; /* Printers would leave out the pictures and the black behind white words. */
+  print-color-adjust: exact;
+}
+@supports (height: 100svh) { .page { --screen: 100svh; } }
 .hero, .shot {
   --side: var(--museum-side);
   position: relative;
@@ -34,8 +42,7 @@
 .hero {
   display: flex;
   flex-direction: column;
-  min-height: max(600px, 100vh);
-  min-height: max(600px, 100svh);
+  min-height: max(600px, calc(var(--screen) - var(--ask, 0px))); /* --ask: how high the question about cookies above it is. */
   background: linear-gradient(#b4c1cb, #c2c9ca 52%, #5b5147 80%, #3c342d);
 }
 .hero img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 88% 78%; }
@@ -46,7 +53,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(transparent calc(100% - 130px), #0b0c0d99), var(--mist);
+  background: linear-gradient(transparent calc(100% - 8.125rem), #0b0c0d99), var(--mist);
   pointer-events: none;
 }
 .hero .say { padding: calc(var(--menu, 4.5rem) + clamp(8px, 4.2vh, 64px)) var(--side) 0; }
@@ -74,7 +81,7 @@
 @keyframes appear { to { opacity: 1; } }
 
 /* ---------- one section, one picture ---------- */
-.shot { display: grid; min-height: min(100vh, 58vw); min-height: min(100svh, 58vw); background: #e3e4e4; scroll-margin: 0; }
+.shot { display: grid; min-height: min(var(--screen), 58vw); background: #e3e4e4; scroll-margin: 0; }
 .shot:focus { outline: 0; box-shadow: none; }
 .picture { position: absolute; z-index: -1; inset: 0; }
 .picture > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
@@ -96,29 +103,29 @@
 .night .picture > * { object-fit: contain; object-position: 100% 100%; } /* A robot is never cut. Black goes on around it. */
 
 /* The leg gets the whole window. */
-.shot.leg { min-height: max(600px, 100vh); min-height: max(600px, 100svh); }
+.shot.leg { min-height: max(600px, var(--screen)); }
 .shot.leg .say { max-width: none; }
 .shot.leg h2 { max-width: 8.5em; margin-top: 0; }
 .shot.leg dl { max-width: min(100%, 52vw); margin-top: auto; padding-top: clamp(28px, 3.4vw, 56px); }
 .shot.leg .caption { margin-top: 0; }
 .head .picture { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
-.shot.rig { min-height: min(100vh, 52vw); min-height: min(100svh, 52vw); }
+.shot.rig { min-height: min(var(--screen), 52vw); }
 .rig .picture > * { object-position: 100% 100%; }
 
 /* Flat windows: the picture keeps its height and runs out to the left. */
 @media (min-aspect-ratio: 2/1) {
   .shot:not(.night) .picture > * { inset: 0 0 0 auto; width: auto; aspect-ratio: auto 16/9; -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%); mask-image: linear-gradient(90deg, transparent, #000 24%); }
 }
-@media (min-aspect-ratio: 9/4) { .hero p { max-width: 26vw; } }
+@media (min-width: 38.01em) and (min-aspect-ratio: 9/4) { .hero p { max-width: 26vw; } }
 @media (max-aspect-ratio: 3/2) { .night .picture > * { left: auto; width: 132%; } }
 
-/* Upright windows: the first screen has a tall picture, and the words stand above the animal. */
-@media (max-aspect-ratio: 5/4) {
+/* Upright and narrow windows: the first screen has a tall picture, and the words stand above the animal. */
+@media (max-aspect-ratio: 5/4), (max-width: 38em) {
   .hero::before { --mist: linear-gradient(#e6ebedc0, #e6ebed80 180px, #e6ebed00 60%); }
   .hero img { object-position: 25% 80%; }
   .hero h1 { font-size: min(14vw, clamp(2.25rem, min(11.2vw, 7.6vh), 6rem)); }
   .hero p { max-width: 30em; }
-  .hero .caption { padding-top: 38vh; padding-top: 38svh; }
+  .hero .caption { padding-top: calc(.38 * var(--screen) - .65 * var(--ask, 0px)); }
   .hero .ways { gap: 4px 20px; margin-top: 20px; }
   .hero .button { padding-inline: 20px; }
 }

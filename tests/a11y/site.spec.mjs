@@ -61,6 +61,11 @@ test('skip link bypasses navigation and preferences', async ({page}) => {
   await expect(page.getByRole('main')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', {name: 'Help build it'})).toBeFocused();
+  // Two links lead to the same section. The second one brings the focus there too.
+  for (const name of ['Help build it', 'Join in']) {
+    await page.getByRole('link', {name}).press('Enter');
+    await expect(page.locator('#join')).toBeFocused();
+  }
 });
 
 test('the living animal on the front page turns into the robot once visitors see it', {tag: '@safari'}, async ({page}) => {
@@ -265,6 +270,10 @@ test('the cookie question is there from the start and moves nothing', async ({pa
   release();
   await expect(decline).toBeEnabled();
   expect(await heading.boundingBox()).toEqual(position);
+  // The first screen leaves room for it, so that visitors see at once that nothing is built yet.
+  await page.setViewportSize({width: 390, height: 844});
+  const caption = await page.getByText('body and tail are stand-ins').boundingBox();
+  expect(caption.y + caption.height).toBeLessThan(844);
   // Once answered, it stays away even before the scripts run.
   await decline.click();
   await page.route('**/assets/js/*', route => route.abort());

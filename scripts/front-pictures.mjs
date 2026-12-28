@@ -4,7 +4,7 @@
 //   node scripts/front-pictures.mjs                        only the pictures for shared links
 //
 // It needs a browser once: npx playwright install chromium
-import {readFileSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {chromium} from '@playwright/test';
 import sharp from 'sharp';
@@ -12,13 +12,12 @@ import sharp from 'sharp';
 const images = fileURLToPath(new URL('../static/img/', import.meta.url));
 
 for (const [name, file] of process.argv.slice(2).map(pair => pair.split('='))) {
+  const tall = name.endsWith('-tall'), needed = tall ? 1060 : 2880; // 2880 for screens with fine pixels
+  if (!existsSync(`${images}front/${name}${tall ? '' : '-large'}.webp`)) throw new Error(`There is no picture called ${name}. README.md lists the names.`);
   const picture = sharp(file), {width} = await picture.metadata();
+  if (width < needed) throw new Error(`${file} is ${width} pixels wide. It needs ${needed}.`);
   const save = (size, ending, quality) => picture.clone().resize(size).webp({quality, effort: 6}).toFile(`${images}front/${name}${ending}.webp`);
-  if (name.endsWith('-tall')) await save(1060, '', 80);
-  else {
-    if (width < 2880) throw new Error(`${file} is ${width} pixels wide. Screens with fine pixels need 2880.`);
-    await Promise.all([save(1920, '', 84), save(2880, '-large', 72)]);
-  }
+  await Promise.all(tall ? [save(1060, '', 80)] : [save(1920, '', 84), save(2880, '-large', 72)]);
 }
 
 /* What each shared page shows: a picture, and few words on its left. */

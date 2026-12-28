@@ -27,7 +27,7 @@ function Scene({name, alt, className}: {name: string; alt: string; className?: s
   const first = {fetchpriority: 'high'};
   return (
     <picture className={className}>
-      <source media="(max-aspect-ratio: 5/4)" srcSet={tall} />
+      <source media="(max-aspect-ratio: 5/4), (max-width: 38em)" srcSet={tall} />
       <img {...wide} sizes="max(100vw, 178vh)" {...first} alt={alt} />
     </picture>
   );
@@ -40,6 +40,8 @@ export function Hero({alt, caption, children}: {alt: string; caption: string; ch
 
   useEffect(() => {
     const [alive, half] = Array.from(hero.current!.querySelectorAll('img'));
+    // A picture can fail before React listens.
+    for (const picture of [alive, half]) if (picture.complete && !picture.naturalWidth) picture.classList.add(styles.lost);
     // With reduced motion, or if this script came late, the styles already show the finished picture.
     if (getComputedStyle(half).maskImage === 'none') return setState('changed');
     let timer = 0, left = false;
@@ -57,9 +59,11 @@ export function Hero({alt, caption, children}: {alt: string; caption: string; ch
     const sight = new IntersectionObserver(entries => {
       const {intersectionRatio, intersectionRect} = entries[entries.length - 1];
       clearTimeout(timer);
-      if (intersectionRatio >= .85 || intersectionRect.height >= innerHeight * .85) timer = window.setTimeout(change, 900);
+      if (intersectionRatio >= .8 || intersectionRect.height >= innerHeight * .8) timer = window.setTimeout(change, 900);
     }, {threshold: Array.from({length: 21}, (_, step) => step / 20)});
-    Promise.all([alive, half].map(picture => picture.decode().catch(() => undefined))).then(() => {
+    const [animal, robot] = [alive, half].map(picture => picture.decode().catch(() => undefined));
+    // If the animal's picture hangs, the robot shows without it.
+    Promise.all([robot, Promise.race([animal, new Promise(done => setTimeout(done, 8000))])]).then(() => {
       if (!left && half.naturalWidth) sight.observe(hero.current!);
     });
     return () => { left = true; sight.disconnect(); clearTimeout(timer); };
@@ -85,10 +89,10 @@ function useFilm(name?: string) {
     const film = document.createElement('video');
     Object.assign(film, {muted: true, playsInline: true, preload: 'auto'});
     film.setAttribute('aria-hidden', 'true');
-    film.innerHTML = `<source src="${file}.mp4" type="video/mp4"><source src="${file}.webm" type="video/webm">`;
     let ready = false, seen = 0, enough = false, watch = 0, end = 0;
     const gone = () => { sight.disconnect(); clearInterval(watch); clearTimeout(end); film.remove(); };
     const play = () => {
+      film.oncanplaythrough = null; // It can come twice.
       sight.disconnect();
       film.play().catch(gone);
       let at = -1; // A film that gets stuck gives way to the picture.
@@ -107,9 +111,13 @@ function useFilm(name?: string) {
     }, {threshold: [0, .1, .2, .3, .45]});
     film.oncanplaythrough = () => { ready = true; next(); };
     film.onended = () => { clearInterval(watch); film.className = styles.over; end = window.setTimeout(gone, 700); };
-    film.onerror = (film.lastElementChild as HTMLSourceElement).onerror = gone;
-    // The pictures of the first screen come first.
-    const start = () => { sight.observe(place.current!); film.load(); };
+    film.onerror = gone;
+    // The pictures of the first screen come first. The film loads as soon as it knows its files.
+    const start = () => {
+      film.innerHTML = `<source src="${file}.mp4" type="video/mp4"><source src="${file}.webm" type="video/webm">`;
+      (film.lastElementChild as HTMLSourceElement).onerror = gone;
+      sight.observe(place.current!);
+    };
     if (document.readyState === 'complete') start();
     else addEventListener('load', start);
     return () => { removeEventListener('load', start); gone(); };

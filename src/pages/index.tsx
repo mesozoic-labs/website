@@ -40,7 +40,7 @@ export default function Home() {
           <Shot id="next" title="Next: two motors on a test table" picture="rig"
             alt="Test table: a motor presses a lever against a force sensor behind a clear sheet, with a red stop button in front.">
             <p>We measure two, one after the other, before we buy more. Then comes the first hind leg. A first public demo could follow in 2028.</p>
-            <Ways><Link className={link} to={BUILD_GUIDE}>Read the build guide</Link></Ways>
+            <Ways><Link className={link} to={BUILD_GUIDE}>Read the build guide<span className="sr-only"> (opens in new tab)</span></Link></Ways>
             <Caption>Design. Not a toy: motors like these can break fingers.</Caption>
           </Shot>
 
@@ -49,7 +49,7 @@ export default function Home() {
             <p>Check a circuit board. Teach the simulated robot a better walk. Or tell us whether a tilted head looks curious.</p>
             <p>We are an open-source project. You don’t need a robot to help, and most tasks cost nothing.</p>
             <Ways>
-              <Link className={button} to={HELP_WANTED}>See where help is needed</Link>
+              <Link className={button} to={HELP_WANTED}>See where help is needed<span className="sr-only"> (opens in new tab)</span></Link>
               <Link className={link} to="/collaborate#contact">Write to us</Link>
             </Ways>
             <Caption>Design of the head, still without its skin.</Caption>

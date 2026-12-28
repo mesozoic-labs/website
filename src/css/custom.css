@@ -91,7 +91,7 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
   letter-spacing: -.01em;
 }
-.navbar .navbar__item { display: block; padding: .625rem 0; } /* The build puts Docusaurus' styles for narrow windows behind these, so this needs both names. */
+.navbar .navbar__item { display: block; min-width: 44px; padding: .625rem 0; } /* The build puts Docusaurus' styles for narrow windows behind these, so this needs both names. */
 .navbar__link { font-weight: 560; }
 .navbar__link:hover { text-decoration: underline; text-underline-offset: .2em; }
 .navbar-sidebar { background-color: var(--museum-paper); }
@@ -108,7 +108,7 @@ html.plugin-docs { --museum-side: 20px; } /* In line with the side menu. */
 @media (max-width: 32em) { .navbar .navbar__link[href^='https:'] { display: none; } } /* The footer has it too. */
 @media (max-width: 27em) {
   .navbar__inner { gap: 0 12px; }
-  .navbar__items--right { gap: 0 12px; }
+  .navbar .navbar__items--right { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-start; gap: 0 12px; }
   .navbar__title { font-size: clamp(.9375rem, 4.1vw, 1rem); }
   .navbar .navbar__link { padding-block: .6875rem; font-size: clamp(.875rem, 3.9vw, .9375rem); }
 }
@@ -188,7 +188,7 @@ aside nav a[aria-current='page'],
 .footer .text--center { text-align: start !important; }
 .footer__links { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-bottom: 0; }
 .footer__link-separator { display: none; }
-.footer__link-item { max-width: 100%; padding-block: .625rem; font-size: .9375rem; }
+.footer__link-item { min-width: 44px; max-width: 100%; padding-block: .625rem; font-size: .9375rem; }
 .footer__copyright { margin-top: .75rem; font-size: .875rem; }
 /* Links to other sites open in a new tab. Screen readers say so, and here the sign would only be clutter. */
 :is(.navbar__link, .footer__link-item) svg { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
@@ -196,6 +196,7 @@ aside nav a[aria-current='page'],
 .markdown h1:first-child { --ifm-h1-font-size: clamp(2rem, 4vw, 2.75rem); }
 .markdown > h2 { --ifm-h2-font-size: 1.625rem; }
 .markdown > h3 { --ifm-h3-font-size: 1.25rem; }
+.avatar__name a { display: inline-block; } /* Around a line of text, the ring for the focus is not drawn. */
 .plugin-blog article header h1 { font-size: clamp(2rem, 4vw, 2.75rem); }
 .plugin-blog article header h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); }
 

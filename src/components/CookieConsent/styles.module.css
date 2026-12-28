@@ -8,6 +8,11 @@
 /* The head script sets this mark before the first paint when there is no stored choice. */
 html:not([data-ask-cookies]) .cookieBanner { display: none; }
 
+/* How high it is. The first screen of the front page is that much lower, so that both fit into the window. */
+html[data-ask-cookies]:has(.cookieBanner) { --ask: 4.75rem; }
+@media (max-width: 52em) { html[data-ask-cookies]:has(.cookieBanner) { --ask: 8.25rem; } }
+@media (max-width: 31em) { html[data-ask-cookies]:has(.cookieBanner) { --ask: 9.75rem; } }
+
 .bannerContent {
   padding: .75rem var(--museum-side);
   display: flex;
