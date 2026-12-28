@@ -32,7 +32,7 @@ npm run test:a11y    # needs two browsers, see ACCESSIBILITY.md
 | Rotating views and cards | `static/videos/turntables/`, `static/img/animals/` | `render_turntables.py` in mesozoic-labs |
 | 3D models and their sizes | `static/models/`, `src/data/modelDimensions.generated.json` | `export_specimens.py` in mesozoic-labs |
 | Animals and robots to play with | `static/exhibits/` | mesozoic-skins, mesozoic-labs and triceratops-robot, [see below](#add-an-animal-or-a-robot-to-play) |
-| Pictures of the front page and of shared links | `static/img/front/`, `static/img/share/` | Rendered from the robot's CAD files and the animals of mesozoic-skins, [see below](#replace-a-picture-on-the-front-page) |
+| Pictures of the front page and of shared links | `static/img/front/`, `static/img/share/` | Rendered from the robot's CAD files, its simulation model and the animals of mesozoic-skins, [see below](#replace-a-picture-on-the-front-page) and [SOURCES.md](static/img/front/SOURCES.md) |
 | Octopus trials | `src/data/studies/` | `examples/` in mesozoic-labs |
 | Footfall and anatomy figures | `docs/models/*/img/` | mesozoic-labs, as listed in `scripts/pull-labs-data.mjs` |
 | Text, page layout and other figures | `docs/`, `blog/`, `src/`, `static/img/` | Written here |

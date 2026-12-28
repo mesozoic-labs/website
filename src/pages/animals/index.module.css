@@ -1,7 +1,7 @@
 .page {
-  width: min(100%, 80rem);
+  width: min(100% - 2 * var(--museum-side), 75rem);
   margin-inline: auto;
-  padding: clamp(1.5rem, 4.5vw, 3.25rem) clamp(1rem, 3.2vw, 2.5rem) 3rem;
+  padding: clamp(1.5rem, 4.5vw, 3.25rem) 0 3rem;
   color: var(--museum-ink);
 }
 
@@ -58,6 +58,7 @@
 }
 
 .habitats span { margin-right: .375rem; }
+@media (max-width: 26em) { .habitats span { display: none; } }
 
 .sort select {
   min-height: 2.5rem;

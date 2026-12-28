@@ -2,7 +2,7 @@ import {PageMetadata} from '@docusaurus/theme-common';
 
 // scripts/front-pictures.mjs makes these pictures.
 const descriptions = {
-  home: 'A Triceratops in a misty floodplain. Its front half is a living animal, its rear half is a robot with metal legs.',
+  home: 'A Triceratops in a misty floodplain. Its front half is a living animal and its rear half is a robot with metal legs.',
   triceratops: 'The small Triceratops robot in front of the living animal, which is many times larger.',
   timeline: 'Design of a test table: a motor presses a lever against a force sensor behind a clear sheet.',
   collaborate: 'Design of the robot’s head without its skin: gray plates, small motors and two large orange eyes.',

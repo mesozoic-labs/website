@@ -8,7 +8,7 @@
   --museum-rule: #d3d6d8;
   --museum-green: var(--museum-ink); /* Links and buttons. They were green once. */
   --museum-orange: #ff7a1a; /* The one main button of a page, with dark words on it. */
-  --museum-side: max(5vw, 20px); /* The free space left and right of the menu, the footer and the front page. */
+  --museum-side: max(5vw, 20px); /* The free space left and right of the menu, the footer and the pages. */
   --ifm-font-family-base: 'Mona Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --ifm-font-family-monospace: ui-monospace, 'SFMono-Regular', Consolas, monospace;
   --ifm-heading-font-weight: 640;
@@ -68,6 +68,7 @@ html[data-theme='dark'] {
 h1, h2, h3, h4, h5, h6 {
   font-stretch: 118%;
   letter-spacing: -.022em;
+  text-wrap: balance;
 }
 
 /* The menu shows its words in every window. Where they don't fit beside the name, they get a row of their own. */
@@ -101,7 +102,9 @@ h1, h2, h3, h4, h5, h6 {
 @media (max-width: 62.3125em) {
   :root { --ifm-navbar-height: 0rem; }
   .navbar { position: static; }
+  .main-wrapper { --ifm-spacing-horizontal: var(--museum-side); }
 }
+html.plugin-docs { --museum-side: 20px; } /* In line with the side menu. */
 @media (max-width: 32em) { .navbar .navbar__link[href^='https:'] { display: none; } } /* The footer has it too. */
 @media (max-width: 27em) {
   .navbar__inner { gap: 0 12px; }
@@ -197,6 +200,12 @@ aside nav a[aria-current='page'],
 .plugin-blog article header h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); }
 
 .hero--primary .hero__title { color: var(--museum-paper); }
+.button { font-family: inherit; }
+details.alert {
+  --ifm-alert-background-color: var(--museum-panel);
+  --ifm-alert-border-color: var(--museum-muted);
+  --ifm-alert-foreground-color: var(--museum-ink);
+}
 main { overflow-wrap: anywhere; }
 main :where(a, button, select, input, summary, [tabindex]),
 main[tabindex], .footer a {

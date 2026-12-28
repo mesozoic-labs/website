@@ -63,10 +63,13 @@ test('skip link bypasses navigation and preferences', async ({page}) => {
   await expect(page.getByRole('link', {name: 'Help build it'})).toBeFocused();
 });
 
-test('the living animal on the front page turns into the robot', {tag: '@safari'}, async ({page}) => {
-  await visit(page, '/');
-  await expect(page.getByText('body and tail are stand-ins')).toHaveCSS('opacity', '1', {timeout: 15_000});
+test('the living animal on the front page turns into the robot once visitors see it', {tag: '@safari'}, async ({page}) => {
+  await visit(page, '/#join');
   const robot = page.getByRole('img', {name: 'its rear half is a robot'});
+  await page.waitForTimeout(2000);
+  expect(await robot.evaluate(picture => picture.style.getPropertyValue('--x')), 'The change has not started.').toBe('');
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(page.getByText('body and tail are stand-ins')).toHaveCSS('opacity', '1', {timeout: 15_000});
   await expect(robot).toHaveCSS('mask-image', 'none');
   await expect(robot).toHaveJSProperty('complete', true);
   expect(await robot.evaluate(picture => picture.naturalWidth)).toBeGreaterThan(1000);

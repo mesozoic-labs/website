@@ -118,15 +118,15 @@
   .hero img { object-position: 25% 80%; }
   .hero h1 { font-size: min(14vw, clamp(2.25rem, min(11.2vw, 7.6vh), 6rem)); }
   .hero p { max-width: 30em; }
-  .hero .caption { padding-top: 44vh; padding-top: 44svh; }
+  .hero .caption { padding-top: 38vh; padding-top: 38svh; }
   .hero .ways { gap: 4px 20px; margin-top: 20px; }
   .hero .button { padding-inline: 20px; }
 }
 
 /* Phones. In em, so that a larger text size of the browser counts too. */
 @media (max-width: 26.875em) {
-  .shot dl { gap: 20px 14px; }
-  .shot dd { font-size: min(6.4vw, 2.625rem); }
+  .shot dl { gap: 20px; }
+  .shot dd { font-size: min(6vw, 2.625rem); }
 }
 @media (max-width: 47.9em), (max-width: 56.25em) and (max-aspect-ratio: 3/2) {
   .page .shot { display: flex; flex-direction: column; min-height: 0; }

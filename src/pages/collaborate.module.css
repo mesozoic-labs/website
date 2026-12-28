@@ -1,5 +1,5 @@
 .page {
-  width: min(calc(100% - 2rem), 46rem);
+  width: min(100% - 2 * var(--museum-side), 46rem);
   margin: clamp(2rem, 6vw, 4rem) auto;
 }
 
@@ -8,4 +8,4 @@
 .page > p { font-size: 1.15rem; }
 .page p { color: var(--museum-muted); }
 .page a { text-decoration: underline; text-underline-offset: .18em; }
-.page section { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--museum-rule); }
+.page section { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--museum-rule); scroll-margin-top: var(--ifm-navbar-height); }

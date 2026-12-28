@@ -33,7 +33,7 @@ function Scene({name, alt, className}: {name: string; alt: string; className?: s
   );
 }
 
-/** The first screen. The living animal stands there, and after a moment its rear half turns into the robot. */
+/** The first screen. The living animal stands there, and once visitors see it, its rear half turns into the robot. */
 export function Hero({alt, caption, children}: {alt: string; caption: string; children: ReactNode}) {
   const hero = useRef<HTMLElement>(null);
   const [state, setState] = useState<'alive' | 'changing' | 'changed'>('alive');
@@ -43,19 +43,26 @@ export function Hero({alt, caption, children}: {alt: string; caption: string; ch
     // With reduced motion, or if this script came late, the styles already show the finished picture.
     if (getComputedStyle(half).maskImage === 'none') return setState('changed');
     let timer = 0, left = false;
+    const change = () => {
+      sight.disconnect();
+      // The change ends exactly at the cut, wherever this window shows it.
+      const {naturalWidth: w, naturalHeight: h} = half, {width, height} = half.getBoundingClientRect();
+      const shown = w * Math.max(width / w, height / h), place = parseFloat(getComputedStyle(half).objectPosition) / 100;
+      const cut = (width - shown) * place + shown * (w > h ? CUT.wide : CUT.tall);
+      half.style.setProperty('--x', `${(cut / width * 100 - 1).toFixed(1)}%`);
+      setState('changing');
+      timer = window.setTimeout(() => setState('changed'), 3200);
+    };
+    // It waits until the animal is in sight. On phones, the question about cookies pushes it down.
+    const sight = new IntersectionObserver(entries => {
+      const {intersectionRatio, intersectionRect} = entries[entries.length - 1];
+      clearTimeout(timer);
+      if (intersectionRatio >= .85 || intersectionRect.height >= innerHeight * .85) timer = window.setTimeout(change, 900);
+    }, {threshold: Array.from({length: 21}, (_, step) => step / 20)});
     Promise.all([alive, half].map(picture => picture.decode().catch(() => undefined))).then(() => {
-      if (left || !half.naturalWidth) return;
-      timer = window.setTimeout(() => {
-        // The change ends exactly at the cut, wherever this window shows it.
-        const {naturalWidth: w, naturalHeight: h} = half, {width, height} = half.getBoundingClientRect();
-        const shown = w * Math.max(width / w, height / h), place = parseFloat(getComputedStyle(half).objectPosition) / 100;
-        const cut = (width - shown) * place + shown * (w > h ? CUT.wide : CUT.tall);
-        half.style.setProperty('--x', `${(cut / width * 100 - 1).toFixed(1)}%`);
-        setState('changing');
-        timer = window.setTimeout(() => setState('changed'), 3200);
-      }, 900);
+      if (!left && half.naturalWidth) sight.observe(hero.current!);
     });
-    return () => { left = true; clearTimeout(timer); };
+    return () => { left = true; sight.disconnect(); clearTimeout(timer); };
   }, []);
 
   return (

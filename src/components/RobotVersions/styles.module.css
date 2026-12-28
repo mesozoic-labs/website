@@ -64,7 +64,7 @@
 .record {
   display: grid;
   grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr);
-  border: 1px solid var(--museum-rule);
+  background: var(--museum-panel);
 }
 
 .record figure {

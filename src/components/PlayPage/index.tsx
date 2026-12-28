@@ -43,7 +43,7 @@ export default function PlayPage({exhibit}: {exhibit: Exhibit}) {
           </section>
           <section aria-labelledby="follow">
             <h2 id="follow">Follow the build</h2>
-            <p>We’re planning a real Triceratops robot, 60 cm tall. So far it exists only as a simulation. The next step is a test of two motors on a table. <Link to="/timeline">See what’s planned</Link>.</p>
+            <p>We’re building a real Triceratops robot, 60 cm tall. So far it exists only as a design and a simulation. The next step is a test of two motors on a table. <Link to="/timeline">See what’s planned</Link> or <Link to="/#join">help build it</Link>.</p>
             <p>We’ll write about it in <Link to="/blog">our blog</Link>. To hear of new posts, add mesozoiclabs.com/blog/rss.xml to a feed reader, an app that shows them to you.</p>
             <p>Do you teach, or work in a museum? <Link to="/collaborate">Tell us what would help you</Link>.</p>
           </section>

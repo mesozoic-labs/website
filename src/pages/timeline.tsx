@@ -3,6 +3,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import Layout from '@theme/Layout';
 import SharePreview from '@site/src/components/SharePreview';
+import {BUILD_OVERVIEW} from '@site/src/data/links';
 import styles from './timeline.module.css';
 
 const repository = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/';
@@ -59,13 +60,12 @@ const planned: Milestone[] = [
     id: 'motor-bench-test', when: 'Next', category: 'Planned bench test',
     title: 'Measure two motors on a table',
     description: 'The robot’s legs need two types of motor. A simple tabletop rig would let the lab measure one of each: how late it answers a command, how much turning force it can hold and how it behaves at speed. Those measurements can be checked against the simulation before the lab builds one hind leg.',
-    href: 'https://github.com/mesozoic-labs/triceratops-robot/blob/main/hardware/triceratops_build/README.md',
-    linkText: 'Read the build overview',
+    href: BUILD_OVERVIEW, linkText: 'Read the build overview',
   },
   {
     id: 'triceratops-hardware-walk', when: '2028', dateTime: '2028', category: 'Hardware target',
     title: 'Walk the 60 cm Triceratops in public',
-    description: 'The robot is to be built in nine stages, each tested before the next one is paid for: body and walking first, the head after it walks.',
+    description: 'The robot is to be built in nine stages, each tested before the next one is paid for: legs first, then the body, and the head after it walks.',
     href: '/animals/triceratops#scale-comparison', linkText: 'See the 60 cm design to scale',
   },
   {

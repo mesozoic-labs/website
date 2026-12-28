@@ -1,9 +1,9 @@
 .page {
   /* How high the 3D view is on upright phones and tablets. With large text, it leaves half of the window to the question. */
   --view: min(clamp(15rem, 42svh, 34rem), 92vw, max(50svh, 240px));
-  width: min(100%, 80rem);
+  width: min(100% - 2 * var(--museum-side), 75rem);
   margin-inline: auto;
-  padding: 0 clamp(1rem, 3.2vw, 2.5rem) 2.5rem;
+  padding-bottom: 2.5rem;
   color: var(--museum-ink);
 }
 
@@ -49,14 +49,14 @@
 
 /* ---------- the 3D view ---------- */
 .view {
-  --air: #dfe6dc;
-  --soil: #cfc6a8;
+  --air: #e9eaea;
+  --soil: #c6c9cc;
   position: relative;
   min-height: min(208px, 55vh); /* Browsers from before 2023 don't know svh, so they ignore the heights below. */
   overflow: hidden;
   background: var(--air);
 }
-:global([data-theme='dark']) .view { --air: #1c2a24; --soil: #5a5a44; }
+:global([data-theme='dark']) .view { --air: #1f2123; --soil: #56595c; }
 .canvas, .poster { position: absolute; inset: 0; }
 .canvas[data-drawn='false'] { visibility: hidden; }
 .poster { background: var(--light) center/cover; }
@@ -106,9 +106,8 @@
 /* Once a visitor has guessed, only that answer stays filled. */
 .answers[data-done='true'] button[aria-pressed='false'] { background: var(--museum-paper); border-color: var(--museum-muted); color: var(--museum-ink); }
 .answers[data-done='true'] button[aria-pressed='false']:enabled:hover { background: var(--museum-panel); }
-.verdict { padding: .75rem .9rem; border-radius: .25rem; background: #dcefe2; font-size: 1.1rem; }
+.verdict { padding: .75rem .9rem; border-radius: .25rem; background: var(--museum-panel); font-size: 1.1rem; }
 .verdict[data-bad='true'] { background: #fbdfd3; }
-:global([data-theme='dark']) .verdict { background: #1f4a35; }
 :global([data-theme='dark']) .verdict[data-bad='true'] { background: #5c2a1a; }
 .row { display: flex; flex-wrap: wrap; gap: .5rem; }
 .sliders { display: grid; gap: .25rem 1.5rem; }
@@ -123,7 +122,7 @@
 .credits { margin-top: 2rem; color: var(--museum-muted); font-size: .9rem; }
 
 /* Upright phones and tablets: the 3D view stays in sight while the page scrolls below it. */
-.view { height: var(--view); margin-inline: calc(-1 * clamp(1rem, 3.2vw, 2.5rem)); }
+.view { height: var(--view); margin-inline: calc(-1 * var(--museum-side)); }
 .panel { padding-top: 1.25rem; }
 @media (min-height: 501px) and (max-width: 996px) {
   .view { position: sticky; top: var(--ifm-navbar-height); z-index: 2; }

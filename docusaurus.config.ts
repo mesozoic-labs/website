@@ -13,9 +13,10 @@ const GA_MEASUREMENT_ID = measurementIdFor(process.env);
 const editUrl = `https://github.com/${SITE_REPOSITORY}/tree/main/`;
 
 // Retain the Prism presets' syntax groups, replacing low-contrast token colors.
-function codeTheme(theme: PrismTheme, colors: Record<string, string>): PrismTheme {
+function codeTheme(theme: PrismTheme, colors: Record<string, string>, backgroundColor = theme.plain.backgroundColor): PrismTheme {
   return {
     ...theme,
+    plain: {...theme.plain, backgroundColor},
     styles: theme.styles.map(rule => {
       const color = rule.style.color && colors[rule.style.color];
       return color ? {...rule, style: {...rule.style, color}} : rule;
@@ -100,7 +101,8 @@ const config: Config = {
   ],
 
   themeConfig: {
-    // Social card image for Open Graph - add 'img/mesozoic-labs-social-card.png' when available
+    // Appears when someone shares a link to a page without a picture of its own.
+    image: 'img/share/home.jpg',
     navbar: {
       title: 'Mesozoic Labs',
       items: [
@@ -112,6 +114,7 @@ const config: Config = {
     },
     footer: {
       links: [
+        {label: 'Robot', href: '/#robot'},
         {label: 'Docs', to: '/docs'},
         {label: 'Animals', to: '/animals'},
         {label: 'Timeline', to: '/timeline'},
@@ -119,7 +122,7 @@ const config: Config = {
         {label: 'GitHub', href: GITHUB},
         {label: 'Discussions', href: DISCUSSIONS},
         {label: 'Contact', to: '/collaborate#contact'},
-        {label: 'Licenses', href: ROBOT_LICENSES},
+        {label: 'Robot licenses', href: ROBOT_LICENSES},
         {label: 'Privacy and cookies', to: '/docs/privacy#cookie-settings'},
         {label: 'Finding Theta', href: 'https://findingtheta.com'},
       ],
@@ -136,7 +139,7 @@ const config: Config = {
       darkTheme: codeTheme(prismThemes.dracula, {
         'rgb(98, 114, 164)': '#a2b3e1',
         'rgb(255, 85, 85)': '#ff9090',
-      }),
+      }, '#191b1d'), // as --museum-panel in the dark theme
     },
     colorMode: {
       defaultMode: 'light',

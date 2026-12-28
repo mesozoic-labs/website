@@ -10,13 +10,13 @@ export default function Home() {
     <HtmlClassNameProvider className="front">
       <Layout
         title="An open-source Triceratops robot"
-        description="We’re building a walking Triceratops robot, 60 cm tall and open source. See the design of its legs, what comes next, and where help is needed."
+        description="We’re building a walking Triceratops robot, 60 cm tall and open source. See the design of its hind leg, what comes next, and where help is needed."
       >
         <SharePreview page="home" />
         <main className={page}>
           <Hero
-            alt="A Triceratops in a misty floodplain. Its front half is a living animal, its rear half is a robot with metal legs."
-            caption="The hind legs are our design so far, body and tail are stand-ins. Enlarged to the animal’s size, not built yet."
+            alt="A Triceratops in a misty floodplain. Its front half is a living animal and its rear half is a robot with metal legs."
+            caption="The hind legs are our design so far. The body and tail are stand-ins. Enlarged to the animal’s size, not built yet."
           >
             <h1>We’re building a Triceratops</h1>
             <p>A walking robot, 60 cm tall and open source.</p>
@@ -25,14 +25,14 @@ export default function Home() {
 
           <Shot id="scale" title="Small next to the original" picture="scale"
             alt="The small robot, dark with metal legs, stands in front of a living Triceratops, which is many times larger.">
-            <p>Our robot will be 1.2 m long, the animal was about 7 m. Until the robot walks, you can play with our 3D models.</p>
+            <p>Our robot will be 1.2 m long. The animal was about 7 m. Until the robot walks, you can play with our 3D models.</p>
             <Ways><Link className={link} to={PLAYGROUND}>Open the playground</Link></Ways>
-            <Caption>Simulation. The real legs will look like the one below.</Caption>
+            <Caption>Simulation. The next section shows our leg design.</Caption>
           </Shot>
 
           <Shot id="robot" title="Three motors in every leg" picture="leg" film="leg-together" night
             alt="Hind leg of the robot: silver plates, black motors, thick cables and a dark sole.">
-            <p>This is a hind leg: aluminum plates, printed nylon and a soft sole. The front leg is not drawn yet.</p>
+            <p>The hind leg: aluminum plates, 3D-printed nylon and a soft sole. The front leg is not drawn yet.</p>
             <Numbers list={[['About 250', 'parts in this leg'], ['12', 'motors in four legs'], ['20–21 kg', 'whole robot, calculated']]} />
             <Caption>Design. It still changes, and nothing is built yet.</Caption>
           </Shot>

@@ -1,7 +1,7 @@
 .page {
-  width: min(100%, 73rem);
+  width: min(100% - 2 * var(--museum-side), 75rem);
   margin-inline: auto;
-  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1rem, 4vw, 2.75rem) 4rem;
+  padding: clamp(1.5rem, 4vw, 3.5rem) 0 4rem;
   color: var(--museum-ink);
   overflow-wrap: anywhere;
 }
