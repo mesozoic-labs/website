@@ -1,8 +1,8 @@
 # Mesozoic Labs website
 
-The source of [mesozoiclabs.com](https://mesozoiclabs.com): the animal collection with its 3D explorer, 3D models to play with, the build journal and the documentation of the training models. It is a [Docusaurus](https://docusaurus.io) site with [three.js](https://threejs.org) for the 3D views.
+The source of [mesozoiclabs.com](https://mesozoiclabs.com): the front page about our *Triceratops* robot, the animal collection, the blog and the documentation of the training models. It is a [Docusaurus](https://docusaurus.io) site.
 
-The simulations and training code are in [mesozoic-labs](https://github.com/mesozoic-labs/mesozoic-labs).
+The simulations and training code are in [mesozoic-labs](https://github.com/mesozoic-labs/mesozoic-labs). The [playground](https://play.mesozoiclabs.com), where the animals walk through a 3D landscape, has [a repository of its own](https://github.com/mesozoic-labs/playground) too, which says how to add an animal there. The menu and the front page here lead to it, and so do the old addresses under `/play`, as listed in [_redirects](static/_redirects).
 
 ## Run it
 
@@ -30,8 +30,7 @@ npm run test:a11y    # needs two browsers, see ACCESSIBILITY.md
 | Training videos and their first frames | `static/videos/*_ppo_*.mp4`, `static/img/posters/` | mesozoic-labs |
 | Walk videos | `static/videos/*_reference_walk.mp4`, `static/img/posters/` | The `render_review` scripts of mesozoic-labs |
 | Rotating views and cards | `static/videos/turntables/`, `static/img/animals/` | `render_turntables.py` in mesozoic-labs |
-| 3D models and their sizes | `static/models/`, `src/data/modelDimensions.generated.json` | `export_specimens.py` in mesozoic-labs |
-| Animals and robots to play with | `static/exhibits/` | mesozoic-skins, mesozoic-labs and triceratops-robot, [see below](#add-an-animal-or-a-robot-to-play) |
+| Pictures of the front page and of shared links | `static/img/front/`, `static/img/share/` | Rendered from the robot's CAD files, its simulation model and the animals of mesozoic-skins, [see below](#replace-a-picture-on-the-front-page) and [SOURCES.md](static/img/front/SOURCES.md) |
 | Octopus trials | `src/data/studies/` | `examples/` in mesozoic-labs |
 | Footfall and anatomy figures | `docs/models/*/img/` | mesozoic-labs, as listed in `scripts/pull-labs-data.mjs` |
 | Text, page layout and other figures | `docs/`, `blog/`, `src/`, `static/img/` | Written here |
@@ -42,7 +41,7 @@ Don't edit the generated files by hand. [SOURCES.md](static/img/animals/SOURCES.
 
 A copy of the catalog, the training videos, the octopus trials and the model pages' figures is committed here, so building the site never needs mesozoic-labs. `labs-data.json` records which commit the copy comes from.
 
-Run the workflow **Model data from mesozoic-labs** from the Actions tab. It opens a pull request when something changed. It also looks once a week, and brings new robot designs for `/play`. Its checks start when you press **Approve workflows to run**. If a check fails, a page here still describes the old data: add the change to the same pull request. If `npm test` refuses a robot's new design, delete that design and take `source` out of the robot's `exhibit.json` until the robot is repaired in mesozoic-labs. Then put `source` back and copy the data by hand, as below.
+Run the workflow **Model data from mesozoic-labs** from the Actions tab. It opens a pull request when something changed. It also looks once a week. Its checks start when you press **Approve workflows to run**. If a check fails, a page here still describes the old data: add the change to the same pull request.
 
 It needs one setting, first in the organization and then in this repository: **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**.
 
@@ -54,40 +53,29 @@ node scripts/pull-labs-data.mjs           # copy its current commit
 node scripts/pull-labs-data.mjs --check   # compare the copy with the recorded commit
 ```
 
-### Add an animal or a robot to Play
+### Replace a picture on the front page
 
-Every folder in `static/exhibits/` is a page under `/play` that asks one question. To add one, add a folder. The page, the row of questions at its top and the link on the animal's own page then appear by themselves.
-
-`toy` in `exhibit.json` sets the kind of question. With `balance`, an animal loses its tail and falls. With `push`, visitors push a robot over.
-
-| File in the folder | What it holds | Who makes it |
-|---|---|---|
-| `exhibit.json` | The texts and their sources | You. [types.ts](src/components/PlayPage/types.ts) explains each entry |
-| `model.glb`, `body.json` | An animal, what its parts weigh and where its feet are | `scripts/export-exhibit.mjs` |
-| `designs/2026-12-11.xml` | A robot, named after the day its file last changed in mesozoic-labs | The weekly job above |
-| `skin.glb` | A robot's skin, if it has one | `scripts/export-exhibit.mjs` |
-| `poster.webp`, `poster-dark.webp`, `share.jpg` | Still pictures: what visitors see until the 3D model is there, and the preview of a shared link | `scripts/exhibit-pictures.mjs` |
-
-You need two things once: Git LFS before you clone mesozoic-skins, and a browser for the pictures (`npx playwright install chromium`).
-
-**A more detailed version of an animal.** Export it into the same folder again, then take its pictures again:
+The front page shows the pictures in `static/img/front/`. To replace one, make the new picture at least 2880 pixels wide and give it the old name, for example:
 
 ```sh
-node scripts/export-exhibit.mjs ../mesozoic-skins/tyrannosaurus_rex/adult.xml static/exhibits/tyrannosaurus_rex
-node scripts/exhibit-pictures.mjs tyrannosaurus_rex
+node scripts/front-pictures.mjs leg=../new-leg.png
 ```
 
-The export prints its weight, how fast it walks and how far its balance point is in front of the model's zero point, which in the T. rex is at its hips. Check that its `exhibit.json` still names the right numbers and [SOURCES.md](static/exhibits/SOURCES.md) the right commit.
+This saves it in both sizes that the page needs. It also takes the pictures again that appear when someone shares a link. It needs a browser once: `npx playwright install chromium`.
 
-However detailed the model is, the export keeps about 50,000 triangles, so that the page loads quickly on a phone. The top of the script lists the options that change this.
+| Name | What it shows | Shape | Background |
+|---|---|---|---|
+| `alive-wide` and `half-wide` | The first screen: the living animal, and the same picture with the rear half of the robot | 16:9 | Calm sky behind the headline |
+| `alive-tall` and `half-tall` | The same two for upright windows. 1060 pixels of width are enough | 3:5 | Calm sky in the upper half |
+| `scale` | The robot and the animal at their real sizes | 16:9 | `#e3e4e4` |
+| `leg` | What we're designing now | 16:9 | Black |
+| `rig` | What comes next | 1.63:1 | `#e3e4e4` |
+| `head` | Another part that people can help with | 16:9 | Black |
 
-**A new animal.** Export its MuJoCo model from mesozoic-skins or mesozoic-labs into a new folder, as above. Copy `exhibit.json` from the T. rex, change its texts and `page`, and remove `order`, so that the page comes last. `npm start` shows it. Take its pictures at the end.
-
-**A new version of a robot.** Its `exhibit.json` names its file in mesozoic-labs as `source`. When that file changes, the weekly job adds it as another design and opens a pull request. Visitors can then compare the designs. If the new one looks different, take the pictures again. Delete the older ones you no longer want to show.
-
-**A new robot.** Copy `exhibit.json` from the Triceratops robot, change its texts, `page` and `source`, and remove `order`. Once the robot's file is on the main branch of mesozoic-labs, copy the data [by hand](#refresh-the-data-from-mesozoic-labs). That puts the file into `designs/`, together with all other new data. To look at it earlier, put a copy of the file into `designs/` yourself, and delete that copy before you run the script. Take the pictures at the end. This works for a robot that is described in a single file, that its motors hold up and that falls more easily sideways than forward. A file that names other files, such as meshes, can't be shown yet.
-
-`npm test` checks every folder. It says, for example, if an animal can't stand, if a robot falls over by itself or if a skin doesn't fit a new design. [SOURCES.md](static/exhibits/SOURCES.md) records how each model was made.
+- Leave the left half empty. The words stand there. Phones show only a square from the right side.
+- The two pictures of a pair have to match exactly, except for the robot. If the edge between animal and robot moves, change `CUT` in [FrontPage](src/components/FrontPage/index.tsx).
+- The film `leg-together` (`.mp4` and `.webm`) has to end in exactly the picture of the leg. If there is no new film, delete `film="leg-together"` in [index.tsx](src/pages/index.tsx).
+- The words are in [index.tsx](src/pages/index.tsx) too. Check that the caption still says what is a design, what is a simulation and what isn't built yet, and that `alt` still describes the picture.
 
 ## Publishing
 
@@ -105,10 +93,21 @@ Without `--force`, `cf` refuses to publish after someone changed the Worker in t
 
 The browser tests run only in GitHub Actions, and Cloudflare doesn't wait for them. Merge a pull request only when its checks are green.
 
-To go back to the version before, open the Worker `mesozoic-labs` in the Cloudflare dashboard, go to **Deployments**, select the three dots of that version and **Rollback**. Then repair `main`, because the next push publishes it again.
+To go back to what was live before, open the Worker `mesozoic-labs` in the Cloudflare dashboard, go to **Deployments**, select the three dots next to it and **Rollback**. Then repair `main`, because the next push publishes it again.
 
-Visitors are counted with Google Analytics, and only after they accept cookies. Only Cloudflare's builds of `main` count visits. To use another Google Analytics property, set `GA_MEASUREMENT_ID` in the Worker under **Settings > Build > Build variables and secrets**.
+Visitors are counted with Google Analytics, and only after they accept cookies. Only Cloudflare's builds of `main` count visits. To use another Google Analytics property, set `GA_MEASUREMENT_ID` in the Worker under **Settings > Build > Build variables and secrets**. Google's script counts page changes inside the site by itself. For that, **Page changes based on browser history events** has to stay on in the property, under **Admin > Data streams > the site > Enhanced measurement > Page views > Show advanced settings**. It is on by default.
+
+## Versions
+
+Every merge into `main` goes live, with or without a new version number. [CHANGELOG.md](CHANGELOG.md) says what the numbers mean and what changed in each version. When you change something that a visitor would notice, add a line under **Unreleased** there.
+
+To make a new version, put these two changes into a pull request:
+
+1. Run `npm version minor --no-git-tag-version`, with `patch` or `major` instead of `minor` if that fits better.
+2. In `CHANGELOG.md`, put a heading with the new number and the date right under `## [Unreleased]`, for example `## [1.1.0] - 2027-01-15`.
+
+After the merge, GitHub runs the checks once more. Then it makes the tag `1.1.0` and a [release](https://github.com/mesozoic-labs/website/releases) with that part of the changelog. `npm test` fails if the number and the changelog don't match.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The font Mona Sans has [a license of its own](static/licenses/mona-sans.txt).

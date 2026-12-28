@@ -54,7 +54,7 @@ export const STEGOSAURUS: Animal = {
   slug: 'stegosaurus',
   name: 'Stegosaurus',
   scientificName: 'Stegosaurus stenops',
-  summary: 'Watch a slow, four-beat walk and see how the short forefeet and long, cushioned hindfeet share the load.',
+  summary: 'Watch a slow, four-beat walk and see how the forefeet and the larger hindfeet share the load.',
   image: '/img/animals/stegosaurus_stenops-anatomical.webp',
   models: [],
   habitat: 'terrestrial',
@@ -65,7 +65,7 @@ export const KEUPPIA: Animal = {
   name: 'Keuppia',
   scientificName: 'Keuppia levante',
   habitat: 'marine',
-  summary: 'Watch three tendons curl one arm of a 31.6 cm octopus robot concept on a simulated tabletop.',
+  summary: 'Watch three tendons curl one arm of an octopus robot concept on a simulated tabletop. Stretched out, the octopus spans 31.6 cm.',
   image: '/img/animals/keuppia_levante-robot.webp',
   models: [],
 };

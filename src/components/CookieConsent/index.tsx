@@ -2,7 +2,7 @@ import React, {createContext, useContext, useEffect, useState} from 'react';
 import Link from '@docusaurus/Link';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import styles from './styles.module.css';
-import {acceptAnalytics, declineAnalytics, isAnalyticsEnabled, readStoredConsent} from './consent';
+import {acceptAnalytics, declineAnalytics, followStoredConsent, isAnalyticsEnabled, readStoredConsent} from './consent';
 
 const DismissBanner = createContext<(() => void) | null>(null);
 
@@ -13,6 +13,7 @@ export function CookieConsentProvider({children}: {children: React.ReactNode}) {
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     setVisible(isAnalyticsEnabled() && readStoredConsent() === null);
+    return followStoredConsent();
   }, []);
 
   return (

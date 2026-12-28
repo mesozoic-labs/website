@@ -16,17 +16,7 @@
   margin-bottom: .85rem;
 }
 
-.heading h2, .details h3 {
-  font-family: var(--museum-serif);
-  font-weight: 400;
-  letter-spacing: -.035em;
-  line-height: 1.1;
-  margin: 0;
-}
-
-.heading h2 {
-  font-size: clamp(2rem, 3.4vw, 2.75rem);
-}
+.heading h2 { margin: 0; }
 
 .heading p {
   margin: 0;
@@ -74,7 +64,7 @@
 .record {
   display: grid;
   grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr);
-  border: 1px solid var(--museum-rule);
+  background: var(--museum-panel);
 }
 
 .record figure {
@@ -94,7 +84,8 @@
 }
 
 .record figcaption, .label, .details dt {
-  font: .8125rem/1.45 var(--museum-mono);
+  font-size: .875rem;
+  line-height: 1.45;
   color: var(--museum-muted);
 }
 
@@ -107,8 +98,8 @@
 }
 
 .frame figcaption {
-  background: #202928;
-  color: #e7eee7;
+  background: #1f2325;
+  color: #e9ebec;
 }
 
 .details {
@@ -116,7 +107,6 @@
   padding: clamp(1rem, 2vw, 1.75rem);
 }
 
-.explorerAction { margin-top: 1rem; }
 
 .details p, .details dd {
   margin: 0;
@@ -124,10 +114,7 @@
   color: var(--museum-muted);
 }
 
-.details h3 {
-  font-size: clamp(1.55rem, 2.5vw, 2rem);
-  margin: .4rem 0 .5rem;
-}
+.details h3 { margin: .4rem 0 .5rem; }
 
 .details dl {
   display: grid;

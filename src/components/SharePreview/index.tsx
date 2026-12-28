@@ -1,15 +1,16 @@
 import {PageMetadata} from '@docusaurus/theme-common';
 
+// scripts/front-pictures.mjs makes these pictures.
 const descriptions = {
-  home: 'November 22 simulation of the Triceratops robot standing on rounded capsule feet. Its frill is 60 cm high.',
-  triceratops: 'The 60 cm Triceratops robot with rounded capsule feet, standing in the November 22 simulation still.',
-  timeline: 'The earlier roll-ankle Triceratops in a simulated walking trial. The next planned hardware test measures two of its motors.',
-  collaborate: 'An anatomical Brachiosaurus model for a proposed review of its fossil evidence and reconstruction.',
+  home: 'A Triceratops in a misty floodplain. Its front half is a living animal and its rear half is a robot with metal legs.',
+  triceratops: 'The small Triceratops robot in front of the living animal, which is many times larger.',
+  timeline: 'Design of a test table: a motor presses a lever against a force sensor behind a clear sheet.',
+  collaborate: 'Design of the robot’s head without its skin: gray plates, small motors and two large orange eyes.',
   brachiosaurus: 'Brachiosaurus in its reconstructed standing pose, with four supporting legs and an elevated neck.',
 };
 
 /** The picture that appears when someone shares a link to this page. */
-export function ShareImage({image, alt}: {image: string; alt: string}) {
+function ShareImage({image, alt}: {image: string; alt: string}) {
   return (
     <PageMetadata image={image}>
       <meta property="og:image:width" content="1200" />

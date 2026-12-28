@@ -23,8 +23,7 @@ const buildTime = load('components/CookieConsent/headScript.ts', {
 /**
  * A fake browser: localStorage (optionally throwing, as when site data is
  * blocked), a cookie jar keyed by name and domain ('' = host-only), the
- * scripts appended to <head>, and an event loop (`tick`) that, like a
- * browser, runs the tasks already queued before the next animation frame.
+ * scripts appended to <head>, and events (`fire`).
  * With `analytics`, the consent head script runs first, as on a real page.
  */
 function browser({analytics = true, stored, storageThrows = false, hostname = 'www.mesozoiclabs.com', cookies = []} = {}) {
@@ -43,15 +42,9 @@ function browser({analytics = true, stored, storageThrows = false, hostname = 'w
   const cookieWrites = [];
   const scripts = [];
   const marks = [];
-  const tasks = [];
-  const frames = [];
-  const tick = () => {
-    tasks.splice(0).forEach((fn) => fn());
-    frames.splice(0).forEach((fn) => fn());
-    tasks.splice(0).forEach((fn) => fn());
-  };
+  let listeners = [];
+  const fire = (type) => listeners.filter((one) => one.type === type).forEach(({listener}) => listener({type}));
   const document = {
-    title: 'Home',
     documentElement: {setAttribute: (name) => marks.push(name)},
     head: {appendChild: (element) => scripts.push(element)},
     createElement: (tagName) => ({tagName}),
@@ -74,8 +67,10 @@ function browser({analytics = true, stored, storageThrows = false, hostname = 'w
     location: {hostname},
     localStorage,
     document,
-    setTimeout: (fn) => tasks.push(fn),
-    requestAnimationFrame: (fn) => frames.push(fn),
+    addEventListener: (type, listener) => listeners.push({type, listener}),
+    removeEventListener: (type, listener) => {
+      listeners = listeners.filter((one) => one.type !== type || one.listener !== listener);
+    },
   };
   window.window = window;
   const context = vm.createContext(window);
@@ -84,7 +79,7 @@ function browser({analytics = true, stored, storageThrows = false, hostname = 'w
   }
   const consent = load('components/CookieConsent/consent.ts', {}, context);
   const commands = () => JSON.parse(JSON.stringify((window.dataLayer ?? []).map((args) => Array.from(args))));
-  return {window, context, consent, store, jar, cookieWrites, scripts, marks, frames, tick, commands};
+  return {window, consent, store, jar, cookieWrites, scripts, marks, fire, commands};
 }
 
 const GA_COOKIES = [
@@ -171,8 +166,7 @@ test('decline stores the choice, denies consent and deletes GA cookies on every 
   assert.equal(page.store.get(KEY), 'denied');
   assert.deepEqual(page.commands().at(-1), ['consent', 'update', {analytics_storage: 'denied'}]);
   assert.equal(page.scripts.length, 0);
-  // gtag.js was never loaded, so there is nothing to disable.
-  assert.equal(page.window[`ga-disable-${ID}`], undefined);
+  assert.equal(page.window[`ga-disable-${ID}`], true);
   assert.deepEqual([...page.jar], ['theme|']);
   assert.ok(page.cookieWrites.every((w) => w.includes('Path=/') && w.includes('Max-Age=0')));
 });
@@ -211,43 +205,58 @@ test('a build without analytics: no banner, decline and reset are harmless', () 
   assert.ok(page.cookieWrites.every((w) => !/domain=/i.test(w)));
 });
 
-function loadGtag(page) {
-  return load('clientModules/gtag.ts', {'@site/src/components/CookieConsent/consent': page.consent}, page.context);
+for (const [label, change] of [
+  ['Decline', (store) => store.set(KEY, 'denied')],
+  ['Reset', (store) => store.delete(KEY)],
+]) {
+  test(`${label} in another tab: disables gtag.js here at once and then deletes the cookies it set since`, () => {
+    const page = browser({stored: 'granted', cookies: GA_COOKIES});
+    page.consent.followStoredConsent();
+    assert.equal(page.window[`ga-disable-${ID}`], false);
+
+    change(page.store);
+    assert.equal(page.window[`ga-disable-${ID}`], true, 'before any event arrives');
+    page.fire('storage');
+    assert.equal(page.consent.isAnalyticsActive(), false);
+    assert.deepEqual(page.commands().at(-1), ['consent', 'update', {analytics_storage: 'denied'}]);
+    assert.deepEqual([...page.jar], ['theme|']);
+  });
 }
 
-test('SPA page_view waits for the new title and needs consent', () => {
-  // As react-helmet-async does while the new route renders: the title is
-  // committed in an animation frame requested before onRouteDidUpdate runs.
-  const navigate = (page, gtag) => {
-    page.window.requestAnimationFrame(() => {
-      page.window.document.title = 'Docs';
-    });
-    gtag.default.onRouteDidUpdate({
-      location: {pathname: '/docs', search: '', hash: ''},
-      previousLocation: {pathname: '/', search: '', hash: ''},
-    });
-  };
+test('a choice withdrawn between the head script and React stops analytics', () => {
+  const page = browser({stored: 'granted', cookies: GA_COOKIES});
+  page.store.delete(KEY);
+  page.consent.followStoredConsent();
+  assert.equal(page.consent.isAnalyticsActive(), false);
+  assert.equal(page.window[`ga-disable-${ID}`], true);
+  assert.deepEqual([...page.jar], ['theme|']);
+});
 
-  const accepted = browser({stored: 'granted'});
-  const gtag = loadGtag(accepted);
-  const before = accepted.commands().length;
-  navigate(accepted, gtag);
-  assert.equal(accepted.commands().length, before, 'sent synchronously');
-  accepted.tick();
-  assert.deepEqual(accepted.commands().slice(before), [
-    ['set', 'page_path', '/docs'],
-    ['event', 'page_view', {page_title: 'Docs'}],
-  ]);
+test('other changes in storage neither stop nor start analytics', () => {
+  const accepted = browser({stored: 'granted', cookies: GA_COOKIES});
+  accepted.consent.followStoredConsent();
+  const before = accepted.commands();
+  accepted.store.set('theme', 'dark');
+  accepted.fire('storage');
+  assert.equal(accepted.consent.isAnalyticsActive(), true);
+  assert.deepEqual(accepted.commands(), before);
+  assert.equal(accepted.jar.size, GA_COOKIES.length);
 
+  // An open page keeps to its own question: accepting elsewhere counts from the next page load.
   const undecided = browser();
-  navigate(undecided, loadGtag(undecided));
-  undecided.tick();
-  assert.deepEqual(undecided.commands(), [['consent', 'default', DENY_ALL]]);
+  undecided.consent.followStoredConsent();
+  undecided.store.set(KEY, 'granted');
+  undecided.fire('storage');
+  assert.equal(undecided.scripts.length, 0);
+  assert.equal(undecided.consent.isAnalyticsActive(), false);
 
-  // The first route of a page load has no previous location: config sends it.
-  const first = browser({stored: 'granted'});
-  loadGtag(first).default.onRouteDidUpdate({location: {pathname: '/', search: '', hash: ''}, previousLocation: null});
-  assert.equal(first.frames.length, 0);
+  // With blocked storage, an acceptance holds until the page is reloaded.
+  const blocked = browser({storageThrows: true});
+  const stop = blocked.consent.followStoredConsent();
+  blocked.consent.acceptAnalytics();
+  blocked.fire('storage');
+  assert.equal(blocked.consent.isAnalyticsActive(), true);
+  assert.doesNotThrow(stop);
 });
 
 test('re-granting after reset clears ga-disable before pushing consent update', () => {
@@ -267,32 +276,4 @@ test('re-granting after reset clears ga-disable before pushing consent update', 
   assert.equal(page.window[`ga-disable-${ID}`], false);
   assert.equal(page.scripts.length, 1);
   assert.deepEqual(page.commands().at(-1), ['consent', 'update', {analytics_storage: 'granted'}]);
-});
-
-test('rapid SPA navigations drop superseded page_view callbacks', () => {
-  const page = browser({stored: 'granted'});
-  const gtag = loadGtag(page);
-  const before = page.commands().length;
-
-  page.window.requestAnimationFrame(() => {
-    page.window.document.title = 'Animals';
-  });
-  gtag.default.onRouteDidUpdate({
-    location: {pathname: '/animals', search: '', hash: ''},
-    previousLocation: {pathname: '/', search: '', hash: ''},
-  });
-
-  page.window.requestAnimationFrame(() => {
-    page.window.document.title = 'Triceratops';
-  });
-  gtag.default.onRouteDidUpdate({
-    location: {pathname: '/animals/triceratops', search: '', hash: ''},
-    previousLocation: {pathname: '/animals', search: '', hash: ''},
-  });
-
-  page.tick();
-  assert.deepEqual(page.commands().slice(before), [
-    ['set', 'page_path', '/animals/triceratops'],
-    ['event', 'page_view', {page_title: 'Triceratops'}],
-  ]);
 });

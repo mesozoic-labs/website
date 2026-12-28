@@ -1,0 +1,6 @@
+# The play pages moved to a site of their own at the end of 2026. People have shared these addresses, so keep them working.
+/play/tyrannosaurus_rex https://play.mesozoiclabs.com/tyrannosaurus-rex/ 301
+/play/tyrannosaurus_rex/ https://play.mesozoiclabs.com/tyrannosaurus-rex/ 301
+/play https://play.mesozoiclabs.com/ 301
+# Not for good, because one of these may get a page of its own there.
+/play/* https://play.mesozoiclabs.com/ 302

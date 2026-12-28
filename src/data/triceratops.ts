@@ -12,18 +12,17 @@ export const anatomicalStudy = `${repo}/blob/main/examples/triceratops_horridus/
 export const triceratopsVersions: RobotVersionList = [
   {
     slug: '60-cm',
-    modelId: 'triceratops-60cm-capsule',
     label: '60 cm',
     name: 'Current design',
     studyLabel: 'Design of 22 November · Capsule soles',
     title: 'The 60 cm Triceratops design',
-    description: 'The selected design stands 60 cm at the frill and measures 1.2 m from horn tip to tail tip. On 22 November the lab selected rounded capsule soles. The walking and ramp results below used the preceding foot design. The Q3 2027 target is to assemble the four-legged robot and demonstrate a physical walk.',
+    description: 'The selected design stands 60 cm at the frill and measures 1.2 m from horn tip to tail tip. On 22 November the lab selected rounded capsule soles. The walking and ramp results below used the preceding foot design. The robot is to be built in nine stages, each tested before the next one is paid for. A first public demo could follow in 2028.',
     image: capsuleSideImage,
     alt: 'Side view of the standing 60 cm Triceratops robot on its rounded capsule soles in simulation',
     caption: 'Simulation still · Standing on capsule soles, 22 November 2026',
     darkPlate: true,
     facts: [
-      {label: 'Weight', value: '15.5 kg in the newest simulation, from December. The November model shown here weighs 12.7 kg.'},
+      {label: 'Weight', value: '20–21 kg as designed today, calculated. The training model from December weighs 15.5 kg, the November model shown here 12.7 kg.'},
       {label: 'Next physical test', value: 'Two motors on a table, then one hind leg.'},
     ],
     source: {label: 'See the capsule-sole model and render notes', href: capsuleRenderNotes},
@@ -60,7 +59,6 @@ export const triceratopsVersions: RobotVersionList = [
   },
   {
     slug: '75-cm',
-    modelId: 'triceratops-concept',
     label: '75 cm',
     name: 'Earlier concept',
     studyLabel: 'Earlier design · Stance study',

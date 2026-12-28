@@ -5,11 +5,7 @@
   color: var(--museum-ink);
 }
 
-.study h3 {
-  margin: .25rem 0 .55rem;
-  font: 400 clamp(1.5rem, 2.2vw, 2rem)/1.15 var(--museum-serif);
-  letter-spacing: -.035em;
-}
+.study h3 { margin: .25rem 0 .55rem; }
 
 .study p {
   margin: 0;
@@ -17,7 +13,8 @@
 }
 
 .study .label, .recording figcaption {
-  font: .8125rem/1.5 var(--museum-mono);
+  font-size: .875rem;
+  line-height: 1.5;
 }
 
 .study a {
@@ -39,7 +36,7 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   border-radius: 2px;
-  background: #212927;
+  background: #1f2325;
 }
 
 .recording figcaption {

@@ -88,15 +88,38 @@ export function resetConsent(): void {
   revokeAnalytics();
 }
 
+/**
+ * When the visitor declines or resets in another tab, gtag.js stops here by
+ * itself (see ./headScript.ts).  Cookies it was just setting would stay, so
+ * this deletes them.  Returns a function that removes the listener.
+ */
+export function followStoredConsent(): () => void {
+  const follow = () => {
+    if (isAnalyticsActive() && isConsentWithdrawn()) {
+      revokeAnalytics();
+    }
+  };
+  // The choice may have changed since the head script read it.
+  follow();
+  window.addEventListener('storage', follow);
+  return () => window.removeEventListener('storage', follow);
+}
+
+/** Whether the stored choice is no longer an acceptance. */
+function isConsentWithdrawn(): boolean {
+  try {
+    return window.localStorage.getItem(CONSENT_STORAGE_KEY) !== 'granted';
+  } catch {
+    // Site data is blocked: an acceptance was never stored and holds for this page.
+    return false;
+  }
+}
+
 function revokeAnalytics(): void {
   const runtime = window.mzAnalytics;
   if (runtime !== undefined) {
     runtime.granted = false;
     window.gtag?.('consent', 'update', {analytics_storage: 'denied'});
-    if (runtime.loaded) {
-      // gtag.js cannot be unloaded; this stops it sending anything more.
-      (window as unknown as Record<string, unknown>)[`ga-disable-${runtime.id}`] = true;
-    }
   }
   deleteAnalyticsCookies(runtime?.id);
 }

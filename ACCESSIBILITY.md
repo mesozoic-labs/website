@@ -13,28 +13,28 @@ GA_MEASUREMENT_ID=G-A11YTEST npm run build
 npm run test:a11y
 ```
 
-With an existing Chromium installation, set `CHROMIUM_PATH` to its executable and install only `webkit`. The example build uses a placeholder measurement ID so the cookie prompt appears. The tests decline analytics. A local build without a measurement ID skips the cookie tests.
+With an existing Chromium installation, set `CHROMIUM_PATH` to its executable and install only `webkit`. The example build uses a placeholder measurement ID so the cookie prompt appears. The tests decline analytics, or accept it with a stand-in for Google's script, so nothing is counted. A local build without a measurement ID skips the cookie tests.
 
-Playwright starts a local server for the built files on port 4173. It checks every generated HTML route and several alternative animal views in light mode at 1280 pixels and dark mode at 320 pixels with reduced motion. It runs axe-core’s WCAG A and AA rules and best-practice checks, checks for page-level horizontal scrolling, and exercises keyboard navigation, the animal filters, rotation controls, tables, code wrapping, the 3D explorer and the questions under `/play`. The interactive explorer test needs WebGL 2. These tests use Chromium. The one that clicks the rotation controls also runs in WebKit, Safari's engine, which once hid them behind the video. So do the two for `/play`.
+Playwright starts a local server for the built files on port 4173. It checks every generated HTML route and several alternative animal views in light mode at 1280 pixels and dark mode at 320 pixels with reduced motion. It runs axe-core’s WCAG A and AA rules and best-practice checks, checks for page-level horizontal scrolling, and exercises keyboard navigation, the change on the front page, the animal filters, rotation controls, tables and code wrapping. These tests use Chromium. The one that clicks the rotation controls also runs in WebKit, Safari's engine, which once hid them behind the video. So does the one for the front page.
 
-To focus on one flow, use a test title or route, for example `npm run test:a11y -- --grep "3D explorer"`.
+To focus on one flow, use a test title or route, for example `npm run test:a11y -- --grep "arrow buttons"`.
 
 ## Continuous integration
 
-Site pull requests run eleven interactions in each viewport, and three of them also in WebKit. After building with the placeholder ID above, reproduce that selection with
+Site pull requests run ten interactions in each viewport, and two of them also in WebKit. After building with the placeholder ID above, reproduce that selection with
 
 ```sh
 CI=true npm run test:a11y -- --forbid-only --grep-invert @scan
 ```
 
-The [checks](.github/workflows/checks.yml) run the full suite nightly at 04:37 UTC, including all routes tagged `@scan`. Both runs require the test analytics ID and fail on skipped cases. The 3D explorer and the questions under `/play` have a two-minute timeout for software WebGL.
+The [checks](.github/workflows/checks.yml) run the full suite nightly at 04:37 UTC, including all routes tagged `@scan`. Both runs require the test analytics ID and fail on skipped cases.
 
 ## Manual checks
 
 Automated tests cover only part of WCAG. Before making a conformance claim, include manual assessment of all content and interactions, including these checks.
 
 - Use the keyboard alone. Check both directions of the tab order, skip navigation, visible focus, jump links, the menu and dialogs. Escape should close a dialog and return focus to its opener.
-- Try NVDA with Firefox and VoiceOver with Safari. Navigate by landmarks, links and headings. Listen for menu state, filter results, model changes, loading errors and scale measurements. Verify that silent recordings and charts have equivalent text in context.
-- Use one pointer without dragging. Check turning, tilting, panning, zooming and resetting a specimen. Check that motion can be paused and stays off by default with reduced motion enabled. Under `/play`, movement that starts by itself has to end within five seconds.
+- Try NVDA with Firefox and VoiceOver with Safari. Navigate by landmarks, links and headings. Listen for menu state, filter results and model changes. Verify that silent recordings and charts have equivalent text in context.
+- Use one pointer without dragging. Check turning a specimen. Check that motion can be paused and stays off by default with reduced motion enabled.
 - Check mobile portrait and landscape, 200% text size, 400% zoom from a 1280-pixel viewport, increased text spacing and forced colors. Read long labels and code, and scroll wide tables using arrow keys.
 - Check light and dark mode, including hover, selection, focus and disabled states. Review images and text over graphics manually when the scanner cannot determine the background.

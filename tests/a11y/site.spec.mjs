@@ -1,9 +1,7 @@
 // Run on the production build. See ACCESSIBILITY.md for setup and manual checks.
-import {readFileSync, readdirSync} from 'node:fs';
+import {readdirSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import loadMujoco from '@mujoco/mujoco';
 import {test, expect} from '@playwright/test';
-import sharp from 'sharp';
 
 const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 const pages = readdirSync(new URL('../../build/', import.meta.url), {recursive: true})
@@ -52,7 +50,7 @@ for (const path of [...pages, '/animals?habitat=marine&sort=za', '/animals/trice
 }
 
 test('skip link bypasses navigation and preferences', async ({page}) => {
-  await visit(page, '/');
+  await visit(page, '/?utm_source=x'); // Shared links often carry such a mark.
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', {name: 'Skip to main content'});
   await expect(skip).toBeFocused();
@@ -60,7 +58,30 @@ test('skip link bypasses navigation and preferences', async ({page}) => {
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', {name: 'Follow the Triceratops build'})).toBeFocused();
+  await expect(page.getByRole('link', {name: 'Help build it'})).toBeFocused();
+  // Two links lead to the same section. The second one brings the focus there too.
+  for (const name of ['Help build it', 'Join in']) {
+    await page.getByRole('link', {name}).press('Enter');
+    await expect(page.locator('#join')).toBeFocused();
+  }
+});
+
+test('the living animal on the front page turns into the robot once visitors see it', {tag: '@safari'}, async ({page}) => {
+  await visit(page, '/#join');
+  const robot = page.getByRole('img', {name: 'its rear half is a robot'});
+  await page.waitForTimeout(2000);
+  expect(await robot.evaluate(picture => picture.style.getPropertyValue('--x')), 'The change has not started.').toBe('');
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(page.getByText('body and tail are stand-ins')).toHaveCSS('opacity', '1', {timeout: 15_000});
+  await expect(robot).toHaveCSS('mask-image', 'none');
+  await expect(robot).toHaveJSProperty('complete', true);
+  expect(await robot.evaluate(picture => picture.naturalWidth)).toBeGreaterThan(1000);
+
+  // From another page, where the menu takes room, a link leads exactly to the top of the section.
+  await visit(page, '/timeline');
+  await page.getByRole('navigation').getByRole('link', {name: 'Robot', exact: true}).click();
+  await expect(page.locator('html')).toHaveClass(/front/);
+  expect(Math.abs(await page.locator('#robot').evaluate(section => section.getBoundingClientRect().top))).toBeLessThan(2);
 });
 
 test('filters keep focus and announce results, manual turns pause rotation', async ({page, reducedMotion}) => {
@@ -93,89 +114,6 @@ test('arrow buttons turn an animal by mouse', {tag: '@safari'}, async ({page}) =
     await expect(page.getByRole('status').filter({hasText: 'starting view'})).toHaveCount(1);
     await expect(page).toHaveURL(path);
   }
-});
-
-/** The 3D view. Chromium always has to draw it. The questions also have to work in a browser that can't, and there it is null. */
-async function drawnView(page, browserName) {
-  const draws = browserName === 'chromium' || await page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2')));
-  return draws ? page.locator('[data-drawn="true"] canvas') : null;
-}
-
-/** Presses a button and expects the 3D view to change clearly. Small movements change a few of its pixels all the time. */
-async function changes(view, button) {
-  const picture = async () => sharp(await view.screenshot()).greyscale().raw().toBuffer();
-  await button.focus(); // The ring around it doesn't count.
-  const before = await picture();
-  await button.press('Enter');
-  await expect.poll(async () => {
-    const after = await picture();
-    return after.filter((shade, i) => Math.abs(shade - before[i]) > 25).length / after.length;
-  }, {message: 'The 3D view has to change.', timeout: 20_000}).toBeGreaterThan(0.005);
-}
-
-test('a guess takes the tail off, and the sliders change the animal', {tag: '@safari'}, async ({page, browserName}) => {
-  // Software WebGL and the axe scan share CPU on hosted runners.
-  test.setTimeout(120_000);
-  // The first try to load the model fails, as on a bad connection.
-  await page.route('**/model.glb', route => route.abort(), {times: 1});
-  await visit(page, '/play/tyrannosaurus_rex');
-  await page.getByRole('button', {name: 'Try again'}).press('Enter');
-  const says = text => expect(page.getByRole('status').filter({hasText: text})).toBeVisible({timeout: 60_000});
-  await says('Guess first');
-  const guess = page.getByRole('button', {name: 'On its face'});
-  await guess.press('Enter');
-  await says('You guessed right. It falls on its face.');
-  const answer = page.getByRole('status').filter({hasText: 'You guessed right'}), first = await answer.innerText();
-  await expect(guess).toHaveAttribute('aria-pressed', 'true');
-  await expect(guess).toBeFocused();
-  const view = await drawnView(page, browserName), back = page.getByRole('button', {name: 'Give the tail back'});
-  await (view ? changes(view, back) : back.press('Enter'));
-  await says('It stands.');
-  if (view) await changes(view, page.getByRole('button', {name: 'Turn left'}));
-  await page.getByRole('slider', {name: 'Tail length'}).press('Home');
-  await expect(answer, 'The answer must not depend on how the animal stood when the guess came.').toHaveText(first);
-  await audit(page);
-});
-
-test('the robot falls from a push, and visitors can help it up', {tag: '@safari'}, async ({page, browserName}) => {
-  test.setTimeout(120_000);
-  await visit(page, '/play/triceratops_robot');
-  const says = text => expect(page.getByRole('status').filter({hasText: text})).toBeVisible({timeout: 60_000});
-  await expect(page.getByText('Simulation. Not built yet.')).toBeVisible();
-  await says('It stands on its own.');
-  const view = await drawnView(page, browserName), side = page.getByRole('button', {name: 'From the side'});
-  // The first push may also come from a finger on the robot. The buttons that appear then have to stay.
-  if (view) {
-    const {width, height} = await view.boundingBox();
-    await view.click({position: {x: width / 2, y: 0.62 * height}});
-  } else await side.press('Enter');
-  await says(/It fell|stayed up/);
-  const help = page.getByRole('button', {name: 'Help it up'}), force = page.getByRole('slider', {name: 'How hard'});
-  await help.press('Enter');
-  await says('It stands on its own.');
-  await expect(help).toBeFocused();
-  // The hardest push from the side tips every design over, and the gentlest from behind none.
-  await force.press('End');
-  await side.press('Enter');
-  await says('It fell.');
-  if (view) {
-    await view.press('Enter');
-    await says('It stands on its own.');
-  }
-  await force.press('Home');
-  await page.getByRole('button', {name: 'From behind'}).press('Enter');
-  await says('stayed up');
-  const skin = page.getByRole('button', {name: 'Show skin'}), other = page.getByRole('group', {name: 'Design'}).getByRole('button', {pressed: false});
-  if (await skin.count()) await changes(view, skin);
-  if (await other.count()) {
-    // The oldest design comes last. Its own file says how much it weighs, so the page can't only claim that it changed.
-    const folder = new URL('../../static/exhibits/triceratops_robot/designs/', import.meta.url), [oldest] = readdirSync(folder).filter(file => !file.startsWith('.')).sort();
-    const {body_mass: masses} = (await loadMujoco()).MjModel.from_xml_string(readFileSync(new URL(oldest, folder), 'utf8'));
-    const name = await other.last().innerText();
-    await other.last().press('Enter');
-    await says(`The ${name} weighs ${Number(masses.reduce((sum, mass) => sum + mass, 0).toPrecision(4))} kg.`);
-  }
-  await audit(page);
 });
 
 test('mobile menu and table of contents expose their state', async ({page}) => {
@@ -215,25 +153,6 @@ test('wide tables scroll by keyboard', async ({page}) => {
   await expect.poll(() => table.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
 });
 
-test('3D explorer has single-pointer controls and restores focus', async ({page}) => {
-  // Software WebGL and the axe scan share CPU on hosted runners.
-  test.setTimeout(120_000);
-  await visit(page, '/animals/brachiosaurus_altithorax');
-  const open = page.getByRole('button', {name: /Explore in 3D/});
-  await open.press('Enter');
-  const dialog = page.getByRole('dialog', {name: /3D explorer.*Brachiosaurus/});
-  await expect(dialog.getByRole('button', {name: 'Close 3D explorer'})).toBeFocused();
-  await dialog.getByRole('button', {name: 'Rotate up'}).click();
-  await dialog.getByRole('combobox').selectOption({label: 'Pan'});
-  await dialog.getByRole('button', {name: 'Pan right'}).click();
-  await dialog.getByRole('button', {name: 'Reset view'}).click();
-  await dialog.getByLabel('Estimated life size').check();
-  await expect(dialog.getByText('Estimated dimensions')).toBeVisible();
-  await audit(page);
-  await page.keyboard.press('Escape');
-  await expect(open).toBeFocused();
-});
-
 test('the cookie question is there from the start and moves nothing', async ({page}) => {
   // Hold the scripts back, as a slow connection does.
   let release;
@@ -253,6 +172,10 @@ test('the cookie question is there from the start and moves nothing', async ({pa
   release();
   await expect(decline).toBeEnabled();
   expect(await heading.boundingBox()).toEqual(position);
+  // The first screen leaves room for it, so that visitors see at once that nothing is built yet.
+  await page.setViewportSize({width: 390, height: 844});
+  const caption = await page.getByText('body and tail are stand-ins').boundingBox();
+  expect(caption.y + caption.height).toBeLessThan(844);
   // Once answered, it stays away even before the scripts run.
   await decline.click();
   await page.route('**/assets/js/*', route => route.abort());
@@ -270,6 +193,33 @@ test('cookie preferences dismiss and reopen by keyboard', async ({page}) => {
   await expect(decline).toHaveCount(0);
   await page.getByRole('button', {name: 'Reset Cookie Preferences'}).press('Enter');
   await expect(decline).toBeInViewport({timeout: 15000});
+});
+
+test('Google alone counts the pages, and a reset stops it in every open tab', async ({page, context}) => {
+  // A stand-in for Google's script, so that nothing is counted. It sets a cookie as well.
+  await context.route('https://www.googletagmanager.com/**', route => route.fulfill({
+    contentType: 'text/javascript', body: "document.cookie = '_ga=test; Path=/'",
+  }));
+  await visit(page, '/');
+  await requireAnalytics(page);
+  await page.getByRole('button', {name: 'Accept cookies'}).click();
+  await expect.poll(() => page.evaluate(() => document.cookie)).toContain('_ga=test');
+  // Most visitors accepted on an earlier page.
+  await visit(page, '/');
+  await page.getByRole('link', {name: 'Write to us'}).click();
+  await expect(page).not.toHaveURL('/');
+
+  const policy = await context.newPage();
+  await visit(policy, '/docs/privacy');
+  await policy.getByRole('button', {name: 'Reset Cookie Preferences'}).click();
+  await expect(policy.getByRole('button', {name: 'Decline cookies'})).toBeEnabled({timeout: 15000});
+
+  // Google's script checks this switch before it records anything.
+  expect(await page.evaluate(() => window[`ga-disable-${window.mzAnalytics.id}`])).toBe(true);
+  expect(await context.cookies()).toEqual([]);
+  // It notices page changes by itself. Another command here would count them twice.
+  expect(await page.evaluate(() => window.dataLayer.map(([command]) => command)))
+    .toEqual(['consent', 'consent', 'js', 'config', 'consent']);
 });
 
 test('word wrapping reports whether it is active', async ({page}) => {
