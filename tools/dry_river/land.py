@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 from scipy.interpolate import CubicSpline
 from scipy.ndimage import distance_transform_edt
+from scipy.spatial import cKDTree
 
 SIZE, POINTS = 160.0, 1024
 #: The level of the water, and the heights that the lowest and the highest step in the picture stand for.
@@ -38,8 +39,19 @@ CHANNELS = (
 )  # fmt: skip
 
 
+#: The banks on the right and on the left, set by hand: x, how far their edge is, and how high the plain stands there. Where the river has come nearest,
+#: it has cut into higher ground. Then the places where they have slumped into a ramp: x and half the length.
+RIGHT = ((-74, 34.5, 1.50), (-58, 40.0, 1.10), (-41, 37.0, 1.50), (-24, 32.0, 1.90), (-7, 34.5, 1.70), (10, 39.0, 1.25), (27, 41.5, 1.00), (45, 37.0, 1.45), (62, 32.0, 1.85))
+LEFT = ((-70, 50.5, 1.05), (-52, 46.0, 1.55), (-34, 45.0, 1.85), (-15, 48.5, 1.40), (4, 51.0, 1.05), (22, 47.5, 1.50), (40, 45.0, 1.90), (59, 48.0, 1.45), (75, 51.0, 1.10))
+SLUMPS = (((-49, 7.0), (36, 5.0)), ((-22, 6.0), (63, 7.5)))
+#: Gullies that the rain on the plain has cut into the banks: places from the mouth to the head.
+GULLIES = (((-9.0, 31.5), (-9.4, 36.5), (-12.0, 41.5), (-16.5, 45.5), (-19.0, 50.0)), ((29.0, -43.5), (29.8, -48.5), (33.0, -53.0), (38.0, -56.5)))
+
 #: Tongues of pebbles set by hand: the middle (x, z), half the length and half the width, and the turn in degrees. More of them lie where chance has put them.
-TONGUES = ((-9.5, 5.6, 4.6, 1.1, -7), (4.5, 9.5, 3.4, 0.8, 6), (22.0, 5.0, 3.8, 0.9, -4), (13.0, -9.2, 3.0, 0.8, 9), (66.0, 7.4, 4.4, 1.2, 5), (-36.0, -10.6, 3.6, 0.9, -8))
+TONGUES = (
+    (-9.5, 5.6, 4.6, 1.1, -7), (4.5, 9.5, 3.4, 0.8, 6), (22.0, 5.0, 3.8, 0.9, -4), (13.0, -9.2, 3.0, 0.8, 9), (66.0, 7.4, 4.4, 1.2, 5), (-36.0, -10.6, 3.6, 0.9, -8),
+    (-10.0, 30.0, 3.4, 1.5, 12), (28.0, -42.0, 3.2, 1.5, -10),
+)  # fmt: skip
 
 
 def noise(long, seed, points=POINTS, size=SIZE, slope=1.6, stretch=1.0):
@@ -93,23 +105,45 @@ def bites(seed, points):
     return 4 * t * (1 - t) * (ends[k + 1] - ends[k]) * rng.uniform(0.07, 0.15, 12)[k]
 
 
+def along(table, column, points=POINTS):
+    """One column of a table that is set by hand, for every x. It goes on smoothly where the land repeats."""
+    table = np.array(table, float)
+    line = CubicSpline(np.r_[table[:, 0], table[0, 0] + SIZE], np.r_[table[:, column], table[0, column]], bc_type="periodic")
+    return line((np.arange(points) + 0.5) / points * SIZE - SIZE / 2)
+
+
 @lru_cache
 def banks(points=POINTS):
-    """Where the plain begins on the right and on the left of the animal, and over how many metres the land rises there, for every x."""
-    right = 35.6 + 1.9 * winding(64, 21, points) + bites(23, points) + 0.20 * winding(3.4, 31, points) + 0.05 * winding(1.4, 32, points)
-    left = -47.0 - 1.9 * winding(58, 22, points) - bites(24, points) - 0.20 * winding(3.4, 33, points) - 0.05 * winding(1.4, 34, points)
-    # Here and there the bank has slumped into a ramp.
-    return right, left, *(0.85 + 5.5 * step(winding(30, seed, points), 0.9, 1.9) for seed in (25, 26))
+    """Where the plain begins on the right and on the left of the animal, and over how many metres the land rises there, for every x. The gullies are not in it."""
+    x = (np.arange(points) + 0.5) / points * SIZE - SIZE / 2
+    lines, rises = [], []
+    for side, (table, slumps) in enumerate(zip((RIGHT, LEFT), SLUMPS)):
+        slumped = sum(step(-np.abs((x - middle + SIZE / 2) % SIZE - SIZE / 2) / half, -1.0, -0.35) for middle, half in slumps)
+        rough = 0.20 * winding(3.4, 31 + side, points) + 0.05 * winding(1.4, 33 + side, points)
+        lines.append((1 - 2 * side) * (along(table, 1, points) + 0.7 * bites(23 + side, points) + rough + 1.6 * slumped))
+        rises.append(0.85 + 4.6 * slumped)
+    return *lines, *rises
 
 
+@lru_cache
+def gullies(points=POINTS):
+    """How far the sides of the nearest gully are, in metres, below 0 in it, and how far up it one stands, from 0 at its mouth to 1 at its head."""
+    x, z = grid(points)
+    ways = [CubicSpline(np.linspace(0, 1, len(way)), np.array(way, float))(np.linspace(0, 1, 200)) for way in GULLIES]
+    away, which = cKDTree(np.concatenate(ways) + SIZE / 2, boxsize=SIZE).query(np.column_stack([x.ravel(), z.ravel()]) + SIZE / 2, workers=2)
+    up = (which % 200 / 199).reshape(points, points)
+    return away.reshape(points, points) - (0.5 + 2.1 * (1 - up) ** 0.8) * (1 + 0.16 * noise(3, 45, points, slope=2.6)), up
+
+
+@lru_cache
 def edge(points=POINTS):
-    """How far the edge of the plain is, in metres: above 0 on the plain, below 0 on the bed of the river."""
+    """How far the edge of the plain is, in metres: above 0 on the plain, below 0 on the bed of the river and in the gullies."""
     _, z = grid(points)
     right, left, *_ = banks(points)
     beyond = np.where(z > 0, z - right, left - z)
     lean = [np.hypot(1, (np.roll(line, -6) - np.roll(line, 6)) / (12 * SIZE / points)) for line in (right, left)]
     # Where the edge runs aslant, the way across it is shorter.
-    return np.where(np.abs(beyond) < 6, beyond / np.where(z > 0, *lean), beyond)
+    return np.minimum(np.where(np.abs(beyond) < 6, beyond / np.where(z > 0, *lean), beyond), gullies(points)[0])
 
 
 def terraces(x, high):
@@ -137,11 +171,18 @@ def heights(points=POINTS):
         sides = bottom + 0.10 * np.abs(away / wide / (1 + 0.16 * winding(8, 81 + k, points))) ** 2.2
         land = -0.02 * np.logaddexp(-land / 0.02, -sides / 0.02)  # The lower one of both, with a round edge between them.
     land = land * (1 - lane(z))
-    # The banks: a steep face, crumbled soil at its foot, and the plain above it.
+    # The banks: a steep face, crumbled soil at its foot, and the plain above it, which rises a little farther on.
     beyond, wide = edge(points), np.where(z > 0, *banks(points)[2:])
     foot = step(-wide, -2.5, -0.9) * step(beyond, -2.8, -0.6)
     land += foot * (0.14 + 0.09 * noise(1.8, 41, points, slope=2.8).clip(-1, 2) + 0.07 * noise(6, 42, points, stretch=2).clip(-1, 2))
-    plain = 1.50 + 0.12 * noise(26, 43, points, slope=3.0) + 0.03 * noise(5, 44, points, slope=3.0) + 0.45 * step(np.abs(z), 44, 74)
+    high, meet = [along(table, 2, points) for table in (RIGHT, LEFT)], 0.5 * step(np.abs(z), 58, 80)
+    plain = np.where(z > 0, *high) * (1 - meet) + np.where(z > 0, *high[::-1]) * meet
+    plain += 0.05 * noise(20, 43, points, slope=3.0) + 0.02 * noise(5, 44, points, slope=3.0) + 0.40 * step(np.abs(z), 46, 74)
+    # A gully climbs from the bed to the plain, and what it has carried away lies in front of its mouth.
+    off, up = gullies(points)
+    for (mouth, front), *_ in GULLIES:
+        land += 0.14 * step(-np.hypot(x - mouth, z - front), -6.0, -1.0) * step(-beyond, 0.2, 1.5)
+    land += (plain - land) * up**1.3 * step(-off, -1.0, 0.0)
     return np.clip(land + (plain - land) * step(beyond, -0.8 * wide, 0.2 * wide), LOW, HIGH)
 
 
