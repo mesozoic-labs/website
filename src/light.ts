@@ -17,12 +17,11 @@ export interface Light {
 }
 
 // The same film look as the pictures on mesozoiclabs.com: AgX with a little more contrast.
-ShaderChunk.tonemapping_pars_fragment = ShaderChunk.tonemapping_pars_fragment.replace(
+ShaderChunk.tonemapping_pars_fragment = ShaderChunk.tonemapping_pars_fragment.replace('color = log2( color );', 'color = 1.236 * log2(color) + .245;').replace(
   'vec3 CustomToneMapping( vec3 color ) { return color; }',
   `vec3 CustomToneMapping(vec3 color) {
     color = AgXToneMapping(color);
-    float gray = dot(color, vec3(.2126, .7152, .0722));
-    return clamp(mix(vec3(gray), pow(max(color, 0.), vec3(1.18)) * 1.12, 1.12), 0., 1.);
+    return clamp(mix(vec3(dot(color, vec3(.2126, .7152, .0722))), color, 1.075), 0., 1.);
   }`);
 export const filmLook = CustomToneMapping;
 

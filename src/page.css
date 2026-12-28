@@ -56,7 +56,7 @@ body::after { background: linear-gradient(transparent calc(100% - var(--night)),
 html:not([data-dark]) body::after, [data-dark] body::before { opacity: 0; }
 /* Where somebody has moved the view, anything may lie behind the words. */
 header::before { content: ''; position: fixed; z-index: -1; inset: 0; opacity: 0; background: linear-gradient(#e6ebed99, #e6ebed8e 60px, #e6ebed00 170px), radial-gradient(var(--mist) at 0 0, #e6ebed76, #e6ebed74 50%, #e6ebed00); pointer-events: none; transition: opacity .7s; }
-[data-dark] header::before { background: linear-gradient(#03131faa, #03131f97 60px, #03131f00 170px), radial-gradient(var(--mist) at 0 0, #03131fb3, #03131fb0 50%, #03131f00); }
+[data-dark] header::before { background: linear-gradient(transparent calc(100% - var(--night)), #02080d59 calc(100% - .6 * var(--night))), linear-gradient(#03131faa, #03131f97 60px, #03131f00 170px), radial-gradient(var(--mist) at 0 0, #03131fb3, #03131fb0 50%, #03131f00); }
 [data-strays] header::before { opacity: 1; }
 header, main { position: relative; z-index: 2; color: var(--words); pointer-events: none; transition: color .7s; }
 :is(header, main) :is(a, button), h1, .title p, .robot { pointer-events: auto; touch-action: manipulation; }

@@ -1,6 +1,6 @@
 // An animal or a robot that walks at its true speed.
 import {
-  AnimationMixer, CustomBlending, Group, LoadingManager, Mesh, MeshDepthMaterial, NoColorSpace, Object3D, OneFactor, SkinnedMesh, Texture, Vector3, Vector4, ZeroFactor, type AnimationAction, type AnimationClip, type Material, type MeshStandardMaterial,
+  AnimationMixer, CustomBlending, Group, LoadingManager, Mesh, MeshDepthMaterial, NoColorSpace, Object3D, OneFactor, ShaderChunk, SkinnedMesh, Texture, Vector3, Vector4, ZeroFactor, type AnimationAction, type AnimationClip, type Material, type MeshStandardMaterial,
   type WebGLRenderer,
 } from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -78,6 +78,7 @@ const SOFT = {alphaToCoverage: true, blending: CustomBlending, blendSrc: OneFact
 const fray: Change = shader => {
   shader.fragmentShader = shader.fragmentShader.replace('#include <alphatest_fragment>', `float barbs = 1.25 * texture2D(aoMap, vAoMapUv).r; // 1 on average.
 diffuseColor = vec4(diffuseColor.rgb * barbs, diffuseColor.a + 1. - barbs);
+diffuseColor.a += .5 * fwidth(diffuseColor.a); // The next lines would let every edge shrink by half a dot of the screen.
 #include <alphatest_fragment>`).replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
 normal *= faceDirection; // Light shines through them, so both sides look alike.`);
 };
@@ -94,8 +95,11 @@ normal = normalize(normal + tbn * vec3(texelRoughness.b * normalScale * (2. * fi
 diffuseColor.rgb *= mix(1., 2. * fine.b, texelRoughness.b);
 #endif`).replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
 float shine = smoothstep(.2, .6, texelRoughness.r);
-material.specularColor *= shine; material.specularColorBlended *= shine; material.specularF90 *= shine;`);
+material.specularColor *= shine; material.specularColorBlended *= shine; material.specularF90 *= shine;`)
+    .replace('#include <map_fragment>', finer(ShaderChunk.map_fragment)).replace('#include <normal_fragment_maps>', finer(ShaderChunk.normal_fragment_maps));
 };
+/** Looks up color and relief half a step finer than usual. That comes closest to a picture with four times as many dots. A whole step flickers more. */
+const finer = (chunk: string) => chunk.replace(/(vMapUv|vNormalMapUv) \)/g, '$1, -.5 )');
 
 /** The pictures of a material, each only once. */
 const pictures = ({map, normalMap, roughnessMap, metalnessMap, aoMap, emissiveMap}: MeshStandardMaterial) => new Set([map, normalMap, roughnessMap, metalnessMap, aoMap, emissiveMap].filter(picture => picture !== null));
