@@ -60,7 +60,16 @@ test('skip link bypasses navigation and preferences', async ({page}) => {
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', {name: 'Follow the Triceratops build'})).toBeFocused();
+  await expect(page.getByRole('link', {name: 'Help build it'})).toBeFocused();
+});
+
+test('the living animal on the front page turns into the robot', {tag: '@safari'}, async ({page}) => {
+  await visit(page, '/');
+  await expect(page.getByText('body and tail are stand-ins')).toHaveCSS('opacity', '1', {timeout: 15_000});
+  const robot = page.getByRole('img', {name: 'its rear half is a robot'});
+  await expect(robot).toHaveCSS('mask-image', 'none');
+  await expect(robot).toHaveJSProperty('complete', true);
+  expect(await robot.evaluate(picture => picture.naturalWidth)).toBeGreaterThan(1000);
 });
 
 test('filters keep focus and announce results, manual turns pause rotation', async ({page, reducedMotion}) => {
@@ -283,7 +292,7 @@ test('Google alone counts the pages, and a reset stops it in every open tab', as
   await expect.poll(() => page.evaluate(() => document.cookie)).toContain('_ga=test');
   // Most visitors accepted on an earlier page.
   await visit(page, '/');
-  await page.getByRole('link', {name: 'Follow the Triceratops build'}).click();
+  await page.getByRole('link', {name: 'Open the playground'}).click();
   await expect(page).not.toHaveURL('/');
 
   const policy = await context.newPage();

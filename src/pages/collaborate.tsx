@@ -1,9 +1,11 @@
 import Link from '@docusaurus/Link';
+import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import Layout from '@theme/Layout';
 import SharePreview from '@site/src/components/SharePreview';
 import styles from './collaborate.module.css';
 
 export default function Collaborate() {
+  useBrokenLinks().collectAnchor('contact');
   return (
     <Layout title="Collaborate with Mesozoic Labs" description="Contact the lab about fossil interpretation, museum education and simulated locomotion.">
       <SharePreview page="collaborate" />
@@ -18,9 +20,9 @@ export default function Collaborate() {
         <section>
           <h2>What can we test in simulation?</h2>
           <p>The 60 cm Triceratops is our first planned robot build. We’ve tested it on level ground and ramps in simulation. Next, we plan to measure two of its motors on a table.</p>
-          <Link to="/#journal">See the walking trial results</Link>
+          <Link to="/timeline#triceratops-walking-trials">See the walking trial results</Link>
         </section>
-        <section>
+        <section id="contact">
           <h2>Get in touch</h2>
           <p>For project inquiries, contact Michael Kudlaty, Mesozoic Labs project author, through Finding Theta at <a href="mailto:hello@findingtheta.com?subject=Mesozoic%20Labs%20collaboration">hello@findingtheta.com</a>.</p>
         </section>

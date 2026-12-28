@@ -12,6 +12,9 @@ The [README](README.md#versions) explains how to make a new version.
 
 ### Changed
 
+- The whole site has a new look, with large pictures, one font, black, white and gray.
+- The front page is about the *Triceratops* robot that we're building. It shows the design of its hind leg, what comes next and where help is needed.
+- The menu is shorter: Robot, Playground, Join in and GitHub. The other pages are linked at the bottom of every page.
 - The *Keuppia* has a corrected body, with new pictures, a new 3D model and new measurements.
 - The *Stegosaurus* has a corrected body, with new pictures, a new 3D model and new measurements. A new picture shows the bones inside it, with most of the replicas in another color.
 

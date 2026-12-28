@@ -6,7 +6,7 @@ export interface Exhibit {
   toy: 'balance' | 'push';
   /** Short, for the row of links above the page. */
   name: string;
-  /** Its place in that row. The first one also opens at /play and stands on the home page. Without a number, it comes last. */
+  /** Its place in that row. The first one also opens at /play. Without a number, it comes last. */
   order?: number;
   /** The heading. It also stands as a link on other pages, so it has to make sense there. */
   question: string;

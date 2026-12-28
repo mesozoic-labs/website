@@ -1,6 +1,6 @@
 # Mesozoic Labs website
 
-The source of [mesozoiclabs.com](https://mesozoiclabs.com): the animal collection with its 3D explorer, 3D models to play with, the build journal and the documentation of the training models. It is a [Docusaurus](https://docusaurus.io) site with [three.js](https://threejs.org) for the 3D views.
+The source of [mesozoiclabs.com](https://mesozoiclabs.com): the front page about our *Triceratops* robot, the animal collection with its 3D explorer, 3D models to play with, the blog and the documentation of the training models. It is a [Docusaurus](https://docusaurus.io) site with [three.js](https://threejs.org) for the 3D views.
 
 The simulations and training code are in [mesozoic-labs](https://github.com/mesozoic-labs/mesozoic-labs).
 
@@ -32,6 +32,7 @@ npm run test:a11y    # needs two browsers, see ACCESSIBILITY.md
 | Rotating views and cards | `static/videos/turntables/`, `static/img/animals/` | `render_turntables.py` in mesozoic-labs |
 | 3D models and their sizes | `static/models/`, `src/data/modelDimensions.generated.json` | `export_specimens.py` in mesozoic-labs |
 | Animals and robots to play with | `static/exhibits/` | mesozoic-skins, mesozoic-labs and triceratops-robot, [see below](#add-an-animal-or-a-robot-to-play) |
+| Pictures of the front page and of shared links | `static/img/front/`, `static/img/share/` | Rendered from the robot's CAD files and the animals of mesozoic-skins, [see below](#replace-a-picture-on-the-front-page) |
 | Octopus trials | `src/data/studies/` | `examples/` in mesozoic-labs |
 | Footfall and anatomy figures | `docs/models/*/img/` | mesozoic-labs, as listed in `scripts/pull-labs-data.mjs` |
 | Text, page layout and other figures | `docs/`, `blog/`, `src/`, `static/img/` | Written here |
@@ -53,6 +54,30 @@ git -C ../mesozoic-labs pull              # an old copy of it would bring old da
 node scripts/pull-labs-data.mjs           # copy its current commit
 node scripts/pull-labs-data.mjs --check   # compare the copy with the recorded commit
 ```
+
+### Replace a picture on the front page
+
+The front page shows the pictures in `static/img/front/`. To replace one, make the new picture at least 2880 pixels wide and give it the old name, for example:
+
+```sh
+node scripts/front-pictures.mjs leg=../new-leg.png
+```
+
+This saves it in both sizes that the page needs. It also takes the pictures again that appear when someone shares a link. It needs a browser once: `npx playwright install chromium`.
+
+| Name | What it shows | Shape | Background |
+|---|---|---|---|
+| `alive-wide` and `half-wide` | The first screen: the living animal, and the same picture with the rear half of the robot | 16:9 | Calm sky behind the headline |
+| `alive-tall` and `half-tall` | The same two for upright windows. 1060 pixels of width are enough | 3:5 | Calm sky in the upper half |
+| `scale` | The robot and the animal at their real sizes | 16:9 | `#e3e4e4` |
+| `leg` | What we're designing now | 16:9 | Black |
+| `rig` | What comes next | 1.63:1 | `#e3e4e4` |
+| `head` | Another part that people can help with | 16:9 | Black |
+
+- Leave the left half empty. The words stand there. Phones show only a square from the right side.
+- The two pictures of a pair have to match exactly, except for the robot. If the edge between animal and robot moves, change `CUT` in [FrontPage](src/components/FrontPage/index.tsx).
+- The film `leg-together` (`.mp4` and `.webm`) has to end in exactly the picture of the leg. If there is no new film, delete `film="leg-together"` in [index.tsx](src/pages/index.tsx).
+- The words are in [index.tsx](src/pages/index.tsx) too. Check that the caption still says what is a design, what is a simulation and what isn't built yet, and that `alt` still describes the picture.
 
 ### Add an animal or a robot to Play
 
@@ -122,4 +147,4 @@ After the merge, GitHub runs the checks once more. Then it makes the tag `1.1.0`
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The font Mona Sans has [a license of its own](static/licenses/mona-sans.txt).

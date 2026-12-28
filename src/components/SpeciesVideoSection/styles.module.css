@@ -39,12 +39,10 @@
 }
 
 .stageLabel {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--ifm-color-primary-dark);
   margin-bottom: 0.4rem;
-  font-family: 'Courier New', monospace;
 }
 
 .recipeBadge {

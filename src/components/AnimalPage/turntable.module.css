@@ -51,7 +51,10 @@
   touch-action: manipulation;
 }
 
+/* The films bring a tinted background of their own. Blending gives them the plain wall behind them instead. */
 .surface {
+  isolation: isolate;
+  background: var(--museum-turntable);
   cursor: grab;
   touch-action: pan-y pinch-zoom;
   user-select: none;
@@ -61,3 +64,6 @@
 .surface:active {
   cursor: grabbing;
 }
+
+.surface :is(img, video) { mix-blend-mode: darken; }
+:global([data-theme='dark']) .surface :is(img, video) { mix-blend-mode: lighten; }
