@@ -101,8 +101,7 @@ Depending on your location, you may have the right to:
 ## Children's Privacy
 
 Our website is for a general audience, but children might visit it too, for example with their family or at school.
-Every page, including the [play pages](/play), works without analytics cookies, and nobody has to tell us their name or
-email address.
+Every page works without analytics cookies, and nobody has to tell us their name or email address.
 
 If you are under 16, please choose **Decline** when the site asks about analytics cookies. We do not knowingly collect
 data from children, but we do not ask how old visitors are, so we cannot tell who is a child.
