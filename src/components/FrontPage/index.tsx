@@ -117,6 +117,7 @@ function useFilm(name?: string) {
       film.innerHTML = `<source src="${file}.mp4" type="video/mp4"><source src="${file}.webm" type="video/webm">`;
       (film.lastElementChild as HTMLSourceElement).onerror = gone;
       sight.observe(place.current!);
+      film.play().then(() => film.pause(), gone); // iPhones load a film only once it is to play.
     };
     if (document.readyState === 'complete') start();
     else addEventListener('load', start);

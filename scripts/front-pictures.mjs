@@ -10,10 +10,12 @@ import {chromium} from '@playwright/test';
 import sharp from 'sharp';
 
 const images = fileURLToPath(new URL('../static/img/', import.meta.url));
+const home = readFileSync(new URL('../src/pages/index.tsx', import.meta.url), 'utf8');
 
 for (const [name, file] of process.argv.slice(2).map(pair => pair.split('='))) {
   const tall = name.endsWith('-tall'), needed = tall ? 1060 : 2880; // 2880 for screens with fine pixels
-  if (!existsSync(`${images}front/${name}${tall ? '' : '-large'}.webp`)) throw new Error(`There is no picture called ${name}. README.md lists the names.`);
+  const known = existsSync(`${images}front/${name}${tall ? '' : '-large'}.webp`) || home.includes(` picture="${name}"`); // or a new section asks for it
+  if (!known) throw new Error(`There is no picture called ${name}. README.md lists the names.`);
   const picture = sharp(file), {width} = await picture.metadata();
   if (width < needed) throw new Error(`${file} is ${width} pixels wide. It needs ${needed}.`);
   const save = (size, ending, quality) => picture.clone().resize(size).webp({quality, effort: 6}).toFile(`${images}front/${name}${ending}.webp`);

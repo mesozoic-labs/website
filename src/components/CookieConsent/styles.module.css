@@ -9,9 +9,9 @@
 html:not([data-ask-cookies]) .cookieBanner { display: none; }
 
 /* How high it is. The first screen of the front page is that much lower, so that both fit into the window. */
-html[data-ask-cookies]:has(.cookieBanner) { --ask: 4.75rem; }
-@media (max-width: 52em) { html[data-ask-cookies]:has(.cookieBanner) { --ask: 8.25rem; } }
-@media (max-width: 31em) { html[data-ask-cookies]:has(.cookieBanner) { --ask: 9.75rem; } }
+html[data-ask-cookies]:has(.cookieBanner) { --ask: 4.625rem; }
+@media (max-width: 52.35em) { html[data-ask-cookies]:has(.cookieBanner) { --ask: 8.125rem; } } /* The buttons stand below the words. */
+@media (max-width: 37.15em) { html[data-ask-cookies]:has(.cookieBanner) { --ask: 9.6875rem; } } /* The words need two lines. */
 
 .bannerContent {
   padding: .75rem var(--museum-side);

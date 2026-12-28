@@ -52,7 +52,7 @@ for (const path of [...pages, '/animals?habitat=marine&sort=za', '/animals/trice
 }
 
 test('skip link bypasses navigation and preferences', async ({page}) => {
-  await visit(page, '/');
+  await visit(page, '/?utm_source=x'); // Shared links often carry such a mark.
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', {name: 'Skip to main content'});
   await expect(skip).toBeFocused();

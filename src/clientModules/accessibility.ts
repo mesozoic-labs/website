@@ -35,8 +35,8 @@ const accessibility: ClientModule = {
 
     if (!previousLocation) return;
     const pageChanged = location.pathname !== previousLocation.pathname;
-    // Also when the address stays the same: two links can lead to one section.
-    const sectionChosen = location.hash && location.search === previousLocation.search;
+    // Two links can lead to one section, so the second one leaves the address as it is. A new filter only changes the part after "?".
+    const sectionChosen = location.hash && (location.hash !== previousLocation.hash || location.search === previousLocation.search);
     if (!pageChanged && !sectionChosen) return;
 
     // Docusaurus scrolls the new route before this callback. Keep the next
