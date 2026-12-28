@@ -17,10 +17,19 @@ document.head.prepend(Object.assign(document.createElement('base'), {href: locat
 function say(text = '') { note.hidden = !text; note.textContent = text; }
 /** Shows which animal is coming, while the old one still walks. */
 function choose(id?: string) { for (const link of links) if (link.dataset.id === id) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current'); }
+/** Every animal has its own address, so links to it can be shared and the browser's way back works. */
+function name({about}: Entry, how: 'pushState' | 'replaceState') {
+  const {href} = new URL(`${address(about)}/`, root);
+  try { if (href !== location.href) history[how](null, '', href); } catch { /* Some places that show the page don't allow it. */ }
+}
+/** Whether the last choice didn't load. */
+let missed = false;
 
 function start(first: Entry) {
   const view = makeView(host, {
-    shown({id, about, measured}) {
+    shown(entry) {
+      const {id, about, measured} = entry;
+      if (missed) { choose(id); name(entry, 'replaceState'); missed = false; } // This one is here instead.
       if (find('h1').textContent !== about.name) {
         const {place} = findPlace(about.place), swims = isSea(place);
         find('h1').textContent = about.name; find('.facts').textContent = facts({about, measured, swims});
@@ -42,7 +51,7 @@ function start(first: Entry) {
       console.warn(reason);
       loaded.hidden = true; view.canvas.classList.toggle('waits', Boolean(lost || tools.hidden));
       if (lost) { say('The 3D view has stopped. If it doesn’t come back, please load the page again.'); return; } // When it comes back, it shows the last choice.
-      choose(document.documentElement.dataset.who); // This one is still here.
+      choose(document.documentElement.dataset.who); missed = true; // This one is still here.
       say('DecompressionStream' in window ? 'Something didn’t load. Please check your connection and load the page again.' : NO_VIEW); // Browsers before 2023 can't unpack the plants.
     },
     words: () => [...document.querySelectorAll('header a, h1, .title p, .robot, .animals a, .tools')].flatMap(words => {
@@ -56,16 +65,13 @@ function start(first: Entry) {
   };
   for (const button of tools.querySelectorAll('button')) button.addEventListener('click', does[button.dataset.does!]);
 
-  // Every animal has its own address, so links to it can be shared and the browser's way back works.
-  function go(entry: Entry) { choose(entry.id); void view.show(entry); }
+  function go(entry: Entry) { choose(entry.id); missed = false; void view.show(entry); }
   for (const link of links) link.addEventListener('click', event => {
     const entry = byId(link.dataset.id);
     if (!entry || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (link.getAttribute('aria-current') && note.hidden) return; // If something didn't load, another click tries again.
-    const {href} = new URL(`${address(entry.about)}/`, root);
-    try { if (href !== location.href) history.pushState(null, '', href); } catch { /* Some places that show the page don't allow it. */ }
-    go(entry);
+    name(entry, 'pushState'); go(entry);
   });
   addEventListener('popstate', () => {
     const entry = animals.find(({about}) => location.pathname.endsWith(`/${address(about)}/`)) ?? animals[0];

@@ -1,6 +1,6 @@
 // An animal or a robot that walks at its true speed.
 import {
-  AnimationMixer, CustomBlending, DoubleSide, Group, LoadingManager, Mesh, MeshDepthMaterial, NoColorSpace, Object3D, OneFactor, ShaderChunk, SkinnedMesh, Texture, Vector3, Vector4, ZeroFactor, type AnimationAction, type AnimationClip, type Material, type MeshStandardMaterial,
+  AnimationMixer, CustomBlending, DoubleSide, FileLoader, Group, Mesh, MeshDepthMaterial, NoColorSpace, Object3D, OneFactor, ShaderChunk, SkinnedMesh, Texture, Vector3, Vector4, ZeroFactor, type AnimationAction, type AnimationClip, type Material, type MeshStandardMaterial,
   type WebGLRenderer,
 } from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -127,11 +127,13 @@ interface Wishes {
   stop?: AbortSignal;
 }
 export async function loadWalker(entry: Entry, renderer: WebGLRenderer, {tell, halved, stop}: Wishes = {}) {
-  const manager = new LoadingManager();
-  stop?.addEventListener('abort', () => manager.abort(), {once: true});
-  const file = await new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder).loadAsync(entry.model, ({loaded, total}) => tell?.(Math.min(1, loaded / (total || 3e6))))
+  const loader = new FileLoader().setResponseType('arraybuffer');
+  stop?.addEventListener('abort', () => loader.abort(), {once: true});
+  const file = await loader.loadAsync(entry.model, ({loaded, total}) => tell?.(Math.min(1, loaded / (total || 3e6))))
     .catch(reason => { if (stop?.aborted) return null; throw reason; });
-  if (!file) return null;
-  if (halved) await halve(file.scene);
-  return new Walker(entry, file.scene, file.animations[0], renderer);
+  if (!file || stop?.aborted) return null;
+  // Unpacking takes only a moment, so nothing stops it halfway.
+  const {scene, animations} = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(file, '');
+  if (halved) await halve(scene);
+  return new Walker(entry, scene, animations[0], renderer);
 }

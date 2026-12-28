@@ -1,6 +1,7 @@
 {
   "picture": 2944,
   "quality": [80, 80, 70],
+  "pits": false,
   "parts": {
     "body": {"triangles": 26000, "roughness": [0.55, 0.4]},
     "outside": {"triangles": 34000, "roughness": [0.55, 0.4]},

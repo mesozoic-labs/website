@@ -50,7 +50,7 @@ The animals are built in [mesozoic-skins](https://github.com/mesozoic-labs/mesoz
 
 4. Look at it with `npm start`. Change `"view"` and `"tall"` in `about.json` until no words lie on it, in a wide window and in a tall one.
 5. Make its first pictures with `npm run pictures -- ANIMAL`.
-6. Run the checks. `npm test` says what is missing, too old or too large for a phone, and `npm run test:browser` tries the whole page.
+6. Run the checks. `npm run build` says what is missing, too old or too large for a phone. After it, `npm run test:browser` tries the whole page.
 
 For a finer version, change `skin.json`, or take the newer release and write its number into `"madeFrom"` in `about.json`. Then go on from step 3.
 

@@ -1,7 +1,7 @@
 // What a visitor can do on the built page: npm run build && npm run test:browser
 import assert from 'node:assert/strict';
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
-import {after, before, test} from 'node:test';
+import {after, afterEach, before, test} from 'node:test';
 import sharp from 'sharp';
 import {launch, open, picture, serve, shows} from './open.mjs';
 
@@ -9,8 +9,14 @@ const animals = readdirSync('walkers').map(id => ({id, ...JSON.parse(readFileSyn
 const [first, second] = animals, address = ({name}) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 let server, browser;
 before(async () => { server = await serve(); browser = await launch(); });
+afterEach(() => Promise.all(browser.contexts().map(context => context.close()))); // A test that failed leaves its page open, and that would go on drawing.
 after(async () => { await browser.close(); server.close(); });
 const title = page => page.locator('h1').textContent();
+/** Waits for an animal. Then its name, the mark in the menu and the address have to say the same. */
+const isOn = async (page, animal) => {
+  await shows(page, animal.id);
+  assert.deepEqual([await title(page), await page.locator('.animals a[aria-current]').getAttribute('data-id'), new URL(page.url()).pathname], [animal.name, animal.id, `/${address(animal)}/`]);
+};
 
 test('without scripts there is a picture with name, facts and the way to every animal', async () => {
   for (const animal of animals) {
@@ -90,6 +96,15 @@ test('the last click wins', async () => {
   await shows(page, last.id);
   await page.waitForTimeout(1500);
   assert.equal(await title(page), last.name);
+  // Once more, while the file of the one before is being unpacked.
+  await page.evaluate(([before, last]) => {
+    const go = id => document.querySelector(`.animals a[data-id=${id}]`).click(), address = URL.createObjectURL;
+    let pictures = 0;
+    URL.createObjectURL = file => { if (++pictures === 3) queueMicrotask(() => go(last)); return address.call(URL, file); };
+    go(before);
+  }, [second.id, first.id]);
+  await shows(page, first.id);
+  assert.equal(await title(page), first.name);
   assert.deepEqual(wrong, []);
   await close();
 });
@@ -119,6 +134,14 @@ test('a new choice counts as well while the graphics chip still prepares the las
   await page.waitForTimeout(800);
   assert.notEqual(await picture(page), one, 'it moves');
   assert.deepEqual(wrong, []);
+  // Now the choice that comes in between doesn't load. Then the one before it is here as soon as the chip is ready.
+  await page.evaluate(() => { window.holds = true; window.prepares = false; });
+  await page.click(`.animals a[data-id=${last.id}]`);
+  await page.waitForFunction(() => window.prepares);
+  await page.route('**/*.glb', route => route.abort()); await page.click(`.animals a[data-id=${first.id}]`);
+  await page.waitForFunction(() => /didn’t load/.test(document.querySelector('.note').textContent));
+  await page.evaluate(() => { window.holds = false; });
+  await isOn(page, last);
   await close();
 });
 
@@ -238,20 +261,19 @@ test('it comes back when the graphics chip has let go of it', async () => {
     await page.evaluate(() => { window.chip ??= document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context'); window.chip.loseContext(); });
     await page.waitForFunction(() => /has stopped/.test(document.querySelector('.note').textContent));
   };
-  const comesBack = async id => {
-    await page.evaluate(() => window.chip.restoreContext());
-    await shows(page, id);
+  const comesBack = async animal => {
+    await page.evaluate(() => { delete document.documentElement.dataset.who; window.chip.restoreContext(); });
+    await isOn(page, animal);
     assert.ok(await page.locator('.note').isHidden());
-    assert.equal(await page.locator('.animals a[aria-current]').getAttribute('data-id'), id);
   };
-  await go(second.id); await lose(); await comesBack(second.id); // The next animal was on its way.
+  await go(second.id); await lose(); await comesBack(second); // The next animal was on its way.
   await lose(); await go(first.id); // Somebody goes on meanwhile.
   await page.waitForTimeout(500);
   assert.match(await page.locator('.note').textContent(), /has stopped/);
-  await comesBack(first.id);
+  await comesBack(first);
   await page.route('**/*.glb', route => route.abort()); await go(second.id); // What didn't load isn't wanted any more.
   await page.waitForFunction(() => /didn’t load/.test(document.querySelector('.note').textContent));
-  await page.unroute('**/*.glb'); await lose(); await comesBack(first.id);
+  await page.unroute('**/*.glb'); await lose(); await comesBack(first);
   const one = await picture(page);
   await page.waitForTimeout(800);
   assert.notEqual(await picture(page), one);

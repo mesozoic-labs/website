@@ -8,6 +8,7 @@
 //
 //   picture       how wide the pictures are that its parts share, in texels
 //   quality       of the colors, the normal map and the roughness, from 1 to 100
+//   pits          false for an animal without nostrils, lids and lips, like an octopus. Else colors get dark in such holes and slits
 //   feathers      for parts that are made of feathers. BUILD then has to hold form.npz
 //     picture     how wide the picture is in which each has its place
 //     barbs       how wide the picture of the finest barbs is, which all of them share
@@ -40,7 +41,7 @@ import {acrossOf, joined, lay, normalsOf, spotsOf, thinned} from './walker/shape
 
 const [id, source, build] = process.argv.slice(2), folder = join(dirname(fileURLToPath(import.meta.url)), '../walkers', id ?? '');
 if (!build) { console.error('Name an animal, its model and its build folder: node tools/walker.mjs triceratops_horridus MODEL.xml BUILD'); process.exit(1); }
-const {picture, quality, feathers, parts} = JSON.parse(readFileSync(join(folder, 'skin.json'), 'utf8')), round = (value, digits = 4) => Number(value.toFixed(digits));
+const {picture, quality, feathers, pits = true, parts} = JSON.parse(readFileSync(join(folder, 'skin.json'), 'utf8')), round = (value, digits = 4) => Number(value.toFixed(digits));
 const start = Date.now(), tell = text => console.log(`${((Date.now() - start) / 1000).toFixed(0).padStart(4)} s  ${text}`), count = number => Math.round(number).toLocaleString('en');
 
 const loaded = readModel(source), bodies = bodiesOf(loaded), named = skinsOf(loaded, bodies), swims = existsSync(join(dirname(source), 'swim.npz')), stride = strideOf(loaded, bodies, join(dirname(source), swims ? 'swim.npz' : 'walk.npz'));
@@ -87,10 +88,11 @@ const moments = some(5), poses = moments.map(places => {
 });
 openness(skins, poses).forEach((open, k) => { skins[k].open = open; });
 // Nostrils and the slits of lids and lips are too small for the shadow that the sun throws on the page. A finer look finds them, and their colors get dark.
-// Gaps between feathers are no such pits, so it looks at the skin without its feathers. Nor are the gaps between many tiny pieces. And it says little of deep places, for only a few directions lead there.
+// Gaps between feathers are no such pits, so it looks at the skin without its feathers.
 const coated = skins.filter(({feathers}) => feathers), bare = skins.filter(({feathers}) => !feathers), naked = poses.map(pose => pose.filter((_, k) => !skins[k].feathers));
 const wide = feathers ? openness(bare, naked) : bare.map(({open}) => open);
-openness(bare, naked, 240, 3200).forEach((fine, k) => { bare[k].lit = fine.map((value, i) => bare[k].plain ? 1 : 1 - Math.min(1, wide[k][i] / .3) ** 2 * (1 - Math.min(1, value / (.9 * wide[k][i] || 1)) ** 3)); });
+if (pits) openness(bare, naked, 240, 3200).forEach((fine, k) => { bare[k].lit = fine.map((value, i) => Math.min(1, value / (.9 * wide[k][i] || 1)) ** 3); });
+else for (const skin of bare) skin.lit = skin.open.map(() => 1);
 // What nobody ever sees, like the foot of a horn inside the head, is left out. Only a few directions lead into a mouth between eight arms, so it takes many of them to be sure.
 const seen = openness(skins, poses, 4800);
 for (const [m, skin] of skins.entries()) {
