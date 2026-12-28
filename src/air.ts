@@ -29,11 +29,12 @@ vec3 airColor(vec3 way) {
   vec3 low = airLow;
   if (airFarHigh > 0. && way.y < airFarHigh) { // All land fades into the trees that stand far behind it, and into the paler ground before them.
     float shown = 1. - .5 * smoothstep(0., .01, -way.y);
-    if (way.y > 0.) { // Two rows of round crowns, so many in the round, each one as high as chance has it, in groups and with gaps.
-      float around = atan(way.z, way.x) / 6.2831853, groups = .5 + .3 * sin(6.2831853 * 13. * around + 1.) + .2 * sin(6.2831853 * 37. * around), tops = .1;
-      for (float count = 611.; count < 1200.; count += 402.) {
-        float at = around * count, tree = floor(at), aside = at - tree - .5, tall = fract(sin(mod(tree, count) * 12.9898 + count) * 43758.5453);
-        tops = max(tops, (.3 + .7 * tall) * smoothstep(.1, .7, groups + .3 * tall) * (1. - 1.7 * aside * aside));
+    if (way.y > 0.) { // Three rows of round crowns, so many in the round, in groups with gaps. Chance says how high and how wide each one is, and where in its place it stands.
+      float around = atan(way.z, way.x) / 6.2831853, groups = .5 + .3 * sin(6.2831853 * 13. * around + 1.) + .2 * sin(6.2831853 * 37. * around), tops = .08 + .3 * groups;
+      for (float count = 420.; count < 1200.; count += 371.) {
+        float at = around * count, tree = floor(at), tall = fract(sin(mod(tree, count) * 12.9898 + count) * 43758.5453), wide = .3 + .2 * fract(tall * 131.);
+        float aside = (at - tree - mix(wide, 1. - wide, fract(tall * 57.))) / wide;
+        tops = max(tops, (.35 + .65 * tall) * smoothstep(.1, .7, groups + .3 * tall) * (1. - aside * aside * (.6 + .4 * abs(aside))) * (1. - .12 * abs(sin(23. * at))));
       }
       shown = 1. - smoothstep(.6, 1.1, way.y / (airFarHigh * tops));
     }

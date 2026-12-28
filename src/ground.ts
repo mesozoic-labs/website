@@ -324,7 +324,7 @@ float lines = .07 * sin(95. * cover.r + 3. * mud.a) * smoothstep(.3, .6, cover.r
 vec3 crusted = mix(mix(darkMud, lightMud, clamp(plate.r + lines, 0., 1.)), wetMud * (.75 + .5 * plate.r + lines), max(wet, .8 * print.damp));
 vec3 ground = mix(sand, mix(sand, crusted, .55 + .45 * smoothstep(.2, .5, cover.r)), shows);
 if (earth > 0.) { // The steep sides show what the river once left, layer by layer, with clefts between the clods and the dark soil of the plain on top.
-  float wall = smoothstep(.4, 1.2, length(lie.gb - .5) * 2. * LAND_SLOPE);
+  float wall = smoothstep(.65, 1.25, length(lie.gb - .5) * 2. * LAND_SLOPE); // Where the bank has slumped it is all loose.
   vec2 faces = abs(lie.gb - .5); faces /= faces.x + faces.y + .001; // Whether a side faces along x or along z.
   float clods = mix(texture2D(crust, spot / TILE).r, dot(faces, vec2(texture2D(crust, vec2(spot.y, .6 * vHere.y) / TILE).r, texture2D(crust, vec2(spot.x, .6 * vHere.y) / TILE).r)), wall), layer = texture2D(soil, vec2(.0011 * spot.x, .19 * vHere.y)).r, loose = texture2D(soil, spot.yx / 31.).r;
   vec3 side = mix(vec3(.80, .80, .82), vec3(1.16, 1.10, .98), smoothstep(.3, .7, layer)) * mix(1.06, .66, smoothstep(.95, 1.35, vHere.y));
