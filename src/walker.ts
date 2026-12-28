@@ -1,6 +1,6 @@
 // An animal or a robot that walks at its true speed.
 import {
-  AnimationMixer, CustomBlending, Group, LoadingManager, Mesh, MeshDepthMaterial, NoColorSpace, Object3D, OneFactor, ShaderChunk, SkinnedMesh, Texture, Vector3, Vector4, ZeroFactor, type AnimationAction, type AnimationClip, type Material, type MeshStandardMaterial,
+  AnimationMixer, CustomBlending, DoubleSide, Group, LoadingManager, Mesh, MeshDepthMaterial, NoColorSpace, Object3D, OneFactor, ShaderChunk, SkinnedMesh, Texture, Vector3, Vector4, ZeroFactor, type AnimationAction, type AnimationClip, type Material, type MeshStandardMaterial,
   type WebGLRenderer,
 } from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -32,6 +32,7 @@ export class Walker {
         inAir(material, feathers ? fray : material.name === 'skin' ? roughen : undefined);
         if (feathers) Object.assign(material, SOFT); else material.aoMapIntensity = .8; // Some light reaches even the deepest folds.
         if (!material.metalness) material.metalnessMap = null; // Nothing here is metal, so one look at the picture less.
+        material.shadowSide = DoubleSide; // With the back sides alone, the sun would shine through thin folds.
         for (const picture of pictures(material)) picture.anisotropy = sharp;
       }
     });

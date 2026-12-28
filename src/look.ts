@@ -90,9 +90,9 @@ export function makeLook(canvas: HTMLElement, camera: PerspectiveCamera, wake: (
   function zoom(factor: number) { const {near, far} = limits(); goal.zoom = clamp(goal.zoom * factor, far, near); change(); }
   function reset() { eye.yaw -= 360 * Math.round(eye.yaw / 360); Object.assign(goal, {yaw: 0, pitch: 0, zoom: 1}); change(); }
 
-  /** Moves the camera. Says whether it is still on its way. */
+  /** Moves the camera for so many seconds: with 0 it stays where it is, and with Infinity it arrives. Says whether it was still on its way. */
   function aim(seconds: number) {
-    const share = calm.matches || !seconds ? 1 : 1 - Math.exp(-6 * seconds);
+    const share = calm.matches ? 1 : 1 - Math.exp(-6 * seconds);
     let moves = false;
     for (const key of ['yaw', 'pitch', 'zoom'] as const) {
       const gap = goal[key] - eye[key];
@@ -137,6 +137,13 @@ export function makeLook(canvas: HTMLElement, camera: PerspectiveCamera, wake: (
     event.preventDefault();
     zoom(Math.exp(-(event.ctrlKey ? .01 : .0012) * event.deltaY * (event.deltaMode ? 30 : 1)));
   }, {signal, passive: false});
+  // Two fingers on a Mac's trackpad: Safari has events of its own for them, the others turn the wheel with Ctrl. Phones and tablets send the fingers themselves.
+  let scale = 1;
+  if (!navigator.maxTouchPoints) for (const type of ['gesturestart', 'gesturechange']) canvas.addEventListener(type, event => {
+    event.preventDefault();
+    const before = type === 'gesturestart' ? 1 : scale;
+    scale = (event as Event & {scale: number}).scale; zoom(scale / before);
+  }, {signal});
 
   return {
     turn, nod, zoom, reset, aim,

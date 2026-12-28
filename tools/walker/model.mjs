@@ -66,6 +66,9 @@ export function skinsOf({model}, bodies) {
       const sum = skin.weights[i] + skin.weights[i + 1] + skin.weights[i + 2] + skin.weights[i + 3] || 1;
       for (let k = i; k < i + 4; k++) skin.weights[k] /= sum;
     }
+    // A part of one plain color has no picture.
+    const look = model.skin_matid[s], room = model.mat_texid.length / model.nmat;
+    if (look >= 0 && model.mat_texid.subarray(room * look, room * (look + 1)).every(texture => texture < 0)) skin.tone = Uint8Array.from(model.mat_rgba.subarray(4 * look, 4 * look + 3), value => Math.round(255 * value));
     skins.set(mj.mj_id2name(model, mj.mjtObj.mjOBJ_SKIN.value, s), skin);
   }
   if (!skins.size) throw new Error('The model has no skin.');

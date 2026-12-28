@@ -15,7 +15,7 @@ const OTHERS = ['three/LICENSE', 'meshoptimizer/LICENSE.md', '@fontsource-variab
 
 function read<T>(path: string) {
   if (!existsSync(path)) throw new Error(`${path} is missing. README.md says what makes it.`);
-  return JSON.parse(readFileSync(path, 'utf8')) as T;
+  try { return JSON.parse(readFileSync(path, 'utf8')) as T; } catch (reason) { throw new Error(`${path}: ${(reason as Error).message}`); }
 }
 const walkers = readdirSync('walkers').filter(id => existsSync(`walkers/${id}/about.json`))
   .map(id => ({id, about: read<About>(`walkers/${id}/about.json`), measured: read<Measured>(`walkers/${id}/measured.json`)}));

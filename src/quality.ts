@@ -21,7 +21,7 @@ export class Quality {
     this.sum += seconds;
     if (this.times.push(seconds) < 5 || this.sum < .8) return false;
     // One picture in five may take longer, for short halts don’t count.
-    const each = this.times.sort((a, b) => a - b)[Math.floor(this.times.length * .8)], {ratio, plain, full} = this;
+    const each = this.times.sort((a, b) => a - b)[Math.ceil(this.times.length * .8) - 1], {ratio, plain, full} = this;
     this.times = []; this.sum = 0;
     const enough = each < 1 / (!this.paced && (ratio > SHARP || full <= SHARP) ? 42 : 26);
     if (ratio === full && !plain) { if (enough) return false; this.before = each; }

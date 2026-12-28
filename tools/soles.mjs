@@ -261,6 +261,7 @@ async function make(id) {
   const picture = png(Uint8Array.from(every, value => Math.round((value - low) / (high - low) * 255)), long, wide * feet.length);
   const round = (value, digits = 4) => Number(value.toFixed(digits)), metres = moment => round(moment / MOMENTS * length);
   const told = {
+    made: {model: crc32(readFileSync(`${folder}/model.glb`)), sinks},
     long: round(long * cell), wide: round(wide * cell), low: round(low, 5), high: round(high, 5),
     feet: feet.map(({steps, settles}) => ({settles: settles.map(value => round(value)), steps: steps.map(({from, to, x, z, turn}) => ({lands: metres(from), leaves: metres(to), ahead: round(x), side: round(z), turn: round(turn)}))})),
   };

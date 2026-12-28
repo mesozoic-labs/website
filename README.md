@@ -37,21 +37,22 @@ Nothing else has to know about a new folder in `walkers/`: the page, its address
 
 The animals are built in [mesozoic-skins](https://github.com/mesozoic-labs/mesozoic-skins). Take one from a release.
 
-1. Build it there: `make.py` of the animal writes a build folder with its skin and its textures.
+1. Build it there: `make.py` of the animal writes its skin and its textures into `build/ANIMAL`.
 2. Make the folder `walkers/ANIMAL/` with two files. Copy them from the animal that is most like it:
-   - `about.json`: its name, its facts, its place and the first look at it. [`src/walkers.ts`](src/walkers.ts) explains every entry.
-   - `skin.json`: how fine its 3D file gets. [`tools/walker.mjs`](tools/walker.mjs) explains every entry.
-3. Make its files:
+   - `about.json`: its name, its facts, its place and the first look at it. [`src/walkers.ts`](src/walkers.ts) explains every entry. Its address on the page comes from its name.
+   - `skin.json`: how fine its 3D file gets. [`tools/walker.mjs`](tools/walker.mjs) explains every entry. The parts are those that `adult.xml` lists as `<skin>`.
+3. Make its 3D file, and its footprints if it walks:
 
    ```sh
-   node tools/walker.mjs ANIMAL ../mesozoic-skins/ANIMAL/adult.xml BUILD   # model.glb and measured.json
-   node tools/soles.mjs ANIMAL                                             # its footprints, if it walks
-   npm run pictures -- ANIMAL                                              # its first pictures
+   node tools/walker.mjs ANIMAL ../mesozoic-skins/ANIMAL/adult.xml ../mesozoic-skins/build/ANIMAL
+   node tools/soles.mjs ANIMAL
    ```
 
-4. Run `npm test`. It says what is missing or too large for a phone.
+4. Look at it with `npm start`. Change `"view"` and `"tall"` in `about.json` until no words lie on it, in a wide window and in a tall one.
+5. Make its first pictures with `npm run pictures -- ANIMAL`.
+6. Run the checks. `npm test` says what is missing, too old or too large for a phone, and `npm run test:browser` tries the whole page.
 
-For a finer version, change `skin.json` or take the newer release, and repeat steps 3 and 4.
+For a finer version, change `skin.json`, or take the newer release and write its number into `"madeFrom"` in `about.json`. Then go on from step 3.
 
 ## Put in a newer robot
 
@@ -65,7 +66,7 @@ python tools/robot.py tools/robot/walk.npz triceratops_horridus_robot.xml walker
 
 ## Change a place, or add one
 
-A place is a folder in `places/` with `place.json`, which holds its light, its air and its ground. [`src/places.ts`](src/places.ts) explains every entry. Its pictures come from scripts:
+A place is a folder in `places/` with `place.json`, which holds its light, its air and its ground. [`src/places.ts`](src/places.ts), [`src/light.ts`](src/light.ts) and [`src/air.ts`](src/air.ts) explain every entry. Its pictures come from scripts:
 
 | Place | Scripts |
 |---|---|
@@ -73,7 +74,7 @@ A place is a folder in `places/` with `place.json`, which holds its light, its a
 | `dunes`: rippled sand | `tools/dunes/` |
 | `open_sea` and `shelf_sea` | `tools/sea/` |
 
-They need Python with numpy, scipy and Pillow. A place without `plants.bin` has no plants, and one with `"water"` above 0 lies under water.
+They need Python with numpy, scipy and Pillow. After you move the sun of the floodplain, run its `mud.py` and `plants.py` again, because the shade of leaves and trees is painted. A place without `plants.bin` has no plants, and one with `"water"` above 0 lies under water.
 
 ## What is known, and what is a choice
 

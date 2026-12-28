@@ -26,6 +26,15 @@ test('short halts change nothing', () => {
   assert.deepEqual(visit({screen: 2, fixed: .004, points: .002, halt: .3}), {ratio: 2, plain: false, last: 0});
 });
 
+test('one long halt changes nothing, whenever it comes', () => {
+  // As when the computer has something else to do. The last one of these devices first finds out that it draws only 30 pictures a second.
+  for (const [screen, tick] of [[2, 1 / 60], [1, 1 / 60], [2, 1 / 30]]) for (let before = 0; before < 60; before++) {
+    const quality = new Quality(screen), go = pictures => { for (let k = 0; k < pictures; k++) quality.watch(tick); };
+    go(600 + before); quality.watch(1); go(60);
+    assert.deepEqual([quality.ratio, quality.plain], [screen, false], `${Math.round(1 / tick)} pictures a second, after ${before}`);
+  }
+});
+
 test('a phone or a laptop that spares its battery draws 30 pictures a second and stays sharp', () => {
   for (const screen of [3, 1]) {
     const {ratio, plain, last} = visit({screen, fixed: .004, points: .002, tick: 1 / 30});

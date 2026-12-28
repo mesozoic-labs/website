@@ -44,7 +44,8 @@ const {picture, quality, feathers, parts} = JSON.parse(readFileSync(join(folder,
 const start = Date.now(), tell = text => console.log(`${((Date.now() - start) / 1000).toFixed(0).padStart(4)} s  ${text}`), count = number => Math.round(number).toLocaleString('en');
 
 const loaded = readModel(source), bodies = bodiesOf(loaded), named = skinsOf(loaded, bodies), swims = existsSync(join(dirname(source), 'swim.npz')), stride = strideOf(loaded, bodies, join(dirname(source), swims ? 'swim.npz' : 'walk.npz'));
-for (const name of named.keys()) if (!parts[name]) throw new Error(`skin.json says nothing about "${name}".`);
+const missing = [...named.keys()].filter(name => !parts[name]);
+if (missing.length) throw new Error(`skin.json says nothing about ${missing.join(', ')}. The model has these parts: ${[...named.keys()].join(', ')}.`);
 const skins = [...named].map(([name, skin]) => Object.assign(skin, {name, ...parts[name]}));
 tell(`read ${skins.length} skins, ${bodies.length} bodies`);
 
@@ -86,13 +87,14 @@ const moments = some(5), poses = moments.map(places => {
 });
 openness(skins, poses).forEach((open, k) => { skins[k].open = open; });
 // Nostrils and the slits of lids and lips are too small for the shadow that the sun throws on the page. A finer look finds them, and their colors get dark.
-// Gaps between feathers are no such pits, so it looks at the skin without its feathers.
+// Gaps between feathers are no such pits, so it looks at the skin without its feathers. Nor are the gaps between many tiny pieces. And it says little of deep places, for only a few directions lead there.
 const coated = skins.filter(({feathers}) => feathers), bare = skins.filter(({feathers}) => !feathers), naked = poses.map(pose => pose.filter((_, k) => !skins[k].feathers));
 const wide = feathers ? openness(bare, naked) : bare.map(({open}) => open);
-openness(bare, naked, 240, 3200).forEach((fine, k) => { bare[k].lit = fine.map((value, i) => Math.min(1, value / (.9 * wide[k][i] || 1)) ** 3); });
-// What nobody ever sees, like the foot of a horn inside the head, is left out.
-for (const skin of skins) {
-  const {faces, open} = skin, shows = f => [0, 1, 2].some(k => open[faces[f + k]] > 0);
+openness(bare, naked, 240, 3200).forEach((fine, k) => { bare[k].lit = fine.map((value, i) => bare[k].plain ? 1 : 1 - Math.min(1, wide[k][i] / .3) ** 2 * (1 - Math.min(1, value / (.9 * wide[k][i] || 1)) ** 3)); });
+// What nobody ever sees, like the foot of a horn inside the head, is left out. Only a few directions lead into a mouth between eight arms, so it takes many of them to be sure.
+const seen = openness(skins, poses, 4800);
+for (const [m, skin] of skins.entries()) {
+  const {faces} = skin, shows = f => [0, 1, 2].some(k => seen[m][faces[f + k]] > 0);
   Object.assign(skin, {all: faces, whole: faces.length / 3, faces: faces.filter((_, k) => shows(k - k % 3))});
 }
 normalsOf(skins, spots).forEach((normals, k) => { skins[k].normals = normals; });
@@ -106,7 +108,11 @@ const depths = readArrays(join(build, 'skin.npz')), files = readdirSync(join(bui
 for (const skin of skins) if (!skin.feathers) {
   const {name, pictures = name, roughness = [.92, .55], finer = {}} = skin;
   const read = async (kind, channels) => { const file = files.find(file => file.startsWith(`${pictures}_${kind}.`)) ?? (kind === 'color' && files.find(file => file.startsWith(`${pictures}.`))); return file ? readPicture(join(build, 'textures', file), channels) : null; };
-  Object.assign(skin, {color: await read('color', 3), relief: await read('relief', 1), rough: await read('rough', 1), roughness: [roughness, roughness].flat(), depth: (depths[`${pictures}_depth`] ?? depths.depth)?.values[0] ?? 0});
+  // A part of one plain color has no picture in BUILD, and all its points lie in one spot. It is laid out as it looks from the side, a texel for each millimetre.
+  const color = await read('color', 3) ?? (skin.tone && {width: 1, height: 1, channels: 3, values: skin.tone, most: 255});
+  if (!color) throw new Error(`BUILD holds no picture of "${name}". Is it the folder that make.py of this animal wrote?`);
+  if (color.values === skin.tone) skin.uv = skin.uv.map((_, i) => 1000 * skin.points[3 * (i >> 1) + 2 * (i % 2)]);
+  Object.assign(skin, {color, relief: await read('relief', 1), rough: await read('rough', 1), roughness: [roughness, roughness].flat(), depth: (depths[`${pictures}_depth`] ?? depths.depth)?.values[0] ?? 0});
   skin.roughness = [skin.roughness[0], skin.roughness.at(-1)];
   Object.assign(skin, {wide: skin.color.width, high: skin.color.height});
   if (skin.grain) skin.fine = roomIn(skin);

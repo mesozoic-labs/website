@@ -19,7 +19,7 @@ fs.mkdirSync(out, {recursive: true});
     for (const [name, ask] of items) {
       const {picture, info} = await page.evaluate(ask => {
         const {view} = window.playground, number = (key, usual) => Number(ask[key] ?? usual);
-        view.look.reset(); view.look.aim(0); view.look.turn(number('yaw', 0), number('pitch', 0)); view.look.zoom(number('zoom', 1));
+        view.look.reset(); view.look.turn(number('yaw', 0), number('pitch', 0)); view.look.zoom(number('zoom', 1));
         const picture = view.still(number('walked', 0), ask.robot && Number(ask.robot)), {render, memory} = view.inside.renderer.info;
         return {picture, info: {triangles: render.triangles, calls: render.calls, textures: memory.textures}};
       }, Object.fromEntries(ask)).catch(e => (wrong.add(String(e).slice(0, 400)), {}));

@@ -140,7 +140,7 @@ void sunOnPlant(const in IncidentLight light, const in vec3 at, const in vec3 no
 }
 void skyOnPlant(const in vec3 irradiance, const in vec3 at, const in vec3 normal, const in vec3 look, const in vec3 coat, const in LambertMaterial material, inout ReflectedLight sum) {
   // Leaves have a skin that mirrors the pale sky a little. Without it they would be far too green.
-  float shine = vPlant.z < .5 ? 0. : vPlant.z < 1.5 ? .032 : .008 + .10 * pow(1. - abs(dot(normal, look)), 4.);
+  float shine = vPlant.z < .5 ? 0. : vPlant.z < 1.5 ? .032 : .008 + .10 * pow4(1. - abs(dot(normal, look)));
   sum.indirectDiffuse += irradiance * RECIPROCAL_PI * (material.diffuseColor + shine) * vPlant.x;
 }
 #define RE_Direct sunOnPlant

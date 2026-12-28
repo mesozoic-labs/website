@@ -44,6 +44,8 @@ export interface Measured {
 }
 /** What tools/soles.mjs worked out about its feet. Metres everywhere, on its own way: 0 is where the clip begins. */
 export interface Soles {
+  /** What it was worked out from: a check number of model.glb, and "sinks" in about.json. npm test compares them. */
+  made: {model: number; sinks: number};
   /** The picture shows each foot in a part of this length and width, one below the other. Black and white stand for these two heights. */
   long: number; wide: number; low: number; high: number;
   feet: {

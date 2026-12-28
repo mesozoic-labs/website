@@ -37,7 +37,9 @@ export function makeView(host: HTMLElement, tell: Told, still = false) {
   scene.add(makeSky());
 
   let around: Around | null = null, placeId = '', animal: Walker | null = null, robot: Walker | null = null;
-  let walked = 0, paused = still || calm.matches, frame = 0, last = 0, seconds = 0;
+  let walked = 0, paused = still || calm.matches, frame = 0, seconds = 0;
+  /** When the last picture was drawn, or 0 after a rest, for a rest is no slow picture. */
+  let last = 0;
   /** Whether the graphics chip knows everything in the scene. While it prepares something new, drawing would stop the whole page. */
   let ready = false;
   const lane = new Lane(), picture = new Matrix4();
@@ -70,17 +72,17 @@ export function makeView(host: HTMLElement, tell: Told, still = false) {
   function draw(now: number) {
     frame = 0;
     if (!ready) return;
-    if (now - last < 10) { wake(); return; } // Screens that could show 120 pictures a second get every other one. That is smooth, too, and spares the battery.
-    const took = Math.max(0, now - last) / 1000, past = Math.min(.1, took);
+    if (now - last < 9.5) { wake(); return; } // Screens that could show 120 pictures a second get every other one, also in Firefox, which counts whole milliseconds. That is smooth, too, and spares the battery.
+    const took = last && (now - last) / 1000, past = Math.min(.1, took);
     last = now;
     const turns = look.aim(past), lifts = lift(past);
     if (!paused && animal) { seconds += past; place(past * animal.speed, past); }
     render();
-    if (took && quality.watch(Math.min(1, took))) resize();
-    if (!paused || turns || lifts) wake();
+    if (took && quality.watch(Math.min(1, took)) || points !== devicePixelRatio) resize();
+    if (!paused || turns || lifts) wake(); else last = 0;
   }
   /** Draws until everything rests again. In between, nothing runs, which saves the battery. */
-  function wake() { if (!still && !frame && ready && !document.hidden) { if (!last || performance.now() - last > 300) last = performance.now(); frame = requestAnimationFrame(draw); } }
+  function wake() { if (!still && !frame && ready && !document.hidden) frame = requestAnimationFrame(draw); }
 
   // ---------- the mist that closes and opens again when the animal changes ----------
   let closing: (() => void) | null = null, turned = 1;
@@ -151,11 +153,11 @@ export function makeView(host: HTMLElement, tell: Told, still = false) {
       place(0);
       await renderer.compileAsync(scene, camera);
       if (animal !== next) return; // Meanwhile the next one has taken its place, and says when it is ready.
-      ready = true; wake();
+      ready = true; last = 0; wake();
       if (lost) return;
       tell.shown(entry);
       stage(entry, swims);
-    } catch (reason) { if (stays()) { way.abort(); tell.failed(reason); } } // What still arrives now is of no use any more.
+    } catch (reason) { if (stays()) { way.abort(); wanted = animal?.entry ?? wanted; tell.failed(reason); } } // What still arrives now is of no use any more.
   }
 
   /** Everything that belongs into the first view has to be free of words, whatever the shape of the window. */
@@ -183,7 +185,7 @@ export function makeView(host: HTMLElement, tell: Told, still = false) {
   function pause(on = !paused) { paused = on; tell.paused(on); wake(); }
   tell.paused(paused); // It rests for people who asked for less motion, also when they do so later.
   calm.addEventListener('change', () => { if (calm.matches) pause(true); });
-  document.addEventListener('visibilitychange', wake);
+  document.addEventListener('visibilitychange', () => { last = 0; wake(); });
   canvas.addEventListener('webglcontextlost', () => { lost = true; way.abort(); tell.failed('The graphics chip has let go of the view.', true); });
   canvas.addEventListener('webglcontextrestored', () => {
     // three.js brings the files back by itself, but not what was worked out from them on the chip: the ground, the prints and the light.
@@ -196,7 +198,7 @@ export function makeView(host: HTMLElement, tell: Told, still = false) {
     get paused() { return paused; },
     /** For the picture tools: draws the scene after so many metres, with the robot so far ahead, and gives the picture. */
     still(metres: number, robotAt?: number) {
-      veil.value = 0; walked = 0; look.aim(0);
+      veil.value = 0; walked = 0; look.aim(Infinity);
       if (robot?.root.visible && animal) {
         if (robotAt === undefined) lane.enter(seen(), camera.position); else lane.x = robotAt;
         lane.x += metres * (1 - robot.speed / animal.speed); // It falls back by as much on the way.

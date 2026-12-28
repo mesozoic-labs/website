@@ -32,7 +32,7 @@ vec3 shadeHere() {
   inSunlight(`directLight.color *= shade.r;
 #if defined( USE_SHADOWMAP ) && ( UNROLLED_LOOP_INDEX < NUM_DIR_LIGHT_SHADOWS )
 shadeMap = abs( vDirectionalShadowCoord[ i ].xy / vDirectionalShadowCoord[ i ].w - mapMiddle.xy ) * mapMiddle.zw;
-directLight.color *= mix( shade.g, 1., receiveShadow ? smoothstep( .49, .42, max( shadeMap.x, shadeMap.y ) ) : 0. );
+directLight.color *= mix( shade.g, 1., receiveShadow ? 1. - smoothstep( .42, .49, max( shadeMap.x, shadeMap.y ) ) : 0. );
 #else
 directLight.color *= shade.g;
 #endif`);

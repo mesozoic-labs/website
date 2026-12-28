@@ -1,4 +1,4 @@
-// Whether the camera ever gets into an animal, and whether visitors who come close see its head: npm test
+// Whether the camera ever gets into an animal, whether visitors who come close see its head, and whether it moves smoothly: npm test
 import assert from 'node:assert/strict';
 import {readdirSync, readFileSync} from 'node:fs';
 import {test} from 'node:test';
@@ -15,12 +15,38 @@ for (const {id, about, measured} of animals) for (const [name, shape] of [['wide
   const {back, front, low, high, side} = measured.reach, {ahead, up} = measured.head;
   look.show({about, measured}, water > 0 ? ground : 0);
   for (let pitch = -100; pitch <= 100; pitch += 10) for (let yaw = 0; yaw < 360; yaw += 10) for (let closer = -4; closer <= 12; closer++) {
-    look.reset(); look.turn(yaw, pitch); look.zoom(1.2 ** closer); look.aim(0);
+    look.reset(); look.turn(yaw, pitch); look.zoom(1.2 ** closer); look.aim(Infinity);
     const {x, y, z} = camera.position;
     assert.ok(x < back || x > front || y < low || y > high || Math.abs(z) > side, `turned by ${yaw} and ${pitch} degrees and ${(1.2 ** closer).toFixed(1)} times closer, it stands in the animal`);
   }
-  look.reset(); look.zoom(99); look.aim(0);
+  look.reset(); look.zoom(99); look.aim(Infinity);
   assert.ok(Math.hypot(look.spot.x - ahead, look.spot.y - up) < 1e-6, 'near by it looks past the head');
+});
+
+test('a turn goes on smoothly when the window or the sharpness changes', () => {
+  const [{about, measured}] = animals, camera = new PerspectiveCamera(30, 16 / 9), look = makeLook({addEventListener() {}}, camera, () => {});
+  look.show({about, measured}); look.turn(90); look.aim(.05);
+  const before = camera.position.clone();
+  look.fit(); look.aim(0);
+  assert.ok(camera.position.distanceTo(before) < 1e-6, 'it jumps');
+  look.aim(Infinity);
+  assert.ok(camera.position.distanceTo(before) > before.length() / 2, 'it stops');
+});
+
+test('two fingers on a Mac’s trackpad bring the animal closer in Safari, too, and leave the page as large as it is', () => {
+  const [{about, measured}] = animals, canvas = new EventTarget(), [safari, other] = [canvas, {addEventListener() {}}].map(canvas => {
+    const camera = new PerspectiveCamera(30, 16 / 9), look = makeLook(canvas, camera, () => {});
+    look.show({about, measured});
+    return {camera, look};
+  });
+  for (const [type, scale] of [['gesturestart', 1], ['gesturechange', 1.3], ['gesturechange', 1.5], ['gesturestart', 1], ['gesturechange', 1.2]]) {
+    const event = Object.assign(new Event(type, {cancelable: true}), {scale});
+    canvas.dispatchEvent(event);
+    assert.ok(event.defaultPrevented, 'the page grows');
+  }
+  other.look.zoom(1.5 * 1.2);
+  for (const {look} of [safari, other]) look.aim(Infinity);
+  assert.ok(safari.camera.position.distanceTo(other.camera.position) < 1e-6);
 });
 
 test('upright tablets see just as much of the width as the tall picture shows, so nothing moves when the 3D view takes its place', () => {

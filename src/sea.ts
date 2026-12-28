@@ -20,13 +20,13 @@ const float BOX = ${box.toFixed(3)};
 float own = fract(position.x * 71.3 + position.y * 37.7);
 vec3 drift = vec3(-walked, -seconds * BOX * .0011 * (.5 + own), 0.) + BOX * .004 * sin(seconds * .21 * vec3(1., .8, 1.1) + own * 40.);
 vec3 transformed = (fract(position + drift / BOX) - .5) * BOX;
-vFaint = smoothstep(.5, .38, max(max(abs(transformed.x), abs(transformed.y)), abs(transformed.z)) / BOX) * (.25 + .75 * own * own);`)
+vFaint = (1. - smoothstep(.38, .5, max(max(abs(transformed.x), abs(transformed.y)), abs(transformed.z)) / BOX)) * (.25 + .75 * own * own);`)
       // three.js forgets how narrow the view is.
       .replace('gl_PointSize = size;', 'gl_PointSize = size * (.4 + own * own) * projectionMatrix[1][1];')
       // What is smaller than a pixel gets fainter instead, or it would flicker.
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nvFaint *= min(1., gl_PointSize * gl_PointSize / 6.); gl_PointSize = clamp(gl_PointSize, 2.4, 40.);');
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFaint;')
-      .replace('#include <map_particle_fragment>', 'diffuseColor.a *= vFaint * smoothstep(1., .25, length(gl_PointCoord - .5) * 2.);');
+      .replace('#include <map_particle_fragment>', 'diffuseColor.a *= vFaint * (1. - smoothstep(.25, 1., length(gl_PointCoord - .5) * 2.));');
   });
   const points = new Points(shape, material);
   points.frustumCulled = false;

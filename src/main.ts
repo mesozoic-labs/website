@@ -41,9 +41,9 @@ function start(first: Entry) {
     failed(reason, lost) {
       console.warn(reason);
       loaded.hidden = true; view.canvas.classList.toggle('waits', Boolean(lost || tools.hidden));
+      if (lost) { say('The 3D view has stopped. If it doesn’t come back, please load the page again.'); return; } // When it comes back, it shows the last choice.
       choose(document.documentElement.dataset.who); // This one is still here.
-      if (lost) say('The 3D view has stopped. If it doesn’t come back, please load the page again.');
-      else say('DecompressionStream' in window ? 'Something didn’t load. Please check your connection and load the page again.' : NO_VIEW); // Browsers before 2023 can't unpack the plants.
+      say('DecompressionStream' in window ? 'Something didn’t load. Please check your connection and load the page again.' : NO_VIEW); // Browsers before 2023 can't unpack the plants.
     },
     words: () => [...document.querySelectorAll('header a, h1, .title p, .robot, .animals a, .tools')].flatMap(words => {
       const range = document.createRange(); range.selectNodeContents(words);

@@ -210,13 +210,15 @@ float soft = max(.0015, .6 * fwidth(rise)), under = 1. - smoothstep(WATER - soft
 float damp = max(1. - smoothstep(.006, .038, rise - WATER + .03 * (mud.r - .5)), print.damp);
 float seeped = smoothstep(0., max(.0015, .3 * seen), print.water + (mud.a - .5) * .008); // Far away, one pixel shows the water and the mud around it.
 #else
-float under = 0., damp = 0., seeped = 0.;
+float under = 0., damp = 0.;
 mud = mix(mud, vec4(.45, .5, .5, .5), fresh); leaves *= 1. - .45 * print.damp; // Feet wipe out the ripples, and damp sand comes to light.
 #endif
 float dry = smoothstep(.41, .75, lie.r) - .4;
 diffuseColor.rgb *= mix(darkSoil, lightSoil, clamp(mud.r + .28 * dry, 0., 1.)) * leaves * mix(1., .45, damp) * (1. - .12 * path) * (1. + .15 * print.swells);
+#ifdef WET
 diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * .85 * exp((rise - WATER) * vec3(9., 12., 17.)), under) * (1. - .55 * seeped); // The deeper the water, the darker and browner.
-under = max(under, seeped);`)
+under = max(under, seeped);
+#endif`)
       .replace('#include <normal_fragment_maps>', `
 vec2 slope = (lie.gb - .5) * 2. * LAND_SLOPE + (mud.gb - .5) * 2. * TILE_SLOPE * (1. - .5 * path) * (1. - .4 * fresh) - print.slope;
 vec3 upright = normalize(vec3(-slope.x, 1., -slope.y));
@@ -250,7 +252,7 @@ if (under > 0.) {
     shows = airColor(vec3(look.x, -look.y, look.z)) * mix(.8, 1., smoothstep(tops - .09, tops + .06, -look.y));
   }
   // The colors are ready for the screen here. Raised like this, they mix about as light does.
-  vec3 both = mix(pow(gl_FragColor.rgb, vec3(2.4)), pow(shows, vec3(2.4)), .03 + .97 * pow(1. + look.y, 4.5));
+  vec3 both = mix(pow(gl_FragColor.rgb, vec3(2.4)), pow(shows, vec3(2.4)), .03 + .97 * pow(max(0., 1. + look.y), 4.5));
   gl_FragColor.rgb = mix(gl_FragColor.rgb, pow(both, vec3(1. / 2.4)), under);
 }
 #include <fog_fragment>`);

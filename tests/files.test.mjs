@@ -2,10 +2,13 @@
 import assert from 'node:assert/strict';
 import {existsSync, readdirSync, readFileSync, statSync} from 'node:fs';
 import {test} from 'node:test';
+import {crc32} from 'node:zlib';
 import sharp from 'sharp';
 import {address, description, facts, robotLine, title} from '../src/words.ts';
 
-const read = path => JSON.parse(readFileSync(path, 'utf8')), size = path => statSync(path).size, folders = name => readdirSync(name).filter(id => statSync(`${name}/${id}`).isDirectory());
+/** Says which file is missing or can't be read, and not only that one is. */
+const read = path => { try { return JSON.parse(readFileSync(path, 'utf8')); } catch (reason) { throw new Error(existsSync(path) ? `${path}: ${reason.message}` : `${path} is missing. README.md says what makes it.`); } };
+const size = path => statSync(path).size, folders = name => readdirSync(name).filter(id => statSync(`${name}/${id}`).isDirectory());
 const places = Object.fromEntries(folders('places').map(id => [id, read(`places/${id}/place.json`)]));
 const walkers = folders('walkers').map(id => ({id, folder: `walkers/${id}`, about: read(`walkers/${id}/about.json`), measured: read(`walkers/${id}/measured.json`)}));
 const animals = walkers.filter(({about}) => about.kind === 'animal'), robots = walkers.filter(({about}) => about.kind === 'robot');
@@ -22,6 +25,8 @@ const weight = id => readdirSync(`places/${id}`).reduce((sum, name) => sum + siz
 
 for (const {id, folder, about, measured} of walkers) test(`${id}: its folder is complete`, () => {
   const animal = about.kind === 'animal';
+  assert.ok(animal || about.kind === 'robot', `about.json: "kind" has to be "animal" or "robot", not "${about.kind}"`);
+  assert.ok(existsSync(`${folder}/model.glb`), `model.glb is missing: node tools/${animal ? 'walker.mjs' : 'robot.py'}`);
   for (const key of ['name', 'place', 'facts', 'madeFrom', 'view', 'tall', ...animal ? ['species', 'picture'] : []]) assert.ok(about[key], `about.json says nothing about "${key}"`);
   for (const key of ['order', 'sinks', 'nearest']) assert.equal(typeof about[key], 'number', `about.json says nothing about "${key}"`);
   assert.ok(places[about.place], `there is no folder places/${about.place}`);
@@ -31,9 +36,11 @@ for (const {id, folder, about, measured} of walkers) test(`${id}: its folder is 
   assert.equal(animations?.length, 1, 'model.glb needs exactly one movement, which is walked on the spot');
   assert.ok(skins?.length, 'model.glb needs bones');
   assert.ok(extensionsRequired.includes('EXT_meshopt_compression'), 'model.glb is not packed');
-  assert.ok(size(`${folder}/model.glb`) < (animal ? 4e6 : 5e5), 'model.glb is too large for a phone');
+  const large = size(`${folder}/model.glb`) / 1e6, most = animal ? 4 : .5;
+  assert.ok(large < most, `model.glb is too large for a phone: ${large.toFixed(2)} MB, not below ${most}.${animal ? ' Fewer "triangles" or smaller pictures in skin.json make it smaller' : ''}`);
   assert.ok(measured.walk.length > 0 && measured.walk.seconds > 0 && measured.bodies.length && (!animal || measured.reach && measured.head), 'measured.json is not complete');
   if (!swims({about})) for (const name of ['soles.json', 'soles.png']) assert.ok(existsSync(`${folder}/${name}`), `${name} is missing: node tools/soles.mjs ${id}`);
+  if (!swims({about})) assert.deepEqual(read(`${folder}/soles.json`).made, {model: crc32(readFileSync(`${folder}/model.glb`)), sinks: about.sinks}, `the footprints belong to another model.glb, or to other "sinks": node tools/soles.mjs ${id}`);
 });
 
 for (const animal of animals) test(`${animal.id}: its first pictures are there`, async () => {
@@ -41,12 +48,12 @@ for (const animal of animals) test(`${animal.id}: its first pictures are there`,
     assert.ok(existsSync(`${animal.folder}/${name}`), `${name} is missing: npm run pictures -- ${animal.id}`);
     const picture = await sharp(`${animal.folder}/${name}`).metadata();
     assert.deepEqual([picture.width, picture.height], [width, height], name);
-    assert.ok(size(`${animal.folder}/${name}`) < 3e5, name);
+    assert.ok(size(`${animal.folder}/${name}`) < 3e5, `${name} is too large for a phone: ${(size(`${animal.folder}/${name}`) / 1e3).toFixed(0)} kB, not below 300`);
   }
 });
 
 for (const [id, {light, ground, flecks}] of Object.entries(places)) test(`${id}: this place is complete`, () => {
-  const needed = ['land.webp', 'soil.webp', ...ground.leaves ? ['patches.webp', 'strewn.webp', 'order.webp'] : [], ...light.net ? ['net.webp'] : []];
+  const needed = ['land.webp', 'soil.webp', ...existsSync(`places/${id}/plants.bin`) ? ['leaves.webp'] : [], ...ground.leaves ? ['patches.webp', 'strewn.webp', 'order.webp'] : [], ...light.net ? ['net.webp'] : []];
   for (const name of needed) assert.ok(existsSync(`places/${id}/${name}`), `${name} is missing`);
   assert.equal(Boolean(flecks), ground.water > 0, 'flecks float in the sea, and only there');
   assert.ok(Number.isInteger(Number((160 / ground.tile).toFixed(6))), 'the land repeats after 160 m, so its tile has to fit in without a rest');

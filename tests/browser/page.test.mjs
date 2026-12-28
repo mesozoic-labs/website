@@ -176,7 +176,7 @@ test('the first picture shows what the 3D view shows then', async () => {
     const look = async () => sharp(await page.screenshot()).removeAlpha().resize(160).blur(1).raw().toBuffer(), view = await look();
     await page.evaluate(() => { document.querySelector('canvas').style.opacity = 0; });
     const first = await look(), off = first.reduce((sum, value, k) => sum + Math.abs(value - view[k]), 0) / first.length;
-    assert.ok(off < 2.5, `${animal.id}, ${width} x ${height}: they differ by ${off.toFixed(1)} of 255. npm run pictures -- ${animal.id}`);
+    assert.ok(off < 2.5, `${animal.id}, ${width} x ${height}: they differ by ${off.toFixed(1)} of 255. Either the picture is old: npm run pictures -- ${animal.id}. Or words lie on the animal and push the 3D view away: give "view" or "tall" in its about.json a larger "far", and make the pictures again`);
     await close();
   }
 });
@@ -232,16 +232,26 @@ test('without 3D the picture stays, and the links still work', async () => {
 });
 
 test('it comes back when the graphics chip has let go of it', async () => {
-  const {page, close} = await open(browser, server.address);
+  const {page, close} = await open(browser, server.address), go = id => page.click(`.animals a[data-id=${id}]`);
   await shows(page, first.id);
-  await page.evaluate(() => { window.lose = document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context'); window.lose.loseContext(); });
-  await page.waitForFunction(() => /has stopped/.test(document.querySelector('.note').textContent));
-  await page.click(`.animals a[data-id=${second.id}]`); // Somebody goes on meanwhile.
+  const lose = async () => {
+    await page.evaluate(() => { window.chip ??= document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context'); window.chip.loseContext(); });
+    await page.waitForFunction(() => /has stopped/.test(document.querySelector('.note').textContent));
+  };
+  const comesBack = async id => {
+    await page.evaluate(() => window.chip.restoreContext());
+    await shows(page, id);
+    assert.ok(await page.locator('.note').isHidden());
+    assert.equal(await page.locator('.animals a[aria-current]').getAttribute('data-id'), id);
+  };
+  await go(second.id); await lose(); await comesBack(second.id); // The next animal was on its way.
+  await lose(); await go(first.id); // Somebody goes on meanwhile.
   await page.waitForTimeout(500);
   assert.match(await page.locator('.note').textContent(), /has stopped/);
-  await page.evaluate(() => window.lose.restoreContext());
-  await shows(page, second.id);
-  assert.ok(await page.locator('.note').isHidden());
+  await comesBack(first.id);
+  await page.route('**/*.glb', route => route.abort()); await go(second.id); // What didn't load isn't wanted any more.
+  await page.waitForFunction(() => /didn’t load/.test(document.querySelector('.note').textContent));
+  await page.unroute('**/*.glb'); await lose(); await comesBack(first.id);
   const one = await picture(page);
   await page.waitForTimeout(800);
   assert.notEqual(await picture(page), one);

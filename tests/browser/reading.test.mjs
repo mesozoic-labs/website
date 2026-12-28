@@ -1,11 +1,14 @@
 // Can everybody read and use the built page? Small windows, large letters, keyboard, and the rules of axe.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readdirSync, readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {after, before, test} from 'node:test';
+import {address} from '../../src/words.ts';
 import {launch, open, serve} from './open.mjs';
 
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+/** The pages of all animals, however many there are. */
+const animals = readdirSync('walkers').map(id => JSON.parse(readFileSync(`walkers/${id}/about.json`, 'utf8'))).filter(({kind}) => kind === 'animal').map(about => `${address(about)}/`);
 let server, browser;
 before(async () => { server = await serve(); browser = await launch(); });
 after(async () => { await browser.close(); server.close(); });
@@ -20,7 +23,7 @@ async function read(address, options) {
 }
 
 test('no window is too narrow and no letters are too large', async () => {
-  for (const path of ['', 'tyrannosaurus-rex/', 'nanaimoteuthis/']) for (const [width, height, letters] of [[320, 568, 100], [360, 640, 100], [390, 844, 100], [390, 844, 200], [768, 1024, 100], [667, 375, 100], [844, 390, 100], [1024, 768, 100], [1133, 744, 100], [1180, 820, 100], [1280, 720, 200], [1440, 900, 100]]) {
+  for (const path of ['', ...animals]) for (const [width, height, letters] of [[320, 568, 100], [360, 640, 100], [390, 844, 100], [390, 844, 200], [768, 1024, 100], [667, 375, 100], [844, 390, 100], [1024, 768, 100], [1133, 744, 100], [1180, 820, 100], [1280, 720, 200], [1440, 900, 100]]) {
     const {page, close} = await read(server.address + path, {viewport: {width, height}}), where = `${path || 'first page'} at ${width} x ${height}, letters ${letters} %`;
     await (await page.context().newCDPSession(page)).send('Page.setFontSizes', {fontSizes: {standard: 16 * letters / 100}}); // As in the browser's settings.
     const {wide, hidden, over, small, rows} = await page.evaluate(() => {
