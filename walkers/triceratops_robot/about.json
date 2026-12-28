@@ -1,0 +1,13 @@
+{
+  "name": "Triceratops robot",
+  "kind": "robot",
+  "order": 0,
+  "place": "floodplain",
+  "facts": "60 cm tall",
+  "sources": "https://github.com/mesozoic-labs/triceratops-robot",
+  "madeFrom": "triceratops-robot, design of 11 December 2026",
+  "sinks": 0.004,
+  "view": {"yaw": 47, "pitch": 3, "far": 2.9, "up": 0.3, "ahead": -0.05},
+  "tall": {"yaw": 30, "pitch": 5, "far": 4, "up": 0.26, "ahead": 0},
+  "nearest": 0.5
+}

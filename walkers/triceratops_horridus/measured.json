@@ -1,0 +1,31 @@
+{
+ "size": {"back":-3.022,"front":4.1287,"height":2.639,"side":0.809},
+ "walk": {"length":4.95,"seconds":8.5},
+ "bodies": [
+  {"name":"trunk","mass":3550,"centre":[0.5567,-0.0002,-0.3477]},
+  {"name":"cervicals","mass":425.1,"centre":[0.3461,0.0001,-0.0425]},
+  {"name":"skull","mass":470.6,"centre":[0.0038,-0.0006,0.1099]},
+  {"name":"dentary","mass":50.39,"centre":[0.2535,-0.0001,-0.1518]},
+  {"name":"caudals_1","mass":158.7,"centre":[-0.2218,-0.0005,-0.2381]},
+  {"name":"caudals_2","mass":69.1,"centre":[-0.2317,-0.0001,-0.2404]},
+  {"name":"caudals_3","mass":20.72,"centre":[-0.2819,0.0002,-0.131]},
+  {"name":"left_scapula","mass":56.88,"centre":[0.0984,0.1053,-0.4148]},
+  {"name":"left_fore_upper","mass":68.78,"centre":[-0.2723,0.1451,-0.258]},
+  {"name":"left_fore_lower","mass":55.05,"centre":[0.0015,-0.0363,-0.2408]},
+  {"name":"left_manus","mass":26.02,"centre":[0.0259,0.0064,-0.1521]},
+  {"name":"left_fingers","mass":10.36,"centre":[0.06,0.0227,-0.0481]},
+  {"name":"left_hind_upper","mass":147.1,"centre":[0.0909,0.1985,-0.6097]},
+  {"name":"left_hind_lower","mass":111.7,"centre":[-0.1031,-0.0496,-0.3193]},
+  {"name":"left_pes","mass":34.34,"centre":[0.0273,0.0124,-0.1812]},
+  {"name":"left_toes","mass":16.02,"centre":[0.0922,0.0166,-0.0593]},
+  {"name":"right_scapula","mass":57.46,"centre":[0.098,-0.1047,-0.4134]},
+  {"name":"right_fore_upper","mass":67.64,"centre":[-0.272,-0.15,-0.2574]},
+  {"name":"right_fore_lower","mass":55.13,"centre":[0.0013,0.0362,-0.2409]},
+  {"name":"right_manus","mass":26.04,"centre":[0.0259,-0.0072,-0.1521]},
+  {"name":"right_fingers","mass":10.35,"centre":[0.0604,-0.0226,-0.0477]},
+  {"name":"right_hind_upper","mass":145.4,"centre":[0.0891,-0.2021,-0.6057]},
+  {"name":"right_hind_lower","mass":111,"centre":[-0.103,0.0483,-0.3196]},
+  {"name":"right_pes","mass":34.19,"centre":[0.0272,-0.0127,-0.1812]},
+  {"name":"right_toes","mass":16,"centre":[0.0924,-0.0158,-0.0593]}
+ ]
+}
