@@ -1,0 +1,126 @@
+/* The page around the 3D view, in the look of mesozoiclabs.com: the scene fills the window, and few words lie on it. */
+@import '@fontsource-variable/mona-sans/standard.css';
+
+:root {
+  --ink: #0b0c0d;
+  --orange: #ff7a1a;
+  --words: var(--ink);
+  --halo: #dfe5e8b3;
+  --far: linear-gradient(#b4c1cb, #c9cfd0 46%, #6b6055 62%, #3c342d);
+  --mist: max(75vw, 36rem) min(max(60vh, 22rem), 100vw);
+  --night: 15rem;
+  --side: max(5vw, 20px, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+/* Under water the words are light, and dark water lies behind them. */
+[data-dark] { --words: #fff; --halo: #03131f99; --far: linear-gradient(#1c5a76, #082e47 45%, #04202f); }
+*, ::before, ::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { min-height: 100%; background: var(--far) fixed; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  font: 1.0625rem/1.5 'Mona Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  overflow-wrap: break-word;
+}
+a { color: inherit; text-decoration: underline 1px; text-underline-offset: .25em; }
+a:hover { text-decoration-thickness: 2px; }
+p { margin: 0; text-wrap: pretty; }
+:is(a, button):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+
+/* ---------- the scene ---------- */
+#view { position: fixed; inset: 0; overflow: hidden; }
+#view > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; outline: 0; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#view > canvas:active { cursor: grabbing; }
+#view > canvas:focus-visible { outline: 3px solid var(--ink); outline-offset: -6px; box-shadow: inset 0 0 0 3px #fff; }
+#view > canvas.waits { opacity: 0; }
+#view > canvas.scrolls { touch-action: pan-y; }
+#view > canvas { transition: opacity .7s; }
+#view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* A little more mist, or darker water, behind the words above, and more night behind the ones below. Drags go through to the scene. */
+body::before, body::after {
+  content: '';
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(transparent calc(100% - var(--night)), #0b0c0dc4), linear-gradient(#e6ebed80, #e6ebed00 150px), radial-gradient(var(--mist) at 0 0, #e6ebedb8, #e6ebed94 50%, #e6ebed00);
+  pointer-events: none;
+  transition: opacity .7s;
+}
+body::after { background: linear-gradient(transparent calc(100% - var(--night)), #02080da8), linear-gradient(#03131f66, #03131f00 150px), radial-gradient(var(--mist) at 0 0, #03131f80, #03131f00); }
+html:not([data-dark]) body::after, [data-dark] body::before { opacity: 0; }
+header, main { position: relative; z-index: 2; color: var(--words); pointer-events: none; transition: color .7s; }
+:is(header, main) :is(a, button) { pointer-events: auto; }
+
+/* ---------- the menu ---------- */
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; align-content: center; gap: 0 2rem; min-height: 4.5rem; padding: 0 var(--side); }
+header nav { display: flex; gap: 0 clamp(18px, 2.4vw, 36px); }
+header a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; font-weight: 560; text-decoration: none; }
+header a:hover { text-decoration: underline 1px; text-underline-offset: .2em; }
+header .brand { font-size: 1.125rem; font-stretch: 118%; font-weight: 700; letter-spacing: -.01em; }
+header .here { text-decoration: underline 2px; text-underline-offset: .3em; }
+
+/* ---------- the animal's name ---------- */
+main { flex: 1; display: flex; flex-direction: column; }
+.title { padding: clamp(6px, 2.6vh, 40px) var(--side) 0; }
+h1 { max-width: 9.5em; margin: 0; font-size: min(10.6vw, clamp(2.625rem, min(6vw, 10.4vh), 6.5rem)); font-stretch: 118%; font-weight: 640; line-height: 1; letter-spacing: -.022em; text-wrap: balance; }
+.title p { max-width: 34em; margin-top: clamp(8px, 1vw, 16px); font-size: clamp(1.0625rem, 1.35vw, 1.375rem); line-height: 1.4; font-weight: 500; text-shadow: 0 0 5px var(--halo), 0 0 16px var(--halo), 0 0 28px var(--halo); }
+.note { align-self: center; max-width: min(34em, 100% - 2 * var(--side)); margin: 24px var(--side) 0; padding: 12px 18px; border-radius: 8px; background: var(--ink); color: #fff; }
+
+/* ---------- below: the robot, the other animals, the buttons ---------- */
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); align-items: end; gap: 10px clamp(20px, 3vw, 48px); margin-top: auto; padding: 28px var(--side) max(16px, env(safe-area-inset-bottom)); color: #fff; text-shadow: 0 0 3px #0b0c0d80, 0 0 14px #0b0c0db3; }
+.robot { max-width: 27em; padding-bottom: 10px; font-size: .9375rem; line-height: 1.45; text-wrap: balance; }
+.robot a { font-weight: 640; white-space: nowrap; }
+.animals { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 clamp(18px, 2vw, 32px); }
+.animals a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; font-size: 1.125rem; font-stretch: 112%; font-weight: 600; letter-spacing: -.01em; color: #d9dcde; text-decoration: none; }
+.animals a:hover { color: #fff; text-decoration: underline 1px; text-underline-offset: .5em; }
+.animals a[aria-current] { color: #fff; text-decoration: underline 3px var(--orange); text-underline-offset: .45em; }
+.short { display: none; }
+.tools { display: flex; justify-content: flex-end; gap: 2px; margin-right: -10px; }
+.tools button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; cursor: pointer; touch-action: manipulation; }
+.tools button:hover { background: #ffffff2e; }
+.tools svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tools .play { fill: currentColor; }
+.tools [aria-label='Pause'] .play, .tools [aria-label='Continue'] .bars { display: none; }
+progress { position: fixed; inset: auto 0 0; display: block; width: 100%; height: 3px; border: 0; background: none; color: var(--orange); -webkit-appearance: none; appearance: none; }
+progress::-webkit-progress-bar { background: none; }
+progress::-webkit-progress-value { background: var(--orange); transition: width .3s; }
+progress::-moz-progress-bar { background: var(--orange); }
+
+/* Where the three don't fit beside each other, the robot's line stands above. */
+@media (max-width: 66em) {
+  .bar { grid-template-columns: 1fr auto; }
+  .robot { grid-column: 1 / -1; max-width: 34em; padding-bottom: 0; }
+  .animals { justify-content: flex-start; }
+}
+@media (max-width: 40em) {
+  :root { --night: 20rem; }
+  .bar { grid-template-columns: 1fr; gap: 6px; }
+  .animals { gap: 0 clamp(14px, 5.4vw, 28px); }
+  .long { display: none; }
+  .short { display: inline; }
+  .animals a { font-size: clamp(.9375rem, 4vw, 1.0625rem); }
+  .tools { justify-content: space-between; margin: 0 -10px; }
+}
+@media (max-width: 32em) { header .github { display: none; } }
+/* A phone held sideways: the words stand on the left and the animal walks on the right, as in src/look.ts. */
+@media (max-height: 30em) and (min-aspect-ratio: 8/5) {
+  :root { --night: clamp(12rem, 27rem - 30vw, 15rem); }
+  #view img { object-position: min(0px, 74vw - 160vh) 50%; }
+  .title p, .robot { max-width: 22em; }
+  .title p, .animals a { font-size: 1rem; }
+  .bar { gap: 2px 20px; padding-top: 8px; }
+  .long { display: none; }
+  .short { display: inline; }
+}
+@media (max-width: 27em) { /* As on mesozoiclabs.com. */
+  header, header nav { gap: 0 12px; }
+  header .brand { font-size: clamp(.9375rem, 4.1vw, 1rem); }
+  header nav a { font-size: clamp(.875rem, 3.9vw, .9375rem); }
+}
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } }
+@media (forced-colors: active) { body::before, body::after { display: none; } .title, .bar, header { background: Canvas; } .tools button { border: 1px solid; } }
+@media print { .tools, progress, header nav { display: none; } }
