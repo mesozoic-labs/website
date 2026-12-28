@@ -120,6 +120,8 @@ def shade(sheet, plants, rows, sun_from, trees, points=1024, lifted=False, least
         here = [row for row in rows if row[0] == number]
         tree = sort in trees
         at, sun, sky = specks(sheet, plant, 0.16 if tree else 0.05, sun_from)
+        if lifted:
+            at, sun, sky = (part[at[:, 2] > 0] for part in (at, sun, sky))  # Roots and buried wood throw no shade.
         for _, x, y, z, turn, size, _ in here:
             a = 2 * np.pi * np.floor(turn * 256) / 256
             px, pz = at[:, 0] * (-1 if int(np.floor(turn * 256)) & 1 else 1), -at[:, 1]
