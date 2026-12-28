@@ -2,7 +2,7 @@
 
     python tools/dry_river/plants.py [PICTURES.npz]        writes places/dry_river/plants.bin, leaves.webp and shade.webp
 
-Run it again after every change of the land or of the sun. It takes a few minutes, and less if it may keep the painted leaves in a file for
+Run it again after every change of the land or of the sun. It takes about a minute, and less if it may keep the painted leaves in a file for
 the next time. Delete that file after a change of leaves.py.
 
 Horsetails (Equisetum) and conifers with scale leaves (Cheirolepidiaceae) are known from the area of Felch Quarry 1. Relatives of the ginkgo,
