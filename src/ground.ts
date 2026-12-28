@@ -43,14 +43,18 @@ function net(half: number, gap: number, hole: number, deep = hole, rows?: number
 
 /** How far from the edge of a bank the rows of the net lie that follow it, from the bed to the plain. Behind the edge there are enough of them for gullies. */
 const BESIDE = [-3.4, -1.6, -.8, -.45, -.2, 0, .2, .45, .8, 1.6, 3.4, 5.8, 8.4, 11, 14, 17];
-/** The rows of a net that knows its banks, from 128 m on the left to 128 m on the right: beside a hole of this depth, not more than 2.5 m apart on the bed and 12 m on the plain. */
-function rowsBeside(banks: [number, number][], deep: number) {
-  const evenly = (from: number, to: number, gap: number) => Array.from({length: Math.ceil((to - from) / gap) + 1}, (_, j, count = Math.ceil((to - from) / gap)) => from + (to - from) * j / count);
+/**
+ * The rows of a net that knows its banks, from its left end to its right one, with a hole this deep. On the bed they lie close enough for pools, on the plain far apart.
+ * Beyond 100 m the haze hides everything.
+ */
+function rowsBeside(banks: [number, number][], deep: number, end: number) {
+  const evenly = (from: number, to: number, gap: number) => { const count = Math.ceil((to - from) / gap); return Array.from({length: count + 1}, (_, j) => from + (to - from) * j / count); };
   const [left, right] = [-1, 1].map(side => {
-    const [near, far] = banks.map(bank => bank.map(z => z * side).sort((a, b) => a - b)).find(([z]) => z > 0) ?? [48, 48];
-    return [...evenly(deep, near, 2.5), ...near < far ? BESIDE.map(off => (near + far) / 2 + off) : [], ...evenly(far + (near < far ? BESIDE.at(-1)! : 8), 128, 12)].map(z => z * side);
+    const bank = banks.map(ends => ends.map(z => z * side).sort((a, b) => a - b)).find(([near]) => near > 0);
+    const beside = bank ? [...evenly(deep, bank[0], 1.5), ...BESIDE.map(off => (bank[0] + bank[1]) / 2 + off), ...evenly(bank[1] + BESIDE.at(-1)!, 100, 12.5)] : evenly(deep, 100, 2.25);
+    return [...beside, end].map(z => z * side);
   });
-  return [...left.reverse(), ...evenly(-deep, deep, 7).slice(1, -1), ...right];
+  return [...left.reverse(), ...evenly(-deep, deep, 2.25).slice(1, -1), ...right];
 }
 
 /** Works out a picture once, on the graphics chip. `paint` gives the color at `at`, which goes from 0 to 1. `fine` keeps far more steps of each color. */
@@ -202,7 +206,12 @@ for (int k = 0; k < ${banks.between.length}; k++) {
   float x = transformed.x + walked, here = edgeAt(x, ends), beside = .5 * (edgeAt(x - 6., ends) + edgeAt(x + 6., ends));
   transformed.z = (side * (here - beside) > 3. ? beside : here) + off;
 }
-` : ''}transformed.y = position.y + max(WATER, mix(LOW, HIGH, textureLod(land, (transformed.xz + vec2(walked, 0.)) / WORLD + .5, 0.).r));
+` : ''}float high = mix(LOW, HIGH, textureLod(land, (transformed.xz + vec2(walked, 0.)) / WORLD + .5, 0.).r);
+#ifdef COVERS
+transformed.y = position.y + high; // Down to the bottom of the pools: then the net passes through the water where the shore is, and one sees the true outline from far away.
+#else
+transformed.y = position.y + max(WATER, high);
+#endif
 vHere = transformed;
 transformed -= modelMatrix[3].xyz;`);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
@@ -226,8 +235,8 @@ vec3 falls = (vHere - cameraPosition) / max(.1, cameraPosition.y - vHere.y); // 
 float near = 1. - smoothstep(9., 16., length(falls));
 if (near > 0.) for (int k = 0; k < 3; k++) {
   vec4 found = textureGrad(land, (met.xz + vec2(walked, 0.)) / WORLD + .5, dFdx(vHere.xz) / WORLD, dFdy(vHere.xz) / WORLD);
-  float high = mix(LOW, HIGH, found.r), leans = high > WATER ? max(0., dot((found.gb - .5) * 2. * LAND_SLOPE, falls.xz)) : 0.;
-  met += falls * (met.y - max(WATER, high)) * near * (1. - smoothstep(.05, .12, high - WATER)) / (1. + leans);
+  float high = mix(LOW, HIGH, found.r);
+  met += falls * (met.y - high) * near * (1. - smoothstep(.05, .12, high - WATER)) / (1. + max(0., dot((found.gb - .5) * 2. * LAND_SLOPE, falls.xz)));
 }
 #endif
 Print print = pressed(met);
@@ -376,11 +385,11 @@ if (under > 0.) {
 #include <fog_fragment>`);
   });
 
-  const sizes = banks ? [[12, GAP], [48, 1], [128, 4]] : hilly ? [[16, GAP], [48, 1], [128, 2]] : [[16, GAP], [40, 2], [128, 8]];
+  const sizes = banks ? [[20, 1], [48, 1], [130, 5]] : hilly ? [[16, GAP], [48, 1], [128, 2]] : [[16, GAP], [40, 2], [128, 8]];
   const group = new Group(), nets = sizes.map(([half, gap], k) => {
     // Each net lies up to one gap farther back than the finer one in its hole, and slopes down to that hole for another one. The finer one has to cover both.
     const hole = k && sizes[k - 1][0] - 2 * gap;
-    const mesh = new Mesh(banks && k ? net(half, gap, hole, k > 1 ? Infinity : hole, rowsBeside(banks.between, sizes[0][0] - 2 * sizes[1][1])) : net(half, gap, hole), material);
+    const mesh = new Mesh(banks && k ? net(half, gap, hole, k > 1 ? Infinity : hole, rowsBeside(banks.between, sizes[0][0] - 2 * sizes[1][1], half)) : net(half, gap, hole), material);
     mesh.receiveShadow = !hole; mesh.frustumCulled = false; mesh.renderOrder = 1; // Drawn last: much of it is hidden by then.
     group.add(mesh);
     return {mesh, gap};
