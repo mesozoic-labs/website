@@ -39,7 +39,7 @@ vec3 airColor(vec3 way) {
       }
       shown = 1. - smoothstep(.6, 1.1, way.y / (airFarHigh * tops));
     }
-    low = mix(airLow, mix(airTrees, airGround, smoothstep(0., .01, -way.y)), (1. - airVeil) * shown);
+    low = mix(airLow, mix(airTrees, airGround, smoothstep(0., .004, -way.y)), (1. - airVeil) * shown);
   }
   return mix(mix(low, airDeep, smoothstep(0., .8, -way.y)), airHigh, smoothstep(.02, .62, way.y * airDry)) + airGlow * (.5 * pow(sun, 6.) + .5 * pow(sun, 48.));
 }
