@@ -33,7 +33,8 @@
 .button, .button:hover { color: #0b0c0d; text-decoration: none; }
 .button:hover { background: #ff9244; }
 .link { font-weight: 600; }
-.link, .link:hover { color: inherit; text-decoration: underline 1px; text-underline-offset: .25em; }
+.link, .link:hover { color: inherit; text-decoration-line: underline; text-underline-offset: .25em; } /* The build puts these rules into an order of its own, so none may undo another. */
+.link { text-decoration-thickness: 1px; }
 .link:hover { text-decoration-thickness: 2px; }
 .page :is(.button, .link):focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; box-shadow: none; }
 .page .night .button:focus-visible { outline-color: #fff; }
