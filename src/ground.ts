@@ -41,17 +41,16 @@ function net(half: number, gap: number, hole: number, deep = hole, rows?: number
   return shape;
 }
 
-/** How far from the steepest place of a bank the rows of the net lie that follow it. */
-const BESIDE = [-3.4, -1.6, -.8, -.45, -.2, 0, .2, .45, .8, 1.6, 3.4];
-/** The rows of a net that knows its banks: beside a hole of this depth, not more than 2.5 m apart on the bed between them, 8 m on the plain, and close together on their sides. */
+/** How far from the edge of a bank the rows of the net lie that follow it, from the bed to the plain. Behind the edge there are enough of them for gullies. */
+const BESIDE = [-3.4, -1.6, -.8, -.45, -.2, 0, .2, .45, .8, 1.6, 3.4, 5.8, 8.4, 11, 14, 17];
+/** The rows of a net that knows its banks, from 128 m on the left to 128 m on the right: beside a hole of this depth, not more than 2.5 m apart on the bed and 12 m on the plain. */
 function rowsBeside(banks: [number, number][], deep: number) {
-  const ends = [-128, -deep, deep, 128, ...banks.flat()].sort((a, b) => a - b), low = Math.min(...banks.map(([, to]) => to)), high = Math.max(...banks.map(([from]) => from));
-  return [...ends.slice(1).flatMap((to, k) => {
-    const from = ends[k], middle = (from + to) / 2;
-    if (banks.some(bank => bank[0] === from)) return [from, ...BESIDE.map(off => middle + off)];
-    const count = Math.ceil((to - from) / (middle > low && middle < high ? Math.abs(middle) < deep ? 7 : 2.5 : 8));
-    return Array.from({length: count}, (_, j) => from + (to - from) * j / count);
-  }), 128];
+  const evenly = (from: number, to: number, gap: number) => Array.from({length: Math.ceil((to - from) / gap) + 1}, (_, j, count = Math.ceil((to - from) / gap)) => from + (to - from) * j / count);
+  const [left, right] = [-1, 1].map(side => {
+    const [near, far] = banks.map(bank => bank.map(z => z * side).sort((a, b) => a - b)).find(([z]) => z > 0) ?? [48, 48];
+    return [...evenly(deep, near, 2.5), ...near < far ? BESIDE.map(off => (near + far) / 2 + off) : [], ...evenly(far + (near < far ? BESIDE.at(-1)! : 8), 128, 12)].map(z => z * side);
+  });
+  return [...left.reverse(), ...evenly(-deep, deep, 7).slice(1, -1), ...right];
 }
 
 /** Works out a picture once, on the graphics chip. `paint` gives the color at `at`, which goes from 0 to 1. `fine` keeps far more steps of each color. */
@@ -187,16 +186,21 @@ float open(vec3 here) {
 ${shared}
 varying vec3 vHere;${banks ? `
 const vec2 BANKS[${banks.between.length}] = vec2[${banks.between.length}](${banks.between.map(([from, to]) => `vec2(${from.toFixed(1)}, ${to.toFixed(1)})`)});
-float heightAt(vec2 spot) { return textureLod(land, spot / WORLD + .5, 0.).r; }` : ''}`)
+float heightAt(vec2 spot) { return textureLod(land, spot / WORLD + .5, 0.).r; }
+// Where the land has risen half of its way between these two places.
+float edgeAt(float x, vec2 ends) {
+  float first = heightAt(vec2(x, ends.x)), middle = .5 * (first + heightAt(vec2(x, ends.y)));
+  for (int n = 0; n < 10; n++) { float z = .5 * (ends.x + ends.y); if (heightAt(vec2(x, z)) > middle == first > middle) ends.x = z; else ends.y = z; }
+  return .5 * (ends.x + ends.y);
+}` : ''}`)
       .replace('#include <begin_vertex>', `
 vec3 transformed = (modelMatrix * vec4(position, 1.)).xyz;
-${banks ? `// The rows beside a bank lie close together. They belong where the land has risen half of its way, wherever the bank winds.
+${banks ? `// The rows beside a bank lie close together. They follow its edge, wherever it winds, but go straight on across a gully.
 for (int k = 0; k < ${banks.between.length}; k++) {
-  vec2 ends = BANKS[k]; float off = position.z - .5 * (ends.x + ends.y);
-  if (abs(off) > ${(BESIDE.at(-1)! + .01).toFixed(2)}) continue;
-  float x = transformed.x + walked, first = heightAt(vec2(x, ends.x)), middle = .5 * (first + heightAt(vec2(x, ends.y)));
-  for (int n = 0; n < 10; n++) { float z = .5 * (ends.x + ends.y); if (heightAt(vec2(x, z)) > middle == first > middle) ends.x = z; else ends.y = z; }
-  transformed.z = ends.x + off;
+  vec2 ends = BANKS[k]; float side = sign(ends.x), off = position.z - .5 * (ends.x + ends.y);
+  if (side * off < ${(BESIDE[0] - .01).toFixed(2)} || side * off > ${(BESIDE.at(-1)! + .01).toFixed(2)}) continue;
+  float x = transformed.x + walked, here = edgeAt(x, ends), beside = .5 * (edgeAt(x - 6., ends) + edgeAt(x + 6., ends));
+  transformed.z = (side * (here - beside) > 3. ? beside : here) + off;
 }
 ` : ''}transformed.y = position.y + max(WATER, mix(LOW, HIGH, textureLod(land, (transformed.xz + vec2(walked, 0.)) / WORLD + .5, 0.).r));
 vHere = transformed;
@@ -300,7 +304,8 @@ vec3 crusted = mix(mix(darkMud, lightMud, clamp(plate.r + lines, 0., 1.)), wetMu
 vec3 ground = mix(sand, mix(sand, crusted, .55 + .45 * smoothstep(.2, .5, cover.r)), shows);
 if (earth > 0.) { // The steep sides show what the river once left, layer by layer, with clefts between the clods and the dark soil of the plain on top.
   float wall = smoothstep(.4, 1.2, length(lie.gb - .5) * 2. * LAND_SLOPE);
-  float clods = texture2D(crust, vec2(spot.x, mix(spot.y, vHere.y * .6, wall)) / TILE).r, layer = texture2D(soil, vec2(.0011 * spot.x, .19 * vHere.y)).r, loose = texture2D(soil, spot.yx / 31.).r;
+  vec2 faces = abs(lie.gb - .5); faces /= faces.x + faces.y + .001; // Whether a side faces along x or along z.
+  float clods = mix(texture2D(crust, spot / TILE).r, dot(faces, vec2(texture2D(crust, vec2(spot.y, .6 * vHere.y) / TILE).r, texture2D(crust, vec2(spot.x, .6 * vHere.y) / TILE).r)), wall), layer = texture2D(soil, vec2(.0011 * spot.x, .19 * vHere.y)).r, loose = texture2D(soil, spot.yx / 31.).r;
   vec3 side = mix(vec3(.80, .80, .82), vec3(1.16, 1.10, .98), smoothstep(.3, .7, layer)) * mix(1.06, .66, smoothstep(.95, 1.35, vHere.y));
   ground = mix(ground, bankSoil * (.5 + .75 * clods) * mix(vec3(.6 + .8 * loose), side, wall), earth);
 }
@@ -359,7 +364,7 @@ if (under > 0.) {
 #include <fog_fragment>`);
   });
 
-  const sizes = banks ? [[16, GAP], [48, 1], [128, 4]] : hilly ? [[16, GAP], [48, 1], [128, 2]] : [[16, GAP], [40, 2], [128, 8]];
+  const sizes = banks ? [[12, GAP], [48, 1], [128, 4]] : hilly ? [[16, GAP], [48, 1], [128, 2]] : [[16, GAP], [40, 2], [128, 8]];
   const group = new Group(), nets = sizes.map(([half, gap], k) => {
     // Each net lies up to one gap farther back than the finer one in its hole, and slopes down to that hole for another one. The finer one has to cover both.
     const hole = k && sizes[k - 1][0] - 2 * gap;
