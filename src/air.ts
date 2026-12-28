@@ -6,6 +6,8 @@ export interface Air {
   low: string; high: string; glow: string;
   /** How far one sees clearly, how much farther two thirds are hidden, and how high the mist reaches, in metres. */
   clear: number; thick: number; top: number;
+  /** In dry air the sky turns from `low` to `high` nearer to the horizon: at so many times the height. Without this it is 1. */
+  dry?: number;
   /** Only water needs these: its color when one looks down, how much faster red, green and blue light get lost in it than on average, and 1 for a haze that starts at once. Mist has 2: it hides little nearby and all at once farther away. */
   deep?: string; lost?: [number, number, number]; curve?: number;
 }
@@ -13,16 +15,16 @@ export interface Air {
 /** What every material in the air can read. Other parts of the scene may add to it before the first picture. */
 export const shared = {
   airLow: {value: new Color()}, airHigh: {value: new Color()}, airDeep: {value: new Color()}, airGlow: {value: new Color()}, airSun: {value: new Vector3()},
-  airClear: {value: 0}, airThick: {value: 1}, airTop: {value: 1}, airLost: {value: new Vector3(1, 1, 1)}, airCurve: {value: 2}, airVeil: {value: 0},
+  airClear: {value: 0}, airThick: {value: 1}, airTop: {value: 1}, airLost: {value: new Vector3(1, 1, 1)}, airCurve: {value: 2}, airDry: {value: 1}, airVeil: {value: 0},
   net: {value: null as Texture | null}, netBright: {value: 0}, netAt: {value: new Vector3()},
 };
 
 export const airGlsl = /* glsl */`
 uniform vec3 airLow, airHigh, airDeep, airGlow, airSun, airLost;
-uniform float airClear, airThick, airTop, airCurve, airVeil;
+uniform float airClear, airThick, airTop, airCurve, airDry, airVeil;
 vec3 airColor(vec3 way) {
   float sun = max(dot(way, airSun), 0.);
-  return mix(mix(airLow, airDeep, smoothstep(0., .8, -way.y)), airHigh, smoothstep(.02, .62, way.y)) + airGlow * (.5 * pow(sun, 6.) + .5 * pow(sun, 48.));
+  return mix(mix(airLow, airDeep, smoothstep(0., .8, -way.y)), airHigh, smoothstep(.02, .62, way.y * airDry)) + airGlow * (.5 * pow(sun, 6.) + .5 * pow(sun, 48.));
 }
 /** How much of what lies at the end of this ray is hidden. The mist lies on the ground and gets thinner with height. */
 float airHides(vec3 ray) {
@@ -89,7 +91,7 @@ export function setAir(air: Air, sun: Vector3) {
   });
   shared.airSun.value.copy(sun).normalize();
   shared.airClear.value = air.clear; shared.airThick.value = air.thick; shared.airTop.value = air.top;
-  shared.airLost.value.set(...air.lost ?? [1, 1, 1]); shared.airCurve.value = air.curve ?? 2;
+  shared.airLost.value.set(...air.lost ?? [1, 1, 1]); shared.airCurve.value = air.curve ?? 2; shared.airDry.value = air.dry ?? 1;
 }
 
 /** Turns the colors of the last place, 0, into those of this one, 1. */

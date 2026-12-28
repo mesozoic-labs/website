@@ -5,6 +5,7 @@ import {
 } from 'three';
 import {inAir} from './air';
 import {makeLeaves} from './leaves';
+import {toSun} from './light';
 import type {PlaceEntry} from './places';
 import type {Prints} from './prints';
 
@@ -17,18 +18,19 @@ const GAP = .5;
 const TILE_SLOPE = 1;
 
 /**
- * A flat grid with a hole: half its width, how far apart its points are, and half the width of the hole. A finer grid lies in the hole.
- * The points around it hang down below that one, or one could look through the gap between both.
+ * A flat grid with a hole: half its width, how far apart its points are, and half the width of the hole along x and z. A finer grid lies in the hole.
+ * The points around it hang down below that one, or one could look through the gap between both. `rows` says where its rows lie, if not evenly spread.
  */
-function net(half: number, gap: number, hole: number) {
-  const count = Math.round(2 * half / gap), points = new Float32Array(3 * (count + 1) ** 2), faces: number[] = [];
-  for (let j = 0, k = 0; j <= count; j++) for (let i = 0; i <= count; i++, k += 3) {
-    const x = i * gap - half, z = j * gap - half;
-    points.set([x, hole && Math.max(Math.abs(x), Math.abs(z)) <= hole ? -1 : 0, z], k);
+function net(half: number, gap: number, hole: number, deep = hole, rows?: number[]) {
+  const count = Math.round(2 * half / gap);
+  rows ??= Array.from({length: count + 1}, (_, j) => j * gap - half);
+  const points = new Float32Array(3 * (count + 1) * rows.length), faces: number[] = [];
+  for (let j = 0, k = 0; j < rows.length; j++) for (let i = 0; i <= count; i++, k += 3) {
+    const x = i * gap - half, z = rows[j];
+    points.set([x, hole && Math.abs(x) <= hole && Math.abs(z) <= deep ? -1 : 0, z], k);
   }
-  const free = (i: number) => Math.abs((i + .5) * gap - half) > hole;
-  for (let j = 0; j < count; j++) for (let i = 0; i < count; i++) {
-    if (!free(i) && !free(j)) continue;
+  for (let j = 0; j < rows.length - 1; j++) for (let i = 0; i < count; i++) {
+    if (Math.abs((i + .5) * gap - half) <= hole && Math.abs((rows[j] + rows[j + 1]) / 2) <= deep) continue;
     const a = j * (count + 1) + i, b = a + count + 1;
     faces.push(a, b, a + 1, a + 1, b, b + 1);
   }
@@ -37,6 +39,19 @@ function net(half: number, gap: number, hole: number) {
   shape.setAttribute('normal', new BufferAttribute(points.map((_, k) => +(k % 3 === 1)), 3));
   shape.setIndex(faces);
   return shape;
+}
+
+/** How far from the steepest place of a bank the rows of the net lie that follow it. */
+const BESIDE = [-3.4, -1.6, -.8, -.45, -.2, 0, .2, .45, .8, 1.6, 3.4];
+/** The rows of a net that knows its banks: beside a hole of this depth, not more than 2.5 m apart on the bed between them, 8 m on the plain, and close together on their sides. */
+function rowsBeside(banks: [number, number][], deep: number) {
+  const ends = [-128, -deep, deep, 128, ...banks.flat()].sort((a, b) => a - b), low = Math.min(...banks.map(([, to]) => to)), high = Math.max(...banks.map(([from]) => from));
+  return [...ends.slice(1).flatMap((to, k) => {
+    const from = ends[k], middle = (from + to) / 2;
+    if (banks.some(bank => bank[0] === from)) return [from, ...BESIDE.map(off => middle + off)];
+    const count = Math.ceil((to - from) / (middle > low && middle < high ? Math.abs(middle) < deep ? 7 : 2.5 : 8));
+    return Array.from({length: count}, (_, j) => from + (to - from) * j / count);
+  }), 128];
 }
 
 /** Works out a picture once, on the graphics chip. `paint` gives the color at `at`, which goes from 0 to 1. `fine` keeps far more steps of each color. */
@@ -68,20 +83,28 @@ vec2 slope(sampler2D high, float level, float span) {
 }`;
 
 export async function makeGround(renderer: WebGLRenderer, {place, file}: PlaceEntry, prints: Prints) {
-  const loader = new TextureLoader(), {tile, relief, water, low, high, dark, light} = place.ground;
-  const leafy = place.ground.leaves, load = async (name: string, gray = true) => {
+  const loader = new TextureLoader(), {tile, relief, water, low, high, dark, light, mud, pebbles, banks} = place.ground;
+  const leafy = place.ground.leaves, lies = leafy || pebbles, covered = mud || pebbles || banks, load = async (name: string, gray = true) => {
     const map = await loader.loadAsync(file(name));
     map.wrapS = map.wrapT = RepeatWrapping; map.flipY = false;
     if (gray) map.format = RedFormat;
     return map;
   };
-  const hilly = high - low > 4; // Such land needs finer steps than one byte has: there green goes on where red ends.
+  const hilly = place.ground.fine ?? high - low > 4; // Such land needs finer steps than one byte has: there green goes on where red ends.
   const LAND_SLOPE = hilly ? .8 : .5; // The steepest that the picture of the land can hold.
-  const [land, soil, fallen] = await Promise.all([load('land.webp', !hilly), load('soil.webp'), leafy ? Promise.all([load('patches.webp'), load('strewn.webp', false), load('order.webp')]) : null]);
+  const [land, soil, patches, strewn, order, covers, dried] = await Promise.all([
+    load('land.webp', !hilly), load('soil.webp'), leafy ? load('patches.webp') : null, lies ? load('strewn.webp', false) : null, lies ? load('order.webp') : null,
+    covered ? load('covers.webp', false) : null, mud ? load('mud.webp') : null,
+  ]);
   const fine = Math.min(screen.width, screen.height) < 500 ? 1024 : 2048; // Phones have less memory and smaller pictures.
+  const sun = toSun(place.light), level = Math.hypot(sun.x, sun.z);
+  /** Looks from a place towards the sun, in so many steps of so many metres. What stands higher there than its rays, in a picture this wide where white is so high, hides it. `only` says where that can be. */
+  const hides = (steps: number, metres: number, wide: number, high: number, look: string, only = 'true') => `
+  float hidden = 0.;
+  if (${only}) for (float k = 1.; k <= ${steps.toFixed(1)}; k++) { vec2 there = at + k * vec2(${[sun.x, sun.z].map(way => (way / level * metres / wide).toFixed(7))}); hidden = max(hidden, ${look} - k * ${(sun.y / level * metres / high).toFixed(6)}); }`;
   const baking = {
-    // Height, slopes, and how thick the leaves lie.
-    land: bake(renderer, 1024, {land, ...fallen && {patches: fallen[0]}}, hilly ? `
+    // Height, slopes, and how thick the leaves lie, or whether the sun gets past the banks.
+    land: bake(renderer, 1024, {land, ...patches && {patches}}, hilly ? `
 float point(ivec2 p) { ivec2 wide = textureSize(land, 0); vec4 c = texelFetch(land, ((p % wide) + wide) % wide, 0); return (c.r * 255. + c.g * 255. / 256.) / 256.; }
 // Smooth between the dots of the file: each place is a mean of 16 of them. Gives the height and how it changes from one dot to the next.
 vec3 rounded(vec2 place) {
@@ -95,8 +118,9 @@ vec3 rounded(vec2 place) {
   return sum;
 }
 void main() {
-  vec3 here = rounded(at);
-  gl_FragColor = vec4(here.x, .5 + here.yz * vec2(textureSize(land, 0)) * ${((high - low) / WORLD / 2 / LAND_SLOPE).toFixed(6)}, 0.);
+  vec3 here = rounded(at);${banks ? hides(16, .3, WORLD, high - low, 'point(ivec2(there * vec2(textureSize(land, 0)))) - here.x',
+    banks.between.map(([from, to]) => `abs(at.y - ${((from + to) / 2 / WORLD + .5).toFixed(4)}) < ${(((to - from) / 2 + 5) / WORLD).toFixed(4)}`).join(' || ')) : ''}
+  gl_FragColor = vec4(here.x, .5 + here.yz * vec2(textureSize(land, 0)) * ${((high - low) / WORLD / 2 / LAND_SLOPE).toFixed(6)}, ${banks ? '1. - smoothstep(0., .03, hidden)' : '0.'});
 }` : `${slope}
 void main() {
   vec2 steep = slope(land, 0., STEP) * ${((high - low) / WORLD).toFixed(6)};
@@ -111,28 +135,39 @@ void main() {
   gl_FragColor = vec4(tone, .5 + steep / ${(2 * TILE_SLOPE).toFixed(2)}, mean(${fine > 1024 ? 4.5 : 3.5}));
 }`),
     // How leaves change the color, and which of them come first.
-    strewn: fallen && bake(renderer, fine, {strewn: fallen[1], order: fallen[2]}, `
+    strewn: strewn && order && bake(renderer, pebbles ? 1024 : fine, {strewn, order}, `
 vec3 bright(vec3 c) { return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); }
 void main() {
   // Between two leaves lies no third one, so no mean is taken: where a dot holds several of them, the one that comes first counts.
-  ivec2 size = textureSize(order, 0), wide = max(size / ${fine}, 1), corner = ivec2(at * vec2(size)) / wide * wide;
+  ivec2 size = textureSize(order, 0), wide = max(size / ${pebbles ? 1024 : fine}, 1), corner = ivec2(at * vec2(size)) / wide * wide;
   float first = 1.;
   for (int k = 0; k < wide.x * wide.y; k++) first = min(first, texelFetch(order, corner + ivec2(k % wide.x, k / wide.x), 0).r);
   gl_FragColor = vec4(bright(texture2D(strewn, at).rgb), first);
 }`),
+    // Dry mud: how bright it is, then slopes and height. The sun hardly gets into its cracks, and a plate that lies lower than the others is darker.
+    crust: dried && mud && bake(renderer, Math.min(fine, 1536), {soil: dried}, `${slope}
+void main() {
+  float here = textureLod(soil, at, 0.).r;${hides(8, .007, tile, mud.relief, 'textureLod(soil, there, 1.).r - here')}
+  vec2 steep = slope(soil, 0., STEP) * ${(mud.relief / tile).toFixed(6)};
+  gl_FragColor = vec4((.5 + 1.6 * (here - textureLod(soil, at, 3.).r) + 2. * (textureLod(soil, at, 5.).r - .6)) * (1. - .7 * smoothstep(.02, .16, hidden)), .5 + steep / ${(2 * TILE_SLOPE).toFixed(2)}, here);
+}`),
   };
-  const pictures = {land: await baking.land, soil: await baking.soil, strewn: await baking.strewn};
+  const pictures = {land: await baking.land, soil: await baking.soil, strewn: await baking.strewn, crust: await baking.crust};
   const mirror = {value: null as Texture | null}, mirrorAt = {value: new Matrix4()}, mirrors = {value: 0};
   const uniforms = {
     land: {value: pictures.land.texture}, soil: {value: pictures.soil.texture}, strewn: {value: pictures.strewn?.texture ?? null},
     walked: {value: 0}, balls: {value: Array.from({length: BALLS}, () => new Vector4())}, ballCount: {value: 0}, shaded: {value: new Vector2()},
     darkSoil: {value: new Color(dark)}, lightSoil: {value: new Color(light)}, mirror, mirrorAt, mirrors, ...prints.uniforms,
+    ...covered && {
+      covers: {value: covers}, crust: {value: pictures.crust?.texture ?? null},
+      ...Object.fromEntries([['murk', mud?.water], ['wetMud', mud?.wet], ['darkMud', mud?.dark], ['lightMud', mud?.light], ['bankSoil', banks?.soil]].map(([name, color]) => [name!, {value: new Color(color ?? dark)}])),
+    },
   };
-  const numbers = Object.entries({WORLD, TILE: tile, RELIEF: relief, WATER: water, LOW: low, HIGH: high, LAND_SLOPE, TILE_SLOPE})
+  const numbers = Object.entries({WORLD, TILE: tile, RELIEF: relief, WATER: water, LOW: low, HIGH: high, LAND_SLOPE, TILE_SLOPE, ...covered && {CRUST: mud?.relief ?? 0}})
     .map(([name, value]) => `const float ${name} = ${value.toFixed(4)};`).join(' ');
   /** What the programs of the ground and of the leaves on it have in common. */
   const shared = `${numbers}
-${leafy ? '#define LEAVES' : ''}
+${leafy ? '#define LEAVES' : ''}${covered ? `\n#define COVERS\nconst float STONES = ${(pebbles ?? 1).toFixed(1)}, SHEEN = .55;` : '\nconst float SHEEN = .4;'}
 ${water > -10 ? '#define WET' : ''}
 uniform sampler2D land; uniform float walked; uniform vec4 balls[${BALLS}]; uniform int ballCount; uniform vec2 shaded;
 ${prints.glsl}
@@ -150,10 +185,20 @@ float open(vec3 here) {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>
 ${shared}
-varying vec3 vHere;`)
+varying vec3 vHere;${banks ? `
+const vec2 BANKS[${banks.between.length}] = vec2[${banks.between.length}](${banks.between.map(([from, to]) => `vec2(${from.toFixed(1)}, ${to.toFixed(1)})`)});
+float heightAt(vec2 spot) { return textureLod(land, spot / WORLD + .5, 0.).r; }` : ''}`)
       .replace('#include <begin_vertex>', `
 vec3 transformed = (modelMatrix * vec4(position, 1.)).xyz;
-transformed.y = position.y + max(WATER, mix(LOW, HIGH, textureLod(land, (transformed.xz + vec2(walked, 0.)) / WORLD + .5, 0.).r));
+${banks ? `// The rows beside a bank lie close together. They belong where the land has risen half of its way, wherever the bank winds.
+for (int k = 0; k < ${banks.between.length}; k++) {
+  vec2 ends = BANKS[k]; float off = position.z - .5 * (ends.x + ends.y);
+  if (abs(off) > ${(BESIDE.at(-1)! + .01).toFixed(2)}) continue;
+  float x = transformed.x + walked, first = heightAt(vec2(x, ends.x)), middle = .5 * (first + heightAt(vec2(x, ends.y)));
+  for (int n = 0; n < 10; n++) { float z = .5 * (ends.x + ends.y); if (heightAt(vec2(x, z)) > middle == first > middle) ends.x = z; else ends.y = z; }
+  transformed.z = ends.x + off;
+}
+` : ''}transformed.y = position.y + max(WATER, mix(LOW, HIGH, textureLod(land, (transformed.xz + vec2(walked, 0.)) / WORLD + .5, 0.).r));
 vHere = transformed;
 transformed -= modelMatrix[3].xyz;`);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
@@ -161,6 +206,9 @@ ${shared}
 ${prints.seen}
 uniform sampler2D soil, strewn, mirror; uniform float mirrors; uniform vec3 darkSoil, lightSoil; uniform mat4 mirrorAt;
 varying vec3 vHere;
+#ifdef COVERS
+uniform sampler2D covers, crust; uniform vec3 murk, wetMud, darkMud, lightMud, bankSoil;
+#endif
 // The tile lies in patches about 3 m wide, each shifted by chance, so nothing is seen to repeat. The patches stand on the corners
 // of triangles. In the middle of a patch there is only one to read, and at its edge up to three mix. So many of them fit into the land.
 const vec2 COUNT = vec2(52., 60.);
@@ -170,6 +218,10 @@ Print print = pressed(vHere);
 float fresh = max(print.trodden, print.swells); // Where feet have turned the soil over.
 vec2 spot = print.place + vec2(walked, 0.);
 vec4 lie = texture2D(land, spot / WORLD + .5);
+#ifdef COVERS
+vec3 cover = texture2D(covers, spot / WORLD + .5).rgb; // How much mud, pebbles and soil of the banks there is.
+vec4 plate = vec4(0.); float plates = 0., stones = 0.;
+#endif
 #ifdef LEAVES
 float path = 1. - smoothstep(1.6, 3.4, abs(vHere.z + .5) + 2. * (lie.a - .3)); // Where the animal and the robot walk, less lies about.
 #else
@@ -196,6 +248,19 @@ for (int k = 0; k < 3; k++) {
   float shown = smoothstep(0., .06, thick * 1.06 - leaf.a); // Whole leaves come and go.
   leaves *= mix(vec3(1.), leaf.rgb * 3., mix(shown, thick, smoothstep(.06, .4, seen)));
 #endif
+#ifdef COVERS
+  if (cover.r > .02) { // Where two patches meet, the higher plate lies on top. If they were mixed, one would see cracks through cracks.
+    vec4 next = textureGrad(crust, here, dx, dy);
+    float counts = exp(20. * (share[k] + .4 * next.a));
+    plate += counts * next; plates += counts;
+  }
+  if (cover.g > .01) { // Pebbles come and go like leaves.
+    float thick = cover.g * share[k];
+    vec4 stone = textureGrad(strewn, here * STONES, dx * STONES, dy * STONES);
+    float shown = mix(smoothstep(0., .06, thick * 1.06 - stone.a), thick, smoothstep(.06, .4, seen));
+    leaves *= mix(vec3(1.), stone.rgb * 3., shown); stones = max(stones, shown);
+  }
+#endif
 }
 mud = .5 + (mud - .5) / length(share); // Where several mix, they would be flatter than one.
 #ifdef LEAVES
@@ -203,20 +268,53 @@ mud = .5 + (mud - .5) / length(share); // Where several mix, they would be flatt
 if (seen < .004) mud.rgb += (textureGrad(soil, 7.3 * at.yx, 7.3 * dx.yx, 7.3 * dy.yx).rbg - .5) * vec3(.45, .8, .8) * (1. - smoothstep(.002, .004, seen)) * (1. - .6 * fresh);
 #endif
 leaves = mix(leaves, vec3(1.), .8 * fresh);
+#ifdef COVERS
+// Dried mud comes up through the sand where there is more and more of it. Nearer to the water it is damp: its cracks close, and it gets smooth and dark.
+plate = plates > 0. ? plate / plates : vec4(.5);
+float shows = smoothstep(-.07, .07, cover.r - .2 + .25 * (plate.a - .6)), closes = smoothstep(.66, .95, cover.r), wet = smoothstep(.56, .80, cover.r + .45 * (.5 - plate.r));
+plate = mix(plate, vec4(.5 + .3 * (mud.r - .5), mix(vec2(.5), mud.gb, .05), .6), max(.95 * closes, fresh));
+mud = mix(mud, vec4(.5, .5, .5, mud.a), max(.8 * smoothstep(0., .5, cover.b), stones));
+mud.gba = mix(mud.gba, vec3(plate.gb, .5 + .2 * (plate.a - .6) * CRUST / RELIEF), shows); // Water does not stand in cracks.
+#endif
 
 float rise = mix(LOW, HIGH, lie.r) + (mud.a - .5) * RELIEF * (1. - .5 * path) - print.deep;
 #ifdef WET
 float soft = max(.0015, .6 * fwidth(rise)), under = 1. - smoothstep(WATER - soft, WATER + soft, rise);
+#ifdef COVERS
+under *= smoothstep(.5, .8, cover.r); // Far away one pixel may show a whole bank. It is no pool, though its foot and its top lie so far apart.
+float damp = max((1. - smoothstep(.006, .038, rise - WATER + .03 * (mud.r - .5))) * smoothstep(.55, .8, cover.r), print.damp * (.5 + .5 * shows)), seeped = 0.;
+#else
 float damp = max(1. - smoothstep(.006, .038, rise - WATER + .03 * (mud.r - .5)), print.damp);
 float seeped = smoothstep(0., max(.0015, .3 * seen), print.water + (mud.a - .5) * .008); // Far away, one pixel shows the water and the mud around it.
+#endif
 #else
 float under = 0., damp = 0.;
 mud = mix(mud, vec4(.45, .5, .5, .5), fresh); leaves *= 1. - .45 * print.damp; // Feet wipe out the ripples, and damp sand comes to light.
 #endif
+#ifdef COVERS
+float level = mix(LOW, HIGH, lie.r), earth = smoothstep(.5, 1., cover.b);
+vec3 sand = mix(darkSoil, lightSoil, clamp(mud.r + .5 * smoothstep(-.12, .15, level) + .3 * min(cover.b, .5) - .3, 0., 1.));
+// Where the water has stood for a while, it has left a line. Farther out sand has blown over the crust.
+float lines = .07 * sin(95. * cover.r + 3. * mud.a) * smoothstep(.3, .6, cover.r) * (1. - smoothstep(.02, .08, seen));
+vec3 crusted = mix(mix(darkMud, lightMud, clamp(plate.r + lines, 0., 1.)), wetMud * (.75 + .5 * plate.r + lines), max(wet, .8 * print.damp));
+vec3 ground = mix(sand, mix(sand, crusted, .55 + .45 * smoothstep(.2, .5, cover.r)), shows);
+if (earth > 0.) { // The steep sides show what the river once left, layer by layer, with clefts between the clods and the dark soil of the plain on top.
+  float wall = smoothstep(.4, 1.2, length(lie.gb - .5) * 2. * LAND_SLOPE);
+  float clods = texture2D(crust, vec2(spot.x, mix(spot.y, vHere.y * .6, wall)) / TILE).r, layer = texture2D(soil, vec2(.0011 * spot.x, .19 * vHere.y)).r, loose = texture2D(soil, spot.yx / 31.).r;
+  vec3 side = mix(vec3(.80, .80, .82), vec3(1.16, 1.10, .98), smoothstep(.3, .7, layer)) * mix(1.06, .66, smoothstep(.95, 1.35, vHere.y));
+  ground = mix(ground, bankSoil * (.5 + .75 * clods) * mix(vec3(.6 + .8 * loose), side, wall), earth);
+}
+diffuseColor.rgb *= ground * leaves * mix(1., .45, damp * (1. - shows)) * (1. + .15 * print.swells);
+#else
 float dry = smoothstep(.41, .75, lie.r) - .4;
 diffuseColor.rgb *= mix(darkSoil, lightSoil, clamp(mud.r + .28 * dry, 0., 1.)) * leaves * mix(1., .45, damp) * (1. - .12 * path) * (1. + .15 * print.swells);
-#ifdef WET
+#endif
+#ifdef COVERS
+diffuseColor.rgb = mix(diffuseColor.rgb, mix(murk, diffuseColor.rgb, exp((rise - WATER) * vec3(13., 15., 19.))), under); // This water is full of mud, so one doesn't see far into it.
+#elif defined(WET)
 diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * .85 * exp((rise - WATER) * vec3(9., 12., 17.)), under) * (1. - .55 * seeped); // The deeper the water, the darker and browner.
+#endif
+#ifdef WET
 under = max(under, seeped);
 #endif`)
       .replace('#include <normal_fragment_maps>', `
@@ -225,10 +323,13 @@ vec3 upright = normalize(vec3(-slope.x, 1., -slope.y));
 normal = normalize(mat3(viewMatrix) * mix(upright, vec3(0., 1., 0.), under));`)
       .replace('#include <aomap_fragment>', `
 float free = open(vHere) * (1. - print.trodden * (.1 + .1 * min(1., length(print.slope)))); // In a print the sunny side lights the other one a little.
-reflectedLight.directDiffuse *= print.sun; reflectedLight.indirectDiffuse *= free;`)
+reflectedLight.directDiffuse *= print.sun${banks ? ' * lie.a' : ''}; reflectedLight.indirectDiffuse *= free;`)
       .replace('#include <envmap_fragment>', `
 // Mud glistens a little toward the sun, more so in hollows and where it is trodden, and it mirrors the sky where it is wet.
-#ifdef WET
+#ifdef COVERS
+float moist = shows * max(damp, smoothstep(.76, .98, cover.r)), shine = (.06 + .74 * moist) * (1. - under) * print.sun * lie.a;
+#define damp moist
+#elif defined(WET)
 float moist = max(damp, .6 * max(path, 1. - smoothstep(.41, .59, lie.r))), shine = (.3 + .5 * moist) * (1. - under) * print.sun;
 #else
 const float moist = 0.; float shine = .06 * print.sun;
@@ -238,7 +339,7 @@ vec3 between = normalize(directLight.direction + geometryViewDir);
 float facing = saturate(dot(normal, between)), along = saturate(dot(between, directLight.direction));
 outgoingLight += shine * directLight.color * saturate(dot(normal, directLight.direction)) * .04 * narrow
   / (4. * PI * pow2(facing * facing * (narrow - 1.) + 1.) * max(.1, along * along) * (rough + .5));
-if (damp > .02 && under < .99) outgoingLight += .4 * damp * (1. - under) * free * getIBLRadiance(geometryViewDir, normal, rough)
+if (damp > .02 && under < .99) outgoingLight += SHEEN * damp * (1. - under) * free * getIBLRadiance(geometryViewDir, normal, rough)
   * (.04 + (1. - rough) * exp2(-9.28 * max(.05, dot(normal, geometryViewDir))));`)
       .replace('#include <fog_fragment>', `
 if (under > 0.) {
@@ -258,10 +359,11 @@ if (under > 0.) {
 #include <fog_fragment>`);
   });
 
-  const sizes = hilly ? [[16, GAP], [48, 1], [128, 2]] : [[16, GAP], [40, 2], [128, 8]];
+  const sizes = banks ? [[16, GAP], [48, 1], [128, 4]] : hilly ? [[16, GAP], [48, 1], [128, 2]] : [[16, GAP], [40, 2], [128, 8]];
   const group = new Group(), nets = sizes.map(([half, gap], k) => {
     // Each net lies up to one gap farther back than the finer one in its hole, and slopes down to that hole for another one. The finer one has to cover both.
-    const hole = k && sizes[k - 1][0] - 2 * gap, mesh = new Mesh(net(half, gap, hole), material);
+    const hole = k && sizes[k - 1][0] - 2 * gap;
+    const mesh = new Mesh(banks && k ? net(half, gap, hole, k > 1 ? Infinity : hole, rowsBeside(banks.between, sizes[0][0] - 2 * sizes[1][1])) : net(half, gap, hole), material);
     mesh.receiveShadow = !hole; mesh.frustumCulled = false; mesh.renderOrder = 1; // Drawn last: much of it is hidden by then.
     group.add(mesh);
     return {mesh, gap};
@@ -313,7 +415,7 @@ if (under > 0.) {
       uniforms.ballCount.value = Math.min(BALLS, balls.length);
       uniforms.shaded.value.set(Math.min(...balls.map(ball => ball.x)) - 4, Math.max(...balls.map(ball => ball.x)) + 4);
     },
-    dispose() { for (const part of [...Object.values(pictures), picture, material, leaves]) part?.dispose(); for (const {mesh} of nets) mesh.geometry.dispose(); },
+    dispose() { for (const part of [...Object.values(pictures), covers, picture, material, leaves]) part?.dispose(); for (const {mesh} of nets) mesh.geometry.dispose(); },
   };
 }
 export type Ground = Awaited<ReturnType<typeof makeGround>>;

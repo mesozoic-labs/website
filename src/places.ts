@@ -12,7 +12,21 @@ export interface Place {
    * leaves that stand up from it. Without leaves there are none. The land repeats after 160 m, so its tile has to fit in without a rest.
    * Animals walk at height 0. Where the water stands above that, they swim.
    */
-  ground: {tile: number; relief: number; water: number; low: number; high: number; dark: string; light: string; leaves?: string[]};
+  ground: {
+    tile: number; relief: number; water: number; low: number; high: number; dark: string; light: string; leaves?: string[];
+    /** Whether green in land.webp goes on where red ends, for one byte is too coarse for soft slopes. Land that reaches over more than 4 m always needs that. */
+    fine?: boolean;
+    /**
+     * More kinds of ground in the same place. covers.webp says where they lie, and without them it isn't loaded.
+     * Red is mud, from 0 to 1 at the water: mud.webp shows it dry, with cracks that reach down by `relief`, and it gets the color `wet` where the cracks close.
+     * `water` is the color of the water that is full of it.
+     */
+    mud?: {relief: number; water: string; wet: string; dark: string; light: string};
+    /** Green is how thick pebbles lie. strewn.webp and order.webp show them, on a tile that fits so many times into the one of the ground. */
+    pebbles?: number;
+    /** Blue is sand without ripples up to its half, and from there on the soil of the banks. Between which z they wind: there the net of the ground follows their steep sides. */
+    banks?: {soil: string; between: [number, number][]};
+  };
   /** What floats in the water: how many flecks fill a box of this width, and how large they are, in metres. */
   flecks?: {many: number; box: number; size: number};
 }
