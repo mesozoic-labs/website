@@ -26,9 +26,23 @@ test('short halts change nothing', () => {
   assert.deepEqual(visit({screen: 2, fixed: .004, points: .002, halt: .3}), {ratio: 2, plain: false, last: 0});
 });
 
-test('a phone that spares its battery draws 30 pictures a second and stays nearly sharp', () => {
-  const {ratio, plain} = visit({screen: 3, fixed: .004, points: .002, tick: 1 / 30});
-  assert.ok(ratio > 1 && !plain, `ratio ${ratio}, plain ${plain}`);
+test('a phone or a laptop that spares its battery draws 30 pictures a second and stays sharp', () => {
+  for (const screen of [3, 1]) {
+    const {ratio, plain, last} = visit({screen, fixed: .004, points: .002, tick: 1 / 30});
+    assert.deepEqual([ratio, plain], [Math.min(2, screen), false]);
+    assert.ok(last < 10, `${last.toFixed(0)} s`);
+  }
+});
+
+test('if such a phone also has a slow chip, it draws as much as that one can', () => {
+  const [fixed, points] = [.004, .02], {ratio, plain, last} = visit({screen: 3, fixed, points, tick: 1 / 30});
+  assert.ok(fixed + points * ratio ** 2 * (plain ? .75 : 1) <= 1 / 30, `ratio ${ratio}, plain ${plain}`);
+  assert.ok(last < 15, `${last.toFixed(0)} s`);
+});
+
+test('a laptop that draws only 40 pictures a second gives up some sharpness for a smooth walk', () => {
+  const [fixed, points] = [.006, .014], {ratio, plain} = visit({screen: 1, fixed, points, tick: .001});
+  assert.ok(fixed + points * ratio ** 2 * (plain ? .75 : 1) < 1 / 42 && ratio > .7, `ratio ${ratio}, plain ${plain}`);
 });
 
 test('a slow device gets smooth within ten seconds', () => {

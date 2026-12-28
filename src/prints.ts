@@ -109,7 +109,7 @@ float dented(vec2 place) {
     vec4 at = footAt[k], is = footIs[k];
     float n = floor((place.x - at.x) / at.y + .5);
     if (n > at.z || n < at.w) continue;
-    vec4 step = footSteps[int(is.x + mod(n, is.y) + .5)];
+    vec4 step = footSteps[int(is.x + mod(n + .5, is.y))];
     vec2 way = place - vec2(at.x + n * at.y + step.x, step.y), spot = vec2(dot(way, step.zw), way.y * step.z - way.x * step.w) / size.xy + .5;
     if (min(spot.x, spot.y) <= 0. || max(spot.x, spot.y) >= 1.) continue;
     spot.y = (spot.y + footLands[k].w) / (lane.w - lane.z);
@@ -139,7 +139,7 @@ void tread(sampler2D soles, int walker, vec2 along, vec2 down, inout Print print
     vec4 at = footAt[k], is = footIs[k], lands = footLands[k];
     float n = floor((print.place.x - at.x) / at.y + .5);
     if (n > at.z || n < at.w) continue;
-    vec4 step = footSteps[int(is.x + mod(n, is.y) + .5)];
+    vec4 step = footSteps[int(is.x + mod(n + .5, is.y))];
     float middle = at.x + n * at.y + step.x, chance = fract(sin(mod(n + is.z, 256.) * 12.99 + float(k) * 4.7) * 437.58);
     vec2 way = print.place - vec2(middle, step.y), turn = step.zw;
     way = vec2(dot(way, turn), way.y * turn.x - way.x * turn.y);

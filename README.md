@@ -1,6 +1,6 @@
 # Playground
 
-Watch the animals of [Mesozoic Labs](https://mesozoiclabs.com) move through their landscape, life-size and in 3D. Turn the view, come closer, or switch to another animal. On land, the small robot that we're building walks along.
+Watch the animals of [Mesozoic Labs](https://mesozoiclabs.com) move through their landscape in 3D. Turn the view, come closer, or switch to another animal. On land, the small robot that we're building walks along, so far only in simulation.
 
 ![A Triceratops walks through a misty floodplain](walkers/triceratops_horridus/share.jpg)
 
@@ -55,7 +55,13 @@ For a finer version, change `skin.json` or take the newer release, and repeat st
 
 ## Put in a newer robot
 
-The robot has a folder like the animals. [`tools/robot.py`](tools/robot.py) makes its files out of its simulation and says at the top how to call it. Then run `node tools/soles.mjs triceratops_robot` and `npm run pictures`.
+The robot has a folder like the animals. [`tools/robot.py`](tools/robot.py) makes its files out of a recorded walk, the simulation model that walked, and a 3D file that shows the robot. It says at the top how to call it. Then write the new height into the robot's `about.json`, and run `node tools/soles.mjs triceratops_robot` and `npm run pictures`.
+
+The present robot was made from [this model](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/triceratops_horridus/robot/assets/triceratops_horridus_robot.xml) and the two files in `tools/robot/`:
+
+```sh
+python tools/robot.py tools/robot/walk.npz triceratops_horridus_robot.xml walkers/triceratops_robot --look tools/robot/look.glb --bare
+```
 
 ## Change a place, or add one
 
@@ -72,8 +78,8 @@ They need Python with numpy, scipy and Pillow. A place without `plants.bin` has 
 ## What is known, and what is a choice
 
 - **Animals:** the page of each animal links to its guide, which says what was measured, what was estimated and what was chosen. Their movements are animated, not simulated.
-- **Places:** they follow what the guides say about the rocks and the plants found with each animal. How everything stands there is a choice.
-- **Robot:** it walks in a simulation, along a path that was worked out for it. It hasn't learned to walk yet, and it hasn't been built yet. The page has to say so for as long as that is true.
+- **Places:** they follow what is known of the rocks where each animal was found, and the sea floors follow today's. How everything stands there is a choice.
+- **Robot:** it walks in a simulation. This walk was scripted, not learned, and the robot hasn't been built yet. The page has to say so for as long as that is true.
 
 ## How it is published
 
@@ -83,4 +89,8 @@ The page needs no server of its own, sets no cookies and counts nobody.
 
 ## License
 
-[MIT](LICENSE). It covers the animals as well, except for the measurements and pictures by others that they rest on: each guide in mesozoic-skins lists them with their terms under *Data from others*. The font [Mona Sans](https://github.com/github/mona-sans) comes under the SIL Open Font License, and three.js under the MIT License.
+[MIT](LICENSE), with these exceptions:
+
+- **Animals:** the measurements and pictures by others that they rest on keep their own terms. Each guide in mesozoic-skins names them.
+- **Robot:** it comes from [triceratops-robot](https://github.com/mesozoic-labs/triceratops-robot), which has [its own licenses](https://github.com/mesozoic-labs/triceratops-robot/blob/main/LICENSE.md). Keep its [notice](walkers/triceratops_robot/NOTICE) with every copy.
+- **What the page uses:** three.js and the decoder of meshoptimizer come under the MIT License, and the font [Mona Sans](https://github.com/github/mona-sans) under the SIL Open Font License. The build writes their texts into `licenses.txt`.

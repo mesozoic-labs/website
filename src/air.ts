@@ -13,13 +13,13 @@ export interface Air {
 /** What every material in the air can read. Other parts of the scene may add to it before the first picture. */
 export const shared = {
   airLow: {value: new Color()}, airHigh: {value: new Color()}, airDeep: {value: new Color()}, airGlow: {value: new Color()}, airSun: {value: new Vector3()},
-  airClear: {value: 0}, airThick: {value: 1}, airTop: {value: 1}, airLost: {value: new Vector3(1, 1, 1)}, airCurve: {value: 2}, airVeil: {value: 0}, airNear: {value: 6},
+  airClear: {value: 0}, airThick: {value: 1}, airTop: {value: 1}, airLost: {value: new Vector3(1, 1, 1)}, airCurve: {value: 2}, airVeil: {value: 0},
   net: {value: null as Texture | null}, netBright: {value: 0}, netAt: {value: new Vector3()},
 };
 
 export const airGlsl = /* glsl */`
 uniform vec3 airLow, airHigh, airDeep, airGlow, airSun, airLost;
-uniform float airClear, airThick, airTop, airCurve, airVeil, airNear;
+uniform float airClear, airThick, airTop, airCurve, airVeil;
 vec3 airColor(vec3 way) {
   float sun = max(dot(way, airSun), 0.);
   return mix(mix(airLow, airDeep, smoothstep(0., .8, -way.y)), airHigh, smoothstep(.02, .62, way.y)) + airGlow * (.5 * pow(sun, 6.) + .5 * pow(sun, 48.));
@@ -29,7 +29,7 @@ float airHides(vec3 ray) {
   float rise = ray.y / airTop, far = length(ray) * exp(-max(cameraPosition.y, 0.) / airTop);
   far *= abs(rise) < .001 ? 1. : (1. - exp(-rise)) / rise;
   float mist = max(0., far - airClear) / airThick;
-  return max(airVeil * smoothstep(0., airNear, length(ray)), 1. - exp(-pow(mist, airCurve)));
+  return max(max(airVeil, smoothstep(90., 118., length(ray))), 1. - exp(-pow(mist, airCurve))); // The land ends at 128 m.
 }
 /** The same for red, green and blue light. Water swallows red first. */
 vec3 airTakes(vec3 ray) { return 1. - pow(vec3(1. - airHides(ray)), airLost); }`;
@@ -44,9 +44,13 @@ float netLight(vec3 here) {
   float one = texture2D(net, spot / 1.6 + netAt.z * vec2(.021, .013)).r, other = texture2D(net, spot.yx / 2. - netAt.z * vec2(.017, .024)).r;
   return 1. + netBright * (min(one, other) * 6.8 - 1.);
 }`;
-// Only the sun shines through the waves.
-const sunlight = '#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )', [before, after] = ShaderChunk.lights_fragment_begin.split(sunlight);
-ShaderChunk.lights_fragment_begin = before + sunlight + after.replace('RE_Direct( directLight', '#ifdef USE_FOG\n\t\tdirectLight.color *= netLight( cameraPosition + vAir );\n\t\t#endif\n\t\tRE_Direct( directLight');
+/** Puts a piece of program where three.js adds up the light of the sun, and of nothing else. */
+export function inSunlight(piece: string) {
+  const sun = '#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )', adds = 'RE_Direct( directLight', [before, after] = ShaderChunk.lights_fragment_begin.split(sun);
+  if (!after?.includes(adds)) throw new Error('three.js has changed how it adds up the light of the sun');
+  ShaderChunk.lights_fragment_begin = before + sun + after.replace(adds, () => `#ifdef USE_FOG\n${piece}\n#endif\n${adds}`);
+}
+inSunlight('directLight.color *= netLight( cameraPosition + vAir );'); // The waves gather it.
 // three.js puts these four pieces into the program of every material that knows fog.
 ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vAir;\n#endif';
 ShaderChunk.fog_vertex = '#ifdef USE_FOG\nvAir = mvPosition.xyz * mat3(viewMatrix);\n#endif';
@@ -91,5 +95,5 @@ export function setAir(air: Air, sun: Vector3) {
 /** Turns the colors of the last place, 0, into those of this one, 1. */
 export function turnAir(share: number) { for (const {value, from, to} of colors) value.lerpColors(from, to, share); }
 
-/** Hides everything in mist, from 0 (clear) to 1 (nothing to see beyond `veilFrom` metres). */
-export const veil = shared.airVeil, veilFrom = shared.airNear;
+/** Hides everything in mist, from 0 (clear) to 1 (nothing but mist). */
+export const veil = shared.airVeil;

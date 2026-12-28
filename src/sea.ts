@@ -45,8 +45,8 @@ export async function makeSea(renderer: WebGLRenderer, entry: PlaceEntry, prints
   return {
     group: new Group().add(floor.group, flecks.points),
     at(metres, balls) { flecks.moving.walked.value = metres; floor.at(metres, balls); },
-    seen(_camera, middle, seconds) {
-      flecks.points.position.copy(middle); flecks.moving.seconds.value = seconds;
+    seen(_camera, _spot, seconds) {
+      flecks.moving.seconds.value = seconds;
       net.picture.value = picture; net.bright.value = bright; net.at.value.set(flecks.moving.walked.value, 0, seconds);
     },
     dispose() { net.bright.value = 0; net.picture.value = null; picture?.dispose(); floor.dispose(); flecks.points.geometry.dispose(); flecks.points.material.dispose(); },

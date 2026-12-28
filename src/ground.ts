@@ -40,7 +40,7 @@ function net(half: number, gap: number, hole: number) {
 }
 
 /** Works out a picture once, on the graphics chip. `paint` gives the color at `at`, which goes from 0 to 1. `fine` keeps far more steps of each color. */
-function bake(renderer: WebGLRenderer, size: number, sources: Record<string, Texture>, paint: string, fine = false) {
+async function bake(renderer: WebGLRenderer, size: number, sources: Record<string, Texture>, paint: string, fine = false) {
   const picture = new WebGLRenderTarget(size, size, {
     type: fine ? HalfFloatType : UnsignedByteType, depthBuffer: false, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, wrapS: RepeatWrapping, wrapT: RepeatWrapping,
     anisotropy: Math.min(size > 1024 ? 8 : 4, renderer.capabilities.getMaxAnisotropy()),
@@ -50,9 +50,11 @@ function bake(renderer: WebGLRenderer, size: number, sources: Record<string, Tex
     vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: `uniform sampler2D ${Object.keys(sources).join(', ')}; varying vec2 at;\nconst float STEP = 1. / ${size.toFixed(1)};\n${paint}`,
   });
-  const sheet = new Mesh(new PlaneGeometry(2, 2), material), before = renderer.getRenderTarget();
+  const sheet = new Mesh(new PlaneGeometry(2, 2), material), camera = new OrthographicCamera();
   sheet.frustumCulled = false;
-  renderer.setRenderTarget(picture); renderer.render(sheet, new OrthographicCamera()); renderer.setRenderTarget(before);
+  const here = <T>(work: () => T) => { const before = renderer.getRenderTarget(); renderer.setRenderTarget(picture); const done = work(); renderer.setRenderTarget(before); return done; };
+  await here(() => renderer.compileAsync(sheet, camera)); // The chip gets ready in the background, so that the animal before this one walks on without a halt.
+  here(() => renderer.render(sheet, camera));
   sheet.geometry.dispose(); material.dispose();
   for (const source of Object.values(sources)) source.dispose();
   return picture;
@@ -77,7 +79,7 @@ export async function makeGround(renderer: WebGLRenderer, {place, file}: PlaceEn
   const LAND_SLOPE = hilly ? .8 : .5; // The steepest that the picture of the land can hold.
   const [land, soil, fallen] = await Promise.all([load('land.webp', !hilly), load('soil.webp'), leafy ? Promise.all([load('patches.webp'), load('strewn.webp', false), load('order.webp')]) : null]);
   const fine = Math.min(screen.width, screen.height) < 500 ? 1024 : 2048; // Phones have less memory and smaller pictures.
-  const pictures = {
+  const baking = {
     // Height, slopes, and how thick the leaves lie.
     land: bake(renderer, 1024, {land, ...fallen && {patches: fallen[0]}}, hilly ? `
 float point(ivec2 p) { ivec2 wide = textureSize(land, 0); vec4 c = texelFetch(land, ((p % wide) + wide) % wide, 0); return (c.r * 255. + c.g * 255. / 256.) / 256.; }
@@ -119,6 +121,7 @@ void main() {
   gl_FragColor = vec4(bright(texture2D(strewn, at).rgb), first);
 }`),
   };
+  const pictures = {land: await baking.land, soil: await baking.soil, strewn: await baking.strewn};
   const mirror = {value: null as Texture | null}, mirrorAt = {value: new Matrix4()}, mirrors = {value: 0};
   const uniforms = {
     land: {value: pictures.land.texture}, soil: {value: pictures.soil.texture}, strewn: {value: pictures.strewn?.texture ?? null},
@@ -205,7 +208,7 @@ float rise = mix(LOW, HIGH, lie.r) + (mud.a - .5) * RELIEF * (1. - .5 * path) - 
 #ifdef WET
 float soft = max(.0015, .6 * fwidth(rise)), under = 1. - smoothstep(WATER - soft, WATER + soft, rise);
 float damp = max(1. - smoothstep(.006, .038, rise - WATER + .03 * (mud.r - .5)), print.damp);
-float seeped = smoothstep(0., .0015, print.water + (mud.a - .5) * .008);
+float seeped = smoothstep(0., max(.0015, .3 * seen), print.water + (mud.a - .5) * .008); // Far away, one pixel shows the water and the mud around it.
 #else
 float under = 0., damp = 0., seeped = 0.;
 mud = mix(mud, vec4(.45, .5, .5, .5), fresh); leaves *= 1. - .45 * print.damp; // Feet wipe out the ripples, and damp sand comes to light.
@@ -253,8 +256,10 @@ if (under > 0.) {
 #include <fog_fragment>`);
   });
 
-  const group = new Group(), nets = (hilly ? [[16, GAP, 0], [48, 1, 14], [128, 4, 40]] : [[16, GAP, 0], [40, 2, 14], [128, 8, 32]]).map(([half, gap, hole]) => {
-    const mesh = new Mesh(net(half, gap, hole), material);
+  const sizes = hilly ? [[16, GAP], [48, 1], [128, 2]] : [[16, GAP], [40, 2], [128, 8]];
+  const group = new Group(), nets = sizes.map(([half, gap], k) => {
+    // Each net lies up to one gap farther back than the finer one in its hole, and slopes down to that hole for another one. The finer one has to cover both.
+    const hole = k && sizes[k - 1][0] - 2 * gap, mesh = new Mesh(net(half, gap, hole), material);
     mesh.receiveShadow = !hole; mesh.frustumCulled = false; mesh.renderOrder = 1; // Drawn last: much of it is hidden by then.
     group.add(mesh);
     return {mesh, gap};
@@ -277,7 +282,7 @@ if (under > 0.) {
     below.position.set(eye.x, 2 * water - eye.y, eye.z);
     below.up.set(up.x, -up.y, up.z).negate();
     below.lookAt(eye.x + ahead.x, 2 * water - eye.y - ahead.y, eye.z + ahead.z);
-    below.updateMatrixWorld(); below.projectionMatrix.copy(camera.projectionMatrix);
+    below.updateMatrixWorld(); below.projectionMatrix.copy(camera.projectionMatrix).elements[9] *= -1; // It stands on its head, so the view that is shifted up is shifted down here.
     mirrorAt.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(below.projectionMatrix).multiply(below.matrixWorldInverse);
     // Nothing below the water may show: the near side of the view is tilted into its surface.
     surface.set(up.set(0, 1, 0), -water).applyMatrix4(below.matrixWorldInverse);

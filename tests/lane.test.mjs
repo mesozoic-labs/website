@@ -9,6 +9,7 @@ import {makeLook} from '../src/look.ts';
 
 let low = false; // Whether the window is as low as a phone held sideways. Then the animal walks to the right of the middle.
 globalThis.matchMedia = words => ({matches: low && words.includes('height')}); // src/look.ts expects a browser.
+globalThis.document = {documentElement: {toggleAttribute() {}}};
 const read = path => JSON.parse(readFileSync(path, 'utf8')), speed = ({walk}) => walk.length / walk.seconds;
 const walkers = readdirSync('walkers').map(id => ({id, about: read(`walkers/${id}/about.json`), measured: read(`walkers/${id}/measured.json`)}));
 const robot = walkers.find(({about}) => about.kind === 'robot').measured;
@@ -46,7 +47,7 @@ const seen = camera => new Matrix4().multiplyMatrices(camera.projectionMatrix, c
 function* play({about, measured, place: {air, light}}, {shape, sideways = false, once, each = Infinity, does}) {
   low = sideways;
   const camera = new PerspectiveCamera(30, shape, .1, 420), look = makeLook({addEventListener() {}}, camera, () => {}), lane = new Lane(), random = chance(7), sun = toSun(light);
-  look.show(about); look.aim(0);
+  look.show({about, measured}); look.aim(0);
   lane.begin(measured.size, robot.size, air, sun); lane.enter(seen(camera), camera.position);
   once?.(look);
   let walked = 0, count = 0, paused = false;
@@ -87,7 +88,7 @@ for (const animal of animals) for (const [name, visitor] of Object.entries(visit
   for (const now of play(animal, visitor)) {
     all += now.past;
     if (shows(now.x, .6 * height, now.z, now)) inView += now.past; // The middle of its trunk.
-    if (last && Math.abs(now.x - last.x) > .2) {
+    if (last && Math.abs(now.x - last.x) > .35) {
       moved++;
       const gone = {...now, x: last.x};
       for (const picture of [last, gone]) {
@@ -107,7 +108,7 @@ for (const {id, about, measured, place: {air, light}} of animals) test(`${id}: t
   for (const shape of [.42, .46, .56, .62, .75, 1, 1.33, 1.55, 16 / 9, 2.16, 2.4]) {
     low = shape > 2; // A phone held sideways.
     const camera = new PerspectiveCamera(30, shape, .1, 420), look = makeLook({addEventListener() {}}, camera, () => {}), lane = new Lane();
-    look.show(about); look.aim(0);
+    look.show({about, measured}); look.aim(0);
     lane.begin(measured.size, robot.size, air, toSun(light)); lane.enter(seen(camera), camera.position);
     const now = {picture: new Matrix4().fromArray(seen(camera)), eye: camera.position.clone(), air};
     for (const [ahead, up, right] of body) assert.ok(shows(lane.x + ahead, up, lane.z + right, now), `cut off in a window ${shape} times as wide as high`);

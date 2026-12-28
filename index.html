@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- The page of every animal. tools/pages.ts fills in the words in double braces. -->
-<html lang="en" data-who="{{id}}" data-home="{{home}}"{{dark}}>
+<html lang="en" data-who="{{id}}" data-home="{{home}}" {{dark}}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -33,6 +33,7 @@
     <div class="tools" role="group" aria-label="Look around" hidden>
       <button type="button" data-does="left" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 5 15.5"/></svg></button>
       <button type="button" data-does="right" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M19.4 10A8 8 0 1 0 19 15.5"/></svg></button>
+      <button type="button" data-does="above" aria-label="From above or from the side"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="full" d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 7.5v9l8 4.5 8-4.5v-9M12 12v9"/></svg></button>
       <button type="button" data-does="away" aria-label="Move away"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
       <button type="button" data-does="closer" aria-label="Come closer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
       <button type="button" data-does="pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M8 5v14M16 5v14"/><path class="play" d="M8 5l11 7-11 7z"/></svg></button>

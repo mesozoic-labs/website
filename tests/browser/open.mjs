@@ -27,6 +27,7 @@ export const launch = () => chromium.launch({
 /** A page that keeps what goes wrong in it, and every address that it asks for elsewhere. The window is small, because drawing is slow here. */
 export async function open(browser, address, options = {}) {
   const context = await browser.newContext({viewport: {width: 360, height: 420}, ...options}), page = await context.newPage(), wrong = [], elsewhere = [];
+  page.setDefaultTimeout(90_000); // Drawing takes long on a busy computer without a graphics chip.
   page.on('pageerror', reason => wrong.push(reason.message));
   page.on('console', message => { if (message.type() === 'error' || message.type() === 'warning' && !/GPU stall|swiftshader|parallel_shader/i.test(message.text())) wrong.push(message.text()); });
   await context.route(url => !['127.0.0.1', ''].includes(url.hostname), route => { elsewhere.push(route.request().url()); return route.abort(); });
@@ -34,6 +35,6 @@ export async function open(browser, address, options = {}) {
   return {page, wrong, elsewhere, close: () => context.close()};
 }
 /** Waits until the 3D view of an animal is there. */
-export const shows = (page, id) => page.waitForFunction(id => document.documentElement.dataset.who === id && !document.querySelector('.tools').hidden, id, {timeout: 90_000});
+export const shows = (page, id) => page.waitForFunction(id => document.documentElement.dataset.who === id && !document.querySelector('.tools').hidden, id);
 /** What the 3D view shows right now. */
-export const picture = async page => (await page.locator('canvas').screenshot({timeout: 60_000})).toString('base64');
+export const picture = async page => (await page.locator('canvas').screenshot()).toString('base64');

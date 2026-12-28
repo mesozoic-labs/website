@@ -1,5 +1,7 @@
 {
  "size": {"back":-3.022,"front":4.1287,"height":2.639,"side":0.809},
+ "reach": {"back":-3.0617,"front":4.1604,"low":-0.0005,"high":2.5977,"side":0.9266},
+ "head": {"ahead":2.8749,"up":1.4889},
  "walk": {"length":4.95,"seconds":8.5},
  "bodies": [
   {"name":"trunk","mass":3550,"centre":[0.5567,-0.0002,-0.3477]},

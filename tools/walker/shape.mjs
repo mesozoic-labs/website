@@ -95,6 +95,16 @@ function unfold(faces, uv, sides) {
   return all.filter(folded).length;
 }
 
+/** How many metres of a skin would lie side by side in its picture. */
+export function acrossOf({points, place, faces}) {
+  let real = 0, laid = 0;
+  for (let f = 0; f < faces.length; f += 3) {
+    const [i, j, k] = faces.subarray(f, f + 3), side = (a, b) => [0, 1, 2].map(c => points[3 * b + c] - points[3 * a + c]), [p, q] = [side(i, j), side(i, k)];
+    real += Math.hypot(p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]); laid += Math.abs(turn(place, i, j, k));
+  }
+  return Math.sqrt(real / laid);
+}
+
 /** The pieces of a skin that lie apart in its picture: for each point the number of its piece. */
 function piecesOf({points, faces}) {
   const parent = Uint32Array.from({length: points.length / 3}, (_, i) => i), top = i => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };

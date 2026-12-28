@@ -5,6 +5,7 @@
 // The picture shows how deep each foot presses the ground, one foot below the other: ahead is to the right, the walker's right side is down.
 // src/walkers.ts says what stands in soles.json, and src/prints.ts puts both together again.
 import {readFileSync, statSync, writeFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import {crc32, deflateSync} from 'node:zlib';
 import {AnimationMixer, Vector3} from 'three';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
@@ -222,7 +223,7 @@ function png(gray, long, wide) {
 }
 
 async function make(id) {
-  const folder = new URL(`../walkers/${id}`, import.meta.url).pathname, read = name => JSON.parse(readFileSync(`${folder}/${name}.json`));
+  const folder = fileURLToPath(new URL(`../walkers/${id}`, import.meta.url)), read = name => JSON.parse(readFileSync(`${folder}/${name}.json`));
   const {sinks} = read('about'), {length, seconds} = read('measured').walk;
   const model = await load(folder, seconds), tracks = follow(model, sinks), {path} = tracks, feet = findFeet(tracks);
   // A coarse look first: how far each print reaches. All feet then get a picture of the same size.

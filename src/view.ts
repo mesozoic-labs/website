@@ -1,10 +1,10 @@
 // The 3D view: one animal walks through its landscape, and the small robot walks along at its own pace.
-import {Color, Fog, Matrix4, PCFShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer} from 'three';
-import {makeSky, setAir, turnAir, veil, veilFrom} from './air';
+import {Color, Fog, Matrix4, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer} from 'three';
+import {makeSky, setAir, turnAir, veil} from './air';
 import {makeAround, type Around} from './around';
 import {Lane} from './lane';
 import {filmLook, makeLight, toSun} from './light';
-import {makeLook} from './look';
+import {makeLook, type Field} from './look';
 import {findPlace, isSea} from './places';
 import {makePrints} from './prints';
 import {Quality} from './quality';
@@ -19,6 +19,8 @@ export interface Told {
   paused(now: boolean): void;
   /** The view can't go on: a file didn't arrive, or the graphics chip has let go of it (`lost`), which often comes back by itself. */
   failed(reason: unknown, lost?: boolean): void;
+  /** Where words lie on the view. */
+  words(): Field[];
 }
 
 /** With `still`, nothing moves by itself: the picture tools then draw one moment after another. */
@@ -36,8 +38,10 @@ export function makeView(host: HTMLElement, tell: Told, still = false) {
 
   let around: Around | null = null, placeId = '', animal: Walker | null = null, robot: Walker | null = null;
   let walked = 0, paused = still || calm.matches, frame = 0, last = 0, seconds = 0;
+  /** Whether the graphics chip knows everything in the scene. While it prepares something new, drawing would stop the whole page. */
+  let ready = false;
   const lane = new Lane(), picture = new Matrix4();
-  const look = makeLook(canvas, camera, wake);
+  const look = makeLook(canvas, camera, wake, tell.words);
 
   // ---------- drawing ----------
   /** What the camera does with every place. */
@@ -58,23 +62,25 @@ export function makeView(host: HTMLElement, tell: Told, still = false) {
     around?.at(walked, [...animal?.balls ?? [], ...robot?.root.visible ? robot.balls : []]);
   }
   function render() {
-    light.follow(look.middle, camera);
-    around?.seen(camera, look.middle, seconds);
+    light.follow(look, camera, robot?.root.visible ? robot.root.position : undefined);
+    around?.seen(camera, look.spot, seconds);
     if (!quality.plain) around?.reflect?.(scene, camera, .5);
     renderer.render(scene, camera);
   }
   function draw(now: number) {
     frame = 0;
+    if (!ready) return;
+    if (now - last < 10) { wake(); return; } // Screens that could show 120 pictures a second get every other one. That is smooth, too, and spares the battery.
     const took = Math.max(0, now - last) / 1000, past = Math.min(.1, took);
     last = now;
-    const moves = look.aim(past) || lift(past);
+    const turns = look.aim(past), lifts = lift(past);
     if (!paused && animal) { seconds += past; place(past * animal.speed, past); }
     render();
     if (took && quality.watch(Math.min(1, took))) resize();
-    if (!paused || moves) wake();
+    if (!paused || turns || lifts) wake();
   }
   /** Draws until everything rests again. In between, nothing runs, which saves the battery. */
-  function wake() { if (!still && !frame && animal && !document.hidden) { if (!last || performance.now() - last > 300) last = performance.now(); frame = requestAnimationFrame(draw); } }
+  function wake() { if (!still && !frame && ready && !document.hidden) { if (!last || performance.now() - last > 300) last = performance.now(); frame = requestAnimationFrame(draw); } }
 
   // ---------- the mist that closes and opens again when the animal changes ----------
   let closing: (() => void) | null = null, turned = 1;
@@ -85,28 +91,45 @@ export function makeView(host: HTMLElement, tell: Told, still = false) {
     veil.value = calm.matches ? goal : Math.min(1, Math.max(0, veil.value + Math.sign(way) * past / .9));
     return true;
   }
-  const close = () => new Promise<void>(done => { if (!animal || document.hidden || still) { veil.value = 1; done(); } else { const before = closing; closing = () => { closing = null; before?.(); done(); }; wake(); } });
+  /** The first animal needs no mist: a picture of the same view stands there until it comes. */
+  const close = () => new Promise<void>(done => { if (!animal || document.hidden || still) { veil.value = animal ? 1 : 0; done(); } else { const before = closing; closing = () => { closing = null; before?.(); done(); }; wake(); } });
 
-  let wanted: Entry | null = null;
+  /** What visitors want to see, and what stops the way to it as soon as they want something else. */
+  let wanted: Entry | null = null, way = new AbortController();
+  /** Whether the graphics chip has let go of the view. */
+  let lost = false;
   async function show(entry: Entry) {
-    wanted = entry;
+    wanted = entry; way.abort(); way = new AbortController();
+    const stop = way.signal, stays = () => !stop.aborted;
+    if (lost) return; // As soon as the chip is back, it shows what is wanted by then.
+    if (animal?.entry === entry && placeId) { tell.shown(entry); return; } // It is still here: somebody has changed their mind.
     const found = findPlace(entry.about.place), swims = isSea(found.place);
     // The animal is the largest file. The other parts count when they are there.
     let animalShare = 0, others = 0;
-    const tellShare = () => { if (wanted === entry) tell.loading(.6 * animalShare + .2 * others); };
+    const tellShare = () => { if (stays()) tell.loading(.6 * animalShare + .2 * others); };
     const part = <T>(file: Promise<T>) => file.then(made => { others++; tellShare(); return made; });
-    tellShare();
-    try {
-      // The old animal goes on until everything new is there.
-      const [next, helper, land] = await Promise.all([
-        loadWalker(entry, renderer, share => { animalShare = share; tellShare(); }),
+    const load = () => {
+      animalShare = others = 0; tellShare();
+      return Promise.all([
+        // Phones have less memory and smaller pictures.
+        loadWalker(entry, renderer, {tell: share => { animalShare = share; tellShare(); }, halved: Math.min(screen.width, screen.height) < 500, stop}),
         part(robot || swims || !robotEntry ? Promise.resolve(robot) : loadWalker(robotEntry, renderer)),
         part(found.id === placeId ? Promise.resolve(null) : makeAround(renderer, found, prints)),
         prints.load(entry), robotEntry && !swims && prints.load(robotEntry),
       ]);
-      await close();
-      if (helper && !robot) { robot = helper; scene.add(helper.root); } else if (helper !== robot) helper?.dispose();
-      if (wanted !== entry) { next.dispose(); land?.dispose(); wake(); return; }
+    };
+    try {
+      // The old animal goes on until everything new is there. If a file breaks off, as it happens on the road, all of them get a second chance.
+      const [next, helper, land] = await load().catch(async reason => {
+        console.warn(reason); await new Promise(done => setTimeout(done, 1000));
+        if (!stays()) throw reason;
+        return load();
+      });
+      if (stays()) await close();
+      // The robot stays, whatever is wanted by now. It is seen as soon as it walks beside an animal.
+      if (helper && !robot) { robot = helper; robot.root.visible = false; scene.add(robot.root); } else if (helper !== robot) helper?.dispose();
+      if (!stays() || !next) { next?.dispose(); land?.dispose(); wake(); return; }
+      ready = false;
       if (land) {
         if (around) { scene.remove(around.group); around.dispose(); }
         around = land; placeId = found.id; scene.add(land.group);
@@ -121,42 +144,56 @@ export function makeView(host: HTMLElement, tell: Told, still = false) {
         robot.root.visible = !swims; // It is built for land.
         lane.begin(size, robot.entry.measured.size, found.place.air, toSun(found.place.light));
       }
-      // The robot keeps its shadow while it walks through the first view. Plants throw none that is farther away than 12 m.
-      const reach = Math.max(swims ? .2 : 2.2, (size.front - size.back) * .95), along = (share: number) => swims ? reach : Math.max(reach, Math.min(12, share * entry.about.view.far));
-      light.cover(reach, along(.65), along(2));
-      veilFrom.value = entry.about.view.far * .4;
-      look.show(entry.about, swims ? found.place.ground.high : 0); look.aim(0);
+      const long = (size.front - size.back) * .95; // On land, the plants in the foreground throw shadows as well.
+      light.cover(swims ? Math.max(.2, long) : Math.max(2.2, long, Math.min(12, .65 * entry.about.view.far)));
+      look.show(entry, swims ? found.place.ground.high : 0); look.aim(0);
       if (!swims) lane.enter(seen(), camera.position);
       place(0);
       await renderer.compileAsync(scene, camera);
-      closing = null; wake();
+      if (animal !== next) return; // Meanwhile the next one has taken its place, and says when it is ready.
+      ready = true; wake();
+      if (lost) return;
       tell.shown(entry);
-    } catch (reason) { if (wanted === entry) tell.failed(reason); }
+      stage(entry, swims);
+    } catch (reason) { if (stays()) { way.abort(); tell.failed(reason); } } // What still arrives now is of no use any more.
+  }
+
+  /** Everything that belongs into the first view has to be free of words, whatever the shape of the window. */
+  function stage({measured: {reach: {back, front, low, high, side}}}: Entry, swims: boolean) {
+    const boxes = [{low: {x: back, y: low, z: -side}, high: {x: front, y: high, z: side}}];
+    if (robot && !swims) {
+      const {back, front, height, side} = robot.entry.measured.size;
+      boxes.push({low: {x: lane.x + back, y: 0, z: lane.z - side}, high: {x: lane.x + front, y: height, z: lane.z + side}});
+    }
+    look.fit(boxes);
   }
 
   // ---------- as sharp as the device can draw it smoothly ----------
-  const quality = new Quality(devicePixelRatio);
+  let points = devicePixelRatio, quality = new Quality(points);
   function resize() {
     const {clientWidth: width, clientHeight: height} = host;
     if (!width || !height) return;
+    if (points !== devicePixelRatio) quality = new Quality(points = devicePixelRatio); // Somebody has made the letters of the page larger, or moved it to another screen.
     renderer.setPixelRatio(quality.ratio); renderer.setSize(width, height, false);
     camera.aspect = width / height; look.fit(); look.aim(0);
     if (animal && !still) render(); // A new size empties the picture, so it is drawn again at once.
     wake();
   }
   const sizes = new ResizeObserver(resize); sizes.observe(host);
-  tell.paused(paused); // It starts at rest for people who asked for less motion.
+  function pause(on = !paused) { paused = on; tell.paused(on); wake(); }
+  tell.paused(paused); // It rests for people who asked for less motion, also when they do so later.
+  calm.addEventListener('change', () => { if (calm.matches) pause(true); });
   document.addEventListener('visibilitychange', wake);
-  canvas.addEventListener('webglcontextlost', () => tell.failed('The graphics chip has let go of the view.', true));
+  canvas.addEventListener('webglcontextlost', () => { lost = true; way.abort(); tell.failed('The graphics chip has let go of the view.', true); });
   canvas.addEventListener('webglcontextrestored', () => {
     // three.js brings the files back by itself, but not what was worked out from them on the chip: the ground, the prints and the light.
-    if (wanted) { placeId = ''; void show(wanted); }
+    lost = false; placeId = '';
+    if (wanted) void show(wanted);
   });
 
   return {
-    canvas, look, show, wake,
+    canvas, look, show, wake, pause,
     get paused() { return paused; },
-    pause(on = !paused) { paused = on; tell.paused(on); wake(); },
     /** For the picture tools: draws the scene after so many metres, with the robot so far ahead, and gives the picture. */
     still(metres: number, robotAt?: number) {
       veil.value = 0; walked = 0; look.aim(0);
@@ -167,6 +204,6 @@ export function makeView(host: HTMLElement, tell: Told, still = false) {
       place(metres); render();
       return canvas.toDataURL('image/png');
     },
-    inside: {scene, camera, renderer, light, lane, middle: new Vector3(), get around() { return around; }, get animal() { return animal; }, get robot() { return robot; }, seconds: () => seconds},
+    inside: {scene, camera, renderer, light, lane, get around() { return around; }, get animal() { return animal; }, get robot() { return robot; }, seconds: () => seconds},
   };
 }

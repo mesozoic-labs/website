@@ -8,7 +8,7 @@ import {
 } from 'three';
 import {inAir, shared} from './air';
 import {WORLD} from './ground';
-import {toSun} from './light';
+import {mapMiddle, toSun} from './light';
 import type {PlaceEntry} from './places';
 import {makeShade, shadeEverything} from './shade';
 
@@ -110,7 +110,8 @@ diffuseColor.rgb *= seen.rgb * mix(vec3(.80, .92, .94), vec3(1.05, 1.06, 1.02), 
       .replace('#include <alphatest_fragment>', `
 float speckle = speck(gl_FragCoord.xy);
 #ifdef SOFT // Each dot has several parts here, and the cover says how many of them are filled.
-diffuseColor.a = clamp(cover * vPlant.y + (speckle - .5) * .25 * (1. - wood * step(.995, vPlant.y)), 0., 1.);
+diffuseColor.a = cover * vPlant.y;
+if (diffuseColor.a < .99) diffuseColor.a = clamp(diffuseColor.a + (speckle - .5) * .25, 0., 1.);
 if (diffuseColor.a < .125) discard;
 #else
 if (cover < .35 + .3 * speckle || vPlant.y < speckle) discard;
@@ -148,10 +149,12 @@ void skyOnPlant(const in vec3 irradiance, const in vec3 at, const in vec3 normal
   material.defines = {PLANT: '', ...renderer.getContextAttributes().antialias && {SOFT: ''}};
   const shade = new MeshDepthMaterial();
   shade.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, uniforms, {coarse: {value: SHADOW}});
+    Object.assign(shader.uniforms, uniforms, {coarse: {value: SHADOW}, mapMiddle});
     plantVertex(shader);
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', 'uniform vec4 mapMiddle;\n#include <common>')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvPlant.xw = (gl_Position.xy * .5 + .5 - mapMiddle.xy) * mapMiddle.zw;');
     shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.a = vPlant.z < .5 ? 1. : texture2D(map, vMapUv).a;')
-      .replace('#include <alphatest_fragment>', 'if (diffuseColor.a < .5 || speck(gl_FragCoord.xy) > vPlant.y) discard;');
+      .replace('#include <alphatest_fragment>', 'if (diffuseColor.a < .5 || speck(gl_FragCoord.xy) > vPlant.y || max(abs(vPlant.x), abs(vPlant.w)) > .5) discard;');
   };
 
   // ---------- calls: each draws the plants that need about as many pieces ----------
@@ -184,7 +187,7 @@ void skyOnPlant(const in vec3 irradiance, const in vec3 at, const in vec3 normal
     plants: number; pieces: number; mirrored: number;
   }
   const group = new Group();
-  const map = {left: -12, right: 12, top: 12}; // How far the shadow map goes around the animal, seen from the sun.
+  let reach = 12; // So many metres around the animal, plants throw shadows into the map. It may go farther to one side, but only for the robot.
   /** Calls for more and more pieces, either for the picture or for the shadows in it. */
   function makeCalls(shadows: boolean) {
     const made: Call[] = [];
@@ -196,9 +199,10 @@ void skyOnPlant(const in vec3 irradiance, const in vec3 at, const in vec3 normal
       shape.setAttribute('plantAt', new InterleavedBufferAttribute(rows, 4, 0)); shape.setAttribute('plantLook', new InterleavedBufferAttribute(rows, 4, 4));
       const mesh = new Mesh(shape, material), call: Call = {mesh, shape, rows, upTo, plants: 0, pieces: 0, mirrored: 0};
       mesh.frustumCulled = false; mesh.receiveShadow = !shadows; mesh.castShadow = shadows; mesh.customDepthMaterial = shade;
+      mesh.renderOrder = -made.length / 1000; // The near ones, which have the most pieces, come first, for they hide others.
       mesh.onBeforeShadow = (_renderer, _mesh, _camera, light) => {
-        const {left, right, top} = light as OrthographicCamera;
-        Object.assign(map, {left, right, top}); shape.instanceCount = call.plants; shape.setDrawRange(0, 6 * call.pieces);
+        const {left, right} = light as OrthographicCamera;
+        reach = Math.min(-left, right); shape.instanceCount = call.plants; shape.setDrawRange(0, 6 * call.pieces);
       };
       mesh.onBeforeRender = (_renderer, _scene, {position}) => {
         const mirrored = position.y < 0; // The camera of the mirrored picture stands below the ground.
@@ -254,8 +258,8 @@ void skyOnPlant(const in vec3 irradiance, const in vec3 at, const in vec3 normal
         if (!pieces) continue;
         const px = eye.x + dx, pz = eye.z + dz, isInside = seen(dx, over - tall / 2, dz, Math.hypot(round, tall / 2));
         // Does it throw a shadow into the picture, and near the animal? The shade of trees is in the picture of the land.
-        const mx = px - middle.x, mz = pz - middle.z, beside = mx * sunZ - mz * sunX, long = flatter * tall;
-        const casts = tall < 5 && beside > map.left - round && beside < map.right + round && Math.abs(mx * sunX + mz * sunZ) < 2 * map.top + long + round
+        const mx = px - middle.x, mz = pz - middle.z, beside = Math.abs(mx * sunZ - mz * sunX), long = flatter * tall;
+        const casts = tall < 5 && beside < reach + round && Math.abs(mx * sunX + mz * sunZ) < 2 * reach + long + round
           && (isInside || seen(dx - sunX * long, over - tall, dz - sunZ * long, round));
         if (!isInside && !casts) continue;
         // Soft end of the land, and soft where the plant would hide the animal: in a cone from the eye to the space around the animal.

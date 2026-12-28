@@ -1,6 +1,6 @@
 // The light of a place: the sun, everything bright around, and deep in the sea a lamp beside the camera.
 import {
-  BackSide, Color, CustomToneMapping, DirectionalLight, Mesh, PMREMGenerator, Scene, ShaderChunk, ShaderMaterial, SphereGeometry, SpotLight, Vector3, type Camera, type WebGLRenderer, type WebGLRenderTarget,
+  BackSide, Color, CustomToneMapping, DirectionalLight, Mesh, PMREMGenerator, Scene, ShaderChunk, ShaderMaterial, SphereGeometry, SpotLight, Vector3, Vector4, type Camera, type WebGLRenderer, type WebGLRenderTarget,
 } from 'three';
 
 export interface Light {
@@ -28,8 +28,11 @@ export const filmLook = CustomToneMapping;
 
 export const toSun = ({height, side}: Light) => new Vector3().setFromSphericalCoords(1, Math.PI / 2 - height * Math.PI / 180, Math.PI / 2 + side * Math.PI / 180);
 
+/** The part of the shadow map around the animal: where its middle lies in the map, and how many times as wide and as high the whole map is. */
+export const mapMiddle = {value: new Vector4(.5, .5, 1, 1)};
+
 export function makeLight(renderer: WebGLRenderer, scene: Scene, shadow = 2048) {
-  const sun = new DirectionalLight(), lamp = new SpotLight('#fff1dc', 0, 0, .42, 1), maker = new PMREMGenerator(renderer);
+  const sun = new DirectionalLight(), lamp = new SpotLight('#fff1dc', 0, 0, .42, 1, 1), maker = new PMREMGenerator(renderer);
   sun.castShadow = true;
   sun.shadow.mapSize.set(shadow, shadow);
   scene.add(sun, sun.target, lamp, lamp.target);
@@ -66,23 +69,29 @@ void main() {
       lampLight = light.lamp ?? 0; lamp.visible = lampLight > 0;
       surround(light);
     },
-    /** Shadows fall this many metres around the middle. Ahead of it and behind it they can reach farther. The fewer, the sharper they are. */
-    cover(metres: number, ahead = metres, behind = metres) {
+    /** Shadows fall this many metres around the middle. The fewer, the sharper they are. */
+    cover(metres: number) {
       reach = metres;
-      const [left, right] = way.z < 0 ? [ahead, behind] : [behind, ahead]; // Seen from a sun at the animal's left, its tail points to the right.
-      Object.assign(sun.shadow.camera, {left: -left, right, top: reach, bottom: -reach, near: 1, far: 90});
-      sun.shadow.camera.updateProjectionMatrix();
       sun.shadow.normalBias = .0022 * reach; sun.shadow.bias = -.0002; sun.shadow.radius = 2.5;
     },
-    follow(middle: Vector3, camera: Camera) {
+    /**
+     * Comes before every picture. The shadow map lies around the middle of the animal. It also reaches to the robot, which may be far ahead or far behind.
+     * The lamp shines at the spot that the camera looks at. `free` is the way from the camera to the animal.
+     */
+    follow({middle, spot, free}: {middle: Vector3; spot: Vector3; free: number}, camera: Camera, robot?: Vector3) {
       sun.target.position.copy(middle);
       sun.position.copy(way).multiplyScalar(45).add(middle);
+      // So far to the right and up it stands, seen from the sun, and it takes less than a metre to all sides. From 30 m on, one hardly sees its shadow.
+      const {x, y, z} = aside.subVectors(robot ?? middle, middle).clampLength(0, 30), level = Math.hypot(way.x, way.z) || 1, room = robot ? 1 : 0;
+      const across = (x * way.z - z * way.x) / level, over = y * level - way.y * (x * way.x + z * way.z) / level;
+      const left = Math.min(-reach, across - room), right = Math.max(reach, across + room), bottom = Math.min(-reach, over - room), top = Math.max(reach, over + room);
+      Object.assign(sun.shadow.camera, {left, right, bottom, top, near: 1, far: 90}).updateProjectionMatrix();
+      mapMiddle.value.set(left / (left - right), bottom / (bottom - top), (right - left) / (2 * reach), (top - bottom) / (2 * reach));
       if (!lamp.visible) return;
       // It is held above the camera and to its side, so that every form has a shaded half.
-      const far = camera.position.distanceTo(middle);
-      lamp.target.position.copy(middle);
-      lamp.position.copy(camera.position).addScaledVector(aside.setFromMatrixColumn(camera.matrixWorld, 0), .5 * far).addScaledVector(aside.setFromMatrixColumn(camera.matrixWorld, 1), .55 * far);
-      lamp.intensity = lampLight * lamp.position.distanceToSquared(middle); // As bright on the animal from every distance.
+      lamp.target.position.copy(spot);
+      lamp.position.copy(camera.position).addScaledVector(aside.setFromMatrixColumn(camera.matrixWorld, 0), .62 * free).addScaledVector(aside.setFromMatrixColumn(camera.matrixWorld, 1), .68 * free);
+      lamp.intensity = lampLight * lamp.position.distanceTo(spot); // As bright on the animal from every distance.
     },
   };
 }

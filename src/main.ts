@@ -1,7 +1,7 @@
 // The page around the 3D view: the animal's name and facts, the way to the others, and the buttons.
 import {findPlace, isSea} from './places';
 import {makeView} from './view';
-import {animals, type Entry} from './walkers';
+import {animals, robot, type Entry} from './walkers';
 import {address, facts, robotLine, title} from './words';
 
 const find = <E extends Element = HTMLElement>(name: string) => document.querySelector<E>(name)!;
@@ -9,10 +9,14 @@ const {who, home = './'} = document.documentElement.dataset, ask = new URLSearch
 const [host, tools, note, loaded] = [find('#view'), find('.tools'), find('.note'), find<HTMLProgressElement>('progress')];
 const pause = find<HTMLButtonElement>('[data-does=pause]'), links = [...document.querySelectorAll<HTMLAnchorElement>('.animals a')];
 const byId = (id?: string | null) => animals.find(entry => entry.id === id);
+const NO_VIEW = 'This browser can’t show the 3D view, so here is a picture of it.';
+
+// The address changes with the animal, but the links in the page start from where it was opened.
+document.head.prepend(Object.assign(document.createElement('base'), {href: location.href}));
 
 function say(text = '') { note.hidden = !text; note.textContent = text; }
 /** Shows which animal is coming, while the old one still walks. */
-function choose({id}: Entry) { for (const link of links) if (link.dataset.id === id) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current'); }
+function choose(id?: string) { for (const link of links) if (link.dataset.id === id) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current'); }
 
 function start(first: Entry) {
   const view = makeView(host, {
@@ -20,41 +24,47 @@ function start(first: Entry) {
       if (find('h1').textContent !== about.name) {
         const {place} = findPlace(about.place), swims = isSea(place);
         find('h1').textContent = about.name; find('.facts').textContent = facts({about, measured, swims});
-        find<HTMLAnchorElement>('.sources').href = about.sources; find('.robot span').textContent = robotLine(swims);
+        find<HTMLAnchorElement>('.sources').href = about.sources; find('.robot span').textContent = robotLine(robot!.about, swims);
         document.documentElement.toggleAttribute('data-dark', Boolean(place.dark)); find<HTMLMetaElement>('[name=theme-color]').content = place.air.high;
+        const shared = find<HTMLLinkElement>('[rel=canonical]'); shared.href = new URL(`/${address(about)}/`, shared.href).href; // Phones share this address.
       }
-      if (id !== who) document.querySelector('#view picture')?.remove(); // It shows the animal whose page was opened.
+      // The first picture shows the animal whose page was opened. From now on the view itself says what there is to see.
+      if (id !== who) document.querySelector('#view picture')?.remove(); else document.querySelector<HTMLImageElement>('#view img')?.setAttribute('alt', '');
       document.title = title(about);
-      view.canvas.setAttribute('aria-label', `${about.picture} Arrow keys turn the view, plus and minus change the distance.`);
+      view.canvas.setAttribute('aria-label', about.picture);
       view.canvas.classList.remove('waits'); tools.hidden = false; loaded.hidden = true; say();
       document.documentElement.dataset.who = id;
       if (ask.has('still')) Object.assign(window, {playground: {view, ready: true}});
     },
-    loading(share) { loaded.hidden = false; loaded.value = share; },
+    loading(share) { loaded.hidden = false; loaded.value = share; say(); },
     paused(now) { pause.setAttribute('aria-label', now ? 'Continue' : 'Pause'); },
     failed(reason, lost) {
       console.warn(reason);
       loaded.hidden = true; view.canvas.classList.toggle('waits', Boolean(lost || tools.hidden));
-      say(lost ? 'The 3D view has stopped. If it doesn’t come back, please load the page again.' : 'Something didn’t load. Please check your connection and load the page again.');
+      choose(document.documentElement.dataset.who); // This one is still here.
+      if (lost) say('The 3D view has stopped. If it doesn’t come back, please load the page again.');
+      else say('DecompressionStream' in window ? 'Something didn’t load. Please check your connection and load the page again.' : NO_VIEW); // Browsers before 2023 can't unpack the plants.
     },
+    words: () => [...document.querySelectorAll('header a, h1, .title p, .robot, .animals a, .tools')].flatMap(words => {
+      const range = document.createRange(); range.selectNodeContents(words);
+      return [...range.getClientRects()].map(({left, top, right, bottom}) => ({left, top: top + scrollY, right, bottom: bottom + scrollY})); // However far somebody has scrolled.
+    }),
   }, ask.has('still'));
   view.canvas.classList.add('waits');
-  // Where the words don't fit into the window, as with large letters, the page scrolls. Then moving up and down must not turn the view.
-  new ResizeObserver(() => view.canvas.classList.toggle('scrolls', document.body.scrollHeight > innerHeight + 1)).observe(document.body);
-
   const does: Record<string, () => void> = {
-    left: () => view.look.turn(-30), right: () => view.look.turn(30), closer: () => view.look.zoom(1.35), away: () => view.look.zoom(1 / 1.35), pause: () => view.pause(),
+    left: () => view.look.turn(-30), right: () => view.look.turn(30), above: () => view.look.nod(), closer: () => view.look.zoom(1.35), away: () => view.look.zoom(1 / 1.35), pause: () => view.pause(),
   };
   for (const button of tools.querySelectorAll('button')) button.addEventListener('click', does[button.dataset.does!]);
 
   // Every animal has its own address, so links to it can be shared and the browser's way back works.
-  function go(entry: Entry) { choose(entry); void view.show(entry); }
+  function go(entry: Entry) { choose(entry.id); void view.show(entry); }
   for (const link of links) link.addEventListener('click', event => {
     const entry = byId(link.dataset.id);
     if (!entry || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (link.getAttribute('aria-current')) return;
-    try { history.pushState(null, '', new URL(`${address(entry.about)}/`, root)); } catch { /* Some places that show the page don't allow it. */ }
+    if (link.getAttribute('aria-current') && note.hidden) return; // If something didn't load, another click tries again.
+    const {href} = new URL(`${address(entry.about)}/`, root);
+    try { if (href !== location.href) history.pushState(null, '', href); } catch { /* Some places that show the page don't allow it. */ }
     go(entry);
   });
   addEventListener('popstate', () => {
@@ -64,5 +74,13 @@ function start(first: Entry) {
   go(first);
 }
 
+// Where the words don't fit into the window, as with large letters, the page scrolls. Then moving up and down must not turn the view.
+const page = document.documentElement;
+new ResizeObserver(() => {
+  const more = document.body.scrollHeight - innerHeight;
+  if (more > 1) page.dataset.scrolls = more > 48 ? 'far' : ''; else delete page.dataset.scrolls;
+}).observe(document.body);
+visualViewport?.addEventListener('resize', () => page.toggleAttribute('data-enlarged', visualViewport!.scale > 1.01));
+
 try { start(byId(ask.get('who')) ?? byId(who) ?? animals[0]); }
-catch (reason) { console.warn(reason); say('This browser can’t show the 3D view, so here is a picture of it.'); }
+catch (reason) { console.warn(reason); say(NO_VIEW); }

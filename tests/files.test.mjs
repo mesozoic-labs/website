@@ -21,7 +21,9 @@ function parts(path) {
 const weight = id => readdirSync(`places/${id}`).reduce((sum, name) => sum + size(`places/${id}/${name}`), 0);
 
 for (const {id, folder, about, measured} of walkers) test(`${id}: its folder is complete`, () => {
-  for (const key of ['name', 'place', 'facts', 'madeFrom', 'view', 'tall', ...about.kind === 'animal' ? ['species', 'picture'] : []]) assert.ok(about[key], `about.json says nothing about "${key}"`);
+  const animal = about.kind === 'animal';
+  for (const key of ['name', 'place', 'facts', 'madeFrom', 'view', 'tall', ...animal ? ['species', 'picture'] : []]) assert.ok(about[key], `about.json says nothing about "${key}"`);
+  for (const key of ['order', 'sinks', 'nearest']) assert.equal(typeof about[key], 'number', `about.json says nothing about "${key}"`);
   assert.ok(places[about.place], `there is no folder places/${about.place}`);
   assert.match(about.sources, /^https:\/\/github\.com\/mesozoic-labs\//);
   for (const view of [about.view, about.tall]) for (const key of ['yaw', 'pitch', 'far', 'up', 'ahead']) assert.equal(typeof view[key], 'number', key);
@@ -29,12 +31,13 @@ for (const {id, folder, about, measured} of walkers) test(`${id}: its folder is 
   assert.equal(animations?.length, 1, 'model.glb needs exactly one movement, which is walked on the spot');
   assert.ok(skins?.length, 'model.glb needs bones');
   assert.ok(extensionsRequired.includes('EXT_meshopt_compression'), 'model.glb is not packed');
-  assert.ok(size(`${folder}/model.glb`) < (about.kind === 'robot' ? 5e5 : 4e6), 'model.glb is too large for a phone');
-  assert.ok(measured.walk.length > 0 && measured.walk.seconds > 0 && measured.bodies.length, 'measured.json is not complete');
+  assert.ok(size(`${folder}/model.glb`) < (animal ? 4e6 : 5e5), 'model.glb is too large for a phone');
+  assert.ok(measured.walk.length > 0 && measured.walk.seconds > 0 && measured.bodies.length && (!animal || measured.reach && measured.head), 'measured.json is not complete');
+  if (!swims({about})) for (const name of ['soles.json', 'soles.png']) assert.ok(existsSync(`${folder}/${name}`), `${name} is missing: node tools/soles.mjs ${id}`);
 });
 
 for (const animal of animals) test(`${animal.id}: its first pictures are there`, async () => {
-  for (const [name, width, height] of [['wide.webp', 2880, 900], ['tall.webp', 868, 1400], ['share.jpg', 1200, 630]]) {
+  for (const [name, width, height] of [['wide.webp', 2880, 900], ['middle.webp', 1440, 1080], ['tall.webp', 868, 1400], ['share.jpg', 1200, 630]]) {
     assert.ok(existsSync(`${animal.folder}/${name}`), `${name} is missing: npm run pictures -- ${animal.id}`);
     const picture = await sharp(`${animal.folder}/${name}`).metadata();
     assert.deepEqual([picture.width, picture.height], [width, height], name);
@@ -46,6 +49,7 @@ for (const [id, {light, ground, flecks}] of Object.entries(places)) test(`${id}:
   const needed = ['land.webp', 'soil.webp', ...ground.leaves ? ['patches.webp', 'strewn.webp', 'order.webp'] : [], ...light.net ? ['net.webp'] : []];
   for (const name of needed) assert.ok(existsSync(`places/${id}/${name}`), `${name} is missing`);
   assert.equal(Boolean(flecks), ground.water > 0, 'flecks float in the sea, and only there');
+  assert.ok(Number.isInteger(Number((160 / ground.tile).toFixed(6))), 'the land repeats after 160 m, so its tile has to fit in without a rest');
   assert.ok(ground.water > 0 ? ground.high < 0 : ground.low < 0 && ground.high > 0, 'animals walk at height 0 and swim above the ground');
 });
 
@@ -58,20 +62,22 @@ test('the first visit stays small', () => {
 });
 
 test('the sizes in the facts are those of the models', () => {
+  const compare = ({id, about}, word, measured, least, most) => {
+    const [, number, unit] = new RegExp(`([\\d.]+) (c?m) ${word}`).exec(about.facts) ?? assert.fail(`${id}: the facts need a size like "7 m ${word}"`), said = number * (unit === 'cm' ? .01 : 1);
+    assert.ok(said / measured > least && said / measured < most, `${id}: ${said} m said, ${measured.toFixed(2)} m measured`);
+  };
   // The horns of a Triceratops reach farther than its beak, from where its length counts.
-  for (const animal of animals.filter(animal => !swims(animal))) {
-    const said = Number(/([\d.]+) m long/.exec(animal.about.facts)[1]), {front, back} = animal.measured.size;
-    assert.ok(said / (front - back) > .94 && said / (front - back) < 1.02, `${animal.id}: ${said} m said, ${(front - back).toFixed(2)} m measured`);
-  }
+  for (const animal of animals.filter(animal => !swims(animal))) compare(animal, 'long', animal.measured.size.front - animal.measured.size.back, .94, 1.02);
+  for (const robot of robots) compare(robot, 'tall', robot.measured.size.height, .98, 1.02);
 });
 
 test('the words say what is shown', () => {
   assert.equal(robots.length, 1, 'one robot walks along');
-  assert.match(robotLine(false), /simulation/, 'nobody may think that the robot has been built');
+  assert.match(robotLine(robots[0].about, false), /: \d+\scm tall, so far only in simulation\./, 'nobody may think that the robot has been built');
   assert.equal(new Set(animals.map(({about}) => address(about))).size, animals.length, 'every animal needs an address of its own');
   for (const animal of animals) {
     const who = {...animal, swims: swims(animal)};
-    assert.match(facts(who), swims(animal) ? /, swimming at \d+\.\d\skm\/h\./ : /, walking at \d+\.\d\skm\/h\./);
+    assert.match(facts(who), swims(animal) ? /, shown swimming at \d+\.\d\skm\/h\./ : /, shown walking at \d+\.\d\skm\/h\./);
     assert.ok(title(animal.about).length <= 70 && description(who).length <= 200, animal.id);
   }
 });

@@ -1,10 +1,13 @@
 """The plants and the dead wood of the floodplain: their forms, their pictures and where they stand.
 
-    python tools/floodplain/plants.py        writes places/floodplain/plants.bin, leaves.webp and shade.webp
+    python tools/floodplain/plants.py [PICTURES.npz]        writes places/floodplain/plants.bin, leaves.webp and shade.webp
 
-Run it again after every change of the land. The forms follow the scene that the front page's picture comes from
-(mesozoic-skins: tools/sculptkit/plants.py and triceratops_horridus/sculpt/stage.py). Broad-leaved plants, dawn redwoods
-and ferns are known from there; no source that was opened names grass, so there is none.
+Run it again after every change of the land. It takes a minute or two, and less if it may keep the painted leaves in a
+file for the next time. Delete that file after a change of leaves.py.
+
+The forms follow the scene that the front page's picture comes from (mesozoic-skins: tools/sculptkit/plants.py and
+triceratops_horridus/sculpt/stage.py). Broad-leaved plants, dawn redwoods and ferns are known from there; no source that
+was opened names grass, so there is none.
 
 A plant is a list of pieces with four corners: a side of a stem, a part of a frond, a folded leaf, a card with a picture
 of a leafy twig. Each piece knows from which distance to which it is to be seen: near ones are small and many, far ones
@@ -286,17 +289,18 @@ def redwood(seed, sheet, high=18.0, thick=0.36, bare=3.6, wide=0.235):
     wavy = lambda i, a: 1 + 0.10 * np.exp(-np.maximum(z[i], 0) / 1.2) * np.cos(7 * a + turn)  # noqa: E731
     trunk = lambda h: np.stack([0.004 * np.maximum(h, 0) ** 1.5, 0 * h, h], -1)  # noqa: E731
     plant.tube(trunk(z), radius, 10, "red bark", wavy=wavy, sway=0.06 * (z.clip(0) / high) ** 2)
-    levels = np.arange(bare, high - 0.15, 0.21) + rng.uniform(-0.09, 0.09, len(np.arange(bare, high - 0.15, 0.21)))
-    n, turn = len(levels), rng.uniform(0, 2 * np.pi, len(levels))
-    long = (0.42 + wide * (high + 0.2 - levels)) * rng.uniform(0.66, 1.14, n)
+    levels = np.arange(bare, high - 0.15, 0.19)
+    n = len(levels)
+    levels, turn = levels + rng.uniform(-0.09, 0.09, n), rng.uniform(0, 2 * np.pi, n)
+    long, bent = (0.42 + wide * (high + 0.2 - levels)) * rng.uniform(0.66, 1.14, n), rng.uniform(0.5, 1.15, n)
     sway = lambda p: 0.06 * (p[..., 2].clip(0) / high) ** 2 + 0.05 * np.linalg.norm(p[..., :2], axis=-1) / 4  # noqa: E731
 
     def wings(chosen, stretch, broad, joints, folds, near, far):
-        """Both sides of each branch hang down, the farther out the more. So it is also seen from its side."""
+        """Each branch rises a little and then hangs down, and so do both of its sides. So it is also seen from its side."""
         for k in chosen:
             out, reach = np.array([np.cos(turn[k]), np.sin(turn[k]), 0]), long[k] * stretch
-            t = np.linspace(0, 1, joints + 1)
-            path = trunk(levels[k]) + out * (reach * t)[:, None] + (0, 0, 1.0) * (reach * (0.32 * t - 0.46 * t**2))[:, None]
+            t = np.linspace(0, 1, joints + 1) ** 0.85
+            path = trunk(levels[k]) + out * (reach * (t - 0.10 * t**3))[:, None] + (0, 0, 1.0) * (reach * (0.30 * t - bent[k] * (0.28 * t**2 + 0.32 * t**3)))[:, None]
             name, first = f"feather {rng.integers(3)}", 1 - min(1.0, reach / 3.5)
             when, size = (rng.uniform(*near), rng.uniform(*far)), broad * min(1, 0.45 + reach / 3) / folds
             for sign in (1, -1):
@@ -311,12 +315,12 @@ def redwood(seed, sheet, high=18.0, thick=0.36, bare=3.6, wide=0.235):
                     plant.add(CARD, corners, np.tile(normal, (joints, 1)), spots, *when, sway(corners))
                     inner, hang = edge, hang + rng.uniform(0.35, 0.65)
 
-    wings(range(n), 1.0, 0.68, 2, 2, (0, 0), (20, 29))
-    wings(range(n), 1.04, 0.72, 1, 1, (18, 26), (36, 48))
-    wings(range(0, n, 2), 1.12, 0.98, 1, 1, (34, 45), (64, 78))
+    wings(range(n), 1.0, 0.82, 3, 2, (0, 0), (20, 29))
+    wings(range(n), 1.03, 0.86, 3, 1, (18, 26), (40, 52))
+    wings(range(0, n, 2), 1.10, 1.12, 2, 1, (38, 49), (64, 78))
     wings(range(0, n, 4), 1.2, 1.4, 1, 1, (61, 74), (FAR, FAR))
     at = np.vstack([trunk(levels) + np.column_stack([np.cos(turn), np.sin(turn), 0 * turn]) * (long * t)[:, None] for t in np.linspace(0.15, 1, 8)])
-    plant.shaded(Dense(at, 1.3 * 0.55 * 0.5 * 8 / 8, 0.5), 0.9, 0.06)
+    plant.shaded(Dense(at, 0.36, 0.5), 0.9, 0.06)
     return plant
 
 
@@ -350,7 +354,7 @@ def shrub(seed, sheet, stems=(4, 7), rise=(0.8, 1.4), long=(0.5, 0.8), count=800
     up = unit(out * 0.7 + (0, 0, 0.75) + rng.normal(0, 0.55, (count, 3)))
     across = unit(np.cross(up, way)) * 0.072 * size_of
     up = unit(np.cross(way, across)) * 0.012 * size_of
-    names = [f"leaf {5 if x < (0.68, 0.30)[green] else 4}" for x in rng.random(count)]
+    names = [f"leaf {4 if x < (0.68, 0.30)[green] else 3}" for x in rng.random(count)]
     plant.folded(names, base, along, across, up, far=rng.uniform(7, 11, count), sway=sway(base)[:, None])
 
     def crown(picture, base, along, across, near, far):
@@ -415,20 +419,13 @@ def fern(seed, sheet, count=(10, 14), reach=(0.75, 1.05), rise=(36, 62), bend=(7
     return plant
 
 
-def herb(seed, sheet, count, rise, stalk, long, wide, pictures, lean=0.25, tiers=1, fold=0.12, droop=0.15):
-    """A low plant with leaves on bent stalks. tiers sets them around an upright stem, one ring above the other."""
+def herb(seed, sheet, count, rise, stalk, long, wide, pictures, lean=0.25, fold=0.12, droop=0.15):
+    """A low plant with leaves on stalks that all begin in one place."""
     rng, plant = np.random.default_rng(seed), Plant("herb", sheet)
     n = rng.integers(*count)
     turn, up = 2.4 * np.arange(n) + rng.normal(0, 0.3, n), rng.uniform(*rise, n)
     way = np.column_stack([np.cos(turn) * np.cos(up), np.sin(turn) * np.cos(up), np.sin(up)])
-    foot = np.zeros((n, 3))
-    if tiers > 1:
-        level = np.arange(n) // max(1, n // tiers) / tiers
-        foot[:, 2] = 0.05 + 0.42 * level
-        way *= (1 - 0.35 * level)[:, None]
-        top = foot[:, 2].max() + 0.05
-        plant.ribbon(np.array([[0, 0, -0.02], [0, 0, -0.02]]), np.array([[0.02, 0, top], [0, 0.02, top]]), 0.010, sway=0.02)
-    ends = foot + way * rng.uniform(*stalk, n)[:, None]
+    ends = way * rng.uniform(*stalk, n)[:, None]
     size = rng.uniform(*long, n)[:, None]
     along = unit(way * (1, 1, lean) - (0, 0, droop)) * size
     across = unit(np.cross((0, 0, 1.0), along) + rng.normal(0, 0.12, (n, 3))) * rng.uniform(*wide, n)[:, None]
@@ -436,7 +433,7 @@ def herb(seed, sheet, count, rise, stalk, long, wide, pictures, lean=0.25, tiers
     lift *= np.sign(lift[:, 2:])
     gone = rng.uniform(26, 36, n)
     plant.folded([pictures[k] for k in rng.integers(0, len(pictures), n)], ends, along, across, lift, far=gone, sway=0.016, shade=0.55 + 0.45 * step(ends[:, 2:], 0.0, 0.22))
-    plant.ribbon(foot + (0, 0, -0.01), ends, 0.007, far=rng.uniform(10, 15, n), sway=0.016)
+    plant.ribbon(np.tile((0, 0, -0.01), (n, 1)), ends, 0.007, far=rng.uniform(10, 15, n), sway=0.016)
     return plant
 
 
@@ -498,9 +495,8 @@ def kinds(sheet):
         ("fern", fern(2, sheet, (11, 15), (0.60, 0.92), (28, 52), (55, 92), ("frond 0",))),
         ("fern", fern(3, sheet, (9, 12), (0.80, 1.15), (45, 70), (80, 115), ("frond 1",), 0.34)),
         ("herb", herb(1, sheet, **old, pictures=("leaf 1", "leaf 0", "leaf 1"))),
-        ("herb", herb(2, sheet, (8, 13), (0.75, 1.35), (0.02, 0.06), (0.22, 0.36), (0.055, 0.085), ("leaf 2",), 0.75, fold=0.3, droop=0.0)),
-        ("herb", herb(3, sheet, (6, 10), (0.5, 1.2), (0.08, 0.20), (0.13, 0.20), (0.14, 0.20), ("leaf 3", "leaf 0"))),
-        ("herb", herb(4, sheet, (12, 17), (0.45, 1.35), (0.14, 0.32), (0.10, 0.17), (0.045, 0.075), ("leaf 4", "leaf 5", "leaf 4"), 0.45, droop=0.25)),
+        ("herb", herb(3, sheet, (6, 10), (0.5, 1.2), (0.08, 0.20), (0.13, 0.20), (0.14, 0.20), ("leaf 2", "leaf 0"))),
+        ("herb", herb(4, sheet, (12, 17), (0.45, 1.35), (0.14, 0.32), (0.10, 0.17), (0.045, 0.075), ("leaf 3", "leaf 4", "leaf 3"), 0.45, droop=0.25)),
         ("log", log(1, sheet, 7.0)),
         ("log", log(2, sheet, 5.6)),
         ("stick", stick(1, sheet)),
@@ -524,10 +520,13 @@ class Stand:
         self.feet = np.zeros((0, 3))  # x, z and how much room the foot of a thing takes.
 
     def put(self, sorts, spots, foot):
-        """Plants at chosen places: x, z and size of each."""
-        x, z, big = np.array(spots).T
-        for k, high in enumerate(sample(self.land, x, z)):
-            self.rows.append((sorts[self.rng.integers(len(sorts))], x[k], high - 0.02 * big[k], z[k], self.rng.random(), big[k], self.rng.random()))
+        """Plants at chosen places: x, z and size of each. Where water stands, there is none."""
+        spots = np.array(spots)
+        high = sample(self.land, spots[:, 0], spots[:, 1])
+        dry = high > WATER + 0.01
+        (x, z, big), high = spots[dry].T, high[dry]
+        for k in range(len(x)):
+            self.rows.append((sorts[self.rng.integers(len(sorts))], x[k], high[k] - 0.02 * big[k], z[k], self.rng.random(), big[k], self.rng.random()))
         self.feet = np.vstack([self.feet, np.column_stack([x, z, foot * big])])
 
     def strew(self, tries, sorts, chance, size, apart, foot, sink=0.0, dry=0.010, lane=3.25, half=0.4):
@@ -594,7 +593,9 @@ def standing(land, sorts):
     stand.strew(80000, number("fern"), lambda x, z: 0.012 * lower(x, z, ferns, -1, 0) + 0.95 * lower(x, z, ferns, 0.72, 0.95), lambda x, z, r: 0.50 + 0.48 * r, 0.58, 0.10, 0.02, 0.008)
     stand.strew(42000, number("herb"), lambda x, z: 0.75 * lower(x, z, herbs, 0.0, 1.2), lambda x, z, r: 0.50 + 0.55 * r, 0.38, 0.12, 0.0, 0.006, half=0.25)
     stand.strew(700, number("stick"), lambda x, z: 0.4 * (np.abs(z) < 26), lambda x, z, r: 0.6 + 0.9 * r, 2.0, 0.2, half=0.5)
-    return stand.rows
+    # Between the animal and the place where visitors stand at first, no shrub is higher than their line of sight. It would hide the robot.
+    ahead = lambda sort, z: sorts[sort][0] == "shrub" and -16.5 < z < 0  # noqa: E731
+    return [(sort, x, y, z, turn, min(size, 1.0) if ahead(sort, z) else size, tone) for sort, x, y, z, turn, size, tone in stand.rows]
 
 
 # ---------- the shade on the land ----------
@@ -663,7 +664,7 @@ def shade(sheet, plants, rows, points=1024):
 
     red = np.exp(-0.50 * blurred("r", (0.05, 0.05, 0.08, 0.13, 0.20, 0.30)))
     green = np.exp(-1.6 * blurred("g", (0.05, 0.06, 0.09, 0.12, 0.2, 0.3)))
-    blue = np.exp(-0.75 * blurred("sky", (0.10, 0.22, 0.45, 0.8, 1, 1)) - 0.9 * blurred("sky tree", (0.35, 0.5, 0.0001, 0.0001, 0.0001, 0.0001)[:2]))
+    blue = np.exp(-0.75 * blurred("sky", (0.10, 0.22, 0.45, 0.8, 1, 1)) - 0.9 * blurred("sky tree", (0.35, 0.5)))
     blue *= np.exp(-0.09 * blurred("sky tree", (2.0, 2.0, 2.0, 2.0, 2.5, 3.0)))
     return np.stack([red, green, blue], -1)
 

@@ -73,8 +73,8 @@ def lime(points, wide):
     return high + 0.0012 * np.clip(1 - crumbs, 0, 1)
 
 
-#: For each floor: how large its tile is in metres, and the hills of the land as pairs of how many there are across 160 m and how high they are.
-FLOORS = {"open_sea": (mud, 9.0, ((5, 0.40), (16, 0.22), (40, 0.07))), "shelf_sea": (lime, 1.6, ((9, 0.05), (34, 0.03)))}
+#: For each floor: how large its tile is in metres, which has to fit into 160 m without a rest, and the hills of the land as pairs of how many there are across 160 m and how high they are.
+FLOORS = {"open_sea": (mud, 8.0, ((5, 0.40), (16, 0.22), (40, 0.07))), "shelf_sea": (lime, 1.6, ((9, 0.05), (34, 0.03)))}
 
 
 def main(name, points=1024, land_points=512):

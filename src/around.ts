@@ -10,8 +10,8 @@ export interface Around {
   group: Group;
   /** Puts everything where it is after the animal has come so many metres. The balls are as heavy as its parts: what lies under them gets darker. */
   at(metres: number, balls: Vector4[]): void;
-  /** Comes before every picture: from where it is seen, and how many seconds the scene has been moving. */
-  seen(camera: PerspectiveCamera, middle: Vector3, seconds: number): void;
+  /** Comes before every picture: from where it is seen, what the camera looks at, and how many seconds the scene has been moving. */
+  seen(camera: PerspectiveCamera, spot: Vector3, seconds: number): void;
   /** Draws what puddles mirror. Weak devices leave it out. */
   reflect?(scene: Scene, camera: PerspectiveCamera, share: number): void;
   dispose(): void;
@@ -24,7 +24,7 @@ export async function makeAround(renderer: WebGLRenderer, entry: PlaceEntry, pri
   return {
     group: new Group().add(ground.group, ...plants ? [plants.group] : []),
     at(metres, balls) { come = metres; ground.at(metres, balls); },
-    seen(camera, middle, seconds) { plants?.at(come, camera, middle, seconds); },
+    seen(camera, spot, seconds) { plants?.at(come, camera, spot, seconds); },
     reflect: ground.reflect,
     dispose() { ground.dispose(); plants?.dispose(); },
   };

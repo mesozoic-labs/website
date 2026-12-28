@@ -96,13 +96,14 @@ function between(normals, faces, f, a, b, c) {
 const AROUND = Array.from({length: 6}, (_, k) => [Math.cos(k * Math.PI / 3 + .3), Math.sin(k * Math.PI / 3 + .3)]);
 /**
  * Paints the pictures that several skins share. Each skin brings its own: `color`, `relief` with the `depth` in metres
- * that white stands for, and `rough`, or the `roughness` of its hollows and its tops. Its points lie at `uv` there and at
+ * that white stands for, and `rough`, or the `roughness` of its hollows and its tops. `tint` is another color for some points, and how much it counts. `lit` darkens its pits, and `contrast` above 1
+ * makes dark colors darker and light ones lighter. `fine` says how much of the finest scales shows. Its points lie at `uv` there and at
  * `place` in the new ones. `thin` is the same skin with fewer faces: it will lean like the full one.
  */
 export function painted(skins, size) {
   const color = blank(size, 3), real = blank(size, 3), feel = blank(size, 3), count = new Uint8Array(size * size), hollow = new Float32Array(size * size).fill(1);
   for (const skin of skins) {
-    const {points, normals, faces, uv, place, open, relief, depth, roughness: [low, top]} = skin, shade = sampler(skin.color), height = relief && sampler(relief), rough = skin.rough && sampler(skin.rough);
+    const {points, normals, faces, uv, place, open, lit, relief, depth, tint, contrast = 1, fine, roughness: [low, top]} = skin, shade = sampler(skin.color), height = relief && sampler(relief), rough = skin.rough && sampler(skin.rough);
     const inside = relief && usedTexels(uv, faces, relief.width, relief.height), on = (u, v) => { const x = Math.floor(u * relief.width), y = Math.floor(v * relief.height); return x >= 0 && y >= 0 && x < relief.width && y < relief.height && inside[y * relief.width + x]; };
     /** How much the relief rises while u or v grows. Nothing outside the skin counts. */
     const rise = (u, v, du, dv) => {
@@ -135,10 +136,13 @@ export function painted(skins, size) {
         const long = Math.hypot(...n);
         for (let e = 0; e < 3; e++) n[e] /= long;
       }
-      for (let e = 0; e < 3; e++) { color.values[3 * texel + e] += shade(u, v, e); real.values[3 * texel + e] += n[e]; }
+      const mixed = e => a * tint[4 * i + e] + b * tint[4 * j + e] + c * tint[4 * k + e], other = tint ? mixed(3) : 0, own = [shade(u, v, 0), shade(u, v, 1), shade(u, v, 2)];
+      const light = (a * lit[i] + b * lit[j] + c * lit[k]) * ((.21 * own[0] + .72 * own[1] + .07 * own[2]) / .55) ** (contrast - 1);
+      for (let e = 0; e < 3; e++) { color.values[3 * texel + e] += light * (other ? own[e] * (1 - other) + mixed(e) : own[e]); real.values[3 * texel + e] += n[e]; }
       if (!count[texel] && relief) hollow[texel] = hollows(u, v);
-      feel.values[3 * texel] += (a * open[i] + b * open[j] + c * open[k]) * hollow[texel];
-      feel.values[3 * texel + 1] += rough ? rough(u, v) : relief ? low + (top - low) * height(u, v) : top;
+      feel.values[3 * texel] += (a * open[i] * lit[i] + b * open[j] * lit[j] + c * open[k] * lit[k]) * hollow[texel];
+      feel.values[3 * texel + 1] += Math.max(other, rough ? rough(u, v) : relief ? low + (top - low) * height(u, v) : top);
+      if (fine) feel.values[3 * texel + 2] += a * fine[i] + b * fine[j] + c * fine[k];
       count[texel]++;
     });
   }
@@ -147,7 +151,8 @@ export function painted(skins, size) {
   for (const picture of [color, feel]) fillGaps(picture, count);
   return {color, lean, feel};
 }
-function usedTexels(uv, faces, width, height) {
+/** Marks the texels whose middle lies on a face. */
+export function usedTexels(uv, faces, width, height) {
   const used = new Uint8Array(width * height);
   eachTexel(uv, faces, width, height, texel => { used[texel] = 1; });
   return used;

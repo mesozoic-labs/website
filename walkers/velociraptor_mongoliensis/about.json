@@ -1,0 +1,16 @@
+{
+  "name": "Velociraptor",
+  "species": "Velociraptor mongoliensis",
+  "kind": "animal",
+  "order": 3,
+  "place": "dunes",
+  "facts": "1.7 m long with its tail feathers, about 15 kg",
+  "known": "Its feathers follow close relatives, because none have been found.",
+  "picture": "A feathered Velociraptor walks through sand dunes. A small robot in the shape of a Triceratops walks along.",
+  "sources": "https://github.com/mesozoic-labs/mesozoic-skins/tree/main/velociraptor_mongoliensis/sculpt",
+  "madeFrom": "mesozoic-skins 0.1.0",
+  "sinks": 0.008,
+  "view": {"yaw": 49, "pitch": 3, "far": 4.1, "up": 0.42, "ahead": -0.05},
+  "tall": {"yaw": 34, "pitch": 5, "far": 7, "up": 0.36, "ahead": 0.62},
+  "nearest": 0.9
+}

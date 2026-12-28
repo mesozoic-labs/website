@@ -197,12 +197,15 @@ def feather(rng, width, height, wide, colors, sprays=13):
     high = wide * height / width
     canvas = Canvas(width, height, wide, 0, 0)
     stem(canvas, [(0, 0.004 * wide, 0), (wide * 0.6, 0.004 * wide, 0), (wide * 0.97, 0.003 * wide, 0)], np.array([0.034, 0.018, 0.005]) * wide / 3.6, RED_BARK, 0.35)
-    at = np.linspace(0.04, 0.965, sprays) + rng.normal(0, 0.012, sprays)
+    at = np.linspace(0.04, 0.90, sprays) + rng.normal(0, 0.012, sprays)
     for k, s in enumerate(at):
-        long = high * rng.uniform(0.50, 1.10) * (0.72 + 0.55 * np.sin(np.pi * np.clip(s * 0.92, 0, 1) ** 0.8)) * (1 if s < 0.8 else 1 - 1.4 * (s - 0.8))
-        lean = np.clip(rng.normal(0.62, 0.22), 0.05, 1.05) + 0.45 * step(s, 0.75, 1.0)
+        # The nearer to the tip, the shorter they are and the more they point along the branch. The last one is its tip.
+        long = high * rng.uniform(0.60, 1.15) * np.interp(s, (0, 0.3, 0.6, 0.95), (0.62, 1.05, 0.90, 0.48))
+        lean = np.clip(rng.normal(0.62, 0.22), 0.05, 1.05) + 0.50 * step(s, 0.55, 0.95)
+        if k == sprays - 1:
+            long, lean = wide, 1.46
         out = np.array([np.sin(lean), np.cos(lean), 0.0])
-        long = min(long, (0.985 * high) / out[1], (0.99 - s) * wide / out[0] + 0.02 * wide)
+        long = min(long, 0.95 * high / out[1], (0.97 - s) * wide / out[0])
         needles = int(26 * long / 0.55)
         t = np.linspace(0.05, 0.99, needles)
         spine = np.array([s * wide, 0, 0.02 * (k % 3)]) + out * long * t[:, None] + np.array([0.05, -0.06, 0]) * long * t[:, None] ** 2
@@ -268,8 +271,7 @@ def pictures():
     made["frond 0"] = frond(rng(70), 512, 240, 0.80, GREENS["fern"])
     made["frond 1"] = frond(rng(71), 512, 176, 0.80, GREENS["fern"], 30, 4, 0.023)
     for k, (long, slim, green, shape) in enumerate((
-        (0.17, 0.60, "light", FULL), (0.17, 0.60, "broad", FULL), (0.20, 0.36, "deep", LANCE), (0.18, 0.62, "light", lobed),
-        (0.11, 0.56, "broad", FULL), (0.11, 0.56, "light", FULL),
+        (0.17, 0.60, "light", FULL), (0.17, 0.60, "broad", FULL), (0.18, 0.62, "light", lobed), (0.11, 0.56, "broad", FULL), (0.11, 0.56, "light", FULL),
     )):  # fmt: skip
         made[f"leaf {k}"] = kite(rng(80 + k), 112, long, slim, GREENS[green], shape)
     plain = np.ones((24, 64), np.float32)

@@ -1,5 +1,7 @@
 {
  "size": {"back":-7.2096,"front":4.9646,"height":3.8328,"side":0.7291},
+ "reach": {"back":-7.1963,"front":4.9666,"low":-0.0048,"high":3.7585,"side":1.0763},
+ "head": {"ahead":4.0485,"up":3.0978},
  "walk": {"length":3.6267,"seconds":2.8333},
  "bodies": [
   {"name":"pelvis","mass":3800,"centre":[0.97,0,-0.13]},

@@ -9,9 +9,13 @@ interface Spot {x: number; y: number; z: number}
 export interface Box {low: Spot; high: Spot}
 /** A part of its lane, seen from the animal, which walks at 0. Nothing is left of it if `from` is greater than `to`. */
 export interface Stretch {from: number; to: number}
+/** Where one sees something of it, be it only its shadow. Farther back than `gone`, one sees nothing else. */
+export interface Seen extends Stretch {gone: number}
 
 /** For so many seconds it must have been out of sight before it is moved. Who only glances aside finds it where it was. */
-const WAIT = 2;
+const WAIT = 1;
+/** How much faster it falls back in each second while only its shadow is left in the picture, and how fast at most. */
+const HURRY = 2;
 
 /** The robot with its shadow, and with its mirror image in puddles, whose water stands 5 cm lower than its feet. A little is spare on all sides. */
 export function outline({back, front, height, side}: Size, sun: Spot): Box {
@@ -50,7 +54,8 @@ export class Lane {
   /** It starts a little ahead of the animal's head. */
   private start = 0;
   private unseen = 0;
-  private height = 0; private box!: Box; private air!: Air;
+  private hurry = 0;
+  private height = 0; private box!: Box; private bare!: Box; private air!: Air;
   /** The corners of its front end, and where the animal ends. */
   private tips: Spot[] = []; private back = 0;
 
@@ -62,8 +67,8 @@ export class Lane {
     const room = .3 * (animal.height - robot.height), behind = animal.height < 2 * robot.height;
     this.x = this.start = animal.front + room;
     this.z = (animal.side + robot.side + .7 + room) * (behind ? 1 : -1);
-    this.since = -Infinity; this.unseen = 0; this.back = animal.back;
-    this.height = robot.height; this.box = outline(robot, sun); this.air = air;
+    this.since = -Infinity; this.unseen = this.hurry = 0; this.back = animal.back;
+    this.height = robot.height; this.box = outline(robot, sun); this.bare = outline(robot, {x: 0, y: 1, z: 0}); this.air = air;
     this.tips = [0, robot.height].flatMap(y => [-robot.side, robot.side].map(z => ({x: robot.front + .1, y, z})));
   }
   /** Where it is when the scene begins: farther back where the edge of the picture would cut it. */
@@ -72,10 +77,15 @@ export class Lane {
     this.x = Math.max(this.back, Math.min(this.start, whole));
   }
   /** Where on its lane one would see something of it now. */
-  seen(picture: ArrayLike<number>, eye: Spot) { return visible(picture, eye, sight(this.air, eye, this.height), this.box, this.z); }
+  seen(picture: ArrayLike<number>, eye: Spot): Seen {
+    const far = sight(this.air, eye, this.height), bare = visible(picture, eye, far, this.bare, this.z);
+    return {...visible(picture, eye, far, this.box, this.z), gone: bare.from > bare.to ? -Infinity : bare.from};
+  }
   /** In this time it gets ahead by so many metres, or falls behind if they are below 0. `walked` is how far the animal has come. */
-  go(by: number, seconds: number, walked: number, {from, to}: Stretch) {
-    this.x += by;
+  go(by: number, seconds: number, walked: number, {from, to, gone}: Seen) {
+    // A low sun throws long shadows. Without this, one would wait long for the last tip of it, and for the robot to come back.
+    this.hurry = this.x > from && this.x < gone ? Math.min(HURRY, this.hurry + HURRY * seconds) : 0;
+    this.x += by - this.hurry * seconds;
     const none = from > to, goal = none ? this.start : Math.max(this.start, to);
     // Behind the picture, or far ahead of it, after somebody has looked from behind. Its prints must be out of the picture as well.
     const lost = this.x < from || this.since - walked > goal + 3;

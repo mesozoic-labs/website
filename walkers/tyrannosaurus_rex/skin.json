@@ -1,8 +1,8 @@
 {
   "picture": 3072,
-  "quality": [80, 80, 70],
+  "quality": [82, 88, 70],
   "parts": {
-    "hide": {"triangles": 42000, "finer": {"skull": 1.5, "jaw": 1.5}},
+    "hide": {"triangles": 56000, "contrast": 1.45, "finer": {"skull": 1.5}, "grain": {"wide": 0.27, "scales": 30}},
     "claws": {"triangles": 5000, "roughness": 0.6},
     "eyes": {"triangles": 1000, "apart": 512, "roughness": 0.35, "coat": [0.4, 0.04]}
   }

@@ -8,12 +8,19 @@ import {address, description, facts, robotLine, title} from '../src/words.ts';
 /** Where the playground is published. Shared links and search engines need the full address. */
 const SITE = 'https://play.mesozoiclabs.com/';
 /** The pictures that show before the 3D view is there, and the one for shared links. `npm run pictures` makes them. */
-const PICTURES = ['wide.webp', 'tall.webp', 'share.jpg'];
+const PICTURES = ['wide.webp', 'middle.webp', 'tall.webp', 'share.jpg'];
 
-const read = <T>(path: string) => JSON.parse(readFileSync(path, 'utf8')) as T;
-const animals = readdirSync('walkers').filter(id => existsSync(`walkers/${id}/about.json`))
-  .map(id => ({id, about: read<About>(`walkers/${id}/about.json`), measured: read<Measured>(`walkers/${id}/measured.json`)}))
-  .filter(({about}) => about.kind === 'animal').sort((a, b) => a.about.order - b.about.order)
+/** What the site hands out of others. Their licenses ask to go with it. */
+const OTHERS = ['three/LICENSE', 'meshoptimizer/LICENSE.md', '@fontsource-variable/mona-sans/LICENSE'];
+
+function read<T>(path: string) {
+  if (!existsSync(path)) throw new Error(`${path} is missing. README.md says what makes it.`);
+  return JSON.parse(readFileSync(path, 'utf8')) as T;
+}
+const walkers = readdirSync('walkers').filter(id => existsSync(`walkers/${id}/about.json`))
+  .map(id => ({id, about: read<About>(`walkers/${id}/about.json`), measured: read<Measured>(`walkers/${id}/measured.json`)}));
+const robot = walkers.find(({about}) => about.kind === 'robot')!.about;
+const animals = walkers.filter(({about}) => about.kind === 'animal').sort((a, b) => a.about.order - b.about.order)
   .map(animal => ({...animal, place: read<Place>(`places/${animal.about.place}/place.json`)}))
   .map(animal => ({...animal, swims: animal.place.ground.water > 0, address: address(animal.about), pictures: PICTURES.filter(name => existsSync(`walkers/${animal.id}/${name}`))}));
 type Animal = typeof animals[number];
@@ -28,8 +35,8 @@ function fill(html: string, animal: Animal, home: string) {
   const {id, about, place, swims, address, pictures} = animal;
   const page = animals[0].id === id ? SITE : `${SITE}${address}/`, folder = `${home}${address}/`;
   const words: Record<string, string> = {
-    id, home, name: about.name, title: title(about), description: description(animal), facts: facts(animal), sources: about.sources, robot: robotLine(swims),
-    dark: place.dark ? ' data-dark' : '', color: place.air.high,
+    id, home, name: about.name, title: title(about), description: description(animal), facts: facts(animal), sources: about.sources, robot: robotLine(robot, swims),
+    dark: place.dark ? 'data-dark' : '', color: place.air.high,
   };
   const parts: Record<string, string> = {
     links: [
@@ -38,10 +45,10 @@ function fill(html: string, animal: Animal, home: string) {
         .map(([name, text]) => `<meta property="og:${name}" content="${escape(text)}">`),
       '<meta name="twitter:card" content="summary_large_image">',
     ].join('\n'),
-    picture: pictures.includes('wide.webp') ? `<picture><source media="(max-aspect-ratio: 1/1)" srcset="${folder}tall.webp"><img src="${folder}wide.webp" alt="${escape(about.picture)}" fetchpriority="high"></picture>` : '',
+    picture: pictures.includes('wide.webp') ? `<picture><source media="(max-aspect-ratio: 5/6)" srcset="${folder}tall.webp"><source media="(max-aspect-ratio: 3/2)" srcset="${folder}middle.webp"><img src="${folder}wide.webp" alt="${escape(about.picture)}" fetchpriority="high"></picture>` : '',
     animals: animals.map(other => `<a href="${home}${other.address}/" data-id="${other.id}"${other.id === id ? ' aria-current="page"' : ''}>${nameOf(other.about)}</a>`).join('\n      '),
   };
-  return html.replace(/<!--\{\{(\w+)\}\}-->/g, (_, name) => parts[name]).replace(/\{\{(\w+)\}\}/g, (_, name) => escape(words[name]));
+  return html.replace(/^<!-- .*-->\n/m, '').replace(/<!--\{\{(\w+)\}\}-->/g, (_, name) => parts[name]).replace(/\{\{(\w+)\}\}/g, (_, name) => escape(words[name]));
 }
 
 export function pages(): Plugin {
@@ -59,6 +66,8 @@ export function pages(): Plugin {
     },
     // While one works on it, `npm start` answers for all these addresses.
     configureServer(server) {
+      // The folders are read once. When somebody changes the words in them or adds one, the server starts again.
+      server.watcher.on('all', (_, path) => { if (/[\\/](walkers|places)[\\/][^\\/]+[\\/](about|measured|place)\.json$/.test(path)) void server.restart(); });
       server.middlewares.use((request, response, next) => {
         const [, address, name] = /^\/([^/?]+)\/([^/?]*)(\?.*)?$/.exec(request.url ?? '') ?? [], animal = animals.find(other => other.address === address);
         if (animal && !name) request.url = '/index.html';
@@ -67,6 +76,7 @@ export function pages(): Plugin {
       });
     },
     generateBundle() {
+      this.emitFile({type: 'asset', fileName: 'licenses.txt', source: OTHERS.map(path => `${path.replace(/\/[^/]*$/, '')}\n\n${readFileSync(`node_modules/${path}`, 'utf8').trim()}\n`).join(`\n${'-'.repeat(80)}\n\n`)});
       // Whoever asks for a page that doesn't exist sees the first animal.
       this.emitFile({type: 'asset', fileName: '404.html', source: fill(page.replaceAll('="./assets/', '="/assets/'), animals[0], '/')});
       for (const animal of animals) {

@@ -1,0 +1,34 @@
+{
+ "long": 0.214,
+ "wide": 0.1271,
+ "low": -0.00395,
+ "high": 0.01057,
+ "feet": [
+  {
+   "settles": [0.0331, 0.2298, -0.0424],
+   "steps": [
+    {"lands": 0.3135, "leaves": 0.803, "ahead": 0.6026, "side": 0.0242, "turn": 0.0089},
+    {"lands": 0.9735, "leaves": 1.463, "ahead": 1.2607, "side": 0.0263, "turn": 0.0212},
+    {"lands": 1.6335, "leaves": 2.123, "ahead": 1.9193, "side": 0.0144, "turn": -0.0339},
+    {"lands": 2.2935, "leaves": 2.783, "ahead": 2.5752, "side": 0.0213, "turn": -0.0026},
+    {"lands": 2.9535, "leaves": 3.443, "ahead": 3.2486, "side": 0.0239, "turn": 0.0322},
+    {"lands": 3.6135, "leaves": 4.103, "ahead": 3.902, "side": 0.0183, "turn": -0.0138},
+    {"lands": 4.2735, "leaves": 4.763, "ahead": 4.5522, "side": 0.0247, "turn": -0.0075},
+    {"lands": 4.9335, "leaves": 5.423, "ahead": 5.2246, "side": 0.0216, "turn": -0.0045}
+   ]
+  },
+  {
+   "settles": [0.0376, 0.0689, -0.017],
+   "steps": [
+    {"lands": 0.649, "leaves": 1.1275, "ahead": 0.9318, "side": -0.0227, "turn": 0.0247},
+    {"lands": 1.309, "leaves": 1.7875, "ahead": 1.5905, "side": -0.0217, "turn": -0.0071},
+    {"lands": 1.969, "leaves": 2.4475, "ahead": 2.2414, "side": -0.0233, "turn": -0.0321},
+    {"lands": 2.629, "leaves": 3.1075, "ahead": 2.9136, "side": -0.0195, "turn": 0.0288},
+    {"lands": 3.289, "leaves": 3.7675, "ahead": 3.5793, "side": -0.0181, "turn": 0.0091},
+    {"lands": 3.949, "leaves": 4.4275, "ahead": 4.2213, "side": -0.0257, "turn": -0.0173},
+    {"lands": 4.609, "leaves": 5.0875, "ahead": 4.8872, "side": -0.0255, "turn": -0.0014},
+    {"lands": 5.269, "leaves": 5.7475, "ahead": 5.5546, "side": -0.0223, "turn": -0.0046}
+   ]
+  }
+ ]
+}

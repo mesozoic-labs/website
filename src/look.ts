@@ -1,32 +1,94 @@
 // Looking around: dragging, pinching, the wheel, the keys and the buttons turn the view and bring it closer.
 import {Vector3, type PerspectiveCamera} from 'three';
-import type {About, Sight} from './walkers';
+import type {Box} from './lane';
+import type {About, Measured, Sight} from './walkers';
 
 const DEGREE = Math.PI / 180, clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
-/** A window this wide against its height gets the wide view, and one this tall the tall one. In between, both mix. */
-const WIDE = 1.55, TALL = .62;
+/** A window this wide against its height gets the wide view, and an upright one the tall one. In between, both mix. The tall view is as wide as the first picture, which has this shape. */
+const WIDE = 1.55, UPRIGHT = 5 / 6, TALL = .62;
 /** In a low window, as on a phone held sideways, the words stand on the left. Then the animal walks to the right of them. page.css does the same with the first picture. */
 const LOW = '(max-height: 30em) and (min-aspect-ratio: 8/5)', ASIDE = .24;
 
-/** `wake` is called whenever the view has to be drawn again. */
-export function makeLook(canvas: HTMLElement, camera: PerspectiveCamera, wake: () => void) {
+/**
+ * What the camera looks at, and where it stands: from far away it looks at the middle of the animal, and the nearer it comes, at its head.
+ * It never gets into the animal, for it stays outside of the box that this one needs to move.
+ */
+export function stand({yaw, pitch, far, up, ahead}: Sight, zoom: number, {nearest}: About, {head, reach: {back, front, low, high, side}}: Measured) {
+  const way = [Math.cos(pitch * DEGREE) * Math.cos(yaw * DEGREE), Math.sin(pitch * DEGREE), -Math.cos(pitch * DEGREE) * Math.sin(yaw * DEGREE)];
+  const close = clamp(Math.log(zoom) / Math.log(far / nearest), 0, 1), spot = [ahead + close * (head.ahead - ahead), up + close * (head.up - up), 0];
+  const box = [[back, front], [low, high], [-side, side]], spare = .25 * nearest;
+  const outside = Math.min(...box.map(([from, to], k) => ((way[k] > 0 ? to - spot[k] : spot[k] - from) + spare) / Math.max(1e-6, Math.abs(way[k]))));
+  const distance = Math.max(far / zoom, outside);
+  return {spot, eye: spot.map((value, k) => value + way[k] * distance), distance, free: distance - outside + spare};
+}
+
+/**
+ * How a small window can keep the animal and the robot free of words: so many times farther away, higher up by this share of the window's height,
+ * and in low windows by this share more to the right. The gentlest comes first.
+ */
+const WAYS_OUT = [1, 1.06, 1.13, 1.21, 1.3, 1.4].flatMap(farther => [0, .02, .04, .06, .08, .1, .12].flatMap(up => [0, .06, .12, .18, .24].map(aside => ({farther, up, aside, price: farther - 1 + up + aside / 2})))).sort((a, b) => a.price - b.price);
+
+/** Something that lies on the window, in points from its top left corner. */
+export interface Field {left: number; top: number; right: number; bottom: number}
+
+/** `wake` is called whenever the view has to be drawn again, and `words` says where words lie on it. */
+export function makeLook(canvas: HTMLElement, camera: PerspectiveCamera, wake: () => void, words: () => Field[]) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), low = matchMedia(LOW);
-  let about: About | null = null, home: Sight = {yaw: 0, pitch: 0, far: 10, up: 1, ahead: 0};
+  let about: About | null = null, measured: Measured | null = null, home: Sight = {yaw: 0, pitch: 0, far: 10, up: 1, ahead: 0};
   /** How high the ground is, for the camera has to stay above it. Under water it may also look up from below. */
   let floor = 0;
-  const goal = {yaw: 0, pitch: 0, zoom: 1}, eye = {...goal}, middle = new Vector3();
+  const goal = {yaw: 0, pitch: 0, zoom: 1}, eye = {...goal}, middle = new Vector3(), spot = new Vector3();
+  let free = 1;
 
-  function setHome() {
-    const {aspect} = camera;
-    camera.setViewOffset(aspect, 1, low.matches ? -ASIDE * aspect : 0, 0, aspect, 1);
-    if (!about) return;
-    const share = clamp((aspect - TALL) / (WIDE - TALL), 0, 1), {view, tall} = about;
-    home = Object.fromEntries((Object.keys(view) as (keyof Sight)[]).map(key => [key, tall[key] + (view[key] - tall[key]) * share])) as unknown as Sight;
+  /** Puts the camera where it sees this. */
+  function put(sight: Sight, zoom: number) {
+    const now = stand(sight, zoom, about!, measured!);
+    spot.fromArray(now.spot); free = now.free;
+    camera.position.fromArray(now.eye).setY(Math.max(floor + .12 + .012 * now.distance, now.eye[1]));
+    camera.lookAt(spot);
+    camera.near = Math.max(.02, now.distance * .02); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   }
+  /** What nobody should have to look for behind words: the corners of the boxes around the animal and the robot. */
+  let stage: Vector3[][] = [];
+  /** How much of it lies behind words, from 0 to 1 for each box. In low windows, where the view moves aside, also how much lies beside the window. */
+  function hidden(fields: Field[]) {
+    const {clientWidth: width, clientHeight: height} = canvas;
+    return stage.reduce((sum, corners) => {
+      const seen = corners.map(corner => corner.clone().project(camera)), x = seen.map(({x}) => (1 + x) / 2 * width), y = seen.map(({y}) => (1 - y) / 2 * height);
+      const [left, right, top, bottom] = [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)];
+      const covered = fields.reduce((sum, field) => sum + Math.max(0, Math.min(right, field.right) - Math.max(left, field.left)) * Math.max(0, Math.min(bottom, field.bottom) - Math.max(top, field.top)), 0);
+      const beside = low.matches ? Math.max(0, right - width) / (right - left) : 0;
+      return sum + Math.min(1, covered / ((right - left) * (bottom - top)) + beside);
+    }, 0);
+  }
+  /** The first view: the wide one, the tall one or something in between. In a small window it moves out of the way of the words, but only as far as they make it. */
+  function setHome() {
+    const {aspect} = camera, move = (up: number, aside: number) => camera.setViewOffset(aspect, 1, low.matches ? -(ASIDE + aside) * aspect : 0, up, aspect, 1);
+    move(0, 0);
+    if (!about) return;
+    const share = clamp((aspect - UPRIGHT) / (WIDE - UPRIGHT), 0, 1), {view, tall} = about, closer = Math.max(1, Math.min(aspect, UPRIGHT) / TALL);
+    camera.zoom = closer + (1 - closer) * share;
+    const wish = Object.fromEntries((Object.keys(view) as (keyof Sight)[]).map(key => [key, tall[key] + (view[key] - tall[key]) * share])) as unknown as Sight;
+    const fields = stage.length ? words() : [];
+    let best = {cost: Infinity, up: 0, aside: 0, far: wish.far};
+    for (const {farther, up, aside, price} of WAYS_OUT) {
+      if (price >= best.cost) break;
+      if (aside && !low.matches) continue;
+      const far = farther * wish.far;
+      move(up, aside); put({...wish, far}, 1);
+      const cost = price + 3 * hidden(fields);
+      if (cost < best.cost) best = {cost, up, aside, far};
+    }
+    move(best.up, best.aside); home = {...wish, far: best.far};
+  }
+  /** Where somebody comes close or looks from above, anything may lie behind the words. page.css gives them more mist then. */
+  function change() { document.documentElement.toggleAttribute('data-strays', goal.zoom > 1.2 || Math.abs(goal.pitch) > 8); wake(); }
   const limits = () => ({near: about ? home.far / about.nearest : 4, far: .55});
-  function turn(yaw: number, pitch = 0) { goal.yaw += yaw; goal.pitch = clamp(goal.pitch + pitch, (floor < 0 ? -38 : -1) - home.pitch, 62 - home.pitch); wake(); }
-  function zoom(factor: number) { const {near, far} = limits(); goal.zoom = clamp(goal.zoom * factor, far, near); wake(); }
-  function reset() { eye.yaw -= 360 * Math.round(eye.yaw / 360); Object.assign(goal, {yaw: 0, pitch: 0, zoom: 1}); wake(); }
+  function turn(yaw: number, pitch = 0) { goal.yaw += yaw; goal.pitch = clamp(goal.pitch + pitch, (floor < 0 ? -38 : -1) - home.pitch, 62 - home.pitch); change(); }
+  /** Looks from above, and the next time from the side again. For people who can't drag. */
+  function nod() { turn(0, goal.pitch > 15 ? -goal.pitch : 30); }
+  function zoom(factor: number) { const {near, far} = limits(); goal.zoom = clamp(goal.zoom * factor, far, near); change(); }
+  function reset() { eye.yaw -= 360 * Math.round(eye.yaw / 360); Object.assign(goal, {yaw: 0, pitch: 0, zoom: 1}); change(); }
 
   /** Moves the camera. Says whether it is still on its way. */
   function aim(seconds: number) {
@@ -36,12 +98,9 @@ export function makeLook(canvas: HTMLElement, camera: PerspectiveCamera, wake: (
       const gap = goal[key] - eye[key];
       if (Math.abs(gap) < .001) eye[key] = goal[key]; else { eye[key] += gap * share; moves = true; }
     }
-    const yaw = (home.yaw + eye.yaw) * DEGREE, pitch = (home.pitch + eye.pitch) * DEGREE, far = home.far / eye.zoom;
+    if (!about || !measured) return moves;
     middle.set(home.ahead, home.up, 0);
-    camera.position.set(Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), -Math.cos(pitch) * Math.sin(yaw)).multiplyScalar(far).add(middle);
-    camera.position.y = Math.max(floor + .12 + .012 * far, camera.position.y);
-    camera.lookAt(middle);
-    camera.near = Math.max(.02, far * .02); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    put({...home, yaw: home.yaw + eye.yaw, pitch: home.pitch + eye.pitch}, eye.zoom);
     return moves;
   }
 
@@ -56,6 +115,7 @@ export function makeLook(canvas: HTMLElement, camera: PerspectiveCamera, wake: (
     if (fingers.size === 2) gap = spread();
   }, {signal});
   canvas.addEventListener('pointermove', event => {
+    if (event.pointerType === 'mouse' && !event.buttons) fingers.delete(event.pointerId); // The button came up where nobody could see it, as over a menu.
     const before = fingers.get(event.pointerId);
     if (!before) return;
     const share = 1 / fingers.size, size = Math.min(canvas.clientWidth, 900);
@@ -73,17 +133,25 @@ export function makeLook(canvas: HTMLElement, camera: PerspectiveCamera, wake: (
     event.preventDefault(); keys[event.key]();
   }, {signal});
   canvas.addEventListener('wheel', event => {
-    if (canvas.classList.contains('scrolls') && !event.ctrlKey) return; // Then the wheel moves the page.
+    if (document.documentElement.hasAttribute('data-scrolls') && !event.ctrlKey) return; // Then the wheel moves the page.
     event.preventDefault();
     zoom(Math.exp(-(event.ctrlKey ? .01 : .0012) * event.deltaY * (event.deltaMode ? 30 : 1)));
   }, {signal, passive: false});
 
   return {
-    turn, zoom, reset, aim, middle,
+    turn, nod, zoom, reset, aim,
+    /** The middle of the animal in the first view, and what the camera looks at now. */
+    middle, spot,
+    /** How far it is from the camera to the box around the animal. */
+    get free() { return free; },
     /** Looks at another animal from its best side. The ground lies at `level`. */
-    show(next: About, level = 0) { about = next; floor = level; setHome(); Object.assign(goal, {yaw: 0, pitch: 0, zoom: 1}); Object.assign(eye, goal); },
-    /** The window has another shape. */
-    fit() { setHome(); },
+    show(next: {about: About; measured: Measured}, level = 0) { ({about, measured} = next); floor = level; stage = []; setHome(); reset(); Object.assign(eye, goal); },
+    /** The window has another shape, or something else has to be seen: these boxes. Then other limits hold. */
+    fit(boxes?: Box[]) {
+      if (boxes) stage = boxes.map(({low, high}) => [low.x, high.x].flatMap(x => [low.y, high.y].flatMap(y => [low.z, high.z].map(z => new Vector3(x, y, z)))));
+      setHome(); zoom(1);
+      if (boxes) aim(0);
+    },
     dispose() { listeners.abort(); },
   };
 }

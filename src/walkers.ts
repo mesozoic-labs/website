@@ -12,9 +12,13 @@ export interface About {
   short?: string;
   /** Its scientific name. */
   species?: string;
-  kind: 'animal' | 'robot'; order: number;
+  /** Visitors choose among the animals. The one robot walks along. */
+  kind: 'animal' | 'robot';
+  /** Its place in the list. The animal with the lowest number is on the first page. */
+  order: number;
   /** The folder in places/ that it walks through. */
   place: string;
+  /** Its size, and what else is worth one line. For the robot, only its height: "60 cm tall". */
   facts: string;
   /** One sentence for animals of which very little was found. */
   known?: string;
@@ -26,12 +30,15 @@ export interface About {
   madeFrom: string;
   /** How deep its feet sink in, in metres. */
   sinks: number;
-  /** The first look at it, in a wide window and in a tall one, and how near the camera may come. */
+  /** The first look at it, in a wide window and in a tall one, and how near the camera may come to its head. */
   view: Sight; tall: Sight; nearest: number;
 }
 /** What the export tool measured. */
 export interface Measured {
   size: {back: number; front: number; height: number; side: number};
+  /** Only of animals: the box that they need while they move, and where their head is then. Swimmers hang at height 0. */
+  reach: {back: number; front: number; low: number; high: number; side: number};
+  head: {ahead: number; up: number};
   walk: {length: number; seconds: number};
   bodies: {name: string; mass: number; centre: [number, number, number]}[];
 }

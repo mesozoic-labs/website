@@ -1,5 +1,7 @@
 {
  "size": {"back":-0.1859,"front":0.128,"height":0.1353,"side":0.069},
+ "reach": {"back":-0.2367,"front":0.0944,"low":-0.0594,"high":0.0459,"side":0.0599},
+ "head": {"ahead":-0.0229,"up":-0.0033},
  "walk": {"length":0.67,"seconds":5.4},
  "bodies": [
   {"name":"mantle","mass":0.0092,"centre":[-0.0103,0,0]},

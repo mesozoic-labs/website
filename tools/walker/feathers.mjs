@@ -9,6 +9,8 @@ const TONE = 1.5, FRAY = .3 * TONE;
 
 /** Up to this length, in millimetres, a feather moves as a whole with the skin at its root. */
 const STIFF = 45;
+/** Shorter ones are kept as a whole: where they stand out against the sky one can see below them. */
+const SMALL = 12;
 /** In how many columns and rows the outline of a feather is noted while looking which ones show. */
 const GRID = [16, 40];
 
@@ -40,21 +42,30 @@ function soft(get, paint, form) {
   while (end < owner.length && owner[end] >= owner[end - 1]) end++;
   for (let i = 0; i < end; i++) (feathers[owner[i]] ??= {points: [], faces: []}).points.push(i);
   for (let k = 0; k < f.length; k += 3) if (f[k] < end) feathers[owner[f[k]]].faces.push([f[k], f[k + 1], f[k + 2]]);
-  return feathers.map(({points, faces}, number) => {
+  // Tufts of single threads are left out: a thread is thinner than a dot of the picture, and all of them together would look like a leaf.
+  return feathers.map((feather, number) => Object.assign(feather, {number})).filter(({points, faces}) => 3 * faces.length > points.length).map(({points, faces, number}) => {
     const length = form.feather_length.values[number], width = form.feather_width.values[number], rows = new Set(points.map(i => Math.round(20 * along[i]))).size;
     const shape = rows > 7 && points.length > 18 ? 3 : rows > 3 && points.length > 8 ? 2 : 1, fit = (list, size, terms) => fitted(points.map(i => terms(across[i], along[i])), points.map(i => Array.from({length: size}, (_, c) => list[size * i + c])), points.map(i => .15 + along[i]), terms);
-    // Tufts of single threads would be too thin for a picture, and have only one color.
-    const tuft = faces.length === 5 && points.length === 15;
     return {
-      v, length, width, free: free[points[0]], wider: tuft ? .22 : 0, outline: outlineOf(faces, across, along, width, length),
-      place: fit(v, 3, SHAPES[shape]), normal: fit(n, 3, points.length > 8 ? TWISTED : LEANING), at: fit(uv, 2, tuft ? PLAIN : FLAT), close: fit(close, 2, (u, t) => [1, u, height(t)]),
+      v, length, width, free: free[points[0]], outline: outlineOf(faces, across, along, width, length),
+      place: through(fit(v, 3, SHAPES[shape]), points.map(i => [across[i], along[i], ...v.subarray(3 * i, 3 * i + 3)])), normal: fit(n, 3, points.length > 8 ? TWISTED : LEANING), at: fit(uv, 2, SQUEEZED), close: fit(close, 2, SQUEEZED),
       points: points.map(i => [across[i], along[i], i]),
     };
   });
 }
+/** Bends a smooth function so that it goes through the points it stands for. Else large feathers would cut into each other. */
+function through(smooth, points) {
+  const rest = points.map(([u, t, ...at]) => { const now = smooth(u, t); return [u, t, ...at.map((value, c) => value - now[c])]; });
+  return (u, t) => {
+    const out = smooth(u, t), sum = [0, 0, 0];
+    let all = 0;
+    for (const [a, b, ...off] of rest) { const share = 1 / ((a - u) ** 2 + 9 * (b - t) ** 2 + 1e-4) ** 2; all += share; for (let c = 0; c < 3; c++) sum[c] += share * off[c]; }
+    return out.map((value, c) => value + sum[c] / all);
+  };
+}
 /** Of most feathers the lower part lies hidden, and in the pictures it is squeezed into a narrow strip. */
 const height = t => (t < .42 ? t / .42 * .08 : .08 + (t - .42) / .58 * .92);
-const PLAIN = () => [1], FLAT = (u, t) => [1, u, height(t)], LEANING = (u, t) => [1, u, t], TWISTED = (u, t) => [1, u, t, u * t];
+const SQUEEZED = (u, t) => [1, u, height(t)], LEANING = (u, t) => [1, u, t], TWISTED = (u, t) => [1, u, t, u * t];
 const SHAPES = {1: (u, t) => [1, t, u, u * t], 2: (u, t) => [1, t, t * t, u, u * t, u * u], 3: (u, t) => [1, t, t * t, t * t * t, u, u * t, u * t * t, u * u]};
 /** The smooth function of place that comes closest to some values. */
 function fitted(rows, values, weights, terms) {
@@ -113,6 +124,29 @@ function finder(points) {
   };
 }
 
+/**
+ * What shows of a skin between feathers. For each point that lies under them: their color there, in the shade, and how much
+ * it counts. `sheet` holds the cards of the feathers where the skin was made.
+ */
+export function under({points, normals}, feathers, sheet) {
+  const {number, hit, free} = field(feathers, sheet, sheet.points, {reach: .02, cell: .005}), by = new Map(feathers.map(feather => [feather.number, feather])), shades = new Map(feathers.map(({color}) => [color, sampler(color)])), out = new Float32Array(points.length / 3 * 4), rays = 6;
+  for (let i = 0; i < points.length / 3; i++) {
+    const [x, y, z] = points.subarray(3 * i, 3 * i + 3), [nX, nY, nZ] = normals.subarray(3 * i, 3 * i + 3), sum = [0, 0, 0], long = Math.hypot(nZ, nX) || 1, [sX, sZ] = [nZ / long, -nX / long], [bX, bY, bZ] = [nY * sZ, nZ * sX - nX * sZ, -nY * sX];
+    let hits = 0;
+    for (let k = 0; k < rays; k++) {
+      const out = .6 * Math.sqrt(k / rays), up = Math.sqrt(1 - out * out), turn = k * Math.PI * (3 - Math.sqrt(5)), p = out * Math.cos(turn), q = out * Math.sin(turn);
+      free(x, y, z, p * sX + q * bX + up * nX, q * bY + up * nY, p * sZ + q * bZ + up * nZ, -1);
+      if (hit.face < 0) continue;
+      const {at, color} = by.get(number[hit.face]), [u, v] = at(...hit.place), shade = shades.get(color);
+      hits++;
+      for (let c = 0; c < 3; c++) sum[c] += shade(u, 1 - v, c);
+    }
+    const share = Math.min(1, 1.5 * hits / rays);
+    if (hits) out.set([...sum.map(value => share * shown(.75 * value / hits)), share], 4 * i);
+  }
+  return out;
+}
+
 /** The edges that belong to one face only, in millimetres. */
 function outlineOf(faces, across, along, width, length) {
   const edges = new Map();
@@ -133,7 +167,11 @@ function inside(outline, x, y) {
  * How much a place hides of what lies behind it: one half along the edge, and more or less the farther it is from there.
  * The more a feather frays, the more slowly that changes, and the more the barbs then move its edge.
  */
-const cover = ({outline, width, length, wider, free}, u, t) => (outline ? Math.max(0, Math.min(1, .5 + Math.min(.85, FRAY / free) * (inside(outline, u * width / 2, t * length) + wider - .4 * free))) : 1);
+const cover = ({outline, width, length, free}, u, t) => (outline ? Math.max(0, Math.min(1, .5 + Math.min(.85, FRAY / free) * (inside(outline, u * width / 2, t * length) - .4 * free + wider(length)))) : 1);
+/** Small copies of a picture lose the edges of what is small. So feathers get wider by half a dot, in millimetres. */
+const wider = length => .5 / detail(length);
+/** How many millimetres of a card lie around the feather itself. */
+const rimOf = ({steps, free, length}) => (steps ? 0 : .4 + .35 * free + wider(length)), marginOf = (feather, fine) => Math.max(1, rimOf(feather) * fine);
 /** Where a feather hides what lies behind it, as a small grid over the whole of it. */
 function hides(feather) {
   const [wide, high] = GRID, grid = new Uint8Array(wide * high);
@@ -146,7 +184,7 @@ const line = t => Math.max(0, Math.min(GRID[1] - 1, Math.floor(t / 1.05 * GRID[1
 export function cards(feathers, off = .3) {
   const points = [], normals = [], local = [], barbs = [], faces = [], owner = [], from = [], skins = [];
   for (const feather of feathers) {
-    const {low = .2, width, length, steps, place, normal, close, skin} = feather, first = owner.length, rim = steps ? 0 : .4 + .35 * feather.free, edge = 1 + 2 * rim / width, top = 1 + rim / length;
+    const {low = .2, width, length, steps, place, normal, close, skin} = feather, first = owner.length, rim = rimOf(feather), edge = 1 + 2 * rim / width, top = 1 + rim / length;
     // As few rows as keep the strip near the feather.
     const astray = (a, b, t) => { const share = (t - a) / (b - a); return Math.max(...[-1, 0, 1].map(u => { const p = place(u, a), q = place(u, b); return apart(place(u, t), p.map((value, c) => value + share * (q[c] - value))); })); };
     let rows = [low];
@@ -158,7 +196,7 @@ export function cards(feathers, off = .3) {
       while (count < 6 && Array.from({length: count}, (_, k) => low + (top - low) * k / count).some(a => astray(a, a + (top - low) / count, a + (top - low) / count / 2) > off)) count++;
       rows = Array.from({length: count + 1}, (_, k) => low + (top - low) * k / count);
     }
-    const [left, middle, right] = [-1, 0, 1].map(u => place(u, .7)), columns = apart(middle, left.map((value, c) => (value + right[c]) / 2)) > 2 * off ? 3 : 2, root = nearestOf(feather.points, 0, low);
+    const [left, middle, right] = [-1, 0, 1].map(u => place(u, .7)), columns = apart(middle, left.map((value, c) => (value + right[c]) / 2)) > 1.5 * off ? 3 : 2, root = nearestOf(feather.points, 0, low);
     for (const t of rows) for (let c = 0; c < columns; c++) {
       const u = edge * (2 * c / (columns - 1) - 1), n = normal(u, t), size = Math.hypot(...n);
       points.push(...place(u, t).map(value => value / 1000)); normals.push(...n.map(value => value / size)); local.push(u, t); barbs.push(...barbsAt(close, u, t)); owner.push(feather.number); from.push(length < STIFF ? root : nearestOf(feather.points, u, t)); skins.push(skin);
@@ -187,7 +225,7 @@ const nearestOf = (points, u, t) => points.reduce((best, [a, b, i]) => { const f
  * `coat` holds the points of the cards in some poses, and `others` the meshes that stand in the way there.
  */
 export function look(feathers, {local, owner, faces}, coat, others, {views = 140, size = 2000} = {}) {
-  const high = GRID[1], most = feathers.length, grids = feathers.map(hides), marks = new Float64Array(most * high), top = new Float64Array(most), near = new Float32Array(size * size), who = new Int32Array(size * size), row = new Uint8Array(size * size);
+  const high = GRID[1], most = feathers.length, grids = feathers.map(feather => feather.grid ??= hides(feather)), marks = new Float64Array(most * high), top = new Float64Array(most), near = new Float32Array(size * size), who = new Int32Array(size * size), row = new Uint8Array(size * size);
   const reach = coat.reduce((most, points) => points.reduce((most, value) => Math.max(most, Math.abs(value)), most), 0), scale = size / 2.1 / reach, area = (1000 / scale) ** 2;
   for (let v = 0; v < views; v++) {
     const z = 1 - (2 * v + 1) / views, ring = Math.sqrt(1 - z * z), spin = v * Math.PI * (3 - Math.sqrt(5)), way = [ring * Math.cos(spin), ring * Math.sin(spin), z], pose = v % coat.length;
@@ -223,7 +261,7 @@ export function look(feathers, {local, owner, faces}, coat, others, {views = 140
     const list = marks.subarray(k * high, (k + 1) * high), all = list.reduce((sum, value) => sum + value, 0);
     let sum = 0, from = 0;
     while (from < high && sum + list[from] <= .02 * all) sum += list[from++];
-    feather.seen = top[k]; feather.low = Math.max(0, from / high * 1.05 - .02);
+    feather.seen = top[k]; feather.low = feather.length < SMALL ? 0 : Math.max(0, from / high * 1.05 - .08);
   });
 }
 
@@ -233,7 +271,7 @@ export function arrange(feathers, size) {
   /** Rows of feathers that are equally tall. */
   function put(scale) {
     const heights = new Map(), list = order.map(({feather}) => {
-      const {width, length, low} = feather, fine = scale * detail(length), item = {feather, fine, w: Math.max(4, Math.round(width * fine) + 2), h: Math.max(4, Math.round((1 - low) * length * fine) + 2)};
+      const {width, length, low} = feather, fine = scale * detail(length), item = {feather, fine, w: Math.ceil(width * fine + 2 * marginOf(feather, fine)), h: Math.ceil((1 - low) * length * fine + 2 * marginOf(feather, fine))};
       (heights.get(item.h) ?? heights.set(item.h, []).get(item.h)).push(item);
       return item;
     });
@@ -261,8 +299,8 @@ export function settle(sheet, feathers, size) {
   const by = new Map(feathers.map(feather => [feather.number, feather]));
   sheet.place = new Float32Array(sheet.local.length);
   sheet.owner.forEach((number, i) => {
-    const {rect: [x, y, w], width, length, fine} = by.get(number);
-    sheet.place[2 * i] = (x + w / 2 + sheet.local[2 * i] * width / 2 * fine) / size; sheet.place[2 * i + 1] = (y + 1 + (1 - sheet.local[2 * i + 1]) * length * fine) / size;
+    const feather = by.get(number), {rect: [x, y, w], width, length, fine} = feather;
+    sheet.place[2 * i] = (x + w / 2 + sheet.local[2 * i] * width / 2 * fine) / size; sheet.place[2 * i + 1] = (y + marginOf(feather, fine) + (1 - sheet.local[2 * i + 1]) * length * fine) / size;
   });
   return sheet;
 }
@@ -270,24 +308,28 @@ export function settle(sheet, feathers, size) {
 /**
  * How much light gets down between the feathers, for every texel of their picture. Short rays say how much of the sky
  * the feathers around a place take away, on average over some `poses`: where the points of the cards are in them. A place
- * that is covered in all of them gets the light of the places around it, so nothing dark shows when feathers slide a bit.
+ * that is covered in all of them is like the places near by, and light farther in: when feathers slide a bit, and one cuts
+ * through another, nothing dark shows.
  */
 export function nooks(feathers, sheet, poses, size) {
-  const sum = new Float32Array(size * size), count = new Uint8Array(size * size), used = new Uint8Array(size * size);
-  poses.forEach((points, k) => light(feathers, sheet, points, size, 2.4 * k, (texel, value) => { used[texel] = 1; if (value > .3) { sum[texel] += value; count[texel]++; } }));
-  const picture = {width: size, height: size, channels: 1, values: sum.map((value, texel) => (count[texel] ? value / count[texel] : 0))}, smooth = new Float32Array(sum.length).fill(1);
-  fillGaps(picture, count);
-  // A few rays give a rough picture, so neighbours on the same feather share what they found.
-  for (const {rect: [left, top, w, h]} of feathers) for (let y = top; y < top + h; y++) for (let x = left; x < left + w; x++) {
+  const sum = new Float32Array(size * size), count = new Uint8Array(size * size);
+  poses.forEach((points, k) => light(feathers, sheet, points, size, 2.4 * k, (texel, value) => { if (value > .2) { sum[texel] += value; count[texel]++; } }));
+  const known = sum.map((value, texel) => (count[texel] ? value / count[texel] : 0)), full = known.slice(), smooth = new Float32Array(sum.length).fill(1);
+  /** The mean of what lies around a texel on the same feather. */
+  const around = ({rect: [left, top, w, h]}, x, y, reach, from, weight) => {
     let all = 0, shares = 0;
-    for (let v = Math.max(top, y - 1); v <= Math.min(top + h - 1, y + 1); v++) for (let u = Math.max(left, x - 1); u <= Math.min(left + w - 1, x + 1); u++) { const share = (u === x ? 2 : 1) * (v === y ? 2 : 1); all += share * picture.values[v * size + u]; shares += share; }
-    smooth[y * size + x] = all / shares;
-  }
+    for (let v = Math.max(top, y - reach); v <= Math.min(top + h - 1, y + reach); v++) for (let u = Math.max(left, x - reach); u <= Math.min(left + w - 1, x + reach); u++) { const share = weight(u - x, v - y, v * size + u); all += share * from[v * size + u]; shares += share; }
+    return shares ? all / shares : .8;
+  };
+  const each = work => { for (const feather of feathers) { const {rect: [left, top, w, h]} = feather; for (let y = top; y < top + h; y++) for (let x = left; x < left + w; x++) work(feather, x, y, y * size + x); } };
+  each((feather, x, y, texel) => { if (!count[texel]) full[texel] = around(feather, x, y, 3, known, (dx, dy, at) => (count[at] ? 1 / (dx * dx + dy * dy) ** 2 : 0)); });
+  // A few rays give a rough picture, so neighbours share what they found.
+  each((feather, x, y, texel) => { smooth[texel] = around(feather, x, y, 1, full, (dx, dy) => (dx ? 1 : 2) * (dy ? 1 : 2)); });
   return smooth;
 }
-/** Looks along the rays from every texel in one pose, and calls found(texel, how much of the sky is free). */
-function light(feathers, {local, place, owner, faces}, points, size, spin, found, {reach = .008, rays = 10, cell = .004} = {}) {
-  const grids = new Map(feathers.map(feather => [feather.number, hides(feather)])), count = faces.length / 3, all = Float64Array.from({length: 3 * faces.length}, (_, k) => points[3 * faces[(k / 3) | 0] + k % 3]), at = Float32Array.from({length: 2 * faces.length}, (_, k) => local[2 * faces[k >> 1] + k % 2]), number = Uint32Array.from({length: count}, (_, t) => owner[faces[3 * t]]);
+/** The cards of some feathers, sorted so that rays quickly find what is in their way. The cards stand at these `points`. */
+function field(feathers, {local, owner, faces}, points, {reach = .008, cell = .004} = {}) {
+  const grids = new Map(feathers.map(feather => [feather.number, feather.grid ??= hides(feather)])), count = faces.length / 3, all = Float64Array.from({length: 3 * faces.length}, (_, k) => points[3 * faces[(k / 3) | 0] + k % 3]), at = Float32Array.from({length: 2 * faces.length}, (_, k) => local[2 * faces[k >> 1] + k % 2]), number = Uint32Array.from({length: count}, (_, t) => owner[faces[3 * t]]);
   const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
   for (let k = 0; k < all.length; k++) { low[k % 3] = Math.min(low[k % 3], all[k] - 1e-6); high[k % 3] = Math.max(high[k % 3], all[k]); }
   // Which faces lie in which cell of a grid through space.
@@ -301,8 +343,11 @@ function light(feathers, {local, place, owner, faces}, points, size, spin, found
   const held = new Uint32Array(first.at(-1)), next = first.slice();
   for (let t = 0; t < count; t++) each(t, k => { held[next[k]++] = t; });
 
-  /** How far a ray gets before it hits another feather. */
+  /** Which card a ray hit last, and where on its feather. */
+  const hit = {face: -1, place: [0, 0]};
+  /** How far a ray gets before it hits another feather than its `own`. */
   function free(ox, oy, oz, dx, dy, dz, own) {
+    hit.face = -1;
     let best = reach, x = Math.floor((ox - low[0]) / cell), y = Math.floor((oy - low[1]) / cell), z = Math.floor((oz - low[2]) / cell);
     const sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1, gx = cell / Math.max(1e-9, Math.abs(dx)), gy = cell / Math.max(1e-9, Math.abs(dy)), gz = cell / Math.max(1e-9, Math.abs(dz));
     let tx = ((dx > 0 ? x + 1 : x) * cell + low[0] - ox) / (dx || 1e-9), ty = ((dy > 0 ? y + 1 : y) * cell + low[1] - oy) / (dy || 1e-9), tz = ((dz > 0 ? z + 1 : z) * cell + low[2] - oz) / (dz || 1e-9);
@@ -320,7 +365,9 @@ function light(feathers, {local, place, owner, faces}, points, size, spin, found
           const qx = wy * e1z - wz * e1y, qy = wz * e1x - wx * e1z, qz = wx * e1y - wy * e1x, c = (dx * qx + dy * qy + dz * qz) / whole;
           if (c < 0 || b + c > 1) continue;
           const far = (e2x * qx + e2y * qy + e2z * qz) / whole, a = 1 - b - c, j = 6 * t;
-          if (far > 0 && far < best && hidden(grids.get(number[t]), a * at[j] + b * at[j + 2] + c * at[j + 4], a * at[j + 1] + b * at[j + 3] + c * at[j + 5])) best = far;
+          if (far <= 0 || far >= best) continue;
+          const u = a * at[j] + b * at[j + 2] + c * at[j + 4], v = a * at[j + 1] + b * at[j + 3] + c * at[j + 5];
+          if (hidden(grids.get(number[t]), u, v)) { best = far; hit.face = t; hit.place[0] = u; hit.place[1] = v; }
         }
       }
       const step = Math.min(tx, ty, tz);
@@ -328,9 +375,13 @@ function light(feathers, {local, place, owner, faces}, points, size, spin, found
       if (tx === step) { x += sx; tx += gx; } else if (ty === step) { y += sy; ty += gy; } else { z += sz; tz += gz; }
     }
   }
-
+  return {all, number, hit, free};
+}
+/** Looks along the rays from every texel in one pose, and calls found(texel, how much of the sky is free). */
+function light(feathers, sheet, points, size, spin, found, {reach = .008, rays = 10} = {}) {
+  const {place, faces} = sheet, {all, number, free} = field(feathers, sheet, points, {reach});
   // Directions over the half ball. Many of them are low, because it is the near edges that count.
-  const ways = Array.from({length: rays}, (_, k) => { const up = (k + .5) / rays, out = Math.sqrt(1 - up * up), turn = spin + k * Math.PI * (3 - Math.sqrt(5)); return [out * Math.cos(turn), out * Math.sin(turn), up]; });
+  const ways = Array.from({length: rays}, (_, k) => { const up = (k * 3 % rays + .5) / rays, out = Math.sqrt(1 - up * up), turn = spin + k * Math.PI * (3 - Math.sqrt(5)); return [out * Math.cos(turn), out * Math.sin(turn), up]; });
   eachTexel(place, faces, size, size, (texel, f, a, b, c) => {
     const [i, j, k] = [9 * f / 3, 9 * f / 3 + 3, 9 * f / 3 + 6];
     let sX = all[j] - all[i], sY = all[j + 1] - all[i + 1], sZ = all[j + 2] - all[i + 2]; const wide = Math.hypot(sX, sY, sZ) || 1; sX /= wide; sY /= wide; sZ /= wide;
@@ -338,7 +389,11 @@ function light(feathers, {local, place, owner, faces}, points, size, spin, found
     let nX = sY * tZ - sZ * tY, nY = sZ * tX - sX * tZ, nZ = sX * tY - sY * tX; const long = Math.hypot(nX, nY, nZ) || 1; nX /= long; nY /= long; nZ /= long;
     const bX = nY * sZ - nZ * sY, bY = nZ * sX - nX * sZ, bZ = nX * sY - nY * sX, at = e => a * all[i + e] + b * all[j + e] + c * all[k + e], x = at(0) + 1e-4 * nX, y = at(1) + 1e-4 * nY, z = at(2) + 1e-4 * nZ;
     let sum = 0;
-    for (const [p, q, r] of ways) sum += free(x, y, z, p * sX + q * bX + r * nX, p * sY + q * bY + r * nY, p * sZ + q * bZ + r * nZ, number[f / 3]) / reach;
+    for (let w = 0; w < rays; w++) {
+      const [p, q, r] = ways[w];
+      sum += Math.max(0, 2 * free(x, y, z, p * sX + q * bX + r * nX, p * sY + q * bY + r * nY, p * sZ + q * bZ + r * nZ, number[f / 3]) / reach - 1); // What is near counts most.
+      if (w === 3 && sum < .5) return found(texel, 0); // Something lies right on it.
+    }
     found(texel, sum / rays);
   });
 }
@@ -350,19 +405,19 @@ function light(feathers, {local, place, owner, faces}, points, size, spin, found
 export function plumage(feathers, size, light) {
   const picture = {width: size, height: size, channels: 4, values: new Float32Array(4 * size * size)}, used = new Uint8Array(size * size), shades = new Map(feathers.map(({color}) => [color, sampler(color)])), N = 3, sum = [0, 0, 0];
   for (const feather of feathers) {
-    const {rect: [left, top, w, h], width, length, fine, at, color, points, skin} = feather, shade = shades.get(color), open = Math.min(1, 1.1 * skin.open[nearestOf(points, 0, 1)]);
+    const {rect: [left, top, w, h], width, length, fine, at, color, points, skin} = feather, shade = shades.get(color), margin = marginOf(feather, fine), deep = Math.min(1, length / 40), open = Math.min(1, 1.1 * points.reduce((most, [,, i]) => Math.max(most, skin.open[i]), 0));
     for (let y = top; y < top + h; y++) for (let x = left; x < left + w; x++) {
       const texel = y * size + x;
       let hides = 0;
       sum.fill(0);
       for (let k = 0; k < N * N; k++) {
-        const u = (x + (k % N + .5) / N - left - w / 2) / fine / width * 2, t = 1 - (y + (Math.floor(k / N) + .5) / N - top - 1) / fine / length, [p, q] = at(Math.max(-1, Math.min(1, u)), Math.max(0, Math.min(1, t)));
+        const u = (x + (k % N + .5) / N - left - w / 2) / fine / width * 2, t = 1 - (y + (Math.floor(k / N) + .5) / N - top - margin) / fine / length, [p, q] = at(Math.max(-1, Math.min(1, u)), Math.max(0, Math.min(1, t)));
         for (let c = 0; c < 3; c++) sum[c] += shade(p, 1 - q, c) / N / N;
         hides += cover(feather, u, t) / N / N;
       }
-      // Pale feathers pass light on to each other, so the gaps between them don't get black.
-      const there = DARK + (1 - DARK) * Math.min(1, light[texel] / .85) * open;
-      for (let c = 0; c < 3; c++) picture.values[4 * texel + c] = shown(sum[c] * there / (1 - Math.min(.9, sum[c]) * (1 - there)));
+      // Large feathers stand out farther and throw deeper shadows. Pale ones pass light on to each other, so the gaps between them don't get black.
+      const there = DARK + (1 - DARK) * Math.max(0, Math.min(1, (light[texel] - .3 - .25 * deep) / (.55 - .15 * deep))) * open;
+      for (let c = 0; c < 3; c++) picture.values[4 * texel + c] = shown(sum[c] * there / (1 - .7 * Math.min(1, sum[c]) * (1 - there)));
       picture.values[4 * texel + 3] = hides;
       used[texel] = 1;
     }
@@ -373,7 +428,7 @@ export function plumage(feathers, size, light) {
   return picture;
 }
 /** The light that gets everywhere. */
-const DARK = .2;
+const DARK = .25;
 
 /** The finest barbs, which all feathers share: how light they are. Four fifths stand for the mean. */
 export async function barbs(build) {

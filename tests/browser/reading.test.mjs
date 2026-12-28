@@ -20,14 +20,15 @@ async function read(address, options) {
 }
 
 test('no window is too narrow and no letters are too large', async () => {
-  for (const path of ['', 'tyrannosaurus-rex/', 'nanaimoteuthis/']) for (const [width, height, letters] of [[320, 568, 100], [390, 844, 100], [390, 844, 200], [768, 1024, 100], [844, 390, 100], [1280, 720, 200], [1440, 900, 100]]) {
+  for (const path of ['', 'tyrannosaurus-rex/', 'nanaimoteuthis/']) for (const [width, height, letters] of [[320, 568, 100], [360, 640, 100], [390, 844, 100], [390, 844, 200], [768, 1024, 100], [667, 375, 100], [844, 390, 100], [1024, 768, 100], [1133, 744, 100], [1180, 820, 100], [1280, 720, 200], [1440, 900, 100]]) {
     const {page, close} = await read(server.address + path, {viewport: {width, height}}), where = `${path || 'first page'} at ${width} x ${height}, letters ${letters} %`;
     await (await page.context().newCDPSession(page)).send('Page.setFontSizes', {fontSizes: {standard: 16 * letters / 100}}); // As in the browser's settings.
-    const {wide, hidden, over, small} = await page.evaluate(() => {
+    const {wide, hidden, over, small, rows} = await page.evaluate(() => {
       const box = element => element.getBoundingClientRect(), shown = [...document.querySelectorAll('header a, main a, main button')].filter(element => box(element).width);
-      const [title, bar] = [box(document.querySelector('.title')), box(document.querySelector('.bar'))];
+      const [title, bar] = [box(document.querySelector('.title')), box(document.querySelector('.bar'))], robot = document.querySelector('.robot');
       return {
         wide: document.documentElement.scrollWidth - innerWidth, over: Math.round(title.bottom - bar.top),
+        rows: Math.round(box(robot).height / parseFloat(getComputedStyle(robot).lineHeight)),
         hidden: shown.filter(element => box(element).left < 0 || box(element).right > innerWidth + .5).map(element => element.textContent),
         small: [...document.querySelectorAll('header a, .animals a, .tools button')].filter(element => box(element).width && (box(element).width < 44 || box(element).height < 44)).map(element => element.textContent || element.ariaLabel),
       };
@@ -35,9 +36,22 @@ test('no window is too narrow and no letters are too large', async () => {
     assert.ok(wide <= 0, `${where}: ${wide} pixels too wide`);
     assert.ok(over <= 0, `${where}: the words above lie ${over} pixels over the ones below`);
     assert.deepEqual(hidden, [], `${where}: cut off`);
+    if (letters === 100) assert.ok(rows <= 4, `${where}: the robot's line is squeezed into ${rows} rows`);
     assert.deepEqual(small, [], `${where}: too small to hit`);
     await close();
   }
+});
+
+test('words can be marked, and lie on their own ground where the page scrolls', async () => {
+  const {page, close} = await read(server.address, {viewport: {width: 844, height: 390}});
+  await page.locator('.facts').dblclick();
+  assert.match(await page.evaluate(() => getSelection().toString()), /\S/);
+  const ground = () => page.evaluate(() => getComputedStyle(document.querySelector('.title')).backgroundColor);
+  assert.equal(await ground(), 'rgba(0, 0, 0, 0)');
+  await (await page.context().newCDPSession(page)).send('Page.setFontSizes', {fontSizes: {standard: 32}});
+  await page.waitForFunction(() => document.documentElement.hasAttribute('data-scrolls'));
+  assert.notEqual(await ground(), 'rgba(0, 0, 0, 0)');
+  await close();
 });
 
 test('axe finds nothing', async () => {
