@@ -6,7 +6,7 @@
   "summary": "Push our planned Triceratops robot in 3D and see what it takes to knock it over, with the physics software that we train it in.",
   "picture": "Our planned 60 cm Triceratops robot beside a person, in a simulation.",
   "label": "Simulation. Not built yet.",
-  "about": "It is 60 cm tall at the frill and has twelve motors in its legs. It moves here in the same physics software that we train it in.",
+  "about": "It is 60 cm tall at the frill and has twelve motors in its legs. It moves here in the same physics software that we train it in. Today’s design is heavier: 20–21 kg, calculated.",
   "page": "/animals/triceratops",
   "source": "environments/triceratops_horridus/robot/assets/triceratops_horridus_robot.xml",
   "sure": [

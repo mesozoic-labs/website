@@ -72,5 +72,5 @@ test('a missing or unchanged file is passed on as it is', async () => {
 
 test('it runs for the videos and nothing else', () => {
   assert.equal(config.worker.entrypoint, './worker/videos.ts');
-  assert.deepEqual(config.worker.assets.runWorkerFirst, ['/videos/*.mp4']);
+  assert.deepEqual(config.worker.assets.runWorkerFirst, ['/videos/*.mp4', '/img/front/*.mp4']);
 });

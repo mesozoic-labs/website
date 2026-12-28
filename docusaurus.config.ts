@@ -2,6 +2,7 @@ import {themes as prismThemes, type PrismTheme} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import {consentHeadScript, measurementIdFor} from './src/components/CookieConsent/headScript';
+import {DISCUSSIONS, GITHUB, PLAYGROUND, ROBOT_LICENSES} from './src/data/links';
 import {SITE_REPOSITORY} from './src/data/siteRepository';
 
 // Google Analytics measurement ID, or null for a build without analytics:
@@ -12,9 +13,10 @@ const GA_MEASUREMENT_ID = measurementIdFor(process.env);
 const editUrl = `https://github.com/${SITE_REPOSITORY}/tree/main/`;
 
 // Retain the Prism presets' syntax groups, replacing low-contrast token colors.
-function codeTheme(theme: PrismTheme, colors: Record<string, string>): PrismTheme {
+function codeTheme(theme: PrismTheme, colors: Record<string, string>, backgroundColor = theme.plain.backgroundColor): PrismTheme {
   return {
     ...theme,
+    plain: {...theme.plain, backgroundColor},
     styles: theme.styles.map(rule => {
       const color = rule.style.color && colors[rule.style.color];
       return color ? {...rule, style: {...rule.style, color}} : rule;
@@ -62,7 +64,7 @@ const config: Config = {
       ]
     : [],
 
-  clientModules: ['./src/clientModules/accessibility.ts'],
+  clientModules: ['./src/clientModules/accessibility.ts', './src/clientModules/frontPage.ts'],
 
   plugins: [require.resolve('./plugins/animal-pages.cjs'), require.resolve('./plugins/play-pages.cjs')],
 
@@ -85,7 +87,7 @@ const config: Config = {
         // /play shows the first question, which also has an address of its own.
         sitemap: {ignorePatterns: ['/play']},
         theme: {
-          customCss: './src/css/custom.css',
+          customCss: [require.resolve('@fontsource-variable/mona-sans/standard.css'), './src/css/custom.css'],
         },
         // NOTE: the preset's `gtag` plugin is intentionally NOT used — it
         // loads gtag.js for every visitor and injects its gtag('config')
@@ -99,65 +101,30 @@ const config: Config = {
   ],
 
   themeConfig: {
-    // Social card image for Open Graph - add 'img/mesozoic-labs-social-card.png' when available
+    // Appears when someone shares a link to a page without a picture of its own.
+    image: 'img/share/home.jpg',
     navbar: {
       title: 'Mesozoic Labs',
       items: [
-        {to: '/play', label: 'Play', position: 'right'},
-        {to: '/animals', label: 'Animals', position: 'right'},
-        {href: '/#journal', label: 'Build journal', position: 'right'},
-        {to: '/timeline', label: 'Timeline', position: 'right'},
-        {type: 'docSidebar', sidebarId: 'docsSidebar', label: 'Docs', position: 'right'},
+        {href: '/#robot', label: 'Robot', position: 'right'},
+        {to: PLAYGROUND, label: 'Playground', position: 'right'},
+        {href: '/#join', label: 'Join in', position: 'right'},
+        {href: GITHUB, label: 'GitHub', position: 'right'},
       ],
     },
     footer: {
-      style: 'light',
       links: [
-        {
-          title: 'Docs',
-          items: [
-            {
-              label: 'Getting Started',
-              to: '/docs',
-            },
-            {
-              label: 'Animal collection',
-              to: '/animals',
-            },
-            {
-              label: 'Training',
-              to: '/docs/training/recipes',
-            },
-          ],
-        },
-        {
-          title: 'Community',
-          items: [
-            {label: 'Collaborate with the lab', to: '/collaborate'},
-            {
-              label: 'GitHub Discussions',
-              href: 'https://github.com/mesozoic-labs/mesozoic-labs/discussions',
-            },
-          ],
-        },
-        {
-          title: 'More',
-          items: [
-            {label: 'Privacy and cookie settings', to: '/docs/privacy#cookie-settings'},
-            {
-              label: 'Blog',
-              to: '/blog',
-            },
-            {
-              label: 'GitHub',
-              href: 'https://github.com/mesozoic-labs/mesozoic-labs',
-            },
-            {
-              label: 'Finding Theta',
-              href: 'https://findingtheta.com',
-            },
-          ],
-        },
+        {label: 'Robot', href: '/#robot'},
+        {label: 'Docs', to: '/docs'},
+        {label: 'Animals', to: '/animals'},
+        {label: 'Timeline', to: '/timeline'},
+        {label: 'Blog', to: '/blog'},
+        {label: 'GitHub', href: GITHUB},
+        {label: 'Discussions', href: DISCUSSIONS},
+        {label: 'Contact', to: '/collaborate#contact'},
+        {label: 'Robot licenses', href: ROBOT_LICENSES},
+        {label: 'Privacy and cookies', to: '/docs/privacy#cookie-settings'},
+        {label: 'Finding Theta', href: 'https://findingtheta.com'},
       ],
       copyright: `Copyright © ${new Date().getFullYear()} Mesozoic Labs. Built with Docusaurus.`,
     },
@@ -172,7 +139,7 @@ const config: Config = {
       darkTheme: codeTheme(prismThemes.dracula, {
         'rgb(98, 114, 164)': '#a2b3e1',
         'rgb(255, 85, 85)': '#ff9090',
-      }),
+      }, '#191b1d'), // as --museum-panel in the dark theme
     },
     colorMode: {
       defaultMode: 'light',

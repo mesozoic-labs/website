@@ -1,0 +1,180 @@
+/* The front page. Every section is one picture that fills the window, with few words on its left. In narrow windows the
+   picture stands below its words. It looks the same in the light and the dark theme.
+
+   The build changes the order of rules. Where two rules set the same thing, the one that has to win needs more names. */
+
+/* Where the change from animal to robot stands. Registered, so that it can move smoothly. */
+@property --x { syntax: '<percentage>'; inherits: false; initial-value: 104%; }
+
+.page {
+  --screen: 100vh;
+  overflow-x: clip;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  -webkit-print-color-adjust: exact; /* Printers would leave out the pictures and the black behind white words. */
+  print-color-adjust: exact;
+}
+@supports (height: 100svh) { .page { --screen: 100svh; } }
+.hero, .shot {
+  --side: var(--museum-side);
+  position: relative;
+  isolation: isolate;
+  color: #0b0c0d;
+  overflow-wrap: break-word;
+}
+.page :is(h1, h2) { color: inherit; line-height: 1; text-wrap: balance; }
+.page p { text-wrap: pretty; }
+.page .caption { font-size: .9375rem; line-height: 1.4; text-wrap: balance; }
+.lost { visibility: hidden; }
+
+.ways { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: clamp(22px, 2.4vw, 36px); }
+.button, .link { display: inline-flex; align-items: center; min-height: 52px; }
+.button { padding: 12px 24px; border-radius: 8px; background: var(--museum-orange); font-weight: 640; }
+.button, .button:hover { color: #0b0c0d; text-decoration: none; }
+.button:hover { background: #ff9244; }
+.link { font-weight: 600; }
+.link, .link:hover { color: inherit; text-decoration: underline 1px; text-underline-offset: .25em; }
+.link:hover { text-decoration-thickness: 2px; }
+.page :is(.button, .link):focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; box-shadow: none; }
+.page .night .button:focus-visible { outline-color: #fff; }
+
+/* ---------- the first screen ---------- */
+.hero {
+  display: flex;
+  flex-direction: column;
+  min-height: max(600px, calc(var(--screen) - var(--ask, 0px))); /* --ask: how high the question about cookies above it is. */
+  background: linear-gradient(#b4c1cb, #c2c9ca 52%, #5b5147 80%, #3c342d);
+}
+.hero img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 88% 78%; }
+/* A little more mist behind the words and the menu, and more night behind the caption. */
+.hero::before {
+  --mist: linear-gradient(#e6ebed80, #e6ebed00 150px), linear-gradient(100deg, #e6ebedb8, #e6ebed00 52%);
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(transparent calc(100% - 8.125rem), #0b0c0d99), var(--mist);
+  pointer-events: none;
+}
+.hero .say { padding: calc(var(--menu, 4.5rem) + clamp(8px, 4.2vh, 64px)) var(--side) 0; }
+.hero h1 { max-width: 9.5em; margin: 0; font-size: min(14vw, clamp(2.625rem, min(6.4vw, 11.4vh), 7rem)); } /* 14vw: the longest word fits, also with large text. */
+.hero p { max-width: min(30em, 42vw); margin: clamp(14px, 1.7vw, 26px) 0 0; font-size: clamp(1.1875rem, 1.6vw, 1.625rem); line-height: 1.35; font-weight: 500; }
+.hero .caption { max-width: none; margin: auto var(--side) 22px; padding-top: 24px; color: #fff; font-weight: 450; }
+
+/* Only scripts set data-theme. Without them, the finished picture stands there from the start. */
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-theme]) .hero:not(.changed) .half img {
+    -webkit-mask-image: linear-gradient(90deg, transparent calc(var(--x) - 6%), #000 var(--x));
+    mask-image: linear-gradient(90deg, transparent calc(var(--x) - 6%), #000 var(--x));
+    /* In one line, the build would throw this away: it doesn't know that --x can have a transition. */
+    transition-property: --x;
+    transition-duration: 3s;
+    transition-timing-function: cubic-bezier(.35, .2, .65, .9);
+  }
+  .hero .caption { transition: opacity .6s 2.4s; }
+  :global([data-theme]) .alive .caption { opacity: 0; }
+  /* The page's scripts didn't arrive: after eight seconds, the finished picture and its caption show by themselves. */
+  :global([data-has-hydrated='false']) .alive .half img { animation: unmask 1ms 8s forwards; }
+  :global([data-has-hydrated='false']) .alive .caption { animation: appear .6s 8s forwards; }
+}
+@keyframes unmask { to { -webkit-mask-image: none; mask-image: none; } }
+@keyframes appear { to { opacity: 1; } }
+
+/* ---------- one section, one picture ---------- */
+.shot { display: grid; min-height: min(var(--screen), 58vw); background: #e3e4e4; scroll-margin: 0; }
+.shot:focus { outline: 0; box-shadow: none; }
+.picture { position: absolute; z-index: -1; inset: 0; }
+.picture > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
+.picture > video { transition: opacity .6s; }
+.picture > .over { opacity: 0; }
+.shot .say { display: flex; flex-direction: column; max-width: calc(var(--side) + 46vw); padding: clamp(56px, 8vw, 120px) var(--side) 22px; }
+.shot h2 { margin: auto 0 0; font-size: min(14vw, clamp(2.125rem, 4.5vw, 4.75rem)); }
+.shot p { max-width: 27em; margin: clamp(16px, 1.8vw, 28px) 0 0; font-size: clamp(1.125rem, 1.45vw, 1.4375rem); line-height: 1.45; }
+.shot .caption { max-width: 38em; margin: auto 0 0; padding-top: clamp(24px, 2.6vw, 40px); color: #34383a; }
+.shot dl { display: flex; flex-wrap: wrap; gap: 22px clamp(18px, 3vw, 56px); margin: clamp(28px, 3.4vw, 56px) 0 0; }
+.shot dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; flex: 1 1 0; min-width: min-content; max-width: 11em; }
+.shot dd { margin: 0; font-size: min(10vw, clamp(1.625rem, 2.3vw, 2.625rem)); font-stretch: 118%; font-weight: 640; letter-spacing: -.022em; line-height: 1; white-space: nowrap; }
+.shot dt { margin: 6px 0 0; color: #b4b9bc; font-weight: 400; line-height: 1.35; text-wrap: balance; }
+
+.shot.night { background: #000; color: #fff; }
+.shot.night p { max-width: min(23em, 34vw); }
+.shot.night .caption { max-width: none; color: #b4b9bc; }
+.night .picture { overflow: hidden; }
+.night .picture > * { object-fit: contain; object-position: 100% 100%; } /* A robot is never cut. Black goes on around it. */
+
+/* The leg gets the whole window. */
+.shot.leg { min-height: max(600px, var(--screen)); }
+.shot.leg .say { max-width: none; }
+.shot.leg h2 { max-width: 8.5em; margin-top: 0; }
+.shot.leg dl { max-width: min(100%, 52vw); margin-top: auto; padding-top: clamp(28px, 3.4vw, 56px); }
+.shot.leg .caption { margin-top: 0; }
+.head .picture { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.shot.rig { min-height: min(var(--screen), 52vw); }
+.rig .picture > * { object-position: 100% 100%; }
+
+/* Flat windows: the picture keeps its height and runs out to the left. */
+@media (min-aspect-ratio: 2/1) {
+  .shot:not(.night) .picture > * { inset: 0 0 0 auto; width: auto; aspect-ratio: auto 16/9; -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%); mask-image: linear-gradient(90deg, transparent, #000 24%); }
+}
+@media (min-width: 38.01em) and (min-aspect-ratio: 9/4) { .hero p { max-width: 26vw; } }
+@media (max-aspect-ratio: 3/2) { .night .picture > * { left: auto; width: 132%; } }
+
+/* Upright and narrow windows: the first screen has a tall picture, and the words stand above the animal. */
+@media (max-aspect-ratio: 5/4), (max-width: 38em) {
+  .hero::before { --mist: linear-gradient(#e6ebedc0, #e6ebed80 180px, #e6ebed00 60%); }
+  .hero img { object-position: 25% 80%; }
+  .hero h1 { font-size: min(14vw, clamp(2.25rem, min(11.2vw, 7.6vh), 6rem)); }
+  .hero p { max-width: 30em; }
+  .hero .caption { padding-top: calc(.38 * var(--screen) - .65 * var(--ask, 0px)); }
+  .hero .ways { gap: 4px 20px; margin-top: 20px; }
+  .hero .button { padding-inline: 20px; }
+}
+
+/* Phones. In em, so that a larger text size of the browser counts too. */
+@media (max-width: 26.875em) {
+  .shot dl { gap: 20px; }
+  .shot dd { font-size: min(6vw, 2.625rem); }
+}
+@media (max-width: 47.9em), (max-width: 56.25em) and (max-aspect-ratio: 3/2) {
+  .page .shot { display: flex; flex-direction: column; min-height: 0; }
+  .page .shot .say { z-index: 1; max-width: none; padding-bottom: 12px; }
+  .page .shot h2 { max-width: none; margin-top: 0; font-size: min(14vw, clamp(2.125rem, 7vw, 3.75rem)); }
+  .page .shot p { max-width: 27em; }
+  .page .shot .caption { margin-top: 0; }
+  .page .leg dl { max-width: none; margin-top: 0; }
+  .page .shot .picture {
+    --box: min(100vw, 92vh);
+    position: relative;
+    inset: auto;
+    align-self: flex-end;
+    width: var(--box);
+    aspect-ratio: 1;
+    margin-top: calc(var(--up, 0) * var(--box));
+    -webkit-mask-image: linear-gradient(transparent, #000 14%);
+    mask-image: linear-gradient(transparent, #000 14%);
+  }
+  .page .shot .picture > * { inset: 0; width: 100%; object-fit: cover; -webkit-mask-image: none; mask-image: none; }
+  .page .night .picture > * { object-position: 90% 50%; }
+  .page .shot.head .picture { -webkit-mask-image: linear-gradient(transparent, #000 14% 80%, transparent); mask-image: linear-gradient(transparent, #000 14% 80%, transparent); }
+  .scale { --up: -.2; }
+  .rig { --up: -.09; }
+}
+
+/* ---------- the menu on this page ---------- */
+/* It lies on the first picture and takes no room of its own. */
+:global(html.front .navbar) {
+  --ifm-navbar-link-color: #0b0c0d;
+  --ifm-navbar-link-hover-color: #0b0c0d;
+  --museum-green: #0b0c0d;
+  --museum-paper: #fff;
+  position: relative;
+  align-items: flex-start;
+  height: 0;
+  background: none;
+  box-shadow: none;
+}
+/* The page looks the same in both themes, so it doesn't offer to switch. */
+:global(html.front .navbar__items--right > :not(.navbar__item)) { display: none; }
+@media (max-width: 22.4em) { .hero { --menu: 7rem; } } /* The menu has two rows. */
+
+@media (forced-colors: active) { .button { border: 2px solid; } }

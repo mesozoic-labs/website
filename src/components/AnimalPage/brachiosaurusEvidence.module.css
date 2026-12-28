@@ -2,7 +2,6 @@
 
 .section h2 {
   margin: 0 0 1rem;
-  font-size: clamp(1.875rem, 3.3vw, 2.75rem);
   scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem);
 }
 
@@ -18,7 +17,7 @@
 
 .plate {
   position: relative;
-  background: var(--museum-panel);
+  background: var(--museum-turntable);
 }
 
 .plate img { display: block; width: 100%; height: auto; }
@@ -49,7 +48,7 @@
   border-radius: 50%;
   color: var(--museum-paper);
   background: var(--museum-ink);
-  font: 600 .8125rem/1 var(--museum-mono);
+  font: 600 .8125rem/1 var(--ifm-font-family-base);
 }
 
 .upperLimbs { left: 46.25%; top: 72.75%; }
@@ -59,7 +58,7 @@
 .key { margin: 0; padding-inline-start: 1.7rem; }
 .key li { padding-inline-start: .25rem; }
 .key li + li { margin-top: .875rem; }
-.key li::marker { color: var(--museum-ink); font-family: var(--museum-mono); font-weight: 600; }
+.key li::marker { color: var(--museum-ink); font-weight: 600; }
 .key p { margin: .15rem 0 0; color: var(--museum-muted); }
 .key a { text-decoration: underline; }
 
