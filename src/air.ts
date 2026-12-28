@@ -8,27 +8,28 @@ export interface Air {
   clear: number; thick: number; top: number;
   /** In dry air the sky turns from `low` to `high` nearer to the horizon: at so many times the height. Without this it is 1. */
   dry?: number;
-  /** Trees beyond the land, so that nobody sees where it ends: their color in the haze, and how high the highest one is, as a share of how far away it stands. */
-  far?: {color: string; high: number};
+  /** Trees beyond the land, so that nobody sees where it ends: their color in the haze, that of the ground before them, and how high the highest one is, as a share of how far away it stands. */
+  far?: {trees: string; ground: string; high: number};
   /** Only water needs these: its color when one looks down, how much faster red, green and blue light get lost in it than on average, and 1 for a haze that starts at once. Mist has 2: it hides little nearby and all at once farther away. */
   deep?: string; lost?: [number, number, number]; curve?: number;
 }
 
 /** What every material in the air can read. Other parts of the scene may add to it before the first picture. */
 export const shared = {
-  airLow: {value: new Color()}, airHigh: {value: new Color()}, airDeep: {value: new Color()}, airGlow: {value: new Color()}, airFar: {value: new Color()}, airFarHigh: {value: 0}, airSun: {value: new Vector3()},
+  airLow: {value: new Color()}, airHigh: {value: new Color()}, airDeep: {value: new Color()}, airGlow: {value: new Color()}, airSun: {value: new Vector3()},
+  airTrees: {value: new Color()}, airGround: {value: new Color()}, airFarHigh: {value: 0},
   airClear: {value: 0}, airThick: {value: 1}, airTop: {value: 1}, airLost: {value: new Vector3(1, 1, 1)}, airCurve: {value: 2}, airDry: {value: 1}, airVeil: {value: 0},
   net: {value: null as Texture | null}, netBright: {value: 0}, netAt: {value: new Vector3()},
 };
 
 export const airGlsl = /* glsl */`
-uniform vec3 airLow, airHigh, airDeep, airGlow, airFar, airSun, airLost;
+uniform vec3 airLow, airHigh, airDeep, airGlow, airTrees, airGround, airSun, airLost;
 uniform float airFarHigh, airClear, airThick, airTop, airCurve, airDry, airVeil;
 vec3 airColor(vec3 way) {
   float sun = max(dot(way, airSun), 0.);
   vec3 low = airLow;
-  if (airFarHigh > 0. && way.y < airFarHigh) { // All land fades into the trees that stand far behind it, and into the paler ground before them.
-    float shown = 1. - .5 * smoothstep(0., .01, -way.y);
+  if (airFarHigh > 0. && way.y < airFarHigh) { // All land fades into the ground beyond it, and that into the trees that stand far behind.
+    float shown = 1.;
     if (way.y > 0.) { // Three rows of round crowns, so many in the round, in groups with gaps. Chance says how high and how wide each one is, and where in its place it stands.
       float around = atan(way.z, way.x) / 6.2831853, groups = .5 + .3 * sin(6.2831853 * 13. * around + 1.) + .2 * sin(6.2831853 * 37. * around), tops = .08 + .3 * groups;
       for (float count = 420.; count < 1200.; count += 371.) {
@@ -38,7 +39,7 @@ vec3 airColor(vec3 way) {
       }
       shown = 1. - smoothstep(.6, 1.1, way.y / (airFarHigh * tops));
     }
-    low = mix(airLow, airFar, (1. - airVeil) * shown);
+    low = mix(airLow, mix(airTrees, airGround, smoothstep(0., .01, -way.y)), (1. - airVeil) * shown);
   }
   return mix(mix(low, airDeep, smoothstep(0., .8, -way.y)), airHigh, smoothstep(.02, .62, way.y * airDry)) + airGlow * (.5 * pow(sun, 6.) + .5 * pow(sun, 48.));
 }
@@ -98,10 +99,10 @@ void main() { gl_FragColor = vec4(airColor(normalize(vAir)) + (grain(gl_FragCoor
   return sky;
 }
 
-const colors = [shared.airLow, shared.airHigh, shared.airDeep, shared.airGlow, shared.airFar].map(({value}) => ({value, from: new Color(), to: new Color()}));
+const colors = [shared.airLow, shared.airHigh, shared.airDeep, shared.airGlow, shared.airTrees, shared.airGround].map(({value}) => ({value, from: new Color(), to: new Color()}));
 /** The air of another place. Its colors follow with turnAir(). */
 export function setAir(air: Air, sun: Vector3) {
-  [air.low, air.high, air.deep ?? air.low, air.glow, air.far?.color ?? air.low].forEach((text, k) => {
+  [air.low, air.high, air.deep ?? air.low, air.glow, air.far?.trees ?? air.low, air.far?.ground ?? air.low].forEach((text, k) => {
     colors[k].from.copy(colors[k].value);
     colors[k].to.setStyle(text).convertLinearToSRGB(); // The colors are written as they show, so they must not be converted.
   });
