@@ -22,9 +22,15 @@ export interface Place {
      * `water` is the color of the water that is full of it.
      */
     mud?: {relief: number; water: string; wet: string; dark: string; light: string};
-    /** Green is how thick pebbles lie. strewn.webp and order.webp show them, on a tile that fits so many times into the one of the ground. */
+    /**
+     * Green is how thick pebbles lie. strewn.webp and order.webp show them, on a tile that fits so many times into the one of the ground.
+     * Where leaves lie, these pictures show the leaves, so a place has either of them.
+     */
     pebbles?: number;
-    /** Blue is sand without ripples up to its half, and from there on the soil of the banks. Between which z they wind: there the net of the ground follows their steep sides. */
+    /**
+     * Blue is sand without ripples up to its half, and from there on the soil of steep banks, at most one on each side. The net of the ground follows their edges.
+     * `between` says where to look for each one along z: from 3.4 m before its nearest place, on the bed, to its farthest one, on the plain.
+     */
     banks?: {soil: string; between: [number, number][]};
   };
   /** What floats in the water: how many flecks fill a box of this width, and how large they are, in metres. */

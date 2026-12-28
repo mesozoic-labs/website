@@ -101,10 +101,17 @@ export async function makeGround(renderer: WebGLRenderer, {place, file}: PlaceEn
   ]);
   const fine = Math.min(screen.width, screen.height) < 500 ? 1024 : 2048; // Phones have less memory and smaller pictures.
   const sun = toSun(place.light), level = Math.hypot(sun.x, sun.z);
-  /** Looks from a place towards the sun, in so many steps of so many metres. What stands higher there than its rays, in a picture this wide where white is so high, hides it. `only` says where that can be. */
-  const hides = (steps: number, metres: number, wide: number, high: number, look: string, only = 'true') => `
+  /**
+   * Looks from a place towards the sun, in so many steps of so many metres. What stands higher there than its rays hides it. `wide` and `high` say how large the picture is
+   * and how high white stands in it, `look` how much higher a place is than this one, and `only` where the search is worth it.
+   */
+  const hides = (steps: number, metres: number, wide: number, high: number, look: string, only = 'true') => {
+    const [x, z] = [sun.x, sun.z].map(way => (way / level * metres / wide).toFixed(7)), climbs = (sun.y / level * metres / high).toFixed(6);
+    return `
   float hidden = 0.;
-  if (${only}) for (float k = 1.; k <= ${steps.toFixed(1)}; k++) { vec2 there = at + k * vec2(${[sun.x, sun.z].map(way => (way / level * metres / wide).toFixed(7))}); hidden = max(hidden, ${look} - k * ${(sun.y / level * metres / high).toFixed(6)}); }`;
+  if (${only}) for (float k = 1.; k <= ${steps.toFixed(1)}; k++) { vec2 there = at + k * vec2(${x}, ${z}); hidden = max(hidden, ${look} - k * ${climbs}); }`;
+  };
+  const beside = banks?.between.map(([from, to]) => `abs(at.y - ${((from + to) / 2 / WORLD + .5).toFixed(4)}) < ${(((to - from) / 2 + 5) / WORLD).toFixed(4)}`).join(' || '); // The shade of the banks.
   const baking = {
     // Height, slopes, and how thick the leaves lie, or whether the sun gets past the banks. That takes long, so there are fewer dots then.
     land: bake(renderer, banks ? 768 : 1024, {land, ...patches && {patches}}, hilly ? `
@@ -121,8 +128,7 @@ vec3 rounded(vec2 place) {
   return sum;
 }
 void main() {
-  vec3 here = rounded(at);${banks ? hides(16, .3, WORLD, high - low, 'point(ivec2(there * vec2(textureSize(land, 0)))) - here.x',
-    banks.between.map(([from, to]) => `abs(at.y - ${((from + to) / 2 / WORLD + .5).toFixed(4)}) < ${(((to - from) / 2 + 5) / WORLD).toFixed(4)}`).join(' || ')) : ''}
+  vec3 here = rounded(at);${banks ? hides(16, .3, WORLD, high - low, 'point(ivec2(there * vec2(textureSize(land, 0)))) - here.x', beside) : ''}
   gl_FragColor = vec4(here.x, .5 + here.yz * vec2(textureSize(land, 0)) * ${((high - low) / WORLD / 2 / LAND_SLOPE).toFixed(6)}, ${banks ? '1. - smoothstep(0., .03, hidden)' : '0.'});
 }` : `${slope}
 void main() {
@@ -162,15 +168,15 @@ void main() {
     walked: {value: 0}, balls: {value: Array.from({length: BALLS}, () => new Vector4())}, ballCount: {value: 0}, shaded: {value: new Vector2()},
     darkSoil: {value: new Color(dark)}, lightSoil: {value: new Color(light)}, mirror, mirrorAt, mirrors, ...prints.uniforms,
     ...covered && {
-      covers: {value: covers}, crust: {value: pictures.crust?.texture ?? null},
-      ...Object.fromEntries([['murk', mud?.water], ['wetMud', mud?.wet], ['darkMud', mud?.dark], ['lightMud', mud?.light], ['bankSoil', banks?.soil]].map(([name, color]) => [name!, {value: new Color(color ?? dark)}])),
+      covers: {value: covers}, crust: {value: pictures.crust?.texture ?? null}, murk: {value: new Color(mud?.water ?? dark)}, wetMud: {value: new Color(mud?.wet ?? dark)},
+      darkMud: {value: new Color(mud?.dark ?? dark)}, lightMud: {value: new Color(mud?.light ?? light)}, bankSoil: {value: new Color(banks?.soil ?? dark)},
     },
   };
   const numbers = Object.entries({WORLD, TILE: tile, RELIEF: relief, WATER: water, LOW: low, HIGH: high, LAND_SLOPE, TILE_SLOPE, ...covered && {CRUST: mud?.relief ?? 0}})
     .map(([name, value]) => `const float ${name} = ${value.toFixed(4)};`).join(' ');
   /** What the programs of the ground and of the leaves on it have in common. */
   const shared = `${numbers}
-${leafy ? '#define LEAVES' : ''}${covered ? `\n#define COVERS\nconst float STONES = ${(pebbles ?? 1).toFixed(1)}, SHEEN = .55;` : '\nconst float SHEEN = .4;'}
+${leafy ? '#define LEAVES' : ''}${covered ? `\n#define COVERS\nconst float STONES = ${(pebbles ?? 1).toFixed(1)}, SHEEN = .55;` : '\nconst float SHEEN = .4;'} // How bright the sky is in wet ground.
 ${water > -10 ? '#define WET' : ''}
 uniform sampler2D land; uniform float walked; uniform vec4 balls[${BALLS}]; uniform int ballCount; uniform vec2 shaded;
 ${prints.glsl}
@@ -208,7 +214,7 @@ for (int k = 0; k < ${banks.between.length}; k++) {
 }
 ` : ''}float high = mix(LOW, HIGH, textureLod(land, (transformed.xz + vec2(walked, 0.)) / WORLD + .5, 0.).r);
 #ifdef COVERS
-transformed.y = position.y + high; // Down to the bottom of the pools: then the net passes through the water where the shore is, and one sees the true outline from far away.
+transformed.y = position.y + high; // Down to the bottom of the pools: then the net passes through the water where the shore is, and pools have their true outline from afar.
 #else
 transformed.y = position.y + max(WATER, high);
 #endif
@@ -229,12 +235,12 @@ vec2 shift(vec2 corner) { vec2 c = mod(vec2(2. * corner.x + corner.y, corner.y),
       .replace('#include <map_fragment>', `
 vec3 met = vHere;
 #ifdef COVERS
-// The net is coarser than the land, and from low down one would see its corners in the outlines of the pools. So beside the water each pixel looks for the place where its ray really
-// meets the land. Farther away rays run so flat that they would jump over the rim of a bar, and nobody sees the corners.
-vec3 falls = (vHere - cameraPosition) / max(.1, cameraPosition.y - vHere.y); // The way of the ray while it sinks by one metre.
+// The net is coarser than the land, and from low down one would see its corners in the outlines of the pools. So beside the water each pixel looks
+// for the place where its ray really meets the land. Farther away rays run so flat that they would jump over the rim of a bar, and nobody sees the corners.
+vec3 across = dFdx(vHere), away = dFdy(vHere), falls = (vHere - cameraPosition) / max(.1, cameraPosition.y - vHere.y); // From pixel to pixel, and along the ray while it sinks by one metre.
 float near = 1. - smoothstep(9., 16., length(falls));
 if (near > 0.) for (int k = 0; k < 3; k++) {
-  vec4 found = textureGrad(land, (met.xz + vec2(walked, 0.)) / WORLD + .5, dFdx(vHere.xz) / WORLD, dFdy(vHere.xz) / WORLD);
+  vec4 found = textureGrad(land, (met.xz + vec2(walked, 0.)) / WORLD + .5, across.xz / WORLD, away.xz / WORLD);
   float high = mix(LOW, HIGH, found.r);
   met += falls * (met.y - high) * near * (1. - smoothstep(.05, .12, high - WATER)) / (1. + max(0., dot((found.gb - .5) * 2. * LAND_SLOPE, falls.xz)));
 }
@@ -296,7 +302,8 @@ leaves = mix(leaves, vec3(1.), .8 * fresh);
 #ifdef COVERS
 // Dried mud comes up through the sand where there is more and more of it. Nearer to the water it is damp: its cracks close, and it gets smooth and dark.
 plate = plates > 0. ? plate / plates : vec4(.5);
-float shows = smoothstep(-.07, .07, cover.r - .2 + .25 * (plate.a - .6)), closes = smoothstep(.66, .95, cover.r), wet = smoothstep(.56, .80, cover.r + .45 * (.5 - plate.r));
+float shows = smoothstep(-.07, .07, cover.r - .2 + .25 * (plate.a - .6)), closes = smoothstep(.66, .95, cover.r);
+float wet = smoothstep(.56, .80, cover.r + .45 * (.5 - plate.r)); // One plate dries sooner than the other.
 plate = mix(plate, vec4(.5 + .3 * (mud.r - .5), mix(vec2(.5), mud.gb, .05), .6), max(.95 * closes, fresh));
 mud = mix(mud, vec4(.5, .5, .5, mud.a), max(.8 * smoothstep(0., .5, cover.b), stones));
 mud.gba = mix(mud.gba, vec3(plate.gb, .5 + .2 * (plate.a - .6) * CRUST / RELIEF), shows); // Water does not stand in cracks.
@@ -325,10 +332,14 @@ vec3 crusted = mix(mix(darkMud, lightMud, clamp(plate.r + lines, 0., 1.)), wetMu
 vec3 ground = mix(sand, mix(sand, crusted, .55 + .45 * smoothstep(.2, .5, cover.r)), shows);
 if (earth > 0.) { // The steep sides show what the river once left, layer by layer, with clefts between the clods and the dark soil of the plain on top.
   float wall = smoothstep(.65, 1.25, length(lie.gb - .5) * 2. * LAND_SLOPE); // Where the bank has slumped it is all loose.
+  vec3 side = vec3(spot, vHere.y).xzy * vec3(1., .6, 1.) / TILE, sideX = across * vec3(1., .6, 1.) / TILE, sideY = away * vec3(1., .6, 1.) / TILE;
   vec2 faces = abs(lie.gb - .5); faces /= faces.x + faces.y + .001; // Whether a side faces along x or along z.
-  float clods = mix(texture2D(crust, spot / TILE).r, dot(faces, vec2(texture2D(crust, vec2(spot.y, .6 * vHere.y) / TILE).r, texture2D(crust, vec2(spot.x, .6 * vHere.y) / TILE).r)), wall), layer = texture2D(soil, vec2(.0011 * spot.x, .19 * vHere.y)).r, loose = texture2D(soil, spot.yx / 31.).r;
-  vec3 side = mix(vec3(.80, .80, .82), vec3(1.16, 1.10, .98), smoothstep(.3, .7, layer)) * mix(1.06, .66, smoothstep(.95, 1.35, vHere.y));
-  ground = mix(ground, bankSoil * (.5 + .75 * clods) * mix(vec3(.6 + .8 * loose), side, wall), earth);
+  float clods = faces.x * textureGrad(crust, side.zy, sideX.zy, sideY.zy).r + faces.y * textureGrad(crust, side.xy, sideX.xy, sideY.xy).r;
+  clods = mix(textureGrad(crust, at, dx, dy).r, clods, wall);
+  float layer = textureGrad(soil, vec2(.0011, .19) * vec2(spot.x, vHere.y), vec2(.0011, .19) * across.xy, vec2(.0011, .19) * away.xy).r;
+  float loose = textureGrad(soil, spot.yx / 31., across.zx / 31., away.zx / 31.).r;
+  vec3 layers = mix(vec3(.80, .80, .82), vec3(1.16, 1.10, .98), smoothstep(.3, .7, layer)) * mix(1.06, .66, smoothstep(.95, 1.35, vHere.y));
+  ground = mix(ground, bankSoil * (.5 + .75 * clods) * mix(vec3(.6 + .8 * loose), layers, wall), earth);
 }
 diffuseColor.rgb *= ground * leaves * mix(1., .45, damp * (1. - shows)) * (1. + .15 * print.swells);
 #else
