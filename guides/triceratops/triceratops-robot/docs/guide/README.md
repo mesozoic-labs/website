@@ -1,13 +1,17 @@
 # Build your own Triceratops
 
-**Paused on 24 December 2026, in the middle of a revision.** Please do not order or build from this branch yet.
+**Only stage 1, the motor rig, is ready to be ordered and built.** The first leg is drawn and checked on the computer.
+Its order list comes next, so please order nothing for it yet.
 [Where it stands](../../hardware/triceratops_build/PAUSED.md).
 
 This guide is to take you from a first look to a robot of your own, also if you have never built one and have nobody to
 ask. You begin on your computer, for nothing. Then you build one stage at a time, and pay for the next one only when the
 last one works. Each stage has its chapters, and each chapter takes you step by step.
 
-![The simulated robot, a green Triceratops with an orange frill, tilts its head](../images/expression/curious.jpg)
+![A Triceratops with scaly brown skin, seen from the side. Where its left hind leg should be, the skin is open, and the robot's leg of bare aluminium stands on the floor](../images/robot/becoming.jpg)
+
+*The leg is exactly as it is drawn. Whatever is not drawn yet still wears the skin of the living animal. None of it has
+been built.*
 
 **What it is going to be:** a Triceratops that walks on four legs, 60 cm tall and 1.2 m long. It is meant to behave like
 an animal: tilt its head at a stranger, bow, flinch at a noise and fall asleep. [Expression](../expression.md) says how.
@@ -24,10 +28,10 @@ These numbers carry the plan, and nobody has proved them:
 
 | Number | Today it is | You find out in |
 | --- | --- | --- |
-| How much torque a motor holds for as long as you like. The hind knees need 8.0 to 8.8 N·m | a promise of the maker: 8.5 N·m for the smaller motor, the X4 | [chapter 9](09-test-the-motors.md) |
+| How much torque a motor holds for as long as you like. The hind knees need 7.9 to 8.7 N·m | a promise of the maker: 8.5 N·m for the smaller motor, the X4 | [chapter 9](09-test-the-motors.md) |
 | How heavy the turning part inside the X4 is. It costs torque in every step | two figures of the maker, ten times apart: one in the data sheet, one in the shop | [chapter 9](09-test-the-motors.md) |
 | That a motor lets go when nobody talks to it for 0.05 seconds | a promise of the maker | the first run in chapter 9 |
-| The weight of the robot | [calculated: 20 to 21 kg](../../simulation/CHANGES.md). The aim is 18.5 kg | stage 5 |
+| The weight of the robot | [calculated: about 20 kg](../../simulation/CHANGES.md). The aim is 18.5 kg | stage 5 |
 | Every price | read in a shop or a search result, or estimated. No shop has made an offer | [chapter 2](02-order-the-rig.md) |
 | Every time | estimated | your own notes |
 
@@ -44,7 +48,7 @@ These numbers carry the plan, and nobody has proved them:
 | --- | --- | --- |
 | **0. Look at it on your computer** | A simulated robot that bows for you, and a virtual motor that you have stopped yourself | works today |
 | **1. Motor rig** | One motor after the other on a table, measured. You know which ones the robot needs | designed and checked. Files and chapters are here |
-| **2. First hind leg with its control box** | One leg that steps, presses and gestures on a stand | in design: the leg is being made lighter |
+| **2. First hind leg with its control box** | One leg that steps, presses and gestures on a stand | designed and checked. Its order list and building instructions come next |
 | **3. First front leg** | The other leg design, tested before you buy its copy | not designed yet |
 | **4. The other two legs** | All four legs | follows from 2 and 3 |
 | **5. Body with computer** | A robot that stands, bows, breathes and walks on a power cable | not designed yet, comes next |

@@ -15,7 +15,7 @@ export default defineConfig({
       // would also apply to missing ones. A new version takes seconds to reach all servers, and a visitor who asks for a
       // script too early would be left with a broken page.
       // Only the videos go through the program above.
-      runWorkerFirst: ['/videos/*.mp4'],
+      runWorkerFirst: ['/videos/*.mp4', '/img/front/*.mp4'],
     },
     env: {ASSETS: bindings.assets()},
     // The test address, and one for each branch.

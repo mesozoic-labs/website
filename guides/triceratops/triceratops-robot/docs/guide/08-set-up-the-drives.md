@@ -107,7 +107,7 @@ You do not need it for anything in this guide. If you use it, three things to kn
 | `Two motors answer to the CAN number 1`, or the CAN bus has errors, or the name changes from one try to the next | Two motors with the same number are on the cable. Red button, OUTPUT off. Look along every cable, and unplug all but one |
 | `The motor should have number 8 now, but these answer: 1` | It has not started anew. Switch OUTPUT off until the voltmeter is dark, wait ten seconds, switch it on, then `find` |
 | `The motor does not tell a name that the board knows` | An older program inside the motor. That is no fault. `setup-drive` then asks what its label says, and the board holds the motor to the limits of an X4 (3 N·m for now), also an X6. [Send us](https://github.com/mesozoic-labs/triceratops-robot/issues) what `find` shows, so that the board learns the name |
-| `No power after three minutes` | START comes first, then OUTPUT. The program tells the voltage that the board measures |
+| `No power after three minutes` | The red button turned back, then START, then OUTPUT. The program tells the voltage that the board measures |
 | `This program was held up for ... seconds` | The computer was asleep or too busy, and the board has cut the power. Close other programs and start again |
 | `belongs to a real rig, and this is the virtual board`, or the other way round | Practice needs a name of its own: `export TRIKE_ROBOT=practice` |
 | `... was not made on this computer` | The file came with somebody else's measurements, or from another computer of yours. `y` only if it is your own, from this very rig. Else give your rig another name |

@@ -25,8 +25,8 @@ test('every animal and robot has a page of its own, and the other pages link to 
   }
 });
 
-test('/play opens with the first question, and the home page asks it', () => {
-  const [{id, question}] = exhibits;
+test('/play opens with the first question, and the front page leads there', () => {
+  const [{id}] = exhibits;
   assert.ok(html('play').includes(`rel="canonical" href="https://mesozoiclabs.com/play/${id}"`));
-  assert.ok(html('index').includes(`href="/play/${id}">${written(question)}</a>`));
+  assert.ok(html('index').includes('href="/play">Open the playground</a>'));
 });

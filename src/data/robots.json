@@ -8,6 +8,7 @@
       "letters": "TR",
       "animal": "triceratops",
       "toy": "triceratops_robot",
+      "focus": "5%",
       "also": ["triceratops_horridus"]
     },
     {

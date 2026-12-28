@@ -132,7 +132,8 @@ everything.
 6. Start `first-motion` once more and press Ctrl-C while the motor turns. Right when the program ends and the first
    terminal shows `CONTACTOR 0`: however a program ends, the power goes off.
 7. Look at what it has written. Each run has its own folder in `bench_data/practice/`, with a `result.yaml` that you
-   can read. [`bench_data/README.md`](../../bench_data/README.md) explains the files.
+   can read. A run that was cut off, such as the last one, has none.
+   [`bench_data/README.md`](../../bench_data/README.md) explains the files.
 8. Throw the exercise away. Type `quit` in the first terminal, and in the second:
 
    ```bash
@@ -253,7 +254,9 @@ other packages (RoboStack).
 
    Right when it ends with `Summary: 5 packages finished`.
 
-2. Start the leg on the virtual board.
+2. Start the leg on the virtual board. **Never do this on a computer to which a real leg is connected.** While the real
+   leg's launch runs, a second one is refused with `This launch already runs`. **What you type after that moves the
+   real leg.** So look at this terminal before you go on.
 
    ```bash
    ros2 launch trike_bringup robot.launch.py profile:=leg virtual:=true
@@ -261,7 +264,7 @@ other packages (RoboStack).
 
    A window opens and shows a hind leg on its stand. It hangs limp.
 
-3. In a second terminal, switch the motors on and let the leg stand up.
+3. In a second terminal, switch the motors on. Wait for the answer, which takes six seconds, then let the leg stand up.
 
    ```bash
    cd triceratops-robot/ros2_ws && source install/setup.bash
@@ -269,7 +272,8 @@ other packages (RoboStack).
    ros2 run trike_motion move stand
    ```
 
-   Right when the service answers `success=True` and the leg moves in the window until it looks like this:
+   Right when the service answers `success=True` and `The virtual drives work`, and the leg moves in the window until it
+   looks like this. **If the answer says `The REAL drives work`, stop:** press the red button of that leg.
 
    ![RViz shows the left hind leg on its stand, slightly bent, with the foot over the plate](images/computer/leg.png)
 
@@ -296,7 +300,8 @@ other packages (RoboStack).
    ros2 service call /trike/arm std_srvs/srv/Trigger
    ```
 
-6. Let the leg sit down, then end the first terminal with Ctrl-C.
+6. Let the leg sit down, then end the first terminal with Ctrl-C. For ten seconds after this nobody can switch the
+   motors on.
 
    ```bash
    ros2 service call /trike/sit std_srvs/srv/Trigger
@@ -338,3 +343,12 @@ After that, parts A, C and D are the same on the Jetson. Two differences:
 - Start with `rviz:=false`, because the 3D view needs a screen.
 - You will work over the network, not at its own keyboard and screen. The rule for the USB port then does not help. Add
   yourself to the group that may use it, and log in again: `sudo usermod -aG dialout $USER`
+
+Only programs on the Jetson itself reach the motors. `network:=true` at the launch lets another computer in, for example
+your PC with the 3D view. Then everybody in the network with the same number can move the motors, so choose one that
+nobody else uses, from 1 to 101. Type it in each terminal on both computers, before anything else. Without it the launch
+refuses.
+
+```bash
+export ROS_DOMAIN_ID=42
+```

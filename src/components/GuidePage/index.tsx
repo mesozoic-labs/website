@@ -6,6 +6,7 @@ import {useBaseUrlUtils} from '@docusaurus/useBaseUrl';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {usePluginData} from '@docusaurus/useGlobalData';
 import {MDXProvider} from '@mdx-js/react';
+import clsx from 'clsx';
 import DocItem from '@theme/DocItem';
 import type {Props} from '@theme/DocItem';
 import {placeOf} from '../place';
@@ -24,7 +25,7 @@ function Title(props: ComponentProps<'h1'>) {
   return (
     <header>
       <p className={styles.path}>
-        <Link to={builds}>Build</Link> › {kind === 'overview' ? robot.name : <Link to={robot.address}>{robot.name}</Link>}
+        <Link to={builds}>Build guides</Link> › {kind === 'overview' ? robot.name : <Link to={robot.address}>{robot.name}</Link>}
         {stage && <> › <Link to={`${robot.address}#stage-${stage.number}`}>Stage {stage.number}. {stage.name}</Link></>}
       </p>
       <h1 {...props} />
@@ -75,7 +76,7 @@ export default function GuidePage(props: Props) {
   return (
     <Guide.Provider value={facts}>
       <MDXProvider components={PARTS as unknown as ComponentProps<typeof MDXProvider>['components']}>
-        <div className={styles.guide}>
+        <div className={clsx(styles.guide, kind === 'overview' && styles.overview)}>
           {['chapter', 'list'].includes(kind) && <Here />}
           {draft && <Draft day={day} />}
           <DocItem {...props} />

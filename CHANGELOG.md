@@ -12,16 +12,18 @@ The [README](README.md#versions) explains how to make a new version.
 
 ### Added
 
-- [Build](https://mesozoiclabs.com/builds) in the menu: the guides for building our robots yourself. The first one is for the 60 cm *Triceratops* robot. It has its stages with their costs, chapters with steps to tick off, order lists, and the files for a workshop in one download. Nobody has built the robot yet, and every page says how far it is.
+- [Build guides](https://mesozoiclabs.com/builds): how to build our robots yourself. The first one is for the 60 cm *Triceratops* robot. It has its stages with their costs, chapters with steps to tick off, order lists, and the files for a workshop in one download. Nobody has built the robot yet, and every page says how far it is.
 - A guide also works on a phone at the bench and on paper. A printed chapter has a box at each step, and an empty column for what you measure.
 - Your ticks stay in your own browser. When a guide changes, it tells you what is new since you began. If something could hurt you, a red box says so on every page that it concerns.
-- The home page, the timeline and the pages of an animal or a toy lead to the robot that belongs to them.
+- The front page, the timeline and the pages of an animal or a toy lead to the build guide of the robot that belongs to them.
 
 ### Changed
 
-- The first public demo of the *Triceratops* robot is planned for 2028. The plan was the third quarter of 2027. The robot is now to be built in nine stages, each tested before the next one is paid for.
-- The *T. rex* robot has no year on the timeline any more. It comes after the *Triceratops* robot.
-- The build journal is called *Journal* in the menu, because *Build* now stands beside it.
+- The whole site has a new look, with large pictures, one font, black, white and gray.
+- The front page is about the *Triceratops* robot that we're building. It shows the design of its hind leg, what comes next and where help is needed.
+- The menu is shorter: Robot, Playground, Join in and GitHub. The other pages are linked at the bottom of every page.
+- The *Keuppia* has a corrected body, with new pictures, a new 3D model and new measurements.
+- The *Stegosaurus* has a corrected body, with new pictures, a new 3D model and new measurements. A new picture shows the bones inside it, with most of the replicas in another color.
 
 ## [1.0.0] - 2026-12-26
 

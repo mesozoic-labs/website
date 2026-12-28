@@ -227,8 +227,8 @@ the part does not go in, file until it does.
 
 **Hole S has the shape of your voltmeter.** [Try it with a 9 V battery](#a5-look-at-the-parts) before you cut. A round
 one needs a hole of 22.3 mm. The one in the list needs a window of 46 × 27 mm around the same middle, with the long side
-level. Draw the window and hold your part against it. Drill two holes of 22 mm side by side, each 11.5 mm from the
-middle, then saw and file up to the line.
+level. Draw the window and hold your part against it. Drill two holes of 20 mm side by side, each 11.5 mm from the
+middle, so that 3 mm of steel stay between them. Then saw and file up to the line.
 
 1. For hole S measure how far the mounting plate sits from the left and from the upper edge of the box. Add that to the
    numbers in the table.
@@ -659,9 +659,9 @@ on the cores. Loose wires get a turn of tape where the gland grips. Tug at each 
 The cable in the motor's box is too short, 0.2 m by the maker's accessory sheet. Put it aside. If yours is 2 m or
 longer and has an open end, it may take the place of this lead.
 
-### Step 15. Supply lead and the wire to the frame
+### Step 15. Supply lead and the wires to the frame
 
-![Step 15: the supply lead comes through the left wall: red to fuse F1, black to XD0, green-yellow to the earth stud PE. One more green-yellow wire leaves for the frame of the rig](images/rig-wiring/step-15.svg)
+![Step 15: the supply lead comes through the left wall: red to fuse F1, black to XD0, green-yellow to the earth stud PE. One more green-yellow wire leaves for the frame of the rig, and a short one joins its front rail](images/rig-wiring/step-15.svg)
 
 <!-- table: step-15 -->
 | Wire | From | To | What to cut | Ends, if not a plain ferrule |
@@ -670,13 +670,16 @@ longer and has an open end, it may take the place of this lead.
 | 102 | PS1: - | XD0: F | 14 AWG black, 1500 mm | PS1: to fit the supply |
 | 103 | PS1: EARTH | PE: a | 14 AWG green-yellow, 1500 mm | PS1: to fit the supply, PE: ring lug M6 |
 | 105 | PE: c | FRAME: stud | 14 AWG green-yellow, 2500 mm | PE: ring lug M6, FRAME: ring lug M8 |
+| 705 | FRAME: stud-2 | RAIL: stud | 14 AWG green-yellow, 300 mm | FRAME: ring lug M8, RAIL: ring lug M8 |
 <!-- end -->
 
 1. **The three ends at the supply stay loose until part F.** Tape each one. They will go to the big terminals at its
    back. The small pair in front is for 5 A only (maker's manual).
-2. The ring lug for the frame already sits under the earth screw at the back of the rig. Take it off, crimp it onto wire
-   105 and put it back between the two toothed washers. Tighten the screw to 20 N·m
-   ([chapter 4, step 8](04-build-the-rig.md#step-8-table-stop-button-tape-earth-screw)).
+2. Two ring lugs M8 already sit on the rig, under the earth screw at the back and under the one on the front rail
+   ([chapter 4, step 8](04-build-the-rig.md#step-8-table-stop-button-tape-earth-screw)). Take both off. Crimp the first
+   onto wire 105, the second onto one end of the short wire 705, and a third lug onto its other end. Then put them back:
+   105 and 705 lie on each other under the screw at the back, the other end of 705 under the one on the front rail, each
+   time between the two toothed washers. Tighten both screws to 20 N·m.
 3. The supply's mains plug is out. Measure at its terminals, from − to the earth sign. Right: OL or above 100 kΩ. **If
    it shows less,** look for a metal bridge between the two terminals and take it off: 0 V meets earth in the box
    already. If there is no bridge, go on. Part of the current then returns through the green-yellow wires, and they are
@@ -711,7 +714,7 @@ This is the part that finds mistakes for free. Do every row, in this order, and 
 <!-- table: cold-1 -->
 | Test | One probe on | Other probe on, one after the other | Right | If not, look at |
 | --- | --- | --- | --- | --- |
-| T1 | **PS1: EARTH is still the loose end of wire 103.**<br>PE: a | PS1: EARTH; DOOR: stud; FRAME: stud | below 0.5 Ω | wires 103, 105, 137, toothed washers |
+| T1 | **PS1: EARTH is still the loose end of wire 103. At both rails touch the bare cut end, not the screw.**<br>PE: a | PS1: EARTH; DOOR: stud; FRAME: stud; RAIL: stud | below 0.5 Ω | wires 103, 105, 137, 705, toothed washers |
 | T2 | PE | a bare spot of the mounting plate, of each wall and of the door | below 0.5 Ω | toothed washers, paint under them |
 | T3 | **Take wire 104 off the PE stud.**<br>XD0: F | PE: a | OL or above 100 kΩ | 0 V touches metal somewhere |
 | T4 | **Put wire 104 back on the PE stud and tighten its nut. PS1: − is still the loose end of wire 102.**<br>XD0: F | PE: a; PS1: -; XD3: F; XD4: F; U2: IN-, OUT-; D1: -; H3: - | below 0.5 Ω | PE a: wire 104 is not back. The others: steps 02, 03, wire 102 |
@@ -1022,8 +1025,8 @@ It says what to do and checks what the board sees. Answer "n" when it asks for a
 | 9 | Turn it back. OUTPUT stays on, here and nowhere else: this step proves that nothing comes back by itself | Nothing starts, stop: no |
 <!-- end -->
 
-**Right when** it ends with "All nine steps were right". If a step is wrong, it names the tests of this chapter that
-show where the mistake is.
+**Right when** it ends with "All nine steps were right". **Then switch OUTPUT off:** step 9 leaves it on. If a step is
+wrong, it names the tests of this chapter that show where the mistake is.
 
 **If step 1 fails now and then, and all those tests are right,** there may be a film on the two watching contacts. They
 carry very little current. OUTPUT off. Press the red button and turn it back ten times, and push K1 in ten times. This
@@ -1067,8 +1070,16 @@ The motor is on the rig, with nothing but the face plate at its output, and the 
 
 1. OUTPUT off, red button pressed, voltmeter dark, strip off. Wait 10 seconds.
 2. Compare the motor's connector with the picture. The big contact at the flat end is VCC, the one at the end with the
-   cut corners is GND. **If yours looks different, stop.**
-   [`can.md`](../../electrical/can.md#the-plug-on-the-drives) says what to measure.
+   cut corners is GND. **If yours looks different, stop,** and measure it:
+
+   | Measure | Fits the lead | If it differs |
+   | --- | --- | --- |
+   | Two thick pins | 2.0 mm across, 5.0 mm between their middles | 3.5 mm pins, 7.2 mm apart: that is an XT60 |
+   | Two thin pins beside the end with the cut corners | about 2 mm apart | no thin pins: the drive has a separate small CAN plug. Look at the drive's sheet for its type |
+   | Outside of the body | about 13.9 × 5.1 mm, without the part with the thin pins | another type |
+
+   If it is another type, only the plug of the motor lead has to change. The box stays as it is.
+   [More about this plug](../../electrical/can.md#the-plug-on-the-drives).
 3. Measure at the motor. From its housing to VCC: more than 100 kΩ. From VCC to GND: no short circuit, the number
    climbs. Write down what you read from the housing to GND. Some drives join the two, which does no harm here.
 4. The lower plug of the motor has its cap (`XT30-CAP`) or tape around it since
@@ -1084,7 +1095,9 @@ The motor is on the rig, with nothing but the face plate at its output, and the 
 
 5. Do V31. Then strip on, and turn the red button back.
 6. Start `watch.py permit`. START, then OUTPUT on. The motor stands still and makes no loud noise. The supply shows less
-   than 0.5 A. The line ends with `motor answers`. Do V32.
+   than 0.5 A. The line ends with `motor answers`. Do V32. **Write down the amperes,** and once more those without the
+   motor's plug (OUTPUT off before you pull it). The difference is what a motor takes when it does nothing. The robot
+   will have twelve of them, and its plan counts on 0.03 A for each (estimated).
 7. OUTPUT off. End the program. Close the door and do the test of the day once more, this time with "y" for the motor.
 8. Set the current limit of the supply to **10 A**. Check once more: 48.0 V, protection 52 V. Lock its buttons if it can
    do that. Write on it: "48 V, limit 10 A, protection 52 V".
@@ -1101,7 +1114,7 @@ this number.
 - Nothing lies on START, and the computer does not go to sleep by itself.
 - The supply still stands at 48.0 V, limit 10 A, protection 52 V. Read the voltage with OUTPUT on **before you press
   START**: K1 is open then, and the voltmeter in the door stays dark. OUTPUT off again.
-- `watch.py test` has ended with "All nine steps were right".
+- `watch.py test` has ended with "All nine steps were right", and OUTPUT is off again.
 
 | When | Order |
 | --- | --- |
@@ -1122,7 +1135,7 @@ they find. Everything off, voltmeter dark, motor unplugged:
 <!-- table: monthly -->
 | Test | One probe on | Other probe on, one after the other | Right | If not |
 | --- | --- | --- | --- | --- |
-| T1 | PE: a | PS1: EARTH; DOOR: stud; FRAME: stud | below 0.5 Ω | The earth wire of the supply, the door or the frame is off |
+| T1 | PE: a | PS1: EARTH; DOOR: stud; FRAME: stud; RAIL: stud | below 0.5 Ω | The earth wire of the supply, the door or the frame is off |
 | T4 | XD0: F | PE: a; PS1: -; XD3: F; XD4: F; U2: IN-, OUT-; D1: -; H3: - | below 0.5 Ω | 0 V has lost its joint with earth, wire 104 |
 | T13 | **Red probe on XD1. Wait until the number stands still.**<br>XD1: F | U2: IN+ | OL or above 1 kΩ | The clamp lets braking energy back into the supply |
 | T17 | U2: BR1 | U2: BR2 | 1.8 to 2.4 Ω | The brake resistor is broken or loose. Then nothing burns the braking energy |
@@ -1141,7 +1154,10 @@ they find. Everything off, voltmeter dark, motor unplugged:
 > **The red button is pressed, and the voltmeter stays lit:** the power is still there. Keep your hands out until the
 > voltmeter is dark.
 
-Two seconds after the stop the program's line ends with `CONTACTOR_STUCK`.
+If K1 hangs, the program's line ends with `CONTACTOR_STUCK` two seconds after the stop. If a strand of wire leads around
+K1, `watch.py` says `THE POWER DOES NOT GO AWAY` after five seconds. From then on every program that wants to start a
+motor ends with `THE POWER DID NOT GO`. The programs of chapter 9 look by themselves whenever you press the button. They
+say `THE POWER DOES NOT GO AWAY`, and none of them moves a motor again before you have written down what you repaired.
 
 1. **Switch OUTPUT off.**
 2. **Switch the power strip off.**

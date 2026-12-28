@@ -144,7 +144,7 @@ function ExplorerDialog({modelId, name, modelLabel, poster, alt, source, onClose
                   ))}
                 </dl>
                 <p className={styles.note}>{modelId === 'keuppia_levante-robot'
-                  ? 'The full span includes all eight outstretched arms.'
+                  ? 'The full span includes all eight arms in the pose shown.'
                   : 'Full extent of the displayed pose.'}</p>
               </div>
             )}

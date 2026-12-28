@@ -184,8 +184,8 @@ function firstScreen(guide, page, tree) {
   const facts = {
     'How far it is': [paragraph(...structuredClone(status.children[0].children))],
     Safety: [part('p', {className: 'guide-warning'}, strong(guide.about.warning), text(' '), link(`${guide.root}/safety`, 'Read this before you buy anything'), text('.'))], // Nobody sees a price before it.
-    'What it costs': [...costs(guide).map(({name, low, likely, high}) => paragraph(text(`${name}: `), strong(likely), text(` (${low}\u00a0to\u00a0${high})`))),
-      paragraph(text(`Estimates in US dollars, from the version of ${readable(page.source.day)}`))],
+    'What it costs': [...costs(guide).map(({name, low, likely, high}) => part('p', {className: 'guide-cost'}, strong(likely), text(` ${name}, ${low}\u00a0to\u00a0${high}`))),
+      part('p', {className: 'guide-small'}, text(`Estimates in US dollars, from the version of ${readable(page.source.day)}`))],
     'Who may use it': [structuredClone(may)],
   };
   return added(part('div', {className: 'guide-first'}, holder, ...caption ? [part('p', {className: 'guide-caption'}, ...caption.children[0].children)] : [], what,

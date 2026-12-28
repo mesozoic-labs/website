@@ -9,8 +9,8 @@
 .guide :global(.alert--warning) > div:first-child { color: var(--guide-yellow); }
 .guide :global(.alert) > div:first-child svg { fill: currentColor; }
 
-.draft { margin: 0 0 1rem; padding: .5rem .9rem; border: 1px solid #d9c27a; background: #f6e7b8; color: #4a3a00; font-weight: 650; }
-:global([data-theme='dark']) .draft { border-color: #7d6a2a; background: #40371a; color: #f5e6b4; }
+.draft { margin: 0 0 1rem; padding: .6rem .9rem; border-radius: 8px; background: #f6e7b8; color: #4a3a00; font-weight: 640; }
+:global([data-theme='dark']) .draft { background: #40371a; color: #f5e6b4; }
 
 .path, .quiet, .end { color: var(--museum-muted); font-size: .9rem; }
 .path { margin: 0 0 .5rem; }
@@ -19,10 +19,10 @@
 .end p { margin: 0 0 .25rem; }
 .paper, .onlyPaper { display: none; }
 
-.panel { margin: 0 0 1.25rem; padding: .75rem 1rem; border: 1px solid var(--museum-rule); background: var(--museum-panel); }
+.panel { margin: 0 0 1.25rem; padding: .85rem 1.1rem; border-radius: 8px; background: var(--museum-panel); }
 .panel :is(p, ul) { margin: 0 0 .35rem; }
 .panel > :last-child { margin-bottom: 0; }
-.panel button, .open button { min-height: 36px; margin-left: .35rem; padding: .25rem .75rem; border: 1px solid var(--museum-green); border-radius: .2rem; background: var(--museum-paper); color: var(--museum-green); font: inherit; font-size: .9rem; cursor: pointer; }
+.panel button, .open button { min-height: 36px; margin-left: .35rem; padding: .25rem .75rem; border: 1px solid var(--museum-green); border-radius: 8px; background: var(--museum-paper); color: var(--museum-green); font: inherit; font-size: .9rem; cursor: pointer; }
 .panel :is(p, li) > button:first-child { margin-left: 0; }
 .goOn { font-size: 1.15rem; font-weight: 650; }
 /* As high without a tick as with some, so that the first one does not move the page away from under a finger. */
@@ -30,13 +30,21 @@
 
 /* The first screen of a robot: its picture, as large as the page, then what it is going to be, and below them the facts,
    two in a row where there is room. So the warning stands before the first price, for the eye and for a screen reader. */
-.guide :global(.guide-first), .guide :global(.guide-first) dl { display: grid; gap: 1rem 1.75rem; align-items: start; }
-.guide :global(.guide-first) { margin-bottom: 1.5rem; }
-.guide :global(.guide-first) dl { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(17rem, 40%)), 1fr)); }
-.guide :global(.guide-first .guide-caption) { margin-top: -.5rem; color: var(--museum-muted); font-size: .9rem; }
-.guide :global(.guide-first) :is(dl, dd, p) { margin: 0; }
-.guide :global(.guide-first) dt { color: var(--museum-muted); font-size: .9rem; font-weight: 650; }
-.guide :global(.guide-first dd .guide-warning) { margin: .2rem 0; padding: .5rem .75rem; border: 1px solid var(--guide-red); border-left-width: 5px; background: var(--guide-red-paper); }
+.guide :global(.guide-first), .guide :global(.guide-first) dl { display: grid; gap: 2rem clamp(2rem, 6vw, 6rem); align-items: start; }
+.guide :global(.guide-first) { row-gap: 1.25rem; margin-bottom: 2.5rem; }
+.guide :global(.guide-first) dl { margin-top: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(17rem, 38%)), 1fr)); }
+.guide :global(.guide-first) > p:not(:first-child) { max-width: 44rem; font-size: 1.1875rem; line-height: 1.5; }
+.guide :global(.guide-first) > p:global(.guide-caption) { max-width: none; margin-top: -.5rem; color: var(--museum-muted); font-size: .9375rem; line-height: 1.4; }
+.guide :global(.guide-first) :is(dd, p) { margin: 0; }
+.guide :global(.guide-first) dt { margin-bottom: .35rem; font-size: 1.125rem; font-stretch: 118%; font-weight: 640; letter-spacing: -.01em; }
+.guide :global(.guide-first dd .guide-warning) { padding: .85rem 1.1rem; border-radius: 8px; background: var(--guide-red-paper); }
+.guide :global(.guide-first .guide-cost) { display: inline-block; max-width: 9.75rem; margin: 0 1rem 1rem 0; color: var(--museum-muted); vertical-align: top; }
+.guide :global(.guide-first .guide-cost) strong { display: block; color: var(--museum-ink); font-size: 2.25rem; font-stretch: 118%; font-weight: 640; letter-spacing: -.022em; line-height: 1.2; }
+.guide :global(.guide-first .guide-small) { color: var(--museum-muted); font-size: .9375rem; }
+/* The overview has no table of contents beside it. Its picture and its stages use the room, its words stay easy to read. */
+.overview :global(.markdown) > :is(p, ul, ol, :global(.alert)) { max-width: 47rem; }
+.overview :global(.markdown a.button) { padding: .8rem 1.4rem; border-radius: 8px; font-size: 1rem; font-weight: 640; }
+.overview :global(.markdown a.button--primary:not(.button--outline)) { background: var(--museum-orange); border-color: var(--museum-orange); color: #0b0c0d; }
 .guide :global(.guide-warning strong) { color: var(--guide-red); }
 .guide :global(.markdown a.button) { margin: 0 .5rem .5rem 0; text-decoration: none; white-space: normal; }
 .guide :global(.guide-others) { padding: 0; color: var(--museum-muted); font-size: .95rem; list-style: none; }
@@ -73,7 +81,7 @@
 .guide :global(.contains-task-list .contains-task-list) { padding-left: 1.85rem; }
 .tick { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem; align-items: start; padding-block: .3rem; cursor: pointer; }
 .tick input { margin-top: .2rem; }
-.step { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin: 1rem 0 2rem; border: 1px solid var(--museum-rule); background: var(--museum-panel); }
+.step { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin: 1rem 0 2rem; border-radius: 8px; background: var(--museum-panel); }
 .step label { display: flex; flex: 1 1 13rem; align-items: center; gap: .75rem; min-height: 48px; padding: .5rem .9rem; font-weight: 650; cursor: pointer; }
 .step a { padding: .75rem .9rem; font-size: .9rem; }
 .step:has(+ .open) { margin-bottom: .5rem; }
@@ -124,9 +132,12 @@
 }
 
 /* The drawings are black on white. They keep their paper in the dark. The plus stands below them, not on their words. */
-.picture { position: relative; display: block; width: fit-content; max-width: 100%; padding: 0 0 32px; border: 1px solid var(--museum-rule); background: var(--museum-panel); cursor: zoom-in; }
+.picture { position: relative; display: block; width: fit-content; max-width: 100%; padding: 8px 8px 36px; border: 0; border-radius: 8px; background: var(--museum-panel); cursor: zoom-in; }
+/* The first picture of a robot is one without words: it takes the whole width, and the plus lies on it. */
+.guide :global(.guide-first) .picture { width: 100%; padding: 0; border-radius: 0; background: none; }
+.guide :global(.guide-first) .picture img { width: 100%; }
 .picture img { display: block; height: auto; background: #fff; }
-.picture::after { content: '+'; position: absolute; right: 4px; bottom: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--ifm-color-primary); color: var(--ifm-background-color); font: 1.125rem/23px var(--ifm-font-family-base); }
+.picture::after { content: '+'; position: absolute; right: 8px; bottom: 6px; width: 24px; height: 24px; border-radius: 50%; background: var(--ifm-color-primary); color: var(--ifm-background-color); font: 1.125rem/23px var(--ifm-font-family-base); }
 .large { width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; background: var(--museum-paper); color: var(--museum-ink); }
 .large > button { min-width: 44px; min-height: 44px; margin: .5rem; }
 .scroll { height: calc(100dvh - 60px); overflow: auto; }

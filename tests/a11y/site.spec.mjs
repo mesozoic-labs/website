@@ -29,7 +29,7 @@ for (const path of [...pages, '/animals?habitat=marine&sort=za', '/animals/trice
 }
 
 test('skip link bypasses navigation and preferences', async ({page}) => {
-  await visit(page, '/');
+  await visit(page, '/?utm_source=x'); // Shared links often carry such a mark.
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', {name: 'Skip to main content'});
   await expect(skip).toBeFocused();
@@ -37,7 +37,30 @@ test('skip link bypasses navigation and preferences', async ({page}) => {
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', {name: 'Follow the Triceratops build'})).toBeFocused();
+  await expect(page.getByRole('link', {name: 'Help build it'})).toBeFocused();
+  // Two links lead to the same section. The second one brings the focus there too.
+  for (const name of ['Help build it', 'Join in']) {
+    await page.getByRole('link', {name}).press('Enter');
+    await expect(page.locator('#join')).toBeFocused();
+  }
+});
+
+test('the living animal on the front page turns into the robot once visitors see it', {tag: '@safari'}, async ({page}) => {
+  await visit(page, '/#join');
+  const robot = page.getByRole('img', {name: 'its rear half is a robot'});
+  await page.waitForTimeout(2000);
+  expect(await robot.evaluate(picture => picture.style.getPropertyValue('--x')), 'The change has not started.').toBe('');
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(page.getByText('body and tail are stand-ins')).toHaveCSS('opacity', '1', {timeout: 15_000});
+  await expect(robot).toHaveCSS('mask-image', 'none');
+  await expect(robot).toHaveJSProperty('complete', true);
+  expect(await robot.evaluate(picture => picture.naturalWidth)).toBeGreaterThan(1000);
+
+  // From another page, where the menu takes room, a link leads exactly to the top of the section.
+  await visit(page, '/timeline');
+  await page.getByRole('navigation').getByRole('link', {name: 'Robot', exact: true}).click();
+  await expect(page.locator('html')).toHaveClass(/front/);
+  expect(Math.abs(await page.locator('#robot').evaluate(section => section.getBoundingClientRect().top))).toBeLessThan(2);
 });
 
 test('filters keep focus and announce results, manual turns pause rotation', async ({page, reducedMotion}) => {
@@ -230,6 +253,10 @@ test('the cookie question is there from the start and moves nothing', async ({pa
   release();
   await expect(decline).toBeEnabled();
   expect(await heading.boundingBox()).toEqual(position);
+  // The first screen leaves room for it, so that visitors see at once that nothing is built yet.
+  await page.setViewportSize({width: 390, height: 844});
+  const caption = await page.getByText('body and tail are stand-ins').boundingBox();
+  expect(caption.y + caption.height).toBeLessThan(844);
   // Once answered, it stays away even before the scripts run.
   await decline.click();
   await page.route('**/assets/js/*', route => route.abort());
@@ -260,7 +287,7 @@ test('Google alone counts the pages, and a reset stops it in every open tab', as
   await expect.poll(() => page.evaluate(() => document.cookie)).toContain('_ga=test');
   // Most visitors accepted on an earlier page.
   await visit(page, '/');
-  await page.getByRole('link', {name: 'Follow the Triceratops build'}).click();
+  await page.getByRole('link', {name: 'Open the playground'}).click();
   await expect(page).not.toHaveURL('/');
 
   const policy = await context.newPage();

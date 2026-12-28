@@ -20,16 +20,16 @@ first leg.
 | --- | --- | --- | --- | --- |
 | 0. Look at it on your computer | A simulated robot that bows for you, and a virtual motor that you have stopped yourself | **$0** | $0 | works today |
 | [1. Motor rig](#1-motor-rig) | One motor after the other on a table, measured. You know which ones the robot needs | **$2,800**<br>$2,300 to $4,800 | $2,800 | designed and checked. Files and chapters are here |
-| [2. First hind leg with its control box](#2-first-hind-leg-with-its-control-box) | One leg that steps, presses and gestures on a stand | **$4,100**<br>$2,900 to $7,000 | $6,900 | in design: the leg is being made lighter |
-| [3. First front leg](#3-first-front-leg) | The other leg design, tested before you buy its copy | **$2,800**<br>$1,800 to $4,700 | $9,700 | not designed yet |
-| [4. The other two legs](#4-the-other-two-legs) | All four legs | **$5,400**<br>$4,000 to $9,100 | $15,100 | follows from 2 and 3 |
-| [5. Body with computer](#5-body-with-computer) | A robot that stands, bows, breathes and walks on a power cable | **$3,800**<br>$2,800 to $6,700 | $18,900 | not designed yet, comes next |
-| [6. Battery and wireless stop button](#6-battery-and-wireless-stop-button) | It walks without the cable | **$1,500**<br>$1,300 to $2,600 | $20,400 | not designed yet |
-| [7. Head](#7-head) | The face and its moods | **$1,800**<br>$1,300 to $3,000 | $22,200 | bones and electronics are drawn, then a pause until the robot walks |
-| [8. Tail, voice, lights, skin](#8-tail-voice-lights-skin) | The finished animal | **$2,400**<br>$1,700 to $4,200 | $24,600 | room, weight and plugs are kept for them |
-| [9. Spares, road case, barriers](#9-spares-road-case-barriers) | The first public demo | **$2,600**<br>$1,900 to $4,800 | $27,200 | not planned in detail |
-| **Together** |  | **$27,200**<br>$20,100 to $46,800 |  |  |
-| **With 7 % in reserve** |  | **$29,100** |  |  |
+| [2. First hind leg with its control box](#2-first-hind-leg-with-its-control-box) | One leg that steps, presses and gestures on a stand | **$4,000**<br>$2,900 to $7,000 | $6,800 | designed and checked. Its order list and building instructions come next |
+| [3. First front leg](#3-first-front-leg) | The other leg design, tested before you buy its copy | **$2,500**<br>$1,700 to $4,500 | $9,300 | not designed yet |
+| [4. The other two legs](#4-the-other-two-legs) | All four legs | **$5,100**<br>$3,700 to $8,700 | $14,400 | follows from 2 and 3 |
+| [5. Body with computer](#5-body-with-computer) | A robot that stands, bows, breathes and walks on a power cable | **$3,900**<br>$3,000 to $6,700 | $18,300 | not designed yet, comes next |
+| [6. Battery and wireless stop button](#6-battery-and-wireless-stop-button) | It walks without the cable | **$1,500**<br>$1,300 to $2,600 | $19,800 | not designed yet |
+| [7. Head](#7-head) | The face and its moods | **$1,800**<br>$1,300 to $3,000 | $21,600 | bones and electronics are drawn, then a pause until the robot walks |
+| [8. Tail, voice, lights, skin](#8-tail-voice-lights-skin) | The finished animal | **$2,400**<br>$1,700 to $4,200 | $24,000 | room, weight and plugs are kept for them |
+| [9. Spares, road case, barriers](#9-spares-road-case-barriers) | The first public demo | **$2,600**<br>$1,900 to $4,800 | $26,600 | not planned in detail |
+| **Together** |  | **$26,600**<br>$19,800 to $46,200 |  |  |
+| **With 7 % in reserve** |  | **$28,500** |  |  |
 
 US dollars, with 8 % sales tax and shipping in the United States. Elsewhere count with your own tax, and with duty on
 what comes from abroad.
@@ -42,14 +42,14 @@ what comes from abroad.
 
 <!-- made by parts/steps.py: how sure -->
 
-**How sure is that?** Of the $27,200, about $12,900 rest on prices that somebody has seen. About $14,300 are estimated,
+**How sure is that?** Of the $26,600, about $13,100 rest on prices that somebody has seen. About $13,500 are estimated,
 most of it for the metal parts of the legs, the skin and the head.
 
 <!-- end: how sure -->
 
 <!-- made by parts/steps.py: leg by leg -->
 
-**Leg by leg costs about $1,600 more** than all four legs at once, because a workshop has to prepare its machines three
+**Leg by leg costs about $1,000 more** than all four legs at once, because a workshop has to prepare its machines three
 times (estimated). In return you pay for no leg twice when the first one shows a mistake.
 
 <!-- end: leg by leg -->
@@ -78,9 +78,9 @@ After these stages you have something whole:
 | After stage | Paid so far | What you have |
 | --- | --- | --- |
 | 1. Motor rig | $2,800 | A test stand for both kinds of motors, and numbers about them that stand in no data sheet |
-| 2. First hind leg with its control box | $6,900 | A leg on its stand that you can teach to move. Not for visitors: it breaks hands |
-| 5. Body with computer | $18,900 | A robot that walks on a cable, with weights in place of head and tail |
-| 6. Battery and wireless stop button | $20,400 | The same robot without the cable. It walks wherever the floor is flat |
+| 2. First hind leg with its control box | $6,800 | A leg on its stand that you can teach to move. Not for visitors: it breaks hands |
+| 5. Body with computer | $18,300 | A robot that walks on a cable, with weights in place of head and tail |
+| 6. Battery and wireless stop button | $19,800 | The same robot without the cable. It walks wherever the floor is flat |
 
 <!-- end: stop -->
 
@@ -102,19 +102,19 @@ With 12 hours a week:
 | Order | Pay,<br>wait, then work | With $3,000<br>a month | With $2,000<br>a month |
 | --- | --- | --- | --- |
 | 1. Motor rig | $2,970<br>4 weeks, 43 hours | 0 | 0 |
-| 2. Control box | $1,340<br>3 weeks, 40 hours | 2 | 2 |
-| 2. First hind leg and its stand | $3,070<br>4 weeks, 40 hours | 2 | 2 |
-| 3. First front leg | $2,970<br>4 weeks, 40 hours | 4 | 4 |
+| 2. Control box | $1,470<br>3 weeks, 40 hours | 2 | 2 |
+| 2. First hind leg and its stand | $2,860<br>4 weeks, 40 hours | 2 | 2 |
+| 3. First front leg | $2,700<br>4 weeks, 40 hours | 4 | 4 |
 | 4. Motors for two legs | $2,090<br>2 weeks, 10 hours | 6 | 6 |
-| 4. Metal parts for two legs | $3,740<br>4 weeks, 45 hours | 6 | 7 |
-| 5. Body with computer | $4,030<br>4 weeks, 60 hours | 6 | 9 |
-| **The robot walks on a cable** | 40 hours | **10** | **12** |
-| 6. Battery and wireless stop button | $1,600<br>2 weeks, 20 hours | 10 | 12 |
-| **The robot walks without a cable** | 10 hours | **11** | **13** |
-| 7. Head | $1,930<br>3 weeks, 45 hours | 10 | 12 |
-| 8. Tail, voice, lights, skin | $2,580<br>3 weeks, 50 hours | 10 | 12 |
+| 4. Metal parts for two legs | $3,360<br>4 weeks, 45 hours | 6 | 6 |
+| 5. Body with computer | $4,160<br>4 weeks, 60 hours | 6 | 8 |
+| **The robot walks on a cable** | 40 hours | **10** | **11** |
+| 6. Battery and wireless stop button | $1,600<br>2 weeks, 20 hours | 10 | 11 |
+| **The robot walks without a cable** | 10 hours | **11** | **12** |
+| 7. Head | $1,930<br>3 weeks, 45 hours | 10 | 11 |
+| 8. Tail, voice, lights, skin | $2,580<br>3 weeks, 50 hours | 10 | 11 |
 | 9. Spares, road case, barriers | $2,780<br>2 weeks, 8 hours | 10 | 13 |
-| **First public demo** | 25 hours | **13** | **16** |
+| **First public demo** | 25 hours | **13** | **15** |
 
 **The first public demo is possible about 13 months after the first order,** with $3,000 a month and 12 hours a week.
 Your time decides more than your money: this is 480 hours of work for one person. With 20 hours a week it is month 11,
@@ -125,7 +125,7 @@ Months from the first order to the first public demo:
 | Hours a week | $3,000<br>a month | $2,000<br>a month | $3,000, and all takes a quarter longer | $3,000, and nothing is ordered early |
 | --- | --- | --- | --- | --- |
 | **8** | 18 | 18 | 22 | 21 |
-| **12** | 13 | 16 | 17 | 17 |
+| **12** | 13 | 15 | 17 | 17 |
 | **20** | 11 | 14 | 12 | 13 |
 
 <!-- end: pace -->
@@ -179,18 +179,20 @@ a robot of 18.5 kg:
 
 | The X4 holds, if its rotor is light | or if it is heavy | Then |
 | --- | --- | --- |
-| 8.0 N·m or more | 8.8 N·m or more | The X4 goes to every place where it is planned. **Order the leg** |
-| 7.2 to 8.0 N·m | 7.9 to 8.8 N·m | The X4 stays, but the robot has to rest between walks, or get lighter. **Decide which, then order the leg** |
-| 5.8 to 7.2 N·m | 6.2 to 7.9 N·m | The larger X6 goes into both hind knees: about $320 and 0.9 kg more for the robot. **Order nothing** until the leg is drawn for it |
+| 7.9 N·m or more | 8.7 N·m or more | The X4 goes to every place where it is planned. **Order the leg** |
+| 7.2 to 7.9 N·m | 7.9 to 8.7 N·m | The X4 stays, but the robot has to rest between walks, or get lighter. **Decide which, then order the leg** |
+| 5.8 to 7.2 N·m | 6.2 to 7.9 N·m | The larger X6 goes into both hind knees: about $320 and 1.0 kg more for the robot. The leg is drawn for it, with three other parts. **Order the leg with these** |
 | less | less | The X6 in the hind hips too, or a robot that only crawls. **Order nothing.** This plan has to be made again |
 
-**The X6** has to hold 7.7 N·m in a front knee, and 7.0 N·m at the very least. In a hind knee it is 9.1 and 8.2 N·m. If
+**The X6** has to hold 7.8 N·m in a front knee, and 7.0 N·m at the very least. In a hind knee it is 9.1 and 8.2 N·m. If
 it holds less, the robot has to get lighter before anybody pays for a front leg.
 
 <!-- end: motors -->
 
-**The robot weighs 20 to 21 kg as it is drawn today.** The 18.5 kg are an aim, and a heavier robot needs more torque.
-[The rig's page](../cad/rig/README.md#what-the-answers-decide) has the numbers for other weights.
+**With the electric parts chosen so far the robot comes to about 20 kg.** The 18.5 kg are an aim, and a heavier robot
+needs more torque. Until its body is drawn, the column for 20 kg counts. It stands in
+[chapter 9](guide/09-test-the-motors.md#how-much-torque-does-it-hold-for-good), and
+[the rig's page](../cad/rig/README.md#what-the-answers-decide) has the numbers for other weights.
 
 ### Gate C, before stage 3: the first leg has lived through a stumble
 
@@ -200,7 +202,7 @@ it holds less, the robot has to get lighter before anybody pays for a front leg.
 | --- | --- | --- |
 | Does it stop? [`stops`](guide/13-zero-and-test-the-leg.md#part-c-the-stop-buttons) | 20 of 20 for each red button, and 10 of 10 with `--standing --sit-down`: the leg stands, and its relay waits as in the robot | This stop circuit goes into no robot |
 | Does the foot press as it is told? [`press`](guide/13-zero-and-test-the-leg.md#how-hard-does-the-foot-press) | it does from 20 to 91 N, within 15 % | Something in this leg is wrong. Find it |
-| Does the knee stay cool enough? [`warm`](guide/13-zero-and-test-the-leg.md#part-f-heat) | it holds at least 90 % of what the motor held on the rig | Read the table of gate B again, with the torque that the knee held here |
+| Does the knee stay cool enough? [`warm`](guide/13-zero-and-test-the-leg.md#part-f-heat) | it does not say `TOO LITTLE`, and its last lines still choose the motors that you have | Its last lines have read the table of gate B with the torque that the knee held here. **They count** |
 | What does the gear survive? [`stumble`](guide/13-zero-and-test-the-leg.md#part-h-the-stumble-test) | nothing breaks when the foot hits a bar at up to 1.0 m/s | **Order no other X4.** First a softer sole, a rod that gives, or a larger motor |
 
 The last test may break a motor. That is its purpose: one now is cheaper than seven later. The knee feels only at
@@ -271,7 +273,7 @@ stay 1 m away from everything that the robot can reach (proposed).
 | Supplies, contactor, clamp, stop button, small controller, box, terminals | 1 | 2, in the control box of the leg | $959 |
 | Profiles, brackets, clear sheet, load cell, board | 1 | 2, in the stand of the leg | $270 |
 | The spare circuit board | 2 | 5, in the body | $86 |
-| *Not counted:* safety relay and stop button of the leg's box | 2 | 5, in the body. But then no leg can go back on its stand | $368 |
+| *Not counted:* safety relay and stop button of the leg's box | 2 | 5, in the body. But then no leg can go back on its stand | $478 |
 
 <!-- end: again -->
 
@@ -311,42 +313,42 @@ stage 1 only.
 
 | What | Low | Likely | High | Source |
 | --- | --- | --- | --- | --- |
-| More parts for the box, cables along the leg | $609 | $836 | $1,502 | read, [the list of the leg's electrics](../electrical/bill.yaml) |
+| More parts for the box, cables along the leg | $759 | $949 | $1,509 | read, [the list of the leg's electrics](../electrical/bill.yaml) |
 | Two circuit boards, made and fitted | $123 | $173 | $314 | estimated, [the board's page](../electrical/pcb/README.md#price) |
 | Duty on these boards, 37.5 % | $46 | $65 | $118 | estimated, [the board's page](../electrical/pcb/README.md#shipping-and-duty) |
-| Sales tax of 8 %, $90 for shipping | $152 | $176 | $245 |  |
-| *Control box* | *$931* | *$1,249* | *$2,178* |  |
+| Sales tax of 8 %, $90 for shipping | $164 | $185 | $245 |  |
+| *Control box* | *$1,093* | *$1,372* | *$2,186* |  |
 | Two motors X4 | $538 | $538 | $800 | read 24 Dec 2026, [the rig's list](../cad/rig/README.md#prices) |
-| Metal and printed parts of the leg | $890 | $1,610 | $2,910 | estimated |
-| Bearings, rod ends, springs, pins, screws | $200 | $300 | $450 | estimated |
+| Metal and printed parts of the leg | $776 | $1,446 | $2,710 | estimated, [cad/leg/README.md](../cad/leg/README.md#what-it-costs) |
+| Bushings, springs, pins, screws | $149 | $285 | $578 | estimated, [cad/leg/README.md](../cad/leg/README.md#what-it-costs) |
 | The stand, on top of the rig's frame | $76 | $97 | $216 | read, [the stand's page](../cad/stand/README.md) |
-| Sales tax of 8 %, $120 for shipping | $256 | $324 | $470 |  |
-| *First hind leg and its stand* | *$1,961* | *$2,868* | *$4,847* |  |
-| **Stage 2** | **$2,892** | **$4,117** | **$7,025** |  |
+| Sales tax of 8 %, $120 for shipping | $243 | $309 | $464 |  |
+| *First hind leg and its stand* | *$1,783* | *$2,675* | *$4,769* |  |
+| **Stage 2** | **$2,875** | **$4,047** | **$6,955** |  |
 
 - **More parts for the box, cables along the leg:** What the leg needs besides the electronics of the rig. The safety
-  relay alone is $325 of it.
+  relay alone is $435 of it.
 - **Two circuit boards, made and fitted:** One is the spare. It goes into the body in stage 5.
 - **Duty on these boards, 37.5 %:** In the United States, on boards from China. It changes often.
 - **Two motors X4:** The third one comes from the rig.
-- **Metal and printed parts of the leg:** Calculated from the shapes of the lighter leg, which is still being drawn.
-- **Bearings, rod ends, springs, pins, screws:** About 40 kinds, many sold only in packs.
+- **Metal and printed parts of the leg:** Worked out from the drawings with a rule. No workshop has been asked yet.
+- **Bushings, springs, pins, screws:** Many are sold only in packs, enough for two to four legs.
 
 ### 3. First front leg
 
 | What | Low | Likely | High | Source |
 | --- | --- | --- | --- | --- |
 | Two motors X4 | $538 | $538 | $800 | read 24 Dec 2026, [the rig's list](../cad/rig/README.md#prices) |
-| Metal and printed parts of the leg | $890 | $1,610 | $2,910 | estimated |
-| Bearings, rod ends, springs, pins, screws | $100 | $170 | $260 | estimated |
+| Metal and printed parts of the leg | $776 | $1,446 | $2,710 | estimated |
+| Bushings, springs, pins, screws | $50 | $100 | $230 | estimated |
 | Cables and plugs along the leg | $64 | $101 | $159 | read, [the list of the leg's electrics](../electrical/bill.yaml) |
 | Changes to the stand | $20 | $60 | $150 | estimated, [the stand's page](../cad/stand/README.md#the-frame-under-load) |
-| Sales tax of 8 %, $100 for shipping | $229 | $298 | $442 |  |
-| **Stage 3** | **$1,840** | **$2,778** | **$4,721** |  |
+| Sales tax of 8 %, $100 for shipping | $216 | $280 | $424 |  |
+| **Stage 3** | **$1,663** | **$2,525** | **$4,473** |  |
 
 - **Two motors X4:** The X6 for the knee comes from the rig.
 - **Metal and printed parts of the leg:** The same as for the hind leg, until this one is drawn.
-- **Bearings, rod ends, springs, pins, screws:** Less than the first time, because packs are left.
+- **Bushings, springs, pins, screws:** Less than the first time, because packs are left.
 - **Cables and plugs along the leg:** The same as along the hind leg.
 - **Changes to the stand:** As it is, a stumble with a front leg is too much for it. The change is not designed yet.
 
@@ -358,15 +360,15 @@ stage 1 only.
 | One motor X6 | $428 | $428 | $742 | read 24 Dec 2026, [the rig's list](../cad/rig/README.md#prices) |
 | Sales tax of 8 %, $40 for shipping | $182 | $182 | $259 |  |
 | *Motors for two legs* | *$1,955* | *$1,955* | *$3,001* |  |
-| Metal and printed parts of two legs | $1,500 | $2,700 | $4,800 | estimated |
-| Bearings, rod ends, springs, pins, screws | $160 | $220 | $380 | estimated |
+| Metal and printed parts of two legs | $1,300 | $2,370 | $4,390 | estimated |
+| Bushings, springs, pins, screws | $110 | $220 | $480 | estimated |
 | Cables and plugs along two legs | $127 | $202 | $317 | read, [the list of the leg's electrics](../electrical/bill.yaml) |
-| Sales tax of 8 %, $120 for shipping | $263 | $370 | $560 |  |
-| *Metal parts for two legs* | *$2,050* | *$3,492* | *$6,057* |  |
-| **Stage 4** | **$4,005** | **$5,447** | **$9,058** |  |
+| Sales tax of 8 %, $120 for shipping | $243 | $343 | $535 |  |
+| *Metal parts for two legs* | *$1,780* | *$3,136* | *$5,722* |  |
+| **Stage 4** | **$3,735** | **$5,091** | **$8,724** |  |
 
-- **Metal and printed parts of two legs:** One hind and one front leg. They cost less than two first legs, because their
-  parts are the same or mirrored, and perhaps half of them fit front and hind legs.
+- **Metal and printed parts of two legs:** One hind and one front leg. They cost less than two first legs, because about
+  half of their parts are the same.
 
 ### 5. Body with computer
 
@@ -374,8 +376,8 @@ stage 1 only.
 | --- | --- | --- | --- | --- |
 | Frame of aluminium sheet, skid under the belly | $390 | $680 | $1,350 | estimated |
 | Computer Jetson Orin Nano Super, disk of 500 GB | $479 | $519 | $688 | read 24 Dec 2026, [cnx-software.com](https://www.cnx-software.com/2026/07/22/nvidia-increases-the-price-of-jetson-modules-and-devkits-by-up-to-101/) |
-| Safety relay and two stop buttons | $314 | $418 | $837 | read, [the list of the leg's electrics](../electrical/bill.yaml) |
-| Contactors, clamp, capacitors, fuses, lamps | $403 | $460 | $757 | read, [the plan of the robot's electrics](../electrical/robot.md#what-has-to-be-settled-before-anyone-buys) |
+| Safety relay and two stop buttons | $465 | $528 | $837 | read, [the list of the leg's electrics](../electrical/bill.yaml) |
+| Contactors, clamp, capacitors, fuses, lamps | $400 | $466 | $773 | read, [the plan of the robot's electrics](../electrical/robot.md#what-has-to-be-settled-before-anyone-buys) |
 | Converters from 48 V to 24 V and to 12 V | $93 | $94 | $150 | read 24 Dec 2026, [jameco.com](https://www.jameco.com/z/DDR-60L-24-MEAN-WELL-60W-DIN-Rail-Type-DC-DC-Converter-18-75VDC-Input-L-Series-24V-2-5A-Output_2276279.html) |
 | Plugs, sockets and wires in the body | $120 | $170 | $300 | estimated |
 | Small controller and plugs for the circuit board | $42 | $42 | $57 | read, [the list of the leg's electrics](../electrical/bill.yaml) |
@@ -386,8 +388,8 @@ stage 1 only.
 | Its case and switch, 10 m of cable | $40 | $90 | $150 | estimated |
 | Crane or frame on wheels, with a strap | $200 | $400 | $1,100 | read 24 Dec 2026, [homedepot.com](https://www.homedepot.com/b/Automotive-Shop-Equipment-Engine-Hoists/N-5yc1vZclaz) |
 | Weights in place of head, tail, skin, battery | $20 | $40 | $80 | estimated |
-| Sales tax of 8 %, $150 for shipping | $347 | $418 | $637 |  |
-| **Stage 5** | **$2,811** | **$3,763** | **$6,730** |  |
+| Sales tax of 8 %, $150 for shipping | $359 | $427 | $639 |  |
+| **Stage 5** | **$2,972** | **$3,888** | **$6,747** |  |
 
 - **Computer Jetson Orin Nano Super, disk of 500 GB:** The computer costs $399 since July 2026, $249 before. The disk is
   $80 to $140.
@@ -488,13 +490,13 @@ These stages cost at least $100 more or less than in the plan of 24 December 202
 
 <!-- made by parts/steps.py: moved -->
 
-- **3. First front leg:** $2,600 then, $2,780 today. A leg needs its own cables and plugs, which were counted with the
-  body before. And the stand has to get stronger for a front leg.
-- **4. The other two legs:** $5,200 then, $5,450 today. Cables and plugs along two legs were counted with the body
-  before.
+- **4. The other two legs:** $5,200 then, $5,090 today. The leg that was drawn since then has fewer parts and lighter
+  ones. A front leg can take 13 of the hind leg's 27 part numbers as they are.
+- **5. Body with computer:** $3,700 then, $3,890 today. The safety relay counts with a dealer's price here too. The rest
+  is the rounding of the first sum.
 - **8. Tail, voice, lights, skin:** $2,700 then, $2,420 today. The amount for the skin in the old parts record covers
   the head too, whose skin is already in stage 7. And loudspeaker, touch pads and lights cost less than was thought.
-- **All nine stages:** $27,000 then, $27,200 today.
+- **All nine stages:** $27,000 then, $26,600 today.
 
 <!-- end: moved -->
 

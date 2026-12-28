@@ -133,13 +133,13 @@
 <text x="31.3" y="381" font-size="12" fill="#1b1f24" transform="rotate(-90 31.3 381.0)">A2</text>
 <text x="31.3" y="361.2" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 31.3 361.2)">206</text>
 <path d="M36.3 384L36.3 380" fill="none" stroke="#9aa2ab" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="49" y="381" font-size="9.7" fill="#9aa2ab" transform="rotate(-90 49.0 381.0)">14</text>
-<text x="58.2" y="381" font-size="9.7" fill="#9aa2ab" transform="rotate(-90 58.2 381.0)">23</text>
-<text x="67.5" y="381" font-size="9.7" fill="#9aa2ab" transform="rotate(-90 67.5 381.0)">24</text>
-<text x="76.8" y="381" font-size="9.7" fill="#9aa2ab" transform="rotate(-90 76.8 381.0)">37</text>
-<text x="86" y="381" font-size="9.7" fill="#9aa2ab" transform="rotate(-90 86.0 381.0)">38</text>
-<text x="95.3" y="381" font-size="9.7" fill="#9aa2ab" transform="rotate(-90 95.3 381.0)">47</text>
-<text x="104.5" y="381" font-size="9.7" fill="#9aa2ab" transform="rotate(-90 104.5 381.0)">48</text>
+<path d="M45.6 384L45.6 380" fill="none" stroke="#9aa2ab" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M54.8 384L54.8 380" fill="none" stroke="#9aa2ab" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64.1 384L64.1 380" fill="none" stroke="#9aa2ab" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M73.4 384L73.4 380" fill="none" stroke="#9aa2ab" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M82.6 384L82.6 380" fill="none" stroke="#9aa2ab" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M91.9 384L91.9 380" fill="none" stroke="#9aa2ab" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M101.1 384L101.1 380" fill="none" stroke="#9aa2ab" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="64.1" y="223.1" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">KS</text>
 <text x="64.1" y="237.4" font-size="11" fill="#1b1f24" text-anchor="middle">Stop relay</text>
 <rect x="253.2" y="83.7" width="64.1" height="288.5" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>

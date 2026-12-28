@@ -11,10 +11,7 @@
   margin-bottom: 1rem;
 }
 
-.heading h2 {
-  font-size: clamp(2rem, 3.4vw, 2.75rem);
-  margin: 0;
-}
+.heading h2 { margin: 0; }
 
 .selector {
   display: inline-flex;
@@ -68,7 +65,7 @@
 
 .figure {
   margin: 0;
-  border: 1px solid var(--museum-rule);
+  background: var(--museum-panel);
 }
 
 .plate {
@@ -119,7 +116,8 @@
   margin-top: .5rem;
   color: var(--museum-ink);
   text-align: center;
-  font: .8125rem/1.45 var(--museum-mono);
+  font-size: .8125rem;
+  line-height: 1.45;
   white-space: nowrap;
 }
 
@@ -134,7 +132,6 @@
 }
 
 .caption {
-  border-top: 1px solid var(--museum-rule);
   padding: 1rem clamp(1rem, 2vw, 1.75rem);
 }
 

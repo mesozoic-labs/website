@@ -15,8 +15,8 @@ times before a drive gets any.
 ![What is joined with what: the two supplies and the two stop buttons on the left, the electronics box in the middle, the three drives of the leg on the right, the computer below](images/wiring/blocks-leg.svg)
 
 <!-- table: cost -->
-**Cost:** the parts that you buy for the leg's electrics cost $732 to $1,816, likely $1,009, before tax and shipping.
-Parts for $959 more come from the motor rig. Without the rig it is $1,450 to $3,486, likely $1,968. Motors, load cell
+**Cost:** the parts that you buy for the leg's electrics cost $882 to $1,823, likely $1,122, before tax and shipping.
+Parts for $959 more come from the motor rig. Without the rig it is $1,600 to $3,494, likely $2,081. Motors, load cell
 and tools are not included.
 <!-- end -->
 
@@ -35,6 +35,11 @@ and tools are not included.
 | [G](#part-g-first-power-with-drives) | First power with drives | 1 hour |
 
 Count on six days.
+
+**You have only an evening at a time?** In parts A to D stop after any step: nothing has power there. From part E on
+finish the section that you are in, because E5, E6 and E8 change something that must not stay changed. Then press a red
+button, OUTPUT off, BUS LIVE dark, strip off, both mains plugs out, door closed. Write on the door what is tested and
+what is not. Once you have come as far as E4, the next evening begins with its rows 1 to 4.
 
 ## Before you start
 
@@ -59,9 +64,11 @@ its switches and its lamps come from memory and from search results. So read the
 anything, and compare. Step A6 says what to look for, and part E finds a wrong setting before a drive gets power.
 
 **You never built the motor rig?** Then the leg is not the place to begin: its drives are tested and numbered on the
-rig. If you want this box all the same, buy the parts "from the rig" too, start with A2, cut the wires that "stay" in
-the tables, and look at the parts as [chapter 5](05-wire-the-rig.md#a5-look-at-the-parts) does. Before you order
-anything else, try whether a Teensy answers through the isolator: point 1 of [this
+rig. If you want this box all the same, also buy the parts "from the rig" and [the rig's
+tools](05-wire-the-rig.md#tools). Look at the parts as [A5 of chapter 5](05-wire-the-rig.md#a5-look-at-the-parts) does,
+and start here with A2. The rails and the earth stud go in as in [A3 and A4 of chapter
+5](05-wire-the-rig.md#a3-rails-and-parts). Cut the wires that "stay" in the tables too. Before you order anything else,
+try whether a Teensy answers through the isolator: point 1 of [this
 list](../../electrical/pcb/README.md#before-you-order) says how.
 
 <!-- table: try-first -->
@@ -122,9 +129,11 @@ E5](#e5-the-delay-once) shows once, without a motor, that your relay can do that
 >
 > **The leg breaks hands.** While OUTPUT is on, nobody is inside the yellow tape.
 
-- **The voltmeter BUS LIVE in the door decides.** Reach in only when all three are true: **it was lit before, it is dark
-  now, and OUTPUT is off.** A voltmeter that was never lit proves nothing. Before you touch bare metal, measure less
-  than 5 V between XD1 and XD0 too: the big capacitor keeps its charge when the clamp does not work.
+- **The voltmeter BUS LIVE in the door decides.** Press a red button and leave it pressed until your hands are out
+  again. Reach in only when all three are true: **BUS LIVE was lit before, it is dark now, and OUTPUT is off.** A
+  voltmeter that was never lit proves nothing.
+- **Before you touch bare metal in the box,** pull both mains plugs too, and measure less than 5 V between XD1 and XD0:
+  the big capacitor keeps its charge when the clamp does not work.
 - **Never bridge a contact of the stop circuit,** not even for one test. The only bridges are the ones that part E
   names.
 - **Never plug a drive in or out while BUS LIVE is lit.**
@@ -144,8 +153,9 @@ tool of `FERRULE-KIT`. [Chapter 5](05-wire-the-rig.md#tools) says what each must
 | Soldering iron of 60 W or more with a chisel tip of 3 to 4 mm, solder, hot-air gun | `SOLDERING-IRON` | plugs, resistors, current sensor, heat-shrink tube |
 | Thermometer with a probe, 0 to 100 °C | `THERMOMETER` | the thermal switch. The one of chapter 5 will do |
 
-You also need two test leads with clips, a phone that films, heat paste and heat-shrink tube (both in `SMALL-LEG`), and
-the cable ties, wire numbers, tapes and thin tube of `SMALL-SET`.
+You also need a second test lead with a clip, because one came with the meter and three tests need both, a phone that
+films, heat paste and heat-shrink tube (both in `SMALL-LEG`), and the cable ties, wire numbers, tapes and thin tube of
+`SMALL-SET`.
 
 ## How to read the pictures and tables
 
@@ -219,7 +229,7 @@ minute and saves an evening.
 ![The rig's mounting plate after this section: F1, K1, the clamp, five distribution blocks, F4, the terminals XS and XM, and the wires between them that stay](images/wiring/from-the-rig.svg)
 
 <!-- table: rig-count -->
-**44 of the rig's 117 wires stay.** They are in the table. All others go out.
+**44 of the rig's 118 wires stay.** They are in the table. All others go out.
 <!-- end -->
 
 <!-- table: rig-wires -->
@@ -280,8 +290,9 @@ minute and saves an evening.
 
 7. Put the Teensy into its bag. Take the mounting plate out of the box: new holes come into it, and nuts sit behind it.
 
-**Right when** the plate looks like the picture, and no wire on it has a number of 700 or more. **If not:** a wire too
-much goes out. A wire too few is no harm: the tables of part B say what to cut.
+**Right when** the plate looks like the picture, and no wire on it has a number of 700 or more. Wires 104, 138 and 139
+hang loose for now. The picture shows them at the places to which they come back in steps 02 and 17. **If not:** a wire
+too much goes out. A wire too few is no harm: the tables of part B say what to cut.
 
 **Is it worth it?** Yes. The sum at the top of this page says what the parts from the rig are worth. Only a lever
 connector or a gland that will not come off is not worth your time: buy a new one. If you want to keep the motor rig in
@@ -375,9 +386,8 @@ they work properly only in this position (maker).
    Measure the thread of each part, because the sizes in the table are the usual ones. Put masking tape on the wall,
    mark the centers and punch them. Take the mounting plate out again.
 6. Stand the box so that the wall you drill is on top, and clamp it. Drill 3 mm first, then open the hole slowly with
-   the step drill, from outside. Its step of 16.5 mm is right for H and L, the one of 22.5 mm for Q and R. With steps in
-   inches stop at 15.9 and at 22.2 mm, and file until the part goes through. Deburr and vacuum. One chip under a board
-   is a short circuit.
+   the step drill, from outside. For H and L stop at its step of 16 mm or 5/8 in, for Q and R at the one of 22 mm or 7/8
+   in, and file until the part goes through. Deburr and vacuum. One chip under a board is a short circuit.
 
 **Right when** everything lies on the plate without touching, nothing stands over its edge, the holes at its corners
 stay free, and each part goes through its hole in the wall without force. **If not:** the drawing needs 440 × 350 mm.
@@ -401,6 +411,9 @@ measure how far the mounting plate sits from the left and from the upper edge of
 | P | START button | upper wall, 22.3 mm | 28 mm from the left edge | 130 mm |
 | S | voltmeter BUS LIVE | door, 22.3 mm | 140 mm from the left edge, 60 mm below the upper edge |  |
 <!-- end -->
+
+**Hole S has the shape of your voltmeter.** 22.3 mm is for a round one. The one in the list needs a window of 46 × 27 mm
+around the same middle. [A2 of chapter 5](05-wire-the-rig.md#a2-holes-in-the-walls-and-in-the-door) says how to cut it.
 
 ### A3. The plate TR-E-103
 
@@ -430,7 +443,8 @@ The mounting plate still lies on the table.
 
 1. Clip the new parts onto the rails in the order of the picture. An end stop sits at both ends of each row.
 2. **K3 and K5 look alike. K3 has the 12 V coil, K5 the 24 V coil.** Write "K3 12 V" and "K5 24 V" on relays and sockets
-   now.
+   now. Both have a small test button at the front that closes their contacts by hand, and it can be locked (dealers'
+   data). **Never lock it, and never press it on K3 later:** then a program that hangs no longer cuts the power.
 3. Fuses: 15 A into F1 and F2, 3 A into F4. **Those in F1 and F2 must be marked 80 V.** A common car fuse for 32 V can
    keep burning at 48 V.
 4. The circuit board gets eight nylon standoffs and eight nylon screws, without washers: copper begins beside its holes.
@@ -462,8 +476,8 @@ Tests C24 and C25 of part D find it before that.
    into L. The voltmeter stays in the door.
 
 **Right when** the meter shows less than 0.5 Ω at each of these spots, and the door closes without touching anything.
-The voltmeter comes nearest: there should be 10 mm of air between it and K5. **If not:** more than 0.5 Ω means paint
-under a washer. Scrape it off.
+The voltmeter comes nearest: there should be 10 mm of air between it and K2 and K5. **If not:** more than 0.5 Ω means
+paint under a washer. Scrape it off.
 
 ### A6. Prepare the modules
 
@@ -571,7 +585,7 @@ step 15.
    ferrules, shrink it on the table, and put the wire back. Wires 101 and 106 are the only ones in the box that have 48
    V before START. If one of them touches a wire of the 24 V side, nothing in the box ends that
    ([why](../../electrical/boards.md#when-48-v-touch-the-24-v-side)). So lay both apart from all others, and tie no
-   other wire to them.
+   other wire to them. In the gap between F1 and K1 only 107 runs beside 106.
 2. The way goes through all three contacts of each contactor, one after the other: 1-2, 3-4, 5-6. Three short arcs go
    out sooner than one long one.
 3. Solder 112 to IP+ and 113 to IP− of U1. The whole current of the drives runs here, so the solder must fill the holes.
@@ -622,7 +636,8 @@ ferrule in the block sits on the wire's insulation instead of its copper.
 
 1. Wires 117 and 118 have come along with R2. Lay them to its new place. On the clamp BR1 and BR2 may be marked R+ and
    R−. It does not matter which end of R2 gets which one.
-2. Screw the ring lugs of 127 and 128 onto C1, tight, with nothing between lug and terminal.
+2. Screw the ring lugs of 127 and 128 onto C1 with the two screws M5 × 10 of `SCREWS-LEG`: the capacitor comes without
+   any. The washer goes under the head, nothing between lug and terminal. Tighten to 2 N·m, not more (maker).
 3. R2 gets hot. No wire may touch it.
 
 **Right when** the meter shows 1.8 to 2.4 Ω between BR1 and BR2, and less than 0.5 Ω from XD1 to plus of C1 and from XD0
@@ -766,7 +781,8 @@ XD3 to KS: A2, to −Vin of U4 and to `0V2` of J201. **If not:** look for a wire
 
 1. **Wire 215 must never reach K1: 1,** where 48 V stand before START. Hold it with a cable tie 20 mm before the
    contactor, at a tie mount or at wire 216. Then it stays away even when it slips out of K1: A1. Do the same with every
-   other thin wire that ends at the top of K1: 316 in step 12 and 322 in step 13.
+   other thin wire that ends at the top of K1: 316 in step 12 and 322 in step 13. Beside F1 lay 215 flat on the mounting
+   plate and tie it down there. Wire 101 will pass over it.
 2. On many contactors the terminal A2 exists twice, above and below. They are the same. Use the one that lies better.
 3. TH1 gets blade receptacles. Push them on while you hold the switch, so that it does not turn on the plate.
 
@@ -837,7 +853,7 @@ XS: 6. **If not:** a grey end sits in the place of a brown one.
 1. This line runs through 21-22 of both contactors and 41-42 of K5. If one of them is stuck, START does nothing. Use
    exactly these contacts.
 2. Hold 316 with a cable tie 20 mm before K1.
-3. Wire 315 shares the terminal K3: 14 with wire 307.
+3. Wire 315 shares the terminal K3: 14 with wire 307. It goes down between K1 and K2, not between F1 and K1.
 
 **Right when** the meter shows less than 1 Ω from K3: 14 to KS: S34 while somebody holds START, and OL when you push K1
 or K2 in at the same time. **If not:** a wire sits on 13-14 instead of 21-22.
@@ -863,7 +879,8 @@ or K2 in at the same time. **If not:** a wire sits on 13-14 instead of 21-22.
 
 1. Swapped with each other, 321 and 324 break nothing, but the Teensy then mixes up a stop with an open contactor. Later
    no test with power shows it. The measurement below does.
-2. Tie 322 to 316, 20 mm before K1.
+2. Hold 322 with a cable tie of its own, 20 mm before K1, **not tied to 316.** The two end side by side. If 322 touches
+   the terminal of 316 and lets go again, the stop relay takes that for START (calculated).
 3. Wires 410 and 411 are short bridges from plug J105 to plug J202.
 
 **Right when** the meter shows less than 0.5 Ω from KS: 14 to `STOP` and from K2: 14 to `FB`. **If not:** swap the two.
@@ -959,6 +976,9 @@ board. **If not:** OL means that switch 0 of S101 is off, or that plug J104 is o
 3. R8 is soldered to the foot of the plus blade of D1, so low that the receptacle of wire 129 still slides on.
 4. The two wires of the voltmeter are there, as 702 and 703 on the rig. Put them back into XD1: 5 and XD0: 5. Write
    **BUS LIVE** beside the voltmeter on the door.
+5. **Tie 138 and 139 down flat along the upper and the left edge of the mounting plate, away from gland A.** There wire
+   101 will pass over them, with 48 V before START. If it ever touched 138, the 48 V would go around both contactors,
+   and no red button could cut them.
 
 **Right when** row C54 of [the table in part D](#part-d-tests-without-power) is right. Do it now. **If not:** the
 resistor has another value, or a joint is cold.
@@ -1086,7 +1106,8 @@ either of the two buttons. **If not:** a contact marked 13-14 closes when you pr
 <!-- end -->
 
 1. **Wire 101 gets its second skin** before it goes into F1: 1. Push a 6 mm heat-shrink tube over it, from gland A up to
-   the ferrule, and shrink it. No other wire crosses it, and none is tied to it.
+   the ferrule, and shrink it. Nothing is tied to it. Below it lie 215, 138 and 139, flat on the plate: **between them
+   and 101 there are at least 20 mm of air.**
 2. The adapter's two wires go back: yellow into F4: 1, blue into XD3: F.
 3. Wire 105 goes to the frame. **At the rig** its lug goes back to the screw where it was. **At the leg's stand** it
    gets a ring lug M6 and joins the short wire of the carriage, on the post at the toe side 300 mm over the board. There
@@ -1125,7 +1146,8 @@ there. [The stand's page](../../cad/stand/README.md#earth) says which parts may 
 1. **Load cell:** take the colors from its own sheet. In the table stand the usual ones. E+ and E− feed it, S+ and S−
    bring its signal back. If the load cell is not there yet, XM: 5 to 8 stay empty, and everything else works.
 2. **Thermistors:** 1 goes to the roll drive, 2 to the pitch drive, 3 to the flexion drive, each under the head of a
-   screw M3 that is there already on the drive's plate. Put a washer M3 on the ring, because its hole is made for M4.
+   small screw M3 that is there for it ([where they sit](../../cad/leg/ASSEMBLY.md#step-20-lay-the-harness)). Put a
+   washer M3 on the ring, because its hole is made for M4.
    The ring does not go between drive and plate. As long as there is no leg, let them hang free. Number 4 always hangs
    free in the air, 200 mm beside the leg.
 
@@ -1245,6 +1267,10 @@ have found it, start again with row C1.
 
 ## Part E. First power without drives
 
+**Now is the time to show the box to somebody who builds control cabinets for a living.** An hour is enough, with this
+page and what you have written down in part D in hand. It may cost $100 to $200 (estimated). So far this box exists only
+on paper, and no licensed electrician has seen it. A person who has wired a hundred boxes sees what no table asks for.
+
 Look, listen and smell. If anything gets hot, smells or crackles: strip off, both mains plugs out, then think.
 
 The box stands on its feet, its door is open. No drive is connected. Measure with one hand: clip the black probe to its
@@ -1253,9 +1279,12 @@ place and use the red one.
 ### E1. 24 V alone
 
 1. The 48 V supply stays out of the strip. The Teensy is in its bag, the USB cable not in the computer.
-2. Plug the 24 V adapter in, strip on. The power lamp of the stop relay lights, its lamps In1 and In2 stay dark. The fan
-   stands still or turns slowly, depending on its make. **If the relay shows a fault,** its switch "mode" still stands
-   where the maker left it: strip off, and set it as in A6. Turn its switches only while 24 V are off.
+2. Plug the 24 V adapter in, strip on. **K1, K2, K3 and K5 stay silent.** The power lamp of the stop relay lights, its
+   lamps In1 and In2 stay dark. The fan stands still or turns slowly, depending on its make.
+   - **K1, K2 or K5 pulls in by itself?** Its coil gets 24 V past the stop relay, so a red button cannot switch it off.
+     Strip off. Look at both ends of the wires of steps 09 and 10, and of 320 and 322.
+   - **The relay shows a fault?** Its switch "mode" still stands where the maker left it: strip off, and set it as in
+     A6. Turn its switches only while 24 V are off.
 3. Measure:
 
 <!-- table: live-A -->
@@ -1366,7 +1395,7 @@ unless it has ended by itself, and enter the same line once more. Only one progr
 <!-- table: live-B -->
 | Test | One probe on | Other probe on, one after the other | Right | If not, look at |
 | --- | --- | --- | --- | --- |
-| V21 | K1: 1 | XD0: F | 47.5 to 48.5 V | F1, step 01. About −48 V: 101 and 102 are swapped. Switch off, then swap them. K1 has kept it away from the rest |
+| V21 | K1: 1 | XD0: F | 47.5 to 48.5 V | F1, step 01. About −48 V: 101 and 102 are swapped. OUTPUT off, its mains plug out, then swap them. K1 has kept it away from the rest |
 | V22 | K1: 6 | XD0: F | below 1 V | K1 is stuck. Switch off |
 | V23 | XD1: F | XD0: F | below 1 V | K1 and K2 are bridged. Switch off |
 | V24 | SUP: VSUP | SUP: 0V | below 0.1 V | wire 129 is on K1: 1 instead of K2: 1, or K1 is stuck. Switch off |
@@ -1400,10 +1429,18 @@ unless it has ended by itself, and enter the same line once more. Only one progr
 **Right when** V21 to V25 and V31 to V40 are inside their limits, and the program says the same as your ears and the
 lamps. **If not:**
 
-- **You hear only one click:** the bus does not fill, or the board does not see the supply. Press a red button at once:
-  R1 gets hot otherwise. Look for a short on the bus, at R8, and at the wires 119 to 122, 129, 221, 435 and 436.
+- **BUS LIVE lights before START:** a wire goes around both contactors, and **no red button can cut the power.** OUTPUT
+  off at once. Then rows C9 to C13 of part D.
+- **You hear only one click, and BUS LIVE stays dark or goes up slowly:** the bus does not fill, or the board does not
+  see the supply. Press a red button at once: R1 gets hot otherwise. Look for a short on the bus, at R8, and at the
+  wires 119 to 122, 129, 221, 435 and 436.
+- **You hear only one click, and BUS LIVE lights at once:** K2 closes together with K1 instead of waiting until the bus
+  is full. Red button, and no START before you have found the reason: later, with more current, that can weld its
+  contacts. Wire 222 touches 0 V, or the switch for K2 on the board is broken.
 - **You pressed START while OUTPUT was off:** one click is right then. The second one comes when you switch OUTPUT on.
-- **The program says `stop line OPEN` or `contactor open`** although BUS LIVE is lit: rows V38 and V39.
+- **The program says `stop line OPEN` or `contactor open`** although BUS LIVE is lit: rows V38 and V39. After three
+  seconds it also says `THE MOTORS HAVE POWER`, because it cannot tell a broken wire of this line from a wire around the
+  contactors. If BUS LIVE was dark before START and you heard two clicks, it is this line.
 
 **If the lamp 24V on the circuit board goes dark while the 48 V supply runs into its limit,** switch the strip off at
 once. 48 V have touched the 24 V side somewhere. The board has then joined 24 V with 0 V, so that every relay lets go,
@@ -1419,6 +1456,11 @@ The program from E2 goes on running. Its line has to follow: `stop line OPEN`, `
 Without drives, 2 seconds after the click BUS LIVE must show less than 10 V, or nothing. If it still shows 20 V or more,
 the clamp does not work. It is dark after about 4 seconds at the latest (simulated).
 
+> [!CAUTION]
+> **Rows 10 and 11 need one hand in the open box while 48 V are in it.** The other hand stays out of the box. Go only to
+> the small button of the Teensy and to the terminals XS: these have 24 V at most. The 48 V stand in the whole upper
+> row, from F1 to C1, and on the plate with the resistors.
+
 | Row | Do | Right |
 | --- | --- | --- |
 | 1 | Press the first red button | In1 and In2 go dark, both contactors click at once |
@@ -1430,7 +1472,7 @@ the clamp does not work. It is dark after about 4 seconds at the latest (simulat
 | 7 | Hold one button down and press START. Then the other button | nothing starts |
 | 8 | Power on. Pull the plug of the 24 V adapter, count to ten, plug it in | both contactors open at once. Nothing starts by itself |
 | 9 | Power on. OUTPUT off, wait until BUS LIVE is dark, OUTPUT on | the 48 V come back by themselves |
-| 10 | Power on. Press the small button on the Teensy | K3 and both contactors open within 0.3 s |
+| 10 | Power on. Press the small button on the Teensy with one finger | K3 and both contactors open within 0.3 s |
 | 11 | Power on. Join XS: 3 and XS: 6 for a moment with a short insulated wire | both contactors open at once |
 
 - **After row 8** the Teensy has started anew. Start the program again.
@@ -1443,8 +1485,12 @@ the clamp does not work. It is dark after about 4 seconds at the latest (simulat
 
 **Right when** all eleven rows are. **If not:**
 
-- **Only one of the lamps In1 and In2 goes out in row 1:** one contact of this button does not open, or its two wires
-  touch. Do not go on: the second channel is there for the day when the first one fails.
+- **Only one of the lamps In1 and In2 goes out in row 1 or 6:** one contact of this button does not open, its two wires
+  touch, or a wire of step 11 or 19 sits at the wrong terminal. The rows of part D do not find all of these. Do not go
+  on: the second channel is there for the day when the first one fails.
+- **Something starts although nobody has let go of START:** press a red button and leave it pressed, OUTPUT off, strip
+  off. A wire with 24 V touches the START line now and then. Look at K1: 13, 21 and 22, at KS: S34, at the START button
+  and at the wires 315 to 319. No drive comes to this box before you have found the place.
 - **The contactors wait before they open:** the delay of the stop relay is not 0 s. See A6.
 - **The power stays on in row 11:** the switch "mode" of the stop relay stands on "without detection of shorts". A
   squeezed cable of a red button could then go unnoticed.
@@ -1496,11 +1542,13 @@ cool. **If not:** wires 210 and 211 touch, or the cap of TH1 does not lie flat o
 
 No drive is connected, and nothing else on the bus minds 54 V.
 
-1. OUTPUT off. Set the over-voltage protection of the supply to 56 V. The voltage stays at 48.0 V, the limit at 1 A. The
-   program runs. OUTPUT on, START.
-2. Clip the meter to XD1 and XD0. Turn the voltage up slowly, about 0.2 V per second. Go no higher than 54.5 V.
-3. OUTPUT off. Set 48.0 V and the **52 V** protection again. End the program and start it again: that clears the fault
-   that it may show, because the Teensy watches the same limit.
+1. Red button, BUS LIVE dark, OUTPUT off. Clip the meter to XD1 and XD0, so that you can read it with both hands out of
+   the box.
+2. Set the over-voltage protection of the supply to 56 V. The voltage stays at 48.0 V, the limit at 1 A. The program
+   runs. Button back, OUTPUT on, START.
+3. Turn the voltage up slowly, about 0.2 V per second. Go no higher than 54.5 V.
+4. OUTPUT off. Set 48.0 V and the **52 V** protection again. When BUS LIVE is dark, take the clips off. End the program
+   and start it again: that clears the fault that it may show, because the Teensy watches the same limit.
 
 **Right when** the contactors have opened between 52.9 and 53.9 V. **If not:** switch OUTPUT off. This board does not go
 into service.
@@ -1546,16 +1594,16 @@ pictures. The rig's motor lead has the same plug, and it has shown whether that 
 | --- | --- | --- | --- | --- |
 | 611 | P23: + | JP: 1 | 14 AWG red, 1500 mm | P23: solder; JP: bare, 11 mm |
 | 612 | P23: - | JN: 1 | 14 AWG black, 1500 mm | P23: solder; JN: bare, 11 mm |
-| 613 | JP: 2 | P17: VCC | 16 AWG red, 380 mm | JP: bare, 11 mm; P17: solder |
-| 614 | JN: 2 | P17: GND | 16 AWG black, 380 mm | JN: bare, 11 mm; P17: solder |
-| 615 | JP: 3 | P18: VCC | 16 AWG red, 300 mm | JP: bare, 11 mm; P18: solder |
-| 616 | JN: 3 | P18: GND | 16 AWG black, 300 mm | JN: bare, 11 mm; P18: solder |
-| 617 | JP: 4 | P19: VCC | 16 AWG red, 550 mm | JP: bare, 11 mm; P19: solder |
-| 618 | JN: 4 | P19: GND | 16 AWG black, 550 mm | JN: bare, 11 mm; P19: solder |
+| 613 | JP: 2 | P17: VCC | 16 AWG red, 350 mm | JP: bare, 11 mm; P17: solder |
+| 614 | JN: 2 | P17: GND | 16 AWG black, 350 mm | JN: bare, 11 mm; P17: solder |
+| 615 | JP: 3 | P18: VCC | 16 AWG red, 260 mm | JP: bare, 11 mm; P18: solder |
+| 616 | JN: 3 | P18: GND | 16 AWG black, 260 mm | JN: bare, 11 mm; P18: solder |
+| 617 | JP: 4 | P19: VCC | 16 AWG red, 460 mm | JP: bare, 11 mm; P19: solder |
+| 618 | JN: 4 | P19: GND | 16 AWG black, 460 mm | JN: bare, 11 mm; P19: solder |
 | 619 | P24: 4 | P17: CANH | C24, white, 1850 mm | P24: molded; P17: solder |
 | 620 | P24: 5 | P17: CANL | C24, blue, 1850 mm | P24: molded; P17: solder |
-| 621 | P17: CANH | P18: CANH | 24 AWG white, 540 mm | P17: solder; P18: solder |
-| 622 | P17: CANL | P18: CANL | 24 AWG blue, 540 mm | P17: solder; P18: solder |
+| 621 | P17: CANH | P18: CANH | 24 AWG white, 530 mm | P17: solder; P18: solder |
+| 622 | P17: CANL | P18: CANL | 24 AWG blue, 530 mm | P17: solder; P18: solder |
 | 623 | P18: CANH | P19: CANH | 24 AWG white, 580 mm | P18: solder; P19: solder |
 | 624 | P18: CANL | P19: CANL | 24 AWG blue, 580 mm | P18: solder; P19: solder |
 | 625 | P19: CANH | R10: 1 | leg of R10 |  |
@@ -1609,59 +1657,65 @@ whether the drives live.
 ### F3. The first braking with this box
 
 > [!CAUTION]
-> **A motor turns a steel disc of almost 4 kg here.** It runs only behind the clear sheet, and nobody reaches in while
-> BUS LIVE is lit.
+> **A motor turns a steel disc of almost 4 kg here.** It runs only behind the clear sheet, and the door of the box stays
+> closed. Nobody reaches in before a red button is pressed, the disc stands still, BUS LIVE is dark and OUTPUT is off.
 
 **A motor that brakes is a generator.** The clamp has to burn what it sends back. If it does not, a fast stop destroys
 the drives. Row 2 of E4 has shown that the clamp burns the charge of the capacitors. This section shows it with a motor
-that really brakes. It takes half an hour.
+that really brakes. It takes an hour.
 
 **You need** the frame of the motor rig in setup B, with [the steel
 disc](04-build-the-rig.md#step-9-the-steel-disc-setup-b) and the clear sheet, and the motor that does not go into this
 leg: the X6. It still has the CAN number 1, as on the rig. Without the disc a motor gives back too little to prove
 anything, and so do the slow motions of the leg (calculated). So no program of the leg can take the place of this test.
 
-**The frame is gone already?** Leave this section out. Watch the bus voltage instead when the leg moves fast for the
-first time, in chapter 13: it may never be more than 3 V above its value at rest.
+**The frame is gone already?** Leave this section out. The [four tests before each
+session](../../electrical/stop_circuit.md#tests-to-repeat) show a dead clamp too. And `stops` and `stumble` in
+[chapter 13](13-zero-and-test-the-leg.md) watch the bus voltage: they say how far it rose, and they end when that was
+more than 3 V.
 
-1. Red button pressed, OUTPUT off, BUS LIVE dark. The box stands beside the rig, and wire 105 is on the rig's frame.
-2. Plug P23 into the socket of the box and P24 into the CAN socket, and P17 into the motor. **P18 and P19 get their caps
-   or tape around them: they will have 48 V.** The second connector of the motor is covered.
-3. Set the supply: 48.0 V, protection 52 V, limit **15 A**.
-4. Open the door of the box and clip the meter to plug J102: red on `IBUS`, black on `0V_CUR`. It shows about 1.65 V.
-   Then nobody touches the box any more.
-5. Do rows 1 to 4 of E4 once more. For this box they are the test of the day that the program asks about. Then turn the
-   red button back and start it:
+1. Red button pressed, OUTPUT off, BUS LIVE dark. The box stands beside the rig, and wire 105 is on the rig's frame. The
+   harness is not plugged in yet. Set the supply: 48.0 V, protection 52 V, limit 1 A.
+2. Start `python -m trike_bench watch --profile leg` and do rows 1 to 4 of E4 once more. For this box they are the test
+   of the day that the braking program asks about.
+3. Red button, OUTPUT off, BUS LIVE dark. Plug P23 into the socket of the box and P24 into the CAN socket. Fix P17 with
+   tape, its contacts toward you and away from metal. **P18 and P19 get their caps or tape around them: they will have
+   48 V.**
+4. **Measure P17 before it goes into the motor.** Turn the red button back, OUTPUT on, START. Red probe on VCC, black
+   one on GND: **+47 to +48.5 V.** If the meter shows minus, stop: this plug would destroy the motor.
+5. Red button, OUTPUT off. Wait until BUS LIVE is dark, and measure less than 5 V at P17. End `watch` with Ctrl+C.
+   **Only now** plug P17 into the motor, and cover the second connector of the motor. Set the limit to **15 A**.
+6. Turn the red button back and start the program:
 
    ```bash
    source ~/trike/bin/activate
    export TRIKE_ROBOT=rig
-   python -m trike_bench first-braking
+   python -m trike_bench first-braking --box leg
    ```
 
-   It asks how the rig stands: answer `B`. It asks whether the test of the day has passed: answer `y`.
-6. The program knows the order of the rig: START first, then OUTPUT. This box does that too. You hear one click at
+   **Do not forget `--box leg`.** The big capacitor of this box takes what a slower motor gives back, so a dead clamp
+   shows only at the last speeds. With `--box leg` the program knows that. It asks how the rig stands: answer `B`. It
+   asks whether the test of the day has passed: answer `y`.
+7. The program knows the order of the rig: START first, then OUTPUT. This box does that too. You hear one click at
    START, and the second one when OUTPUT comes. The motor turns with 5 rpm, brakes, and goes a quarter faster each time.
-7. Then the same with the red button. You press it each time the program says so, and the clamp has to work without the
-   supply. After each press: OUTPUT off, button back, START, OUTPUT on. The voltage rises less this time, by 2 V at
-   most (simulated): when the contactors open, the clamp's input empties, and the clamp begins earlier.
+8. Then the same with the red button. You press it each time the program says so, and the clamp has to work without the
+   supply. After each press: OUTPUT off, button back, START, OUTPUT on. The program stops at 2 V this time. A good
+   clamp lets the voltage rise by 1.7 V, one that stops together with the contactors by 2.1 to 3.2 V (simulated).
 
    ```bash
-   python -m trike_bench first-braking --button
+   python -m trike_bench first-braking --box leg --button
    ```
-
-8. Look at the meter while the disc speeds up. It must show **more** than at rest. If it shows less, wires 112 and 113
-   are swapped at the current sensor U1.
 
 | The program says | It means |
 | --- | --- |
-| `The clamp works` | The voltage has risen by 2 V or more, and never by more than 3 V |
-| more than 2 V in a line **with the red button** | The clamp may stop when the contactors open. Do row 2 of E4 once more: less than 10 V after two seconds means that it works alone |
-| `That proves nothing yet`, without the red button | It has risen by less than 2 V: the motor has burned the little energy itself. Is the disc on? |
-| `THE CLAMP DOES NOT BURN THE ENERGY` | It has risen by more than 3 V. **No drive goes onto this box** before that is repaired. Look at the clamp's lamps, at its switch `OTP EN`, at R2 and at the wires 113 to 118 |
+| `The clamp works` | The voltage has never risen by more than 3 V, although the motor gave back enough to prove it |
+| `the clamp also works alone` | With the red button it has never risen by more than 2 V |
+| `The motor gave back too little` | Nothing is proved. Is the disc on, have you answered `B`, and did the row go up to its last speed? |
+| `THE CLAMP DOES NOT BURN THE ENERGY` | It has risen too far. **No drive goes onto this box** before that is repaired. Look at the clamp's lamps, at its switch `OTP EN`, at R2 and at the wires 113 to 118 |
+| the same, but **only with the red button** | The clamp may stop when the contactors open. Do row 2 of E4 once more: less than 10 V after two seconds means that it works alone |
 
-**Right when** the first program ends with `The clamp works`, and with the red button no line shows more than 2 V, up to
-the last speed. **If not:** the table says what to do.
+**Right when** the first program ends with `The clamp works`, and the one with the red button with `the clamp also works
+alone`. **If not:** the table says what to do.
 
 Afterwards: red button, OUTPUT off, BUS LIVE dark, plugs out. Now the frame of the rig can [become the stand of the
 leg](../../cad/stand/BUILD.md#take-the-rig-apart).
@@ -1696,7 +1750,8 @@ at the same time: only friction holds it, and it must sit against its stop.
 
 1. Press a red button. OUTPUT off, BUS LIVE dark. Plug P23 into the socket of the box and P24 into the CAN socket. No
    drive is plugged in.
-2. **Measure the three plugs. Nothing can move yet, so you may stand at the leg.** Set the current limit to 1 A. Start
+2. **Measure the three plugs. Nothing can move yet, so you may stand at the leg.** First fix each plug with tape, its
+   contacts toward you and away from metal: they will have 48 V. Set the current limit to 1 A. Start
    `python -m trike_bench watch --profile leg`, turn the red button back, OUTPUT on, START. At P17, P18 and P19, red
    probe on VCC, black one on GND: **+47 to +48.5 V.** If the meter shows minus, stop: this plug is wired the wrong way
    round and would destroy the drive.
@@ -1734,10 +1789,11 @@ outside the joints, and the second one has a hand on a red button. All others st
 
 | When | Order |
 | --- | --- |
-| Power on | strip on, start a program (it gives the permit), OUTPUT on, START |
+| Power on | strip on, start a program (it gives the permit), OUTPUT on, **look: BUS LIVE is still dark,** START |
 | After a stop | find out why. Red button back, start the program again if it says `STOPPED`, START |
-| Before you reach in | red button, BUS LIVE goes dark, OUTPUT off |
-| At the end | the same, then end the program, strip off |
+| Before you reach in | press a red button and leave it pressed, BUS LIVE goes dark, OUTPUT off |
+| Before you work in the box | the same, strip off, both mains plugs out, less than 5 V between XD1 and XD0 |
+| At the end | as before you reach in, then end the program, strip off |
 
 **On the leg OUTPUT comes first, then START.** The box fills its capacitors slowly by itself, so the contactors close
 without a spark. On the rig it was the other way round, because the rig has no such path.
@@ -1751,24 +1807,27 @@ beside the box.
 | You see | Look at |
 | --- | --- |
 | START does nothing, In1 and In2 are dark | A red button is still pressed, no program is running, or K3 has no permit: V25 |
-| START does nothing, In1 and In2 light | A contactor or K5 is stuck, or the feedback loop is open: rows C36 to C40 |
+| START does nothing, In1 and In2 light | A contactor or K5 is stuck or has pulled in by itself (point 2 of E1), or the feedback loop is open: rows C36 to C40 |
+| The contactors click and BUS LIVE lights, but nobody has pressed START | **A red button, and leave it pressed.** Then the end of [E4](#e4-every-stop) |
+| BUS LIVE lights with OUTPUT, before START | **No red button can cut the power.** OUTPUT off at once. Then the end of [E3](#e3-48-v) |
 | One click instead of two | OUTPUT is off, or the bus does not fill: end of [E3](#e3-48-v) |
 | `there are no 48 V. Is OUTPUT on?` | OUTPUT, fuses F1 and F2, the limit of the supply |
 | `the contactor is open. Press START` | START comes after OUTPUT and after the program |
 | `somebody pressed the red button` although nobody did | Wires 302 to 314 and the cables of the buttons |
 | `a drive does not answer`, or `find` finds too few | Its plug, its fuse, CANH and CANL swapped in its plug. With everything off, 57 to 66 Ω between contacts 4 and 5 of the CAN plug |
 | `two motors on the cable have the same number` | Plug in only one and give it its number again: [chapter 8](08-set-up-the-drives.md#later-part-b-the-number-of-its-place-in-the-leg) |
-| `the CAN bus does not work` | The end resistors: S101 and R10, then the splices |
+| `the CAN bus does not work` | The end resistors: S101 and R10, then the splices. About 40 Ω with a drive on the harness, but 57 to 66 Ω without: [this drive has a resistor of its own](../../electrical/can.md#the-two-ends) |
 | `the bus voltage was too high` | The clamp: [F3](#f3-the-first-braking-with-this-box). No fast motion before it works |
+| `bus_signed_A` in a log of the leg is below zero while the motors work | Wires 112 and 113 are swapped at the current sensor U1. No danger, because the stop circuit does not use this value. But no measured power is right before you have swapped them, with everything off |
 | `A MOTOR WAS TOLD TO LET GO AND DID NOT CONFIRM IT` | OUTPUT off. Do not use this drive before you know why |
-| `THE CONTACTOR DID NOT OPEN` | The next section, at once |
+| `THE POWER DID NOT GO` or `THE MOTORS HAVE POWER` | The next section, at once |
 
 After a fault the board gives no permit until somebody clears it. A program does that when you start it again. Then
 START.
 
 ## If the power does not go
 
-A red button is pressed, and BUS LIVE stays lit, or the program says `THE CONTACTOR DID NOT OPEN`.
+A red button is pressed, and BUS LIVE stays lit. Or a program says `THE POWER DID NOT GO` or `THE MOTORS HAVE POWER`.
 
 1. **Switch OUTPUT off.**
 2. **Switch the power strip off.**
@@ -1780,21 +1839,22 @@ braking](#f3-the-first-braking-with-this-box) says what to look at.
 If it is still lit after a minute with the strip off, the display or its wires are wrong. Measure XD1 to XD0 before you
 touch anything.
 
-Then find the reason. Pull both mains plugs and the plug P23 of the leg, open the door:
+Then find the reason. Pull both mains plugs and the plug P23 of the leg, open the door, and measure less than 5 V
+between XD1 and XD0 before anything else:
 
 | Measure | If it is wrong |
 | --- | --- |
-| C9 and C10 | K1 or K2 is welded or stuck. **Replace it.** Do not knock it loose and go on: it may weld again |
-| C11 and C12 | A wire goes around one of the contactors |
+| C9 or C10 | Take the wires out of terminal 1 of this contactor and measure from 1 to 6 again. **Still wrong: it is welded or stuck. Replace it.** Do not knock it loose and go on: it may weld again. Right without the wires: a wire goes around it |
+| C11 and C12 | Both are wrong: a wire goes around both contactors. Only one of them is wrong: around one, or this one is stuck |
 | C28 to C31 | A contact of a red button does not open. Replace the button |
-| C34, C35, C41 | K3 is stuck. Replace the relay |
+| C34, C35, C41 | K3 is stuck, or its test button is locked. Replace the relay |
 | KS: 37 to 38 and KS: 47 to 48, before you pull its blocks off | Below 1 MΩ: a contact in the stop relay is welded. Replace the relay |
 | C42 and C43 | A wire goes around the stop relay |
 | C44 | K5 is stuck. Replace it |
 
-**One fault alone cannot keep the power on** ([every one has been
-tried](../../electrical/stop_circuit.md#every-single-failure) in a calculation). So two things are wrong. Do not stop at
-the first one that you find. Then do parts D and E again.
+**One broken part alone cannot keep the power on** ([every one has been
+tried](../../electrical/stop_circuit.md#every-single-failure) in a calculation). So two things are wrong, or a wire goes
+around both contactors at once. Do not stop at the first thing that you find. Then do parts D and E again.
 
 ## Check before you go on
 
@@ -1807,8 +1867,8 @@ the first one that you find. Then do parts D and E again.
 - [ ] The hot plate opened K3 between 80 and 90 °C.
 - [ ] Too much voltage opened the contactors between 52.9 and 53.9 V.
 - [ ] The stop relay has shown its delay once, 1.2 to 1.8 s, and is **back at 0 s**.
-- [ ] The first braking has ended with `The clamp works`, and with the red button the bus never rose by more than 2 V.
-      Or the frame of the rig was gone.
+- [ ] The first braking with `--box leg` has ended with `The clamp works`, and with the red button with `the clamp also
+      works alone`. Or the frame of the rig was gone.
 - [ ] `find --profile leg` finds three motors: 7 `rl_roll`, 8 `rl_pitch`, 9 `rl_flexion`.
 - [ ] The free connector of every drive is covered.
 - [ ] The supply stands at 48.0 V, limit 15 A, protection 52 V, and this is written on it.

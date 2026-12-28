@@ -2,8 +2,8 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import Layout from '@theme/Layout';
-import {BuildLinks} from '@site/src/components/BuildsPage/links';
 import SharePreview from '@site/src/components/SharePreview';
+import {BUILD_GUIDE} from '@site/src/data/links';
 import styles from './timeline.module.css';
 
 const repository = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/';
@@ -18,10 +18,8 @@ interface Milestone {
   category: string;
   title: string;
   description: string;
-  href?: string;
-  linkText?: string;
-  /** Instead of a link: the way to the robot with this toy. */
-  toy?: string;
+  href: string;
+  linkText: string;
 }
 
 const recorded: Milestone[] = [
@@ -62,12 +60,12 @@ const planned: Milestone[] = [
     id: 'motor-bench-test', when: 'Next', category: 'Planned bench test',
     title: 'Measure two motors on a table',
     description: 'The robot’s legs need two types of motor. A simple tabletop rig would let the lab measure one of each: how late it answers a command, how much turning force it can hold and how it behaves at speed. Those measurements can be checked against the simulation before the lab builds one hind leg.',
-    toy: 'triceratops_robot',
+    href: BUILD_GUIDE, linkText: 'Read the build guide',
   },
   {
     id: 'triceratops-hardware-walk', when: '2028', dateTime: '2028', category: 'Hardware target',
     title: 'Walk the 60 cm Triceratops in public',
-    description: 'The robot is to be built in nine stages, each tested before the next one is paid for: body and walking first, the head after it walks.',
+    description: 'The robot is to be built in nine stages, each tested before the next one is paid for: legs first, then the body, and the head after it walks.',
     href: '/animals/triceratops#scale-comparison', linkText: 'See the 60 cm design to scale',
   },
   {
@@ -79,7 +77,7 @@ const planned: Milestone[] = [
 ];
 
 function TimelineEntry({milestone}: {milestone: Milestone}) {
-  const {id, when, dateTime, category, title, description, href, linkText, toy} = milestone;
+  const {id, when, dateTime, category, title, description, href, linkText} = milestone;
   useBrokenLinks().collectAnchor(id);
   return (
     <li className={styles.entry} id={id}>
@@ -90,7 +88,7 @@ function TimelineEntry({milestone}: {milestone: Milestone}) {
         <p className={styles.category}>{category}</p>
         <h3>{title}</h3>
         <p>{description}</p>
-        {toy ? <BuildLinks toy={toy} /> : <Link to={href}>{linkText}</Link>}
+        <Link to={href}>{linkText}</Link>
       </div>
     </li>
   );

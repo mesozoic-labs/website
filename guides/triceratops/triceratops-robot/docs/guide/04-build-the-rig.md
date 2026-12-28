@@ -42,7 +42,7 @@ dries overnight in between.
 ## Safety
 
 - **Do not connect a drive to power in this chapter.**
-- **The drives crush fingers.** At the lever arm an X6 can press with up to 375 N, the weight of 38 kg.
+- **The drives crush fingers.** At the lever arm an X6 can press with up to 545 N, the weight of 56 kg.
 - **The steel disc weighs 3.8 kg.** Wear sturdy shoes, and keep your fingers out from under it.
 - **Cut plates and profiles have sharp edges.** File them blunt before you handle them. Wear safety glasses when you
   saw, drill or file.
@@ -78,7 +78,7 @@ dries overnight in between.
 | Hacksaw, or a miter saw | fine blade (24 teeth per inch), or a blade for aluminium | profiles, if you cut them yourself |
 | Wood saw, hammer, screwdriver | | board, tee nuts, wood screws |
 | Try square, steel ruler, tape measure | 100 mm, 300 mm, 1 m or more | posts, places on the board |
-| Calipers | 150 mm | insulators, load cell, sheets |
+| Calipers | 150 mm | insulators, load cell, sheets, the disc's thickness |
 | Scale | reads 10 g, for 5 kg or more. Chapter 9 needs 25 kg, or weighs in pieces | the disc |
 | Multimeter | with a continuity beeper | stop button, earth |
 | Safety glasses, waste wood | | drilling, sawing, filing |
@@ -456,7 +456,7 @@ millimeter.
 
 ## Step 8. Table, stop button, tape, earth screw
 
-The stop button `XALK178F` and the ring lug M8 from the `LUG-KIT` come with the electronics. You fix them now.
+The stop button `XALK178F` and two ring lugs M8 from the `LUG-KIT` come with the electronics. You fix them now.
 [Chapter 5](05-wire-the-rig.md) connects them.
 
 ![Clamps, stop button and tape](images/rig/step-08.png)
@@ -467,10 +467,10 @@ The stop button `XALK178F` and the ring lug M8 from the `LUG-KIT` come with the 
 
 | Quantity | Part | What it is |
 | --- | --- | --- |
-| 1 | `SLOTNUT-S8-M8` | Slot nut M8 for slot 8, steel, the kind that goes in from the front (drop-in) |
-| 2 | `DIN6797-A-M8` | Toothed lock washer M8, outside teeth (DIN 6797 A) |
-| 1 | `ISO7089-M8-200HV` | Washer M8, 200 HV |
-| 1 | `ISO4762-M8x16-8.8` | Socket head screw M8 × 16, class 8.8 |
+| 2 | `SLOTNUT-S8-M8` | Slot nut M8 for slot 8, steel, the kind that goes in from the front (drop-in) |
+| 4 | `DIN6797-A-M8` | Toothed lock washer M8, outside teeth (DIN 6797 A) |
+| 2 | `ISO7089-M8-200HV` | Washer M8, 200 HV |
+| 2 | `ISO4762-M8x16-8.8` | Socket head screw M8 × 16, class 8.8 |
 | 2 | `CLAMP-F-150` | F-clamp that opens 150 mm (6 in) and reaches 60 mm (2-1/2 in) |
 | 4 | `WOODSCREW-4x16` | Round-head wood screw 4 × 16 mm (No. 8 × 5/8 in) |
 | 1 | `TAPE-WARNING-50` | Floor marking tape, yellow and black, 50 mm wide |
@@ -488,12 +488,15 @@ The stop button `XALK178F` and the ring lug M8 from the `LUG-KIT` come with the 
    outward: slot nut, toothed washer, ring lug, toothed washer, washer, head of the M8 × 16. Tighten to 20 N·m. Never
    leave the lug out: the screw would reach the bottom of the slot and hold nothing. The lug has no wire yet. Chapter 5
    takes it off once more and crimps the wire on.
-5. Measure from the earth screw to the bare cut end of each rail and of each of the two posts behind the drive: less
-   than 0.5 Ω, after you take off what the meter shows with its tips together.
+5. **The front rail touches no other metal** that conducts. So it gets a screw of its own: the same again, with the second
+   ring lug, in the slot on its top, 20 mm from its left end. In chapter 5 a short wire joins the two screws. The two posts
+   of the clear sheet stand on wood and get no earth wire. Lay no cord of the lamp or of the 48 V supply against them.
+6. Measure from the earth screw to the bare cut end of the back rail and of each of the two posts behind the drive: less
+   than 0.5 Ω, after you take off what the meter shows with its tips together. The front rail follows in chapter 5.
 
 **Right when** you can hit the stop button with your flat hand from where you sit, without leaning over. **If a post or
-rail shows more than 0.5 Ω,** loosen its nearest screw, scratch the skin of the profile with the tip of a file where the
-nut and the bracket press, and tighten again.
+the back rail shows more than 0.5 Ω,** loosen its nearest screw, scratch the skin of the profile with the tip of a file
+where the nut and the bracket press, and tighten again.
 
 ### The ways of the cables
 
@@ -508,7 +511,7 @@ between drive plate and clear sheet, and no pull reaches a plug.
 | Sensors 1 and 2 | Beside the motor lead | The same ties |
 | Sensor 3 | Down the back of the left guard post | Yellow tape |
 | Stop button | Along the front of the board, in front of the clear sheet | Yellow tape |
-| Earth wire | Behind the rails to the earth screw | The earth screw |
+| Earth wire | Behind the rails to the earth screw. A short one from there around the left end of the rails to the front rail | The two earth screws |
 | Load cell, in setups A and C | Down to the board and to the left, in front of the rails. Keep it a hand's width away from the motor lead: its signal is weak, and the lead would disturb it | Yellow tape |
 
 The cable ties are in the `SMALL-SET` of the electronics.
@@ -528,7 +531,8 @@ Everything is still without power. Behind each line stands where to look if it i
 - [ ] Your hand on the stop button has more than a hand's width of room to the sheet. If not: step 8.
 - [ ] Both pairs of contacts in the stop button are closed on the multimeter. Pressed they are open, and stay open until
       you turn the button back. If not: replace the button.
-- [ ] From the earth screw to both rails and both posts the meter shows less than 0.5 Ω. If not: step 8, point 5.
+- [ ] From the earth screw to the back rail and to both posts the meter shows less than 0.5 Ω. If not: step 8, point 6.
+      The front rail gets its wire in chapter 5.
 - [ ] From a screw of the drive to the earth screw it shows more than 1 MΩ. If not: a screw, a wire or a tool bridges an
       insulator.
 - [ ] You pulled at the board, and it did not move on the table. If not: the clamps.
@@ -573,7 +577,12 @@ the reference, so weigh and measure it.
 <!-- end: parts for step 9 -->
 
 1. Weigh the disc to 10 g. Measure its diameter D in two directions to 0.3 mm. No calipers that large? Lay a thin steel
-   tape around the edge and divide the length by 3.1416. Measure the hole d in the middle.
+   tape around the edge and divide the length by 3.1416. Measure the hole d in the middle, and with the calipers the
+   thickness at four places, about 20 mm inside the rim, where the edge of the cut does not spoil it.
+
+   **This checks your scale.** The disc has to weigh **0.629 kg for each millimeter** of its thickness, within 2 %. If
+   not, take another scale before you weigh anything else. In chapter 9 the same scale weighs the weights for the load
+   cell, and every torque rests on them.
 2. Write down mass m, D and d. The disc's moment of inertia is m × (D² + d²) / 8, in kilograms and meters. The drawing
    gives 3.77 kg, 0.320 m and 0.0084 m, which makes 0.0483 kg·m². With 1/4 in steel it is 3.99 kg and 0.0511 kg·m². Your
    own numbers count.
@@ -710,6 +719,10 @@ braking the disc can be 60 °C warmer than the room near the cork, and it has no
 ### Put the X6 on the rig
 
 ![What is different with an X6](images/rig/change-x6.png)
+
+**Give the X4 its number for the leg first:**
+[part B of chapter 8](08-set-up-the-drives.md#later-part-b-the-number-of-its-place-in-the-leg). That is the last thing
+before it leaves the rig.
 
 1. Take the power off [as before every change](#later-change-the-setup-for-a-test), and wait until motor and plate show
    less than 45 °C. Take arm, disc or brake off. Unplug the motor lead and take the tape of sensor 1 off. Take out the

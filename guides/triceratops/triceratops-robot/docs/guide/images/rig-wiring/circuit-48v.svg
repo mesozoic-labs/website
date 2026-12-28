@@ -148,6 +148,10 @@
 <path d="M540 510L540 552" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="553" y="534.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">137</text>
 <text x="540" y="569.9" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">door</text>
+<circle cx="440" cy="552" r="3" fill="#1b1f24"/>
+<path d="M440 552L340 552" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="390" y="548.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">705</text>
+<text x="340" y="569.9" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">front rail</text>
 <circle cx="620" cy="420" r="3" fill="#1b1f24"/>
 <path d="M620 480L620 420" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="633" y="453.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">204</text>

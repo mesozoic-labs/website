@@ -45,21 +45,21 @@
     "number": 2,
     "name": "First hind leg with its control box",
     "brings": "One leg that steps, presses and gestures on a stand",
-    "state": "in design: the leg is being made lighter",
+    "state": "designed and checked. Its order list and building instructions come next",
     "stop": "A leg on its stand that you can teach to move. Not for visitors: it breaks hands",
-    "low": 2892,
-    "likely": 4117,
-    "high": 7025,
-    "so_far": 6889,
+    "low": 2875,
+    "likely": 4047,
+    "high": 6955,
+    "so_far": 6818,
     "about": {
       "low": "$2,900",
-      "likely": "$4,100",
+      "likely": "$4,000",
       "high": "$7,000"
     },
     "about_so_far": {
       "low": "$5,200",
-      "likely": "$6,900",
-      "high": "$11,800"
+      "likely": "$6,800",
+      "high": "$11,700"
     }
   },
   {
@@ -68,19 +68,19 @@
     "brings": "The other leg design, tested before you buy its copy",
     "state": "not designed yet",
     "stop": "",
-    "low": 1840,
-    "likely": 2778,
-    "high": 4721,
-    "so_far": 9667,
+    "low": 1663,
+    "likely": 2525,
+    "high": 4473,
+    "so_far": 9343,
     "about": {
-      "low": "$1,800",
-      "likely": "$2,800",
-      "high": "$4,700"
+      "low": "$1,700",
+      "likely": "$2,500",
+      "high": "$4,500"
     },
     "about_so_far": {
-      "low": "$7,100",
-      "likely": "$9,700",
-      "high": "$16,500"
+      "low": "$6,900",
+      "likely": "$9,300",
+      "high": "$16,200"
     }
   },
   {
@@ -89,19 +89,19 @@
     "brings": "All four legs",
     "state": "follows from 2 and 3",
     "stop": "",
-    "low": 4005,
-    "likely": 5447,
-    "high": 9058,
-    "so_far": 15114,
+    "low": 3735,
+    "likely": 5091,
+    "high": 8724,
+    "so_far": 14434,
     "about": {
-      "low": "$4,000",
-      "likely": "$5,400",
-      "high": "$9,100"
+      "low": "$3,700",
+      "likely": "$5,100",
+      "high": "$8,700"
     },
     "about_so_far": {
-      "low": "$11,100",
-      "likely": "$15,100",
-      "high": "$25,600"
+      "low": "$10,600",
+      "likely": "$14,400",
+      "high": "$24,900"
     }
   },
   {
@@ -110,19 +110,19 @@
     "brings": "A robot that stands, bows, breathes and walks on a power cable",
     "state": "not designed yet, comes next",
     "stop": "A robot that walks on a cable, with weights in place of head and tail",
-    "low": 2811,
-    "likely": 3763,
-    "high": 6730,
-    "so_far": 18877,
+    "low": 2972,
+    "likely": 3888,
+    "high": 6747,
+    "so_far": 18322,
     "about": {
-      "low": "$2,800",
-      "likely": "$3,800",
+      "low": "$3,000",
+      "likely": "$3,900",
       "high": "$6,700"
     },
     "about_so_far": {
-      "low": "$13,900",
-      "likely": "$18,900",
-      "high": "$32,300"
+      "low": "$13,600",
+      "likely": "$18,300",
+      "high": "$31,700"
     }
   },
   {
@@ -134,16 +134,16 @@
     "low": 1296,
     "likely": 1500,
     "high": 2573,
-    "so_far": 20376,
+    "so_far": 19822,
     "about": {
       "low": "$1,300",
       "likely": "$1,500",
       "high": "$2,600"
     },
     "about_so_far": {
-      "low": "$15,200",
-      "likely": "$20,400",
-      "high": "$34,900"
+      "low": "$14,900",
+      "likely": "$19,800",
+      "high": "$34,300"
     }
   },
   {
@@ -155,16 +155,16 @@
     "low": 1324,
     "likely": 1807,
     "high": 2954,
-    "so_far": 22183,
+    "so_far": 21629,
     "about": {
       "low": "$1,300",
       "likely": "$1,800",
       "high": "$3,000"
     },
     "about_so_far": {
-      "low": "$16,500",
-      "likely": "$22,200",
-      "high": "$37,800"
+      "low": "$16,200",
+      "likely": "$21,600",
+      "high": "$37,200"
     }
   },
   {
@@ -176,16 +176,16 @@
     "low": 1680,
     "likely": 2415,
     "high": 4170,
-    "so_far": 24598,
+    "so_far": 24044,
     "about": {
       "low": "$1,700",
       "likely": "$2,400",
       "high": "$4,200"
     },
     "about_so_far": {
-      "low": "$18,200",
-      "likely": "$24,600",
-      "high": "$42,000"
+      "low": "$17,900",
+      "likely": "$24,000",
+      "high": "$41,400"
     }
   },
   {
@@ -197,16 +197,16 @@
     "low": 1893,
     "likely": 2596,
     "high": 4822,
-    "so_far": 27195,
+    "so_far": 26641,
     "about": {
       "low": "$1,900",
       "likely": "$2,600",
       "high": "$4,800"
     },
     "about_so_far": {
-      "low": "$20,100",
-      "likely": "$27,200",
-      "high": "$46,800"
+      "low": "$19,800",
+      "likely": "$26,600",
+      "high": "$46,200"
     }
   }
 ]

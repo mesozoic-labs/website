@@ -108,17 +108,25 @@ function redirects({address, robots}, guides) {
   return [...lines.flatMap(([from, ...to]) => [[from, ...to], [`${from}/`, ...to]]), ['/build/*', `${address}/:splat`, 301]].map(line => line.join(' '));
 }
 
+/** The picture of an animal, for a robot of which there is nothing to see yet. */
+async function stillOf(animal) {
+  const src = `/img/animals/${animal}-anatomical.webp`, file = path.join(SITE, 'static', src);
+  if (!fs.existsSync(file)) return undefined;
+  const {width, height} = await sharp(file).metadata();
+  return {src, width, height};
+}
+
 /** /builds, the files that the guides offer, and what other pages need to link to a robot. */
 function buildPages() {
   const {address, robots} = readList();
   return {
     name: 'build-guides',
     async loadContent() {
-      return Promise.all(robots.map(async ({id, name, animal, toy, plan, repository}) => {
-        if (!repository) return {id, name, animal, toy, plan};
+      return Promise.all(robots.map(async ({id, name, animal, toy, focus, plan, repository}) => {
+        if (!repository) return {id, name, animal, toy, plan, still: await stillOf(animal)};
         const guide = guides().find(guide => guide.id === id), {picture, alt, caption, what, status, warning} = guide.about, file = path.join(guide.folder, guide.own.name, picture);
         const {width, height} = await sharp(file).metadata();
-        return {id, name, animal, toy, file, guide: {address: guide.root, draft: guide.draft, day: guide.own.day, alt, caption, width, height, what, status, warning, costs: costs(guide), stages: ladder(guide),
+        return {id, name, animal, toy, focus, file, guide: {address: guide.root, draft: guide.draft, day: guide.own.day, alt, caption, width, height, what, status, warning, costs: costs(guide), stages: ladder(guide),
           blocks: factsOf(guide, guide.pages[0]).blocks, shared: guide.stages.filter(({source}) => source?.owner).map(({block}) => block)}};
       }));
     },
@@ -180,6 +188,7 @@ module.exports = {
         mdx: {format: 'md'},
         slug: page.kind === 'overview' ? '/' : `/${page.name}`,
         description: page.description,
+        ...page.kind === 'overview' && {hide_table_of_contents: true}, // so that the picture has the whole width
         ...!picture.endsWith('.svg') && {image: `./${path.posix.relative(path.posix.dirname(page.path), `${guide.own.name}/${picture}`)}`},
         guide: factsOf(guide, page),
       };

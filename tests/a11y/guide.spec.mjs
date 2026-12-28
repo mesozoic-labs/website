@@ -232,12 +232,13 @@ test('a browser that keeps nothing holds the ticks on the page and says so', asy
 });
 
 test('a picture opens large and gives the focus back', async ({page}) => {
+  const small = page.getByRole('button', {name: /^Open the picture large: /}).first();
+  const strip = async () => { const [button, picture] = [await small.boundingBox(), await small.locator('img').boundingBox()]; return button.y + button.height - picture.y - picture.height; };
+  await visit(page, chapter.address);
+  expect(await strip(), 'On the picture the plus would lie on the words of a drawing').toBeGreaterThanOrEqual(32);
   await visit(page, safety);
   await visit(page, guide.root);
-  const small = page.getByRole('button', {name: /^Open the picture large: /}).first();
-  // The plus has a strip of its own. On the picture it would lie on the words of a drawing.
-  const [button, picture] = [await small.boundingBox(), await small.locator('img').boundingBox()];
-  expect(button.y + button.height - picture.y - picture.height).toBeGreaterThanOrEqual(32);
+  expect(await strip(), 'The first picture of a robot has no words').toBe(0);
   await small.press('Enter');
   const large = page.getByRole('dialog');
   await expect(large.getByRole('button', {name: 'Close'})).toBeFocused();

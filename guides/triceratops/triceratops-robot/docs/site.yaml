@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 # Which pages of this repository https://mesozoiclabs.com/builds/triceratops shows, and in which order.
 #
 # Only names and places stand here. Words, prices and states stand in the files that are named, and the website copies
@@ -28,6 +32,18 @@ about:
   changes: Have you ordered or built something? Here is what has changed since then, and what you do about it.
   license: Who may build, change and sell this robot, and how to pass on the credit.
   rig-parts: The order list for the motor rig, with prices, and what to look for if you buy another product.
+  before-you-start: Is a robot motor on your table something for you? What it takes in time, money, room and tools, and how to read a drawing.
+  order-the-rig: How to order the parts of the motor rig. What to ask the shops first, what can wait, and what to check when the parcels arrive.
+  order-made-parts: The metal plates and boards of the motor rig, with files for the workshop, a letter to a laser shop, and how to check each part.
+  set-up-the-computer: Set up a computer for the robot, and practice on motors that exist only inside it. You need no motor for that.
+  flash-the-teensy: Put the robot's program on a Teensy 4.1 and see that it answers your computer. You can try the same program without a Teensy first.
+  build-the-rig: Build the motor rig in small steps, with a drawing for each. One motor stands on a board, behind a clear sheet, with a red stop button.
+  wire-the-rig: Wire the 48 V box of the motor rig, with circuit diagrams, tests without power, and a red button that cuts the power.
+  set-up-the-drives: Give each new motor its name and its number, and keep a list of all settings with which it left the factory.
+  test-the-motors: Test a robot motor on your table. Does it come to rest when it is told to let go? And how much torque does it hold for good?
+  leg-stand: A stand for one hind leg of the robot, with a plate that feels how hard its foot presses, a clear sheet and two red buttons.
+  wire-the-leg: Wire the box that feeds the three motors of a leg with 48 V, with two red buttons that cut the power.
+  zero-and-test-the-leg: Find the zero of a robot leg, test its stop buttons, move it slowly, and see what its motors can carry.
 
 # The stages, from the first look to the finished robot. `parts/steps.yaml` calls them steps.
 stages:
@@ -96,7 +112,7 @@ help:
   form: .github/ISSUE_TEMPLATE/1-step-did-not-work.yml
   where: where
   version: version
-  contribute: CONTRIBUTING.md
+  contribute: CONTRIBUTING.md#where-hands-are-missing
 
 license:
   credit: Triceratops robot by Michael Kudlaty, Mesozoic Labs           # as in LICENSE.md. It goes into every download

@@ -14,9 +14,14 @@ function page(path) {
   return main[0];
 }
 
-for (const [slug, recording, reportedDistance] of [
-  ['keuppia_levante', 'arm.gif', result => (1000 * result.tip_displacement_m).toFixed(1)],
-  ['nanaimoteuthis_haggarti', 'swim.gif', result => result.metrics.straight.forward_m.toFixed(3)],
+// The guide's numbers are typed by hand.
+for (const [slug, recording, reportedDistances] of [
+  ['keuppia_levante', 'arm.gif', result => [
+    (1000 * result.tip_displacement_m).toFixed(1),
+    (1000 * result.line_A_shortening_m).toFixed(2),
+    (1000 * result.tip_return_error_m).toFixed(2),
+  ]],
+  ['nanaimoteuthis_haggarti', 'swim.gif', result => [result.metrics.straight.forward_m.toFixed(3)]],
 ]) {
   test(`the collection and guide lead to the verified ${slug} replay`, () => {
     const route = '/animals/' + slug;
@@ -26,8 +31,9 @@ for (const [slug, recording, reportedDistance] of [
 
     const profile = page('animals/' + slug);
     const result = JSON.parse(readFileSync(new URL(`${slug}/validation.json`, studies), 'utf8'));
-    const distance = reportedDistance(result);
-    assert.ok(profile.includes(distance) && guide.includes(distance), `missing measured distance ${distance} for ${slug}`);
+    for (const distance of reportedDistances(result)) {
+      assert.ok(profile.includes(distance) && guide.includes(distance), `missing measured distance ${distance} for ${slug}`);
+    }
     const detail = `img/animals/${slug}-detail.webp`;
     assert.ok(profile.includes(`src="/${detail}"`), `no anatomical close-up on ${slug}`);
     assert.ok(existsSync(new URL(detail, build)), `unpublished close-up: ${detail}`);

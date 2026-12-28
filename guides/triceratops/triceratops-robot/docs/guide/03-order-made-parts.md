@@ -204,7 +204,7 @@ while you wait. The drawings: [board](../../machine/rig/TR-R-141_base_board.pdf)
 | For | Files | State |
 | --- | --- | --- |
 | The stand of the leg | [`machine/stand/`](../../machine/stand/) | not ready to order: it waits for the leg |
-| The first hind leg | [`machine/leg/`](../../machine/leg/) | not ready: it is being made lighter |
+| The first hind leg | [`machine/leg/`](../../machine/leg/) | drawn and checked. Its order list comes with chapter 10 |
 | The head | [`machine/head/`](../../machine/head/) | not ready: drawn, then paused until the robot walks |
 | The circuit board of leg and robot | [the page of the circuit board](../../electrical/pcb/README.md) | drawn and checked on the computer. The rig does not need it |
 | Front leg, body, tail | | not drawn |

@@ -1,21 +1,63 @@
-.page { width: min(100%, 66rem); margin-inline: auto; padding: 1.5rem clamp(1rem, 3.2vw, 2.5rem) 3rem; }
-.page h1 { font-weight: 400; font-size: clamp(2.25rem, 5vw, 3.25rem); line-height: 1.05; letter-spacing: -.04em; }
-.lead { max-width: 60ch; margin-bottom: 1.5rem; font-size: 1.15rem; }
-.page article { padding: 1.5rem 0; border-top: 1px solid var(--museum-rule); scroll-margin-top: var(--ifm-navbar-height); }
-.page h2 { margin-bottom: .4rem; font-size: 1.75rem; font-weight: 400; }
-.page article p { margin-bottom: .75rem; }
-/* The picture is the first thing to see, so it gets the larger half. */
-.robot { display: grid; gap: 1rem 1.75rem; align-items: start; }
-@media screen and (min-width: 800px) { .robot { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } }
-.robot figure { margin: 0; }
-.robot img { width: 100%; height: auto; border: 1px solid var(--museum-rule); }
-.robot figcaption { margin-top: .4rem; color: var(--museum-muted); font-size: .9rem; }
-.warning { color: #a4262c; font-weight: 650; }
-.stop { margin-bottom: 1.25rem; padding: .9rem 1rem; border: 1px solid #a4262c; border-left-width: 5px; background: #fbeeea; }
-.stop strong { color: #a4262c; }
-:global([data-theme='dark']) :is(.warning, .stop strong) { color: #ffb3ab; }
-:global([data-theme='dark']) .stop { border-color: #ffb3ab; background: #3b201d; }
-.ways { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
-.ways a:not(:global(.button)) { text-decoration: underline; text-underline-offset: .17em; line-height: 2; }
-.ways :global(.button) { background: var(--museum-green); border-color: var(--museum-green); color: var(--museum-paper); }
-.mine { font-weight: 650; }
+/* The page of all robots. A robot with a guide has a picture as wide as the window, on black like the robot's parts on
+   the front page, and looks the same in the light and the dark theme. The planned ones follow in the colors of the theme. */
+.page { font-size: 1.0625rem; line-height: 1.5; }
+.page :is(h1, h2, h3, p) { margin: 0; }
+.page p { text-wrap: pretty; }
+
+.night {
+  --museum-paper: #000;
+  --museum-ink: #fff;
+  --museum-muted: #b4b9bc;
+  --museum-green: #fff; /* links, and the ring around what has the focus */
+  --ifm-heading-color: #fff;
+  --ifm-link-color: #fff;
+  overflow: hidden;
+  padding-bottom: clamp(48px, 6vw, 96px);
+  background: #000;
+  color: #fff;
+  -webkit-print-color-adjust: exact; /* Printers would leave out the black behind white words. */
+  print-color-adjust: exact;
+}
+.night header { position: relative; z-index: 1; padding: clamp(32px, 4.4vw, 72px) var(--museum-side) 0; }
+.night h1 { font-size: min(14vw, clamp(2.5rem, 5.4vw, 5.5rem)); line-height: 1; }
+.night header p { max-width: 34em; margin-top: clamp(14px, 1.5vw, 24px); color: #d5d8da; font-size: clamp(1.125rem, 1.45vw, 1.4375rem); line-height: 1.45; }
+
+/* The picture fades into the black above and below it. It gives way a little, so that a low window shows all of the robot. */
+.robot { scroll-margin-top: var(--ifm-navbar-height); }
+.robot + .robot { margin-top: clamp(64px, 8vw, 140px); }
+.robot figure { margin: clamp(-48px, -2.6vw, -12px) 0 0; }
+.robot img { display: block; width: 100%; height: auto; max-height: max(41vw, calc(100vh - 17rem)); object-fit: cover; -webkit-mask-image: linear-gradient(transparent, #000 16% 80%, transparent); mask-image: linear-gradient(transparent, #000 16% 80%, transparent); }
+.robot figcaption { margin: -12px var(--museum-side) 0; color: var(--museum-muted); font-size: .9375rem; line-height: 1.4; }
+.facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px clamp(32px, 7vw, 128px); margin: clamp(32px, 4vw, 64px) var(--museum-side) 0; }
+.robot h2 { font-size: clamp(2.125rem, 3.6vw, 3.5rem); line-height: 1; }
+.robot p { margin-top: 14px; font-size: 1.1875rem; line-height: 1.45; }
+.page .small { color: var(--museum-muted); font-size: 1rem; }
+.page .warning { color: #ff9d94; font-weight: 640; }
+.stop { padding: 14px 18px; border-radius: 8px; background: #7a1a1f; }
+.robot > p { margin: 28px var(--museum-side) 0; font-size: 1rem; } /* that it is a draft */
+
+/* What it costs, in large numbers with their meaning below. */
+.robot dl { display: flex; flex-wrap: wrap; gap: 22px clamp(24px, 4vw, 64px); margin: 0; }
+.robot dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.robot dd { margin: 0; font-size: clamp(2.125rem, 3.6vw, 3.5rem); font-stretch: 118%; font-weight: 640; letter-spacing: -.022em; line-height: 1; }
+.robot dt { margin-top: 10px; color: var(--museum-muted); font-weight: 400; }
+.page .mine { font-weight: 640; }
+.page .ways { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; margin-top: 22px; font-size: 1.0625rem; }
+
+.planned { padding: clamp(40px, 5vw, 80px) var(--museum-side) clamp(48px, 6vw, 96px); }
+.planned h2 { font-size: clamp(1.75rem, 3vw, 2.75rem); }
+.planned > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 40px 24px; margin-top: clamp(20px, 2.4vw, 36px); }
+.planned article { scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem); }
+.planned img { display: block; width: 100%; height: auto; margin-bottom: 18px; background: var(--museum-turntable); }
+.planned article > p { margin-top: 6px; color: var(--museum-muted); }
+
+@media (max-width: 47.9em) {
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  /* A phone shows the part of the picture that the list of robots names. */
+  .robot img { aspect-ratio: 4/3; object-position: var(--focus, 50%) 50%; }
+}
+
+@media print {
+  .planned h2 { break-after: avoid; }
+  .planned article { break-inside: avoid; }
+}

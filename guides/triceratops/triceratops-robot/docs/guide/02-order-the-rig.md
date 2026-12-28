@@ -217,6 +217,7 @@ Seen in search results on 24 December 2026. No page was opened and nothing was o
 | In the list | Search for | Take care |
 | --- | --- | --- |
 | `RMD-X4-P36-36-E-L`, `RMD-X6-P20-60-E` | openelab.io | the right label, as everywhere |
+| `ODRIVE-REGEN-CLAMP` | dhm-online.com, EUR 217.16: the only shop that showed it in stock | [ask the maker](#ask-for-the-clamp) first |
 | `PSU-60V-15A` | Voltcraft DPPS-60-15, EUR 365 to 499, or PeakTech P 6167 | Nobody has confirmed that their protection goes to 52 V. Send [the four questions](#ask-for-the-supply) first |
 | `PROFILE-S8-40x40x250` and the longer ones | Motedis, 40 × 40 L, I-type, slot 8, cut to length | B-type with slot 10 is wrong |
 | `SHEET-PC-405x405x4` | "Polycarbonat massiv", 4 mm, cut to 405 × 405 mm. A sheet of 400 × 500 mm was about EUR 9 at ebay.de | **Never "Hohlkammerplatte" or "Stegplatte":** hollow |

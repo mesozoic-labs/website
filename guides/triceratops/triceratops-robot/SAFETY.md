@@ -68,7 +68,7 @@ of these is true:
 | **It takes the 48 V away from the motors** | at once. Its first contact opens the contactor, with no program in the way | at once too, within 0.2 seconds. A safety relay opens two contactors, one behind the other, with no program in the way |
 | **What the motor does then** | It lets go. The steel disc keeps turning: for up to 10 seconds with an X4, less than one with an X6 | All three let go, and the leg drops until the stand catches it. A limp leg still pinches |
 | **What stays on** | The supply and the wires up to the contactor (48 V), the 24 V side, the mains | the same |
-| **If the contactor sticks** | There is only one. The voltmeter stays lit. The motor should stop all the same: the button also tells the controller | A second one opens. A safety relay tests both before every start |
+| **If the contactor sticks** | There is only one. The voltmeter stays lit. The motor should stop all the same: the button also tells the controller | A second one opens. A safety relay tests both before every start. **But if the voltmeter is lit before START, a wire leads around both: no red button can cut the power. Switch OUTPUT off** |
 
 **It never does this:** brake, hold something up, cool something down, or help a hand that is already inside.
 
@@ -90,7 +90,7 @@ Chapters 4 to 9 of [the guide](docs/guide/README.md). One motor on a frame, on a
 
 | What | How badly | What protects you | What does not |
 | --- | --- | --- | --- |
-| **Your finger between the lever arm and what it presses on** | It breaks. 191 to 236 N within the limits of the program, 375 N (the weight of 38 kg) if an X6 gives all it has | The clear sheet in front, the yellow tape on the other three sides, and your hands outside of both | The first limit of 3 N·m (X4) or 6 N·m (X6) and 20 rpm. It still breaks a finger |
+| **Your finger between the lever arm and what it presses on** | It breaks. 191 to 236 N within the limits of the program, 545 N (the weight of 56 kg) if an X6 gives all it has in the short hole | The clear sheet in front, the yellow tape on the other three sides, and your hands outside of both | The first limit of 3 N·m (X4) or 6 N·m (X6) and 20 rpm. It still breaks a finger |
 | **The disc or the black face plate catches hair, a sleeve, a finger** | Its rim reaches up to 2.7 m/s before the controller switches off, and hits like 1.3 kg that fall from 1 m (13 J) | the same | The red button: the disc keeps turning |
 | **Something flies off** | A loose screw, or the lever arm, if a motor turns it freely | The sheet in front. Nothing sits on the bare face plate, and the arm is screwed to the load cell before the power comes | The tape, and the sheet if you look past it. Nobody has shot anything at it |
 | **48 V** | Below 60 V dry skin protects you. But up to 480 W weld a ring to a wire, burn you and start a fire | Fuse, current limit, closed door, no rings, one hand when you measure | The red button, for everything in front of the contactor |
@@ -120,9 +120,9 @@ Sources: [why a clear sheet and tape are enough](cad/rig/README.md#why-a-clear-s
 | --- | --- | --- | --- |
 | **The foot hits you or presses you against something** | It moves with 3 m/s and more, and presses with up to 630 N when the knee is nearly straight. That breaks bones | Nobody is inside the yellow tape while the 48 V supply is on. It lies 1 m outside everything that the leg can reach | The sheet alone. It stands on one side only |
 | **Your finger in a joint** | 1,200 N at 30 mm from the axis, the weight of 120 kg. Under the first limit of 3 N·m still 100 N | Power off before you reach in | A stop: a limp leg still pinches |
-| **The leg drops when the power goes,** after every stop too | 4 kg with its carriage, 8 kg with the extra weight | a stop under the carriage, and your hands outside | |
+| **The leg drops when the power goes,** after every stop too | 4 kg with its carriage, 7 kg with the extra weight | a stop under the carriage, and your hands outside | |
 | **Something breaks in the last test and flies** | small pieces of plastic or metal | Everybody stands behind the clear sheet and wears safety glasses | |
-| **The stand tips over** | 49 N at the top of its posts are enough without clamps | two clamps, at two corners across from each other | |
+| **The stand tips over** | 48 N at the top of its posts are enough without clamps | two clamps, at two corners across from each other | |
 
 There are two red buttons, and two adults who know both. The zone takes about 2.7 × 2.4 m of floor, so plan the room
 early. A few programs ask for a hand at the leg while it has power. Then one person does exactly what the program says,
@@ -154,7 +154,7 @@ Sources: [where it pinches](docs/expression.md#where-it-pinches), [the page of t
 
 It is a plan, and so is this section. What is known today:
 
-- **It is heavy and can fall.** It weighs 20 to 21 kg, calculated
+- **It is heavy and can fall.** It weighs about 20 kg, calculated
   ([the weights in the simulation](simulation/CHANGES.md)). After a stop it takes one second to sit down, then the
   motors let go. From a high stance the last piece is a drop of up to 75 mm, simulated
   ([how the robot sits down](firmware/README.md#how-the-robot-sits-down)).
@@ -265,6 +265,9 @@ search results only, not the pages themselves. A first-aid course teaches more t
 
 ## What nobody has checked
 
+- **No licensed electrician and no expert for machine safety has seen these machines,** neither on paper nor in metal.
+  Let somebody who builds control cabinets for a living look at the
+  [box of the first leg](docs/guide/12-wire-the-leg.md#part-e-first-power-without-drives) before it gets its first 48 V.
 - **Whether a real motor lets go** when it hears nothing for 0.05 seconds. The maker says so, and
   [chapter 9](docs/guide/09-test-the-motors.md#part-1-the-first-run) tests it in the first run.
 - **Whether the clamp burns the energy of a braking motor.** A dead clamp lets fast braking destroy the motor.

@@ -57,7 +57,7 @@ test('models retain the physical scales documented by the source studies', () =>
     'compsognathus_longipes-robot': 0.471,
     'dibothrosuchus_elaphros-anatomical': 1.296,
     'nanaimoteuthis_haggarti-anatomical': 8,
-    'stegosaurus_stenops-anatomical': 5.79,
+    'stegosaurus_stenops-anatomical': 5.7,
     'triceratops-anatomical': 7.14,
     'triceratops-60cm-capsule': 1.2,
     'triceratops-concept': 1.5,
@@ -71,20 +71,22 @@ test('models retain the physical scales documented by the source studies', () =>
   // The Brachiosaurus review measures the scaled model at 2.977 m at the snout.
   const brachiosaurus = dimensions['brachiosaurus_altithorax-anatomical'];
   assert.ok(brachiosaurus.height > 2.9 && brachiosaurus.height < 3.3);
-  // Keuppia measures 0.316 m from mantle to forward arm. The full envelope
-  // includes backward-reaching arms (each arm is about 0.202 m long).
+  // Keuppia measures 0.316 m only when it is stretched out straight. Here its head bends down to the mouth, so the
+  // back of the body and the tip of the straight forward arm lie 0.299 m apart. The other arms are curled.
   const keuppia = dimensions['keuppia_levante-robot'];
-  assert.ok(keuppia.length >= 0.316 && keuppia.length < 0.43);
+  assert.ok(keuppia.length >= 0.299 && keuppia.length < 0.316);
 });
 
 test('the rebuilt animals have the size of their training models', () => {
   // Meters in the reference pose. The Velociraptor's come from test_adult_proportions.py in mesozoic-labs.
-  // The earlier bodies were 1.793 x 0.793 x 0.265, 8.001 x 2.757 x 3.000 and 7.186 x 2.955 x 1.784. The 10% above lets
-  // their lengths pass.
+  // The earlier bodies were 1.793 x 0.793 x 0.265, 8.001 x 2.757 x 3.000, 7.186 x 2.955 x 1.784,
+  // 0.388 x 0.050 x 0.356 and 5.790 x 2.727 x 1.010. The test above lets all their lengths pass but the fourth.
   const rebuilt = {
     'velociraptor_mongoliensis-anatomical': {length: 1.696, height: 0.727, width: 0.238},
     'nanaimoteuthis_haggarti-anatomical': {length: 7.98, height: 1.09, width: 3.28},
     'triceratops-anatomical': {length: 7.139, height: 2.617, width: 1.643},
+    'keuppia_levante-robot': {length: 0.305, height: 0.043, width: 0.274},
+    'stegosaurus_stenops-anatomical': {length: 5.7, height: 2.378, width: 1.315},
   };
   for (const [key, size] of Object.entries(rebuilt)) {
     for (const [axis, meters] of Object.entries(size)) {
