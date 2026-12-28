@@ -240,9 +240,10 @@ vec3 met = vHere;
 vec3 across = dFdx(vHere), away = dFdy(vHere), falls = (vHere - cameraPosition) / max(.1, cameraPosition.y - vHere.y); // From pixel to pixel, and along the ray while it sinks by one metre.
 float near = 1. - smoothstep(9., 16., length(falls));
 if (near > 0.) for (int k = 0; k < 3; k++) {
-  vec4 found = textureGrad(land, (met.xz + vec2(walked, 0.)) / WORLD + .5, across.xz / WORLD, away.xz / WORLD);
-  float high = mix(LOW, HIGH, found.r);
-  met += falls * (met.y - high) * near * (1. - smoothstep(.05, .12, high - WATER)) / (1. + max(0., dot((found.gb - .5) * 2. * LAND_SLOPE, falls.xz)));
+  vec3 found = textureLod(land, (met.xz + vec2(walked, 0.)) / WORLD + .5, 0.).rgb;
+  float high = mix(LOW, HIGH, found.r), beside = near * (1. - smoothstep(.05, .12, high - WATER));
+  if (beside <= 0.) break;
+  met += falls * (met.y - high) * beside / (1. + max(0., dot((found.gb - .5) * 2. * LAND_SLOPE, falls.xz)));
 }
 #endif
 Print print = pressed(met);
