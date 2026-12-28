@@ -85,7 +85,7 @@
 
 .story::before {
   position: absolute;
-  inset: .35rem auto auto -.3125rem;
+  inset: .35rem auto auto -.4375rem;
   width: .5625rem;
   height: .5625rem;
   border: 2px solid var(--museum-green);

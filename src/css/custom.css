@@ -188,7 +188,7 @@ aside nav a[aria-current='page'],
 .footer .text--center { text-align: start !important; }
 .footer__links { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-bottom: 0; }
 .footer__link-separator { display: none; }
-.footer__link-item { min-width: 44px; max-width: 100%; padding-block: .625rem; font-size: .9375rem; }
+.footer__link-item { max-width: 100%; margin-inline: -.375rem; padding: .625rem .375rem; font-size: .9375rem; } /* Short words are wide enough for a thumb too. */
 .footer__copyright { margin-top: .75rem; font-size: .875rem; }
 /* Links to other sites open in a new tab. Screen readers say so, and here the sign would only be clutter. */
 :is(.navbar__link, .footer__link-item) svg { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }

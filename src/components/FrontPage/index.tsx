@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState, type ReactNode, type SyntheticEvent} from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
+import useIsomorphicLayoutEffect from '@docusaurus/useIsomorphicLayoutEffect';
 import clsx from 'clsx';
 import styles from './styles.module.css';
 
@@ -37,6 +38,13 @@ function Scene({name, alt, className}: {name: string; alt: string; className?: s
 export function Hero({alt, caption, children}: {alt: string; caption: string; children: ReactNode}) {
   const hero = useRef<HTMLElement>(null);
   const [state, setState] = useState<'alive' | 'changing' | 'changed'>('alive');
+
+  // The menu lies on this picture (see the styles). Docusaurus marks the page a moment too late for links from other pages to a section.
+  useIsomorphicLayoutEffect(() => {
+    const {classList} = document.documentElement;
+    classList.add('front');
+    return () => classList.remove('front');
+  }, []);
 
   useEffect(() => {
     const [alive, half] = Array.from(hero.current!.querySelectorAll('img'));

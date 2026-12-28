@@ -78,6 +78,12 @@ test('the living animal on the front page turns into the robot once visitors see
   await expect(robot).toHaveCSS('mask-image', 'none');
   await expect(robot).toHaveJSProperty('complete', true);
   expect(await robot.evaluate(picture => picture.naturalWidth)).toBeGreaterThan(1000);
+
+  // From another page, where the menu takes room, a link leads exactly to the top of the section.
+  await visit(page, '/timeline');
+  await page.getByRole('navigation').getByRole('link', {name: 'Robot', exact: true}).click();
+  await expect(page.locator('html')).toHaveClass(/front/);
+  expect(Math.abs(await page.locator('#robot').evaluate(section => section.getBoundingClientRect().top))).toBeLessThan(2);
 });
 
 test('filters keep focus and announce results, manual turns pause rotation', async ({page, reducedMotion}) => {
