@@ -34,6 +34,12 @@ class Canvas:
     def put(self, p, color):
         self.points.append((np.asarray(p, np.float32).reshape(-1, 3), np.asarray(color, np.float32).reshape(-1, 3)))
 
+    def fit(self, room=0.98):
+        """Makes everything smaller, toward the middle of the left edge, until nothing would be cut off."""
+        x, y = (max(np.abs(p[:, k]).max() for p, _ in self.points) * self.scale / FINE for k in (0, 1))
+        share = min(1, room * self.width / x, room * self.height / 2 / y)
+        self.points = [(p * np.float32(share), color) for p, color in self.points]
+
     def picture(self, deep=0.5, reach=None):
         """Color and cover, 0 to 1. What lies deeper than its surroundings gets darker, down to deep."""
         p, color = (np.concatenate(k) for k in zip(*self.points))
@@ -115,8 +121,8 @@ def stem(canvas, path, thick, colors, tone=0.45):
 
 
 
-def frond(rng, width, height, wide, colors, pairs=26, lobes=6, slim=0.026, stalk=((0.05, 0.055, 0.018), (0.16, 0.16, 0.06))):
-    """A fern's frond from its foot at the left to its tip at the right."""
+def frond(rng, width, height, wide, colors, pairs=26, lobes=6, slim=0.026, stalk=((0.05, 0.055, 0.018), (0.16, 0.16, 0.06)), withered=0.0):
+    """A fern's frond from its foot at the left to its tip at the right. The more it has withered, from 0 to 1, the more its leaflets curl up."""
     canvas, high = Canvas(width, height, wide), wide * height / width
     reach = 0.985 * wide
     stem(canvas, [(0, 0, 0.002), (reach * 0.5, 0, 0.002), (reach, 0, 0.002)], np.array([0.0085, 0.006, 0.0018]) * wide / 0.7, stalk)
@@ -130,6 +136,9 @@ def frond(rng, width, height, wide, colors, pairs=26, lobes=6, slim=0.026, stalk
         up = np.column_stack([rng.normal(0, 0.12, pairs), rng.normal(0, 0.12, pairs), np.ones(pairs)])
         tone = np.clip(0.16 + 0.30 * s + rng.normal(0, 0.13, pairs), 0, 1)
         teeth = lambda t, lobes=lobes: (np.clip(1.05 - t, 0, 1) ** 0.75 * step(t, -0.02, 0.05)) * (0.74 + 0.30 * np.abs(np.sin(lobes * np.pi * t)) ** 0.7)  # noqa: E731
+        if withered:
+            long = long * (1 - 0.8 * withered * rng.random(pairs) ** 1.6)
+            way, up = way + rng.normal(0, 0.45 * withered, (pairs, 3)), up + rng.normal(0, 0.7 * withered, (pairs, 3))
         leaves(canvas, rng, base, way, up, long, slim * reach * (0.70 + 0.45 * np.sin(np.pi * s)), colors, teeth, 0.65, 0.05, (0.62, 0.30, 0.70), tone)
     return canvas.picture(0.40, 0.022 * wide)
 

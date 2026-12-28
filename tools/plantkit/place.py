@@ -102,10 +102,13 @@ def specks(sheet, plant, gap, sun_from):
     return np.concatenate(at), np.concatenate(sun), np.concatenate(sky)
 
 
-def shade(sheet, plants, rows, sun_from, trees, points=1024):
-    """What the plants keep from the land. trees are the sorts that count as such. Red: the sun behind trees. Green: the sun behind low plants. Blue: the sky. White is open.
+def shade(sheet, plants, rows, sun_from, trees, points=1024, lifted=False, least=0.0):
+    """What the plants keep from the land. Red: the sun behind trees. Green: the sun behind low plants. Blue: the sky. White is open.
 
-    It is stored where the light would reach level ground, so the program finds the shade of a high place along its ray.
+    It is stored where the light would reach level ground, so the program finds the shade of a high place along its ray. trees are the sorts
+    that count as such. lifted says that the plants themselves stand on high ground: then their height counts as well. On land that is almost
+    level, it makes no difference. least is the share of the sky that reaches even the darkest place: bright sand throws light under everything,
+    and wet mud does not.
     """
     cell, soft = SIZE / points, {}
 
@@ -124,6 +127,9 @@ def shade(sheet, plants, rows, sun_from, trees, points=1024):
             px, pz, py = np.cos(a) * px + np.sin(a) * pz, np.cos(a) * pz - np.sin(a) * px, at[:, 2] * size
             px, pz = x + size * px, z + size * pz
             fx, fz = px - py * sun_from[0] / sun_from[2], pz + py * sun_from[1] / sun_from[2]
+            if lifted:
+                along, aside = -y * sun_from[0] / sun_from[2], y * sun_from[1] / sun_from[2]
+                px, pz, fx, fz = px + along, pz + aside, fx + along, fz + aside
             level = np.digitize(py, (0.25, 0.9, 2.5, 5, 9)) if tree or size > 0.3 else np.zeros(len(py), int)
             for k in np.unique(level):
                 some = level == k
@@ -141,7 +147,7 @@ def shade(sheet, plants, rows, sun_from, trees, points=1024):
     green = np.exp(-1.6 * blurred("g", (0.05, 0.06, 0.09, 0.12, 0.2, 0.3)))
     blue = np.exp(-0.75 * blurred("sky", (0.10, 0.22, 0.45, 0.8, 1, 1)) - 0.9 * blurred("sky tree", (0.35, 0.5)))
     blue *= np.exp(-0.09 * blurred("sky tree", (2.0, 2.0, 2.0, 2.0, 2.5, 3.0)))
-    return np.stack([red, green, blue], -1)
+    return np.stack([red, green, least + (1 - least) * blue], -1)
 
 
 # ---------- the file ----------
@@ -178,7 +184,7 @@ def packed(plants, rows):
     return zlib.compress(len(text).to_bytes(4, "little") + text + b"".join(body), 9), dots, about
 
 
-def write(folder, pictures, kinds, land, standing, trees, cache=None):
+def write(folder, pictures, kinds, land, standing, trees, cache=None, lifted=False, least=0.0):
     """Writes plants.bin, leaves.webp and shade.webp into the folder of a place, whose place.json says where the sun stands.
 
     pictures() paints all pictures, kinds(sheet) makes every plant with the sort it belongs to, and standing(land, kinds) says where they stand.
@@ -206,7 +212,7 @@ def write(folder, pictures, kinds, land, standing, trees, cache=None):
         print(f"  {sort:8} {n:5} times, pieces seen from 4, 12, 20, 30, 45, 60, 80 m: {seen}")
     (folder / "plants.bin").write_bytes(data)
     sheet.save(folder / "leaves.webp")
-    dark = shade(sheet, plants, rows, toward_sun(light), trees)
+    dark = shade(sheet, plants, rows, toward_sun(light), trees, lifted=lifted, least=least)
     Image.fromarray((np.clip(dark, 0, 1) * 255 + 0.5).astype(np.uint8)).save(folder / "shade.webp", quality=72, method=6)
     print(f"{time.time() - start:5.1f} s: shade, open on average {dark.mean((0, 1)).round(2)}")
     for name in ("plants.bin", "leaves.webp", "shade.webp"):
