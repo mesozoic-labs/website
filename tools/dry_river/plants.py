@@ -275,7 +275,7 @@ FIRST = (
     ("T", -57.0, 45.8, 1.05),
     ("Y", -67.0, 42.6, 1.00), ("A", -70.2, 42.4, 0.95), ("H", -74.4, 40.4, 1.00),
     ("B", -86.0, 36.6, 1.00), ("G", -89.8, 36.4, 0.95),
-    ("C", -28.5, 74.0, 1.10),
+    ("T", -28.5, 74.0, 1.10),
 )  # fmt: skip
 #: All others: on which bank (1 is the right one), where along it a group begins, how far behind the edge of the bank it stands, and its trees.
 GROVES = (
