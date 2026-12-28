@@ -218,7 +218,19 @@ uniform sampler2D covers, crust; uniform vec3 murk, wetMud, darkMud, lightMud, b
 const vec2 COUNT = vec2(52., 60.);
 vec2 shift(vec2 corner) { vec2 c = mod(vec2(2. * corner.x + corner.y, corner.y), vec2(2. * COUNT.x, COUNT.y)); return fract(vec2(dot(c, vec2(.38197, .7549)), dot(c, vec2(.56984, .2361)))); }`)
       .replace('#include <map_fragment>', `
-Print print = pressed(vHere);
+vec3 met = vHere;
+#ifdef COVERS
+// The net is coarser than the land, and from low down one would see its corners in the outlines of the pools. So beside the water each pixel looks for the place where its ray really
+// meets the land. Farther away rays run so flat that they would jump over the rim of a bar, and nobody sees the corners.
+vec3 falls = (vHere - cameraPosition) / max(.1, cameraPosition.y - vHere.y); // The way of the ray while it sinks by one metre.
+float near = 1. - smoothstep(9., 16., length(falls));
+if (near > 0.) for (int k = 0; k < 3; k++) {
+  vec4 found = textureGrad(land, (met.xz + vec2(walked, 0.)) / WORLD + .5, dFdx(vHere.xz) / WORLD, dFdy(vHere.xz) / WORLD);
+  float high = mix(LOW, HIGH, found.r), leans = high > WATER ? max(0., dot((found.gb - .5) * 2. * LAND_SLOPE, falls.xz)) : 0.;
+  met += falls * (met.y - max(WATER, high)) * near * (1. - smoothstep(.05, .12, high - WATER)) / (1. + leans);
+}
+#endif
+Print print = pressed(met);
 float fresh = max(print.trodden, print.swells); // Where feet have turned the soil over.
 vec2 spot = print.place + vec2(walked, 0.);
 vec4 lie = texture2D(land, spot / WORLD + .5);
@@ -332,8 +344,8 @@ reflectedLight.directDiffuse *= print.sun${banks ? ' * lie.a' : ''}; reflectedLi
       .replace('#include <envmap_fragment>', `
 // Mud glistens a little toward the sun, more so in hollows and where it is trodden, and it mirrors the sky where it is wet.
 #ifdef COVERS
-float moist = shows * max(damp, smoothstep(.76, .98, cover.r)), shine = (.06 + .74 * moist) * (1. - under) * print.sun * lie.a;
-#define damp moist
+damp = shows * max(damp, smoothstep(.76, .98, cover.r)); // Sand swallows the water. Only mud stays wet, and most of all beside a pool.
+float moist = .7 * damp, shine = (.06 + .2 * damp) * (1. - under) * print.sun * lie.a;
 #elif defined(WET)
 float moist = max(damp, .6 * max(path, 1. - smoothstep(.41, .59, lie.r))), shine = (.3 + .5 * moist) * (1. - under) * print.sun;
 #else
