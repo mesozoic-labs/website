@@ -66,7 +66,7 @@ const config: Config = {
 
   clientModules: ['./src/clientModules/accessibility.ts', './src/clientModules/frontPage.ts'],
 
-  plugins: [require.resolve('./plugins/animal-pages.cjs'), require.resolve('./plugins/play-pages.cjs')],
+  plugins: [require.resolve('./plugins/animal-pages.cjs')],
 
   presets: [
     [
@@ -84,8 +84,6 @@ const config: Config = {
           },
           editUrl,
         },
-        // /play shows the first question, which also has an address of its own.
-        sitemap: {ignorePatterns: ['/play']},
         theme: {
           customCss: [require.resolve('@fontsource-variable/mona-sans/standard.css'), './src/css/custom.css'],
         },
@@ -107,7 +105,8 @@ const config: Config = {
       title: 'Mesozoic Labs',
       items: [
         {href: '/#robot', label: 'Robot', position: 'right'},
-        {to: PLAYGROUND, label: 'Playground', position: 'right'},
+        // It has the same menu as this site, so it opens in the same tab. A `label` would announce a new one.
+        {href: PLAYGROUND, html: 'Playground', target: '_self', position: 'right'},
         {href: '/#join', label: 'Join in', position: 'right'},
         {href: GITHUB, label: 'GitHub', position: 'right'},
       ],

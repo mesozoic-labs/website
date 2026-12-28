@@ -2,7 +2,6 @@
 * text=auto eol=lf
 
 *.gif binary
-*.glb binary
 *.ico binary
 *.jpg binary
 *.mp4 binary

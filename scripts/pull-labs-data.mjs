@@ -7,10 +7,8 @@
 //
 // labs-data.json records the commit. Files are read from that commit and not from the working folder, so
 // unfinished edits in the checkout never reach the site.
-//
-// It also adds a design to each robot under /play whose file changed there.
 import {execFileSync} from 'node:child_process';
-import {existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
 
@@ -45,28 +43,6 @@ function media(catalog) {
   });
 }
 
-/** The newest design of each robot under /play, named after the day its file last changed on the main branch. Older designs stay. */
-function designs(git, commit, read) {
-  const root = join(SITE, 'static/exhibits'), names = existsSync(root) ? readdirSync(root) : [];
-  const withoutComments = file => file.toString().replace(/<!--[^]*?-->/g, '');
-  return names.filter(name => existsSync(join(root, name, 'exhibit.json'))).flatMap(name => {
-    const folder = join(root, name, 'designs');
-    let source;
-    try { ({source} = JSON.parse(readFileSync(join(root, name, 'exhibit.json'), 'utf8'))); } catch (error) {
-      throw new Error(`static/exhibits/${name}/exhibit.json has a typing mistake: ${error.message}`);
-    }
-    if (!source) return [];
-    // A change of its comments alone makes no new design.
-    const newest = existsSync(folder) && readdirSync(folder).filter(file => file.endsWith('.xml')).sort().at(-1);
-    if (newest && withoutComments(readFileSync(join(folder, newest))) === withoutComments(read(source))) return [];
-    const day = git('log', '-1', '--first-parent', '--format=%cs', commit, '--', source).toString().trim();
-    if (newest > `${day}.xml`) {
-      throw new Error(`static/exhibits/${name}/designs/${newest} is newer than this robot in mesozoic-labs at ${commit}. Is that checkout up to date? If you put the design there yourself, delete it.`);
-    }
-    return [[`static/exhibits/${name}/designs/${day}.xml`, source]];
-  });
-}
-
 function main() {
   const {values: options} = parseArgs({options: {
     from: {type: 'string', default: join(SITE, '../mesozoic-labs')},
@@ -77,9 +53,6 @@ function main() {
     throw new Error(`${labs} is not a checkout of mesozoic-labs. Clone it there, or name another folder with --from.`);
   }
   const git = (...args) => execFileSync('git', ['-C', labs, ...args], {maxBuffer: 2 ** 30, stdio: 'pipe'});
-  if (git('rev-parse', '--is-shallow-repository').toString().trim() === 'true') {
-    throw new Error(`${labs} has only a part of its history, which says when a robot changed. Get the rest with: git fetch --unshallow`);
-  }
 
   const recorded = JSON.parse(readFileSync(RECORD, 'utf8')).commit;
   if (options.check && !recorded) throw new Error('labs-data.json records no commit yet. Run this once without --check.');
@@ -89,7 +62,7 @@ function main() {
   const compare = commit => {
     const read = path => git('cat-file', 'blob', `${commit}:${path}`), catalog = read('media/species.generated.json');
     const files = new Map([[CATALOG, catalog]]);
-    for (const [here, there] of [...media(JSON.parse(catalog)), ...designs(git, commit, read), ...FILES]) files.set(here, read(there));
+    for (const [here, there] of [...media(JSON.parse(catalog)), ...FILES]) files.set(here, read(there));
 
     const changed = [...files].filter(([path, content]) => {
       const target = join(SITE, path);
@@ -107,7 +80,7 @@ function main() {
     console.log(`${files.size} files match mesozoic-labs at ${commit}.`);
     return;
   }
-  // A file that was changed and then changed back is right here, but the recorded commit may still hold the change.
+  // The files can be right while the recorded commit is wrong, or gone from mesozoic-labs.
   const fits = commit => { try { return !compare(commit).list.length; } catch { return false; } };
   if (!list.length && recorded && fits(recorded)) {
     console.log(`Nothing changed since ${recorded}.`);

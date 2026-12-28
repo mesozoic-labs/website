@@ -30,7 +30,7 @@ export default function TriceratopsPage() {
         />
         <p><Link to="/docs/models/triceratops_horridus/anatomical">Train the adult anatomical model</Link></p>
         <TriceratopsScale />
-        <RobotVersions speciesName="Triceratops" speciesPath="/animals/triceratops" versions={triceratopsVersions} />
+        <RobotVersions speciesPath="/animals/triceratops" versions={triceratopsVersions} />
       </main>
     </Layout>
   );

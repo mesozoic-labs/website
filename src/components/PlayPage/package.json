@@ -1,5 +1,0 @@
-{
-  "description": "Lets Node read the files in this folder as they are, for the tests and for scripts/export-exhibit.mjs.",
-  "private": true,
-  "type": "module"
-}
