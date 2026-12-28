@@ -8,7 +8,8 @@ mud.webp     how high dry mud is: plates 80 to 180 mm wide with curled edges, an
 strewn.webp  how pebbles of 10 to 45 mm change the color of the sand, light and shadow included. The gray of BARE changes nothing.
 order.webp   which of them come first: where pebbles lie on 30 % of the places, those darker than 30 % are shown
 
-Rippled sand, cracked mud and pebbles are what such a river leaves behind. Their sizes and colors are chosen.
+Rippled sand, cracked mud and pebbles are what such a river leaves behind. Their sizes and colors are chosen. The pebbles are painted
+in the light of place.json: after you move its sun, make them again.
 """
 
 import json
