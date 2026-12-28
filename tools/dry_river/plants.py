@@ -128,13 +128,14 @@ def horsetails(seed, sheet, count, wide, tall, skins, card, broken=0.0, cones=0.
         out, side = (np.array([np.cos(a), np.sin(a), 0]) for a in (away, bow))
         t, skin = np.array([[0], [0.5], [1]]), skins[k % len(skins)]
         path = foot + long * ((np.array([0, 0, np.cos(tilt)]) + out * np.sin(tilt)) * t + side * rng.uniform(0, 0.10) * t**2)
+        path[0, 2] -= 0.06  # The net that draws the ground does not follow every hollow. Nothing may float above it.
         parts, swap, gone = [path], rng.uniform(5, 8), rng.uniform(13, 19)
         if rng.random() < broken:
             snap = rng.uniform(0.10, 0.65) * long
             knee = foot + (path[2] - foot) * snap / long
             # The broken end hangs until it lies on the ground.
             tip = knee + out * (long - snap) * 0.93 + (0, 0, max(-knee[2] + 0.008, -(long - snap) * rng.uniform(0.3, 1)))
-            parts = [np.array([foot, knee]), np.array([knee, tip])]
+            parts = [np.array([path[0], knee]), np.array([knee, tip])]
         for path in parts:
             begin, sway = rng.uniform(), 0.018 * (path[:, 2].clip(0) / 0.8) ** 1.5
             plant.tube(path, thick * np.linspace(1, 0.72, len(path)), 3, skin, far=swap, sway=sway, long=2.2, start=begin)
@@ -146,8 +147,8 @@ def horsetails(seed, sheet, count, wide, tall, skins, card, broken=0.0, cones=0.
             plant.tube(path[2] + way * np.array([[0], [0.008], [0.022], [0.032]]), thick * np.array([0.9, 1.7, 1.5, 0.2]), 4, "bark", far=9, sway=sway[-1], long=0.5)
     # Farther away, the whole clump is a picture that stands there three times, each turned another way.
     turn = np.arange(3) * np.pi / 3 + rng.uniform(0, 1)
-    across, base = np.column_stack([np.cos(turn), np.sin(turn), 0 * turn]) * 3.0 * wide, np.tile((0, 0, -0.02), (3, 1))
-    along = np.tile((0, 0, 1.06 * tall[1]), (3, 1))
+    across, base = np.column_stack([np.cos(turn), np.sin(turn), 0 * turn]) * 3.0 * wide, np.tile((0, 0, -0.08), (3, 1))
+    along = np.tile((0, 0, 1.06 * tall[1] + 0.06), (3, 1))
     corners = np.stack([base - across / 2, base + across / 2, base + along - across / 2, base + along + across / 2], 1)
     spots, near = np.tile(sheet.corners(card), (3, 1, 1)), rng.uniform(12, 17, 3)
     plant.add(CARD, corners, np.tile((0, 0, 1.0), (3, 1)), spots, near, (45, 90, 90), np.array([0, 0, 1, 1]) * 0.018)
@@ -223,9 +224,9 @@ def bones(seed, sheet):
 
 
 def carpet(name, sheet):
-    """Fallen leaves of a ginkgo, 1.3 across. They lie flat on the ground."""
+    """Fallen leaves of a ginkgo, 1.3 across. They lie flat, just above the highest place of the ground there."""
     plant = Plant("fallen leaves", sheet)
-    corners = np.array([[(-0.65, -0.65, 0.02), (0.65, -0.65, 0.02), (-0.65, 0.65, 0.02), (0.65, 0.65, 0.02)]])
+    corners = np.array([[(-0.65, -0.65, 0.07), (0.65, -0.65, 0.07), (-0.65, 0.65, 0.07), (0.65, 0.65, 0.07)]])
     plant.add(LEAF, corners, np.array([(0, 0, 1.0)]), sheet.corners(name)[None], far=60)
     return plant
 
