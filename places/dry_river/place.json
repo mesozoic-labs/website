@@ -1,8 +1,9 @@
 {
-  "air": {"low": "#cbd5dd", "high": "#5480be", "glow": "#2a2014", "clear": 36, "thick": 52, "top": 400, "dry": 1.35,
-    "far": {"trees": "#b0babb", "ground": "#c6c2b8", "high": 0.017}},
-  "light": {"height": 25, "side": 80, "sun": 5.4, "color": "#ffe3bd", "sky": 0.9, "above": "#93b2dc", "below": "#a08a68"},
+  "air": {"low": "#cbd5dd", "high": "#5480be", "glow": "#2a2014", "clear": 25, "thick": 230, "curve": 1, "top": 400, "dry": 1.9,
+    "far": {"trees": "#9aa59e", "ground": "#c4af90", "high": 0.011}},
+  "light": {"height": 25, "side": 80, "sun": 5.5, "color": "#ffe3bd", "sky": 0.95, "above": "#96b4de", "below": "#c8b28c"},
   "ground": {"tile": 4, "relief": 0.0288, "water": -0.1, "low": -0.3, "high": 2.5, "dark": "#958469", "light": "#cfbd99", "fine": true,
-    "mud": {"relief": 0.04, "water": "#4c4e44", "wet": "#403b33", "dark": "#5c5347", "light": "#ada288"}, "pebbles": 2,
-    "banks": {"soil": "#806852", "between": [[-56, -41], [27.5, 46.5]]}}
+    "mud": {"relief": 0.04, "water": "#4c4e44", "wet": "#4e4539", "dark": "#5c5347", "light": "#ada288"}, "pebbles": 2,
+    "banks": {"soil": "#806852", "between": [[-56, -41], [27.5, 46.5]]}},
+  "plants": {"far": 118}
 }

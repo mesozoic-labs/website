@@ -16,13 +16,13 @@ sys.path.insert(1, str(Path(__file__).resolve().parents[1]))
 from plantkit.paint import FULL, Canvas, bark, frond, kite, show, stem, step, unit  # noqa: E402
 
 #: Dark and light side of each color.
-SCALES = ((0.018, 0.027, 0.011), (0.112, 0.142, 0.066))  # The thick skin of these leaves makes their green gray.
+SCALES = ((0.020, 0.028, 0.012), (0.145, 0.172, 0.084))  # The thick skin of these leaves makes their green gray.
 BROWN_TIPS = ((0.050, 0.032, 0.016), (0.21, 0.135, 0.070))
 YELLOWS = (((0.150, 0.112, 0.014), (0.60, 0.470, 0.070)), ((0.115, 0.112, 0.016), (0.47, 0.450, 0.080)), ((0.135, 0.082, 0.014), (0.52, 0.330, 0.055)))
 WOOD = ((0.034, 0.026, 0.020), (0.150, 0.120, 0.092))
 GRAY_BARK = ((0.036, 0.029, 0.023), (0.205, 0.168, 0.132))
 BLEACHED = ((0.215, 0.172, 0.122), (0.600, 0.505, 0.370))
-GREEN_STEM = ((0.034, 0.060, 0.017), (0.165, 0.245, 0.072))
+GREEN_STEM = ((0.032, 0.046, 0.019), (0.160, 0.196, 0.080))
 STRAW_STEM = ((0.110, 0.080, 0.034), (0.460, 0.365, 0.170))
 DRY_FERN = ((0.105, 0.064, 0.030), (0.500, 0.325, 0.155))
 STIFF = ((0.020, 0.036, 0.014), (0.125, 0.172, 0.066))
@@ -201,7 +201,7 @@ def reeds(rng, size, wide, count, colors, high, broken=0.0):
     canvas = Canvas(size, size, wide, -0.5 * wide, 0)
     for k in range(count):
         x, tall = rng.normal(0, 0.17 * wide), wide * rng.uniform(*high)
-        foot, lean = np.array([np.clip(x, -0.42 * wide, 0.42 * wide), 0, rng.uniform(-0.2, 0.2) * wide]), rng.normal(0.35 * x / wide, 0.10)
+        foot, lean = np.array([np.clip(x, -0.42 * wide, 0.42 * wide), 0, rng.uniform(-0.2, 0.2) * wide]), rng.normal(0.18 * x / wide, 0.07)
         way, thick = np.array([np.sin(lean), np.cos(lean), rng.normal(0, 0.1)]), rng.uniform(0.0110, 0.0170)
         tone = rng.normal(0.5, 0.14)
         if rng.random() > broken:

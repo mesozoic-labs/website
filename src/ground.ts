@@ -303,9 +303,10 @@ leaves = mix(leaves, vec3(1.), .8 * fresh);
 #ifdef COVERS
 // Dried mud comes up through the sand where there is more and more of it. Nearer to the water it is damp: its cracks close, and it gets smooth and dark.
 plate = plates > 0. ? plate / plates : vec4(.5);
+float uneven = textureGrad(soil, spot.yx / 31., across.zx / 31., away.zx / 31.).a - .5; // It does not dry everywhere at once.
 float shows = smoothstep(-.07, .07, cover.r - .2 + .25 * (plate.a - .6)), closes = smoothstep(.66, .95, cover.r);
-float wet = smoothstep(.56, .80, cover.r + .45 * (.5 - plate.r)); // One plate dries sooner than the other.
-plate = mix(plate, vec4(.5 + .3 * (mud.r - .5), mix(vec2(.5), mud.gb, .05), .6), max(.95 * closes, fresh));
+float wet = smoothstep(.36, .92, cover.r + .16 * (.5 - plate.r) + .5 * uneven); // One plate dries sooner than the other.
+plate = mix(plate, vec4(.5 + .5 * (mud.r - .5), mix(vec2(.5), mud.gb, .25), .6), max(.95 * closes, fresh));
 mud = mix(mud, vec4(.5, .5, .5, mud.a), max(.8 * smoothstep(0., .5, cover.b), stones));
 mud.gba = mix(mud.gba, vec3(plate.gb, .5 + .2 * (plate.a - .6) * CRUST / RELIEF), shows); // Water does not stand in cracks.
 #endif
@@ -365,7 +366,7 @@ reflectedLight.directDiffuse *= print.sun${banks ? ' * lie.a' : ''}; reflectedLi
       .replace('#include <envmap_fragment>', `
 // Mud glistens a little toward the sun, more so in hollows and where it is trodden, and it mirrors the sky where it is wet.
 #ifdef COVERS
-damp = shows * max(damp, smoothstep(.76, .98, cover.r)); // Sand swallows the water. Only mud stays wet, and most of all beside a pool.
+damp = shows * max(damp, smoothstep(.70, 1., cover.r + .7 * uneven)); // Sand swallows the water. Only mud stays wet, and most of all beside a pool.
 float moist = .7 * damp, shine = (.06 + .2 * damp) * (1. - under) * print.sun * lie.a;
 #elif defined(WET)
 float moist = max(damp, .6 * max(path, 1. - smoothstep(.41, .59, lie.r))), shine = (.3 + .5 * moist) * (1. - under) * print.sun;

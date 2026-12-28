@@ -123,7 +123,10 @@ if (vPlant.z > 1.5 && dot(normal, vViewPosition) < 0.) normal = -normal; // A le
 vec3 nonPerturbedNormal = normal;`)
       .replace('#include <fog_fragment>', `
 #ifdef CLEAR
-#include <fog_fragment>
+// Where the land ends, trees turn gray like those that stand beyond it, and only then into the sky. Otherwise one would see ghosts of trees for a long time.
+float away = length(vAir); vec3 way = vAir / away;
+vec3 behind = mix(airColor(way), airTrees, .75 * smoothstep(78., 96., away) * (1. - smoothstep(102., 117., away)) * smoothstep(0., .01, way.y));
+gl_FragColor.rgb = mix(gl_FragColor.rgb, behind, airHides(vAir));
 #else
 // High up, the mist in front of a crown begins sooner, and it is darker than the sky behind. So trees turn into soft gray shapes, and the animal stands out.
 vec3 way = normalize(vAir), veil = airColor(way);
@@ -269,7 +272,7 @@ void skyOnPlant(const in vec3 irradiance, const in vec3 at, const in vec3 normal
           && (isInside || seen(dx - sunX * long, over - tall, dz - sunZ * long, round));
         if (!isInside && !casts) return;
         // Soft end of the land, and soft where the plant would hide the animal: in a cone from the eye to the space around the animal.
-        let shows = 1 - (far ? smooth(flat, far - 8, far) : smooth(Math.max(Math.abs(dx), Math.abs(dz)), WORLD / 2 - 9, WORLD / 2 - 1));
+        let shows = 1 - (far ? smooth(flat, far - 3, far) : smooth(Math.max(Math.abs(dx), Math.abs(dz)), WORLD / 2 - 9, WORLD / 2 - 1));
         if (tall > .7) {
           const share = (dx * wayX + dz * wayZ) / way2;
           if (share > -.1 && share < .97) {

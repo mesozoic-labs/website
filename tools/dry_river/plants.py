@@ -123,7 +123,7 @@ def horsetails(seed, sheet, count, wide, tall, skins, card, broken=0.0, cones=0.
     rng, plant = np.random.default_rng(seed), Plant("horsetails", sheet)
     for k in range(count):
         turn, r, thick = rng.uniform(0, 6.3), wide * rng.random() ** 0.6, thin * rng.uniform(0.0056, 0.0088)
-        long, tilt = tall[0] + (tall[1] - tall[0]) * rng.random() * (1 - 0.4 * r / wide), 0.20 * r / wide + abs(rng.normal(0, 0.05))
+        long, tilt = tall[0] + (tall[1] - tall[0]) * rng.random() * (1 - 0.4 * r / wide), 0.11 * r / wide + abs(rng.normal(0, 0.04))
         foot, (away, bow) = np.array([r * np.cos(turn), r * np.sin(turn), -0.02]), turn + rng.normal(0, 0.7, 2)
         out, side = (np.array([np.cos(a), np.sin(a), 0]) for a in (away, bow))
         t, skin = np.array([[0], [0.5], [1]]), skins[k % len(skins)]

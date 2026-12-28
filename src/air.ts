@@ -30,14 +30,15 @@ vec3 airColor(vec3 way) {
   vec3 low = airLow;
   if (airFarHigh > 0. && way.y < airFarHigh) { // All land fades into the ground beyond it, and that into the trees that stand far behind.
     float shown = 1.;
-    if (way.y > 0.) { // Three rows of round crowns, so many in the round, in groups with gaps. Chance says how high and how wide each one is, and where in its place it stands.
-      float around = atan(way.z, way.x) / 6.2831853, groups = .5 + .3 * sin(6.2831853 * 13. * around + 1.) + .2 * sin(6.2831853 * 37. * around), tops = .08 + .3 * groups;
-      for (float count = 420.; count < 1200.; count += 371.) {
-        float at = around * count, tree = floor(at), tall = fract(sin(mod(tree, count) * 12.9898 + count) * 43758.5453), wide = .3 + .2 * fract(tall * 131.);
-        float aside = (at - tree - mix(wide, 1. - wide, fract(tall * 57.))) / wide;
-        tops = max(tops, (.35 + .65 * tall) * smoothstep(.1, .7, groups + .3 * tall) * (1. - aside * aside * (.6 + .4 * abs(aside))) * (1. - .12 * abs(sin(23. * at))));
+    if (way.y > 0.) { // Three rows of round crowns, the farther the paler, in groups with gaps. Chance says how high and how wide each one is, and where in its place it stands.
+      float around = atan(way.z, way.x), high = way.y / airFarHigh, groups = .5 + .28 * sin(11. * around + 1.) + .22 * sin(29. * around + 2.);
+      shown = 1. - smoothstep(.4, 1.1, high / (.04 + .16 * smoothstep(.3, .8, groups)));
+      for (float row = 0.; row < 3.; row++) {
+        float count = 330. + 230. * row, at = around / 6.2831853 * count, tree = floor(at), tall = fract(sin(mod(tree, count) * 12.9898 + count) * 43758.5453), wide = .26 + .24 * fract(tall * 131.);
+        float aside = (at - tree - mix(wide, 1. - wide, fract(tall * 57.))) / wide, ragged = 1. - .13 * abs(sin(19. * at + 7. * tall)) - .1 * abs(sin(47. * at));
+        float top = (.35 + .65 * tall) * smoothstep(.25, .75, groups + .45 * (tall - .4)) * sqrt(max(0., 1. - aside * aside)) * ragged;
+        shown = max(shown, (.95 - .2 * row) * (1. - smoothstep(.84, 1.06, high / max(top, .0001))));
       }
-      shown = 1. - smoothstep(.6, 1.1, way.y / (airFarHigh * tops));
     }
     low = mix(airLow, mix(airTrees, airGround, smoothstep(0., .004, -way.y)), (1. - airVeil) * shown);
   }
