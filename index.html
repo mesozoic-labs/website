@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- The page of every animal. tools/pages.ts fills in the words in double braces. -->
+<html lang="en" data-who="{{id}}" data-home="{{home}}" {{dark}}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="{{color}}">
+<!--{{links}}-->
+<link rel="stylesheet" href="/src/page.css">
+</head>
+<body>
+<section id="view" aria-label="3D view"><!--{{picture}}--></section>
+<header>
+  <a class="brand" href="https://mesozoiclabs.com/">Mesozoic Labs</a>
+  <nav aria-label="Main">
+    <a href="https://mesozoiclabs.com/#robot">Robot</a>
+    <a class="here" aria-current="page">Playground</a>
+    <a href="https://mesozoiclabs.com/#join">Join in</a>
+    <a class="github" href="https://github.com/mesozoic-labs">GitHub</a>
+  </nav>
+</header>
+<main>
+  <div class="title" aria-live="polite">
+    <h1>{{name}}</h1>
+    <p><span class="facts">{{facts}}</span> <a class="sources" href="{{sources}}">Sources</a></p>
+  </div>
+  <p class="note" role="status" hidden></p>
+  <div class="bar">
+    <p class="robot"><span>{{robot}}</span> <a href="https://mesozoiclabs.com/#robot">Meet the robot</a></p>
+    <nav class="animals" aria-label="Animals"><!--{{animals}}--></nav>
+    <div class="tools" role="group" aria-label="Look around" hidden>
+      <button type="button" data-does="left" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 5 15.5"/></svg></button>
+      <button type="button" data-does="right" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M19.4 10A8 8 0 1 0 19 15.5"/></svg></button>
+      <button type="button" data-does="above" aria-label="From above or from the side"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="full" d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 7.5v9l8 4.5 8-4.5v-9M12 12v9"/></svg></button>
+      <button type="button" data-does="away" aria-label="Move away"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button type="button" data-does="closer" aria-label="Come closer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+      <button type="button" data-does="pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M8 5v14M16 5v14"/><path class="play" d="M8 5l11 7-11 7z"/></svg></button>
+    </div>
+  </div>
+  <progress max="1" value="0" aria-label="Loading the 3D view" hidden></progress>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

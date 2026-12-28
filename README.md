@@ -1,5 +1,99 @@
 # Playground
 
-Watch the animals of [Mesozoic Labs](https://mesozoiclabs.com) move through their landscape, life-size and in 3D.
+Watch the animals of [Mesozoic Labs](https://mesozoiclabs.com) move through their landscape in 3D. Turn the view, come closer, or switch to another animal. On land, the small robot that we're building walks along, so far only in simulation.
 
-The code comes with the first [pull request](https://github.com/mesozoic-labs/playground/pulls).
+![A Triceratops walks through a misty floodplain](walkers/triceratops_horridus/share.jpg)
+
+## Run it
+
+You need Node 24 (22.19 or later also works).
+
+```sh
+npm ci
+npm start                          # shows the address, and reloads as you edit
+```
+
+Before you open a pull request, run what the [checks](.github/workflows/checks.yml) run:
+
+```sh
+npm run build                      # types, files and words, then the finished site in dist/
+npx playwright install chromium    # once
+npm run test:browser
+```
+
+## What is where
+
+| Folder | What is in it |
+|---|---|
+| `walkers/` | A folder for each animal and for the robot: its 3D file, what was measured, its words and its first pictures |
+| `places/` | A folder for each landscape: its land, its plants, its light and its air |
+| `src/` | The page and the 3D view, in TypeScript with [three.js](https://threejs.org) |
+| `tools/` | The scripts that make the files in `walkers/` and `places/` |
+| `tests/` | The checks |
+
+Nothing else has to know about a new folder in `walkers/`: the page, its addresses and the checks find it by themselves.
+
+## Add an animal, or a finer version of one
+
+The animals are built in [mesozoic-skins](https://github.com/mesozoic-labs/mesozoic-skins). Take one from a release.
+
+1. Build it there: `make.py` of the animal writes its skin and its textures into `build/ANIMAL`.
+2. Make the folder `walkers/ANIMAL/` with two files. Copy them from the animal that is most like it:
+   - `about.json`: its name, its facts, its place and the first look at it. [`src/walkers.ts`](src/walkers.ts) explains every entry. Its address on the page comes from its name.
+   - `skin.json`: how fine its 3D file gets. [`tools/walker.mjs`](tools/walker.mjs) explains every entry. The parts are those that `adult.xml` lists as `<skin>`.
+3. Make its 3D file, and its footprints if it walks:
+
+   ```sh
+   node tools/walker.mjs ANIMAL ../mesozoic-skins/ANIMAL/adult.xml ../mesozoic-skins/build/ANIMAL
+   node tools/soles.mjs ANIMAL
+   ```
+
+4. Look at it with `npm start`. Change `"view"` and `"tall"` in `about.json` until no words lie on it, in a wide window and in a tall one.
+5. Make its first pictures with `npm run pictures -- ANIMAL`.
+6. Run the checks. `npm run build` says what is missing, too old or too large for a phone. After it, `npm run test:browser` tries the whole page.
+
+For a finer version, change `skin.json`, or take the newer release and write its number into `"madeFrom"` in `about.json`. Then go on from step 3.
+
+## Put in a newer robot
+
+The robot has a folder like the animals. [`tools/robot.py`](tools/robot.py) makes its files out of a recorded walk, the simulation model that walked, and a 3D file that shows the robot. It says at the top how to call it. Then write the new height into the robot's `about.json`, and run `node tools/soles.mjs triceratops_robot` and `npm run pictures`.
+
+The present robot was made from [this model](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/triceratops_horridus/robot/assets/triceratops_horridus_robot.xml) and the two files in `tools/robot/`:
+
+```sh
+python tools/robot.py tools/robot/walk.npz triceratops_horridus_robot.xml walkers/triceratops_robot --look tools/robot/look.glb --bare
+```
+
+## Change a place, or add one
+
+A place is a folder in `places/` with `place.json`, which holds its light, its air and its ground. [`src/places.ts`](src/places.ts), [`src/light.ts`](src/light.ts) and [`src/air.ts`](src/air.ts) explain every entry. Its pictures come from scripts:
+
+| Place | Scripts |
+|---|---|
+| `floodplain`: mud, puddles and forest | `tools/floodplain/` |
+| `dunes`: rippled sand | `tools/dunes/` |
+| `open_sea` and `shelf_sea` | `tools/sea/` |
+
+They need Python with numpy, scipy and Pillow. After you move the sun of the floodplain, run its `mud.py` and `plants.py` again, because the shade of leaves and trees is painted. A place without `plants.bin` has no plants, and one with `"water"` above 0 lies under water.
+
+## What is known, and what is a choice
+
+- **Animals:** the page of each animal links to its guide, which says what was measured, what was estimated and what was chosen. Their movements are animated, not simulated.
+- **Places:** they follow what is known of the rocks where each animal was found, and the sea floors follow today's. How everything stands there is a choice.
+- **Robot:** it walks in a simulation. This walk was scripted, not learned, and the robot hasn't been built yet. The page has to say so for as long as that is true.
+
+## How it is published
+
+Cloudflare builds every push with `npm run build` and serves the folder `dist/`, as [`wrangler.jsonc`](wrangler.jsonc) says. The branch `main` goes live, and every other branch gets a test address. If a check in `npm run build` fails, the last good version stays online.
+
+Two settings belong to this. On GitHub, the app **Cloudflare Workers and Pages** needs access to this repository. Otherwise Cloudflare doesn't hear of a push. In the Cloudflare dashboard, the Worker `playground` holds the address play.mesozoiclabs.com.
+
+The page needs no server of its own, sets no cookies and counts nobody.
+
+## License
+
+[MIT](LICENSE), with these exceptions:
+
+- **Animals:** the measurements and pictures by others that they rest on keep their own terms. Each guide in mesozoic-skins names them.
+- **Robot:** it comes from [triceratops-robot](https://github.com/mesozoic-labs/triceratops-robot), which has [its own licenses](https://github.com/mesozoic-labs/triceratops-robot/blob/main/LICENSE.md). Keep its [notice](walkers/triceratops_robot/NOTICE) with every copy.
+- **What the page uses:** three.js and the decoder of meshoptimizer come under the MIT License, and the font [Mona Sans](https://github.com/github/mona-sans) under the SIL Open Font License. The build writes their texts into `licenses.txt`.

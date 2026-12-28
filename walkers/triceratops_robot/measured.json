@@ -1,0 +1,26 @@
+{
+ "size": {"back":-0.6756,"front":0.5677,"height":0.6003,"side":0.2194},
+ "walk": {"length":0.22299,"seconds":0.9},
+ "bodies": [
+  {"name":"torso","mass":8.698,"centre":[-0.0033,0.0,-0.0121]},
+  {"name":"head","mass":0.3184,"centre":[0.0169,0.0,0.0055]},
+  {"name":"head_yaw","mass":0.5351,"centre":[0.05,0.0,0.0304]},
+  {"name":"tail","mass":0.2581,"centre":[-0.0594,0.0,-0.0147]},
+  {"name":"fl_roll_yoke","mass":0.3842,"centre":[0.001,0.0154,0.0]},
+  {"name":"fl_upper_link","mass":1.0203,"centre":[-0.0879,0.0059,-0.0102]},
+  {"name":"fl_lower_link","mass":0.1448,"centre":[0.035,0.011,-0.0583]},
+  {"name":"fl_foot","mass":0.0899,"centre":[0.0,0.0,-0.0116]},
+  {"name":"fr_roll_yoke","mass":0.3842,"centre":[0.001,-0.0154,0.0]},
+  {"name":"fr_upper_link","mass":1.0203,"centre":[-0.0879,-0.0059,-0.0102]},
+  {"name":"fr_lower_link","mass":0.1448,"centre":[0.035,-0.011,-0.0583]},
+  {"name":"fr_foot","mass":0.0899,"centre":[0.0,0.0,-0.0116]},
+  {"name":"rl_roll_yoke","mass":0.3842,"centre":[-0.001,0.0154,0.0]},
+  {"name":"rl_upper_link","mass":0.5878,"centre":[0.0583,0.0025,-0.068]},
+  {"name":"rl_lower_link","mass":0.144,"centre":[-0.0447,-0.0087,-0.0518]},
+  {"name":"rl_foot","mass":0.0899,"centre":[0.0,0.0,-0.0116]},
+  {"name":"rr_roll_yoke","mass":0.3842,"centre":[-0.001,-0.0154,0.0]},
+  {"name":"rr_upper_link","mass":0.5878,"centre":[0.0583,-0.0025,-0.068]},
+  {"name":"rr_lower_link","mass":0.144,"centre":[-0.0447,0.0087,-0.0518]},
+  {"name":"rr_foot","mass":0.0899,"centre":[0.0,0.0,-0.0116]}
+ ]
+}

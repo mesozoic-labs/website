@@ -1,0 +1,15 @@
+{
+  "name": "Triceratops",
+  "species": "Triceratops horridus",
+  "kind": "animal",
+  "order": 1,
+  "place": "floodplain",
+  "facts": "6.8 m long, about 6 tonnes",
+  "picture": "A Triceratops walks through a misty floodplain. A small robot in its shape walks along.",
+  "sources": "https://github.com/mesozoic-labs/mesozoic-skins/tree/main/triceratops_horridus/sculpt",
+  "madeFrom": "mesozoic-skins 0.1.0",
+  "sinks": 0.022,
+  "view": {"yaw": 47, "pitch": 3, "far": 14.5, "up": 1.5, "ahead": 0.5},
+  "tall": {"yaw": 30, "pitch": 5, "far": 21, "up": 1.2, "ahead": 0.6},
+  "nearest": 4.2
+}

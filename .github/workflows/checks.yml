@@ -1,0 +1,35 @@
+name: Checks
+
+# Cloudflare builds and publishes the playground (see README.md). This workflow checks it.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [page, reading]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      # Checks the types and the files first. Cloudflare runs the same command, so there it keeps broken files from being published.
+      - run: npm run build
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: node --test tests/browser/${{ matrix.part }}.test.mjs
