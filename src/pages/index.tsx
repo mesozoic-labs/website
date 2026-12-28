@@ -33,8 +33,8 @@ export default function Home() {
           <Shot id="robot" title="Three motors in every leg" picture="leg" film="leg-together" night
             alt="Hind leg of the robot: silver plates, black motors, thick cables and a dark sole.">
             <p>The hind leg: aluminum plates, 3D-printed nylon and a soft sole. The front leg is not drawn yet.</p>
-            <Numbers list={[['About 250', 'parts in this leg'], ['12', 'motors in four legs'], ['20–21 kg', 'whole robot, calculated']]} />
-            <Caption>Design. It still changes, and nothing is built yet.</Caption>
+            <Numbers list={[['About 200', 'parts in each hind leg'], ['12', 'motors in four legs'], ['20–21 kg', 'whole robot, calculated']]} />
+            <Caption>An earlier design. The leg is a fifth lighter now, and nothing is built yet.</Caption>
           </Shot>
 
           <Shot id="next" title="Next: two motors on a test table" picture="rig"
