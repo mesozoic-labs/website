@@ -35,6 +35,11 @@ export interface Place {
   };
   /** What floats in the water: how many flecks fill a box of this width, and how large they are, in metres. */
   flecks?: {many: number; box: number; size: number};
+  /**
+   * Plants in clear air keep their colors and are drawn up to so many metres away. Without this entry the air is misty: trees turn into soft
+   * gray shapes there, and from 72 m on nothing is left of them. What grows in a place, and where, is in its plants.bin.
+   */
+  plants?: {far: number};
 }
 export const isSea = ({ground}: Place) => ground.water > 0;
 export interface PlaceEntry {id: string; place: Place; file: (name: string) => string}

@@ -1,5 +1,5 @@
 // Everything that grows and lies on the land. The land repeats, so each plant comes back after WORLD metres.
-// A plant is a list of pieces with four corners, written by tools/floodplain/plants.py. All pieces lie in one table, and the
+// A plant is a list of pieces with four corners, written by the plants.py of its place. All pieces lie in one table, and the
 // program of the graphics chip reads their corners from there. So a single call can draw plants of every kind.
 import {
   BufferAttribute, CustomBlending, DataTexture, DoubleSide, DynamicDrawUsage, Group, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, Mesh,
@@ -84,8 +84,9 @@ function plantVertex(shader: WebGLProgramParametersWithUniforms) {
 
 export async function makePlants(renderer: WebGLRenderer, {place, file}: PlaceEntry) {
   const sun = toSun(place.light), [{about, table, rows, places, looks}, picture, soft] = await Promise.all([
-    read(file('plants.bin')), new TextureLoader().loadAsync(file('leaves.webp')), makeShade(renderer, file('shade.webp'), sun),
+    read(file('plants.bin')), new TextureLoader().loadAsync(file('leaves.webp')), makeShade(renderer, file('shade.webp'), sun, place.ground.high > .4),
   ]);
+  const far = place.plants?.far ?? 0; // In clear air, plants are seen so far away. 0 stands for mist.
   picture.colorSpace = SRGBColorSpace; picture.flipY = false; picture.wrapS = RepeatWrapping;
   picture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   const pieces = new DataTexture(new Uint32Array(table.buffer), TABLE, rows, RGBAIntegerFormat, UnsignedIntType);
@@ -121,11 +122,15 @@ vec3 normal = normalize(vNormal);
 if (vPlant.z > 1.5 && dot(normal, vViewPosition) < 0.) normal = -normal; // A leaf has two sides.
 vec3 nonPerturbedNormal = normal;`)
       .replace('#include <fog_fragment>', `
+#ifdef CLEAR
+#include <fog_fragment>
+#else
 // High up, the mist in front of a crown begins sooner, and it is darker than the sky behind. So trees turn into soft gray shapes, and the animal stands out.
 vec3 way = normalize(vAir), veil = airColor(way);
 float away = length(vAir), high = smoothstep(1.5, 9., cameraPosition.y + vAir.y) * (1. - airVeil), clear = (1. - airHides(vAir)) * (1. - .48 * high * smoothstep(4., 22., away));
 high *= 1. - smoothstep(${(.6 * SHAPES).toFixed(1)}, ${SHAPES.toFixed(1)}, away); // Farther away they are gone.
-gl_FragColor.rgb = mix(mix(veil, vec3(dot(veil, vec3(.33))) * .90, high), gl_FragColor.rgb, clear);`)
+gl_FragColor.rgb = mix(mix(veil, vec3(dot(veil, vec3(.33))) * .90, high), gl_FragColor.rgb, clear);
+#endif`)
       .replace('#include <lights_lambert_pars_fragment>', `
 varying vec3 vViewPosition;
 struct LambertMaterial { vec3 diffuseColor; float specularStrength; };
@@ -146,7 +151,7 @@ void skyOnPlant(const in vec3 irradiance, const in vec3 at, const in vec3 normal
 #define RE_Direct sunOnPlant
 #define RE_IndirectDiffuse skyOnPlant`);
   });
-  material.defines = {PLANT: '', ...renderer.getContextAttributes().antialias && {SOFT: ''}};
+  material.defines = {PLANT: '', ...renderer.getContextAttributes().antialias && {SOFT: ''}, ...far && {CLEAR: ''}};
   const shade = new MeshDepthMaterial();
   shade.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms, {coarse: {value: SHADOW}, mapMiddle});
@@ -192,7 +197,7 @@ void skyOnPlant(const in vec3 irradiance, const in vec3 at, const in vec3 normal
   function makeCalls(shadows: boolean) {
     const made: Call[] = [];
     for (let upTo = 12; ; upTo = Math.ceil(upTo * 1.5)) {
-      const shape = new InstancedBufferGeometry(), rows = new InstancedInterleavedBuffer(new Float32Array(8 * about.plants), 8);
+      const shape = new InstancedBufferGeometry(), rows = new InstancedInterleavedBuffer(new Float32Array(8 * about.plants * (far ? 4 : 1)), 8);
       rows.setUsage(DynamicDrawUsage);
       shape.setAttribute('position', numbers); shape.setAttribute('normal', numbers); // Never read, but without it three.js would leave the normals out.
       shape.setIndex(index); shape.boundingSphere = new Sphere();
@@ -249,21 +254,22 @@ void skyOnPlant(const in vec3 irradiance, const in vec3 at, const in vec3 normal
       shared.airClear.value = Math.max(air.clear, .95 * whole);
       const thin = Math.exp(-Math.max(eye.y, 0) / air.top), blind = shared.airClear.value + 2.1 * air.thick; // From here on, 99 of 100 parts are hidden.
       for (const call of [...shown, ...shadows]) call.plants = call.pieces = call.mirrored = 0;
-      for (let k = 0; k < count; k++) {
-        const dx = nearest(x[k] - metres - eye.x), dz = nearest(z[k] - eye.z), flat = Math.hypot(dx, dz), size = looks[4 * k + 1] / 100, kind = kinds[looks[4 * k + 2]];
+      /** Puts plant k into the picture and its shadow into the map, if one sees them. It stands so many metres from the eye. */
+      const show = (k: number, dx: number, dz: number) => {
+        const flat = Math.hypot(dx, dz), size = looks[4 * k + 1] / 100, kind = kinds[looks[4 * k + 2]];
         const tall = kind.high * size, round = kind.wide * size, over = y[k] + tall - eye.y;
         const rise = Math.max(over, 0) / air.top;
-        if ((flat - round) * thin * (rise < .001 ? 1 : (1 - Math.exp(-rise)) / rise) > blind && (tall < 5 || flat - round > SHAPES)) continue;
+        if (far ? flat - round > far : (flat - round) * thin * (rise < .001 ? 1 : (1 - Math.exp(-rise)) / rise) > blind && (tall < 5 || flat - round > SHAPES)) return;
         const seems = Math.hypot(flat, Math.max(0, -over)) / size, pieces = needed(kind, seems);
-        if (!pieces) continue;
+        if (!pieces) return;
         const px = eye.x + dx, pz = eye.z + dz, isInside = seen(dx, over - tall / 2, dz, Math.hypot(round, tall / 2));
         // Does it throw a shadow into the picture, and near the animal? The shade of trees is in the picture of the land.
         const mx = px - middle.x, mz = pz - middle.z, beside = Math.abs(mx * sunZ - mz * sunX), long = flatter * tall;
         const casts = tall < 5 && beside < reach + round && Math.abs(mx * sunX + mz * sunZ) < 2 * reach + long + round
           && (isInside || seen(dx - sunX * long, over - tall, dz - sunZ * long, round));
-        if (!isInside && !casts) continue;
+        if (!isInside && !casts) return;
         // Soft end of the land, and soft where the plant would hide the animal: in a cone from the eye to the space around the animal.
-        let shows = 1 - smooth(Math.max(Math.abs(dx), Math.abs(dz)), WORLD / 2 - 9, WORLD / 2 - 1);
+        let shows = 1 - (far ? smooth(flat, far - 8, far) : smooth(Math.max(Math.abs(dx), Math.abs(dz)), WORLD / 2 - 9, WORLD / 2 - 1));
         if (tall > .7) {
           const share = (dx * wayX + dz * wayZ) / way2;
           if (share > -.1 && share < .97) {
@@ -274,12 +280,20 @@ void skyOnPlant(const in vec3 irradiance, const in vec3 at, const in vec3 normal
           }
           shows *= smooth(flat, 1.2 + .12 * tall, 2.2 + .3 * tall);
         }
-        if (shows < .01) continue;
+        if (shows < .01) return;
         const turn = looks[4 * k];
         row[0] = px; row[1] = y[k]; row[2] = pz; row[3] = turn / 256 * 2 * Math.PI;
         row[4] = turn & 1 ? -size : size; row[5] = pieces + Math.min(.998, shows * .998); row[6] = kind.first + looks[4 * k + 3] / 257; row[7] = seems;
         if (isInside) put(shown, pieces, needed(kind, seems, MIRRORED));
         if (casts) put(shadows, needed(kind, seems, SHADOW));
+      };
+      for (let k = 0; k < count; k++) {
+        const dx = nearest(x[k] - metres - eye.x), dz = nearest(z[k] - eye.z);
+        show(k, dx, dz);
+        if (!far) continue;
+        // In clear air one sees farther than to the end of one square of land: the same plant may stand there again.
+        const nextX = dx < 0 ? dx + WORLD : dx - WORLD, nextZ = dz < 0 ? dz + WORLD : dz - WORLD;
+        show(k, nextX, dz); show(k, dx, nextZ); show(k, nextX, nextZ);
       }
       for (const {mesh, rows, plants} of [...shown, ...shadows]) {
         mesh.visible = plants > 0;
