@@ -6,6 +6,7 @@ import {spawnSync} from 'node:child_process';
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {CATALOG} from './catalog.mjs';
+import {load} from './load-typescript.mjs';
 
 const SITE = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, SITE), 'utf8');
@@ -91,5 +92,20 @@ test('every video of the catalog is here with its poster', () => {
     for (const file of [path, path.replace('/videos/', '/img/posters/').replace('.mp4', '.jpg')]) {
       assert.ok(existsSync(new URL('static' + file, SITE)), `static${file} is missing: run scripts/pull-labs-data.mjs`);
     }
+  }
+});
+
+test('each work-in-progress replay matches one model, stage and local recording', () => {
+  const {replayPreviews} = load('data/replayPreviews.ts');
+  const registered = new Set();
+  for (const {species, embodiment, stage, path, description} of replayPreviews) {
+    const key = [species, embodiment, stage].join('/');
+    const model = CATALOG.models.find(m => m.species === species && m.embodiment === embodiment);
+    assert.ok(model?.stages.some(row => row.id === stage), 'Unknown preview behavior ' + key);
+    assert.ok(!registered.has(key), 'Duplicate preview for ' + key);
+    registered.add(key);
+    assert.match(description, /\S/, key);
+    assert.match(path, /^\/videos\/preview-[\w-]+\.mp4$/, key);
+    assert.ok(existsSync(new URL('static' + path, SITE)), 'Missing preview file ' + path);
   }
 });

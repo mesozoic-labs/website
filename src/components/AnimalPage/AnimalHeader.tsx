@@ -9,7 +9,7 @@ import styles from './styles.module.css';
 interface AnimalHeaderProps {
   animal: Animal;
   model?: Species;
-  replays?: ReactNode[];
+  behaviors: ReactNode;
   children?: ReactNode;
   researchSlug: string;
   classification: string;
@@ -27,7 +27,7 @@ interface AnimalHeaderProps {
 }
 
 export function AnimalHeader({
-  animal, model, replays, children, researchSlug, classification, collection, collectionTo, modelLabel, title, description,
+  animal, model, behaviors, children, researchSlug, classification, collection, collectionTo, modelLabel, title, description,
   image, alt, caption, source, sourceLabel = 'Model source', compact = false,
 }: AnimalHeaderProps) {
   const motion = useTurntableMotion();
@@ -57,7 +57,7 @@ export function AnimalHeader({
           ))}
         </nav>
       )}
-      <AnimalTabs key={model?.embodiment} animal={name} replays={replays}>
+      <AnimalTabs key={model?.embodiment} animal={name} behaviors={behaviors}>
         {animal.slug === 'triceratops' && (
           <nav aria-label="Triceratops studies" className={styles.triceratops}>
             <Link to="/animals/triceratops_horridus?version=anatomical#movements">Adult behaviors</Link>
@@ -73,7 +73,6 @@ export function AnimalHeader({
               <h2>{title}</h2>
               <p>{description}</p>
               <div className={styles.more}>
-                {model && <Link to="#movements">Movement studies</Link>}
                 <Link to={'/docs/fossil-record/' + researchSlug}>Fossil record and references</Link>
               </div>
             </div>

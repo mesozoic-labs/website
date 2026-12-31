@@ -47,3 +47,36 @@
 .recording a {
   margin-top: .25rem;
 }
+
+.status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .375rem .625rem;
+  margin-bottom: .5rem;
+  color: var(--museum-muted);
+}
+
+.status span {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  border-radius: 1rem;
+  font-size: .8125rem;
+  font-weight: 650;
+  line-height: 1.5;
+  padding: .2rem .675rem;
+}
+
+.preview { background: var(--museum-panel); color: var(--museum-ink); }
+.ready { background: var(--museum-ink); color: var(--museum-paper); }
+.ready::before { content: '✓'; }
+.preview::before {
+  content: '';
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: var(--museum-orange);
+}
+
+.status small { font-size: .875rem; }

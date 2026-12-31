@@ -3,6 +3,7 @@ import Heading from '@theme/Heading';
 import Layout from '@theme/Layout';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
+import {BehaviorStatus} from '@site/src/components/AnimalPage/BehaviorStatus';
 import {ScriptedReplay} from '@site/src/components/AnimalPage/ScriptedReplay';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
 import {NANAIMOTEUTHIS} from '@site/src/data/animals';
@@ -40,47 +41,48 @@ export default function NanaimoteuthisPage() {
           alt="A long, smooth body with a fin on each side, a dark eye and eight trailing arms joined by a folded web"
           caption="MuJoCo · Neutral swimming pose"
           source={study + 'model.xml'}
-          replays={[
-            <ScriptedReplay key="swim" title="Swimming" subtitle="Scripted fin trials"
-              src={replay} width={736} height={413}
-              alt="Four synchronized swim trials and a map show straight progress, mirrored turns and a trial with the fins held still."
-              caption="The cameras follow each animal. The fixed map shows its center of mass as a dot and its heading as a short line." />,
-          ]}
-        >
-          <section aria-labelledby="replay">
-            <div className={styles.sectionHead}>
-              <Heading as="h2" id="replay">Straight swimming and turns</Heading>
-              <a href={study + 'validation.json'}>Recorded measurements</a>
-            </div>
-            <p>Each trial starts at rest in still seawater. With equal strokes, the model swims mantle-first.
-              Reducing the twist of the left fin to one quarter turns it left. The same change to the right fin
-              turns it right. Four fin hinges drive the motion and all eight arms bend passively.</p>
-            <table className={styles.trialTable}>
-              <caption>Motion over {trial.duration_s} seconds, relative to the starting heading. Sideways distance and turn angle are positive to the left.</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Fin script</th><th scope="col">Forward (m)</th>
-                  <th scope="col">Sideways (m)</th><th scope="col">Turn (°)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {trials.map(({label, result}) => (
-                  <tr key={label}>
-                    <th scope="row">{label}</th>
-                    <td>{signed(result.forward_m, 3, '')}</td>
-                    <td>{signed(result.lateral_m, 3)}</td>
-                    <td>{signed(result.yaw_deg, 2)}</td>
+          behaviors={
+            <section aria-labelledby="replay">
+              <div className={styles.sectionHead}>
+                <Heading as="h2" id="replay">Straight swimming and turns</Heading>
+                <a href={study + 'validation.json'}>Recorded measurements</a>
+              </div>
+              <BehaviorStatus status="scripted" />
+              <p>Each trial starts at rest in still seawater. With equal strokes, the model swims mantle-first.
+                Reducing the twist of the left fin to one quarter turns it left. The same change to the right fin
+                turns it right. Four fin hinges drive the motion and all eight arms bend passively.</p>
+              <table className={styles.trialTable}>
+                <caption>Motion over {trial.duration_s} seconds, relative to the starting heading. Sideways distance and turn angle are positive to the left.</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Fin script</th><th scope="col">Forward (m)</th>
+                    <th scope="col">Sideways (m)</th><th scope="col">Turn (°)</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-            <p>The swimmer accelerates some of the surrounding water with each stroke. Buoyancy offsets
-              99.95% of its weight, so with still fins it sinks about 17 cm in 12 seconds. The web between the
-              arms is drawn without mass or drag. Each stroke takes two seconds, probably much less than a living
-              animal of this size would have needed. The measured speeds describe the scripted fin strokes under
-              those conditions.</p>
-            <Link to="/docs/aquatic-models">Reproduce the trial and explore the marine models</Link>
-          </section>
+                </thead>
+                <tbody>
+                  {trials.map(({label, result}) => (
+                    <tr key={label}>
+                      <th scope="row">{label}</th>
+                      <td>{signed(result.forward_m, 3, '')}</td>
+                      <td>{signed(result.lateral_m, 3)}</td>
+                      <td>{signed(result.yaw_deg, 2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p>The swimmer accelerates some of the surrounding water with each stroke. Buoyancy offsets
+                99.95% of its weight, so with still fins it sinks about 17 cm in 12 seconds. The web between the
+                arms is drawn without mass or drag. Each stroke takes two seconds, probably much less than a living
+                animal of this size would have needed. The measured speeds describe the scripted fin strokes under
+                those conditions.</p>
+              <ScriptedReplay title="Watch swimming" subtitle="Scripted fin trials"
+                src={replay} width={736} height={413}
+                alt="Four synchronized swim trials and a map show straight progress, mirrored turns and a trial with the fins held still."
+                caption="The cameras follow each animal. The fixed map shows its center of mass as a dot and its heading as a short line." />
+              <Link to="/docs/aquatic-models">Reproduce the trial and explore the marine models</Link>
+            </section>
+          }
+        >
           <AnatomyDetail title="Inside the arm crown" image="/img/animals/nanaimoteuthis_haggarti-detail.webp"
             alt="View from behind into the arm crown. The arms and the web between them close around a dark center. A row of small suckers runs along each arm, flanked by pairs of slender cirri.">
             <p>The camera stands between the arm tips, so the closed crown looks open. The slender projections beside

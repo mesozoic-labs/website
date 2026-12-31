@@ -17,7 +17,13 @@ test('recordings on animal profiles are inside closed replay choices', () => {
     const html = readFileSync(new URL(file, profiles), 'utf8');
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
     assert.ok(main, file);
+    assert.doesNotMatch(main, /href="\/videos\/[^"]+\.mp4"/, 'A profile bypasses its behavior: ' + file);
+    assert.equal(main.match(/role="tab"/g)?.length, 2, file);
     const media = recordings(main);
+    const [overview, behaviors] = main.split('role="tabpanel"').slice(1);
+    assert.deepEqual(recordings(overview), [], file);
+    assert.deepEqual(recordings(behaviors), media, file);
+    assert.match(behaviors, /data-status="[^"]+">(Preview|Ready)<\/span>/, file);
     const choices = [...main.matchAll(/<details\b([^>]*)>([\s\S]*?)<\/details>/g)];
     const enclosed = [];
     for (const [, attributes, contents] of choices) {

@@ -2,7 +2,7 @@
 export interface StudyLabel {
   title: string;
   description: string;
-  referenceRecording?: {path: string; caption: string; controllerPath: string};
+  referenceRecording?: {path: string; poster?: string; caption: string; controllerPath: string};
 }
 
 export interface Interpretation {
@@ -179,6 +179,17 @@ export const INTERPRETATIONS: Record<string, Interpretation> = {
         locomote: {title: 'Follow one command', description: 'Each trial gives the robot one command: walk forward at up to 0.275 m/s, holding a heading close to the one it starts on, or, in about one trial in seven, stand still. A trial ends as soon as anything but a sole touches the floor.'},
       },
     },
-    studies: {},
+    studies: {
+      locomote: {
+        title: 'Walking on four feet',
+        description: 'The adult starts from a stand and walks across level ground. The readouts show how much weight each foot carries.',
+        referenceRecording: {
+          path: '/videos/triceratops_horridus_anatomical_reference_walk.mp4',
+          poster: '/img/animals/triceratops-adult-profile.webp',
+          caption: 'Adult anatomical model · Scripted reference walk · Real-time playback',
+          controllerPath: 'examples/triceratops_horridus/reference_walk.py',
+        },
+      },
+    },
   },
 };

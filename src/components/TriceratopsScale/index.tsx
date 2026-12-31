@@ -8,7 +8,6 @@ import styles from './styles.module.css';
 export default function TriceratopsScale() {
   const [matched, setMatched] = useState(false);
   const adult = useBaseUrl('/img/animals/triceratops-adult-profile.webp');
-  const walk = useBaseUrl('/videos/triceratops_horridus_anatomical_reference_walk.mp4');
   const robot = useBaseUrl('/img/animals/triceratops-60cm-profile.webp');
 
   return (
@@ -44,7 +43,6 @@ export default function TriceratopsScale() {
               <strong>Adult anatomical model</strong>
               <span>7.14 m from brow horn to tail tip</span>
               <a href={anatomicalStudy}>Anatomical model notes</a>
-              <a href={walk}>Watch the adult walk in real time</a>
             </div>
             <div>
               <strong>60 cm robot · earlier foot design</strong>

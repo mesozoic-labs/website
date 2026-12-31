@@ -37,6 +37,26 @@ npm run test:a11y    # needs two browsers, see ACCESSIBILITY.md
 
 Don't edit the generated files by hand. [SOURCES.md](static/img/animals/SOURCES.md) records how each picture was made.
 
+### Show a work-in-progress replay
+
+Each animal opens on **Overview**. **Behaviors** lists the model’s movements and any recordings under each one. **Ready** means a verified result meets the current model’s certification requirements for that behavior. The other behaviors show **Preview** with a short reason. Scripted trials always show **Preview**.
+
+To share a trial before a model is ready, include a public, silent MP4 in `static/videos/` with a unique name starting with `preview-`. Add one entry to the `replayPreviews` array in [src/data/replayPreviews.ts](src/data/replayPreviews.ts) in the same pull request. For example, a walking trial might use
+
+```ts
+{
+  species: 'tyrannosaurus_rex',
+  embodiment: 'anatomical',
+  stage: 'locomote',
+  path: '/videos/preview-rex-walk.mp4',
+  description: 'The model takes three steps before losing its balance.',
+},
+```
+
+Use the species, embodiment and stage ID from the [catalog](src/data/species.generated.json). Describe what actually happens in the clip. The build checks these identifiers and the file. Review **Preview · Not ready yet** on the branch before merging. To replace a preview, update its entry. To retire it, remove the entry and its unused file.
+
+Previews are public, including on the branch. This website-only option leaves the model data and release channels unchanged. The certification label comes from verified results for the current model and tests. A result below the required seed count remains provisional. “No certification on record” means the catalog contains no matching certification evidence.
+
 ### Refresh the data from mesozoic-labs
 
 A copy of the catalog, the training videos, the octopus trials and the model pages' figures is committed here, so building the site never needs mesozoic-labs. `labs-data.json` records which commit the copy comes from.

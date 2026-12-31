@@ -1,12 +1,17 @@
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import SharePreview from '@site/src/components/SharePreview';
+import {ModelBehaviors} from '@site/src/components/AnimalPage';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import RobotVersions from '@site/src/components/RobotVersions';
 import TriceratopsScale from '@site/src/components/TriceratopsScale';
+import {requireModel} from '@site/src/data/species';
 import {TRICERATOPS} from '@site/src/data/animals';
 import {anatomicalStudy, triceratopsVersions} from '@site/src/data/triceratops';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
+
+const adult = requireModel('triceratops_horridus', 'anatomical');
+const robot = requireModel('triceratops_horridus', 'robot');
 
 export default function TriceratopsPage() {
   return (
@@ -16,6 +21,12 @@ export default function TriceratopsPage() {
         <AnimalHeader
           compact
           animal={TRICERATOPS}
+          behaviors={
+            <>
+              <ModelBehaviors model={adult} heading="Adult anatomical model" />
+              <ModelBehaviors model={robot} heading="60 cm robot model" id="robot-movements" />
+            </>
+          }
           researchSlug="triceratops_horridus"
           classification="Late Cretaceous · Ceratopsian"
           collection="Anatomy & robotics"
@@ -27,10 +38,11 @@ export default function TriceratopsPage() {
           caption="MuJoCo · Adult standing pose"
           source={anatomicalStudy}
           sourceLabel="Anatomy and walking tests"
-        />
-        <p><Link to="/docs/models/triceratops_horridus/anatomical">Train the adult anatomical model</Link></p>
-        <TriceratopsScale />
-        <RobotVersions speciesPath="/animals/triceratops" versions={triceratopsVersions} />
+        >
+          <p><Link to="/docs/models/triceratops_horridus/anatomical">Train the adult anatomical model</Link></p>
+          <TriceratopsScale />
+          <RobotVersions speciesPath="/animals/triceratops" versions={triceratopsVersions} />
+        </AnimalHeader>
       </main>
     </Layout>
   );

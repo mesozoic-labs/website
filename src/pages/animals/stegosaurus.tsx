@@ -2,6 +2,7 @@ import Heading from '@theme/Heading';
 import Layout from '@theme/Layout';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
+import {BehaviorStatus} from '@site/src/components/AnimalPage/BehaviorStatus';
 import {StudyRecording} from '@site/src/components/AnimalPage/MovementStudy';
 import {ReplayChoice} from '@site/src/components/AnimalPage/ReplayChoice';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
@@ -30,35 +31,36 @@ export default function StegosaurusPage() {
           caption="MuJoCo · Standing pose"
           source={study}
           sourceLabel="Model and anatomical references"
-          replays={[
-            <ReplayChoice key="walk" title="Walking" subtitle="Scripted reference">
-              <StudyRecording descriptionId="walk-description" recording={{
-                src: walk,
-                poster: posterFor(walk),
-                label: 'Stegosaurus walking on level ground with a timeline of foot contact',
-                caption: 'Each bar shows when that foot carried weight over the previous three seconds.',
-                source: siteFile('/static' + walk),
-              }} />
-            </ReplayChoice>,
-          ]}
-        >
-          <section aria-labelledby="walk">
-            <div className={styles.sectionHead}>
-              <Heading as="h2" id="walk">The four-beat walk</Heading>
-              <a href={study + '#measured-balance-and-walking'}>Gait measurements</a>
-            </div>
-            <div className={pageStyles.walk}>
-              <div>
-                <p id="walk-description">The right hindfoot touches down first, followed by the right forefoot. The left pair repeats the sequence. In the steady part of the simulation, three or four feet carried weight at every sample.</p>
-                <p>A script sets the order of the steps and the length of the strides. The living animal probably took longer strides. The reach of its foreleg and footprints that are thought to be of stegosaurs suggest about 1.15 m.</p>
+          behaviors={
+            <section aria-labelledby="walk">
+              <div className={styles.sectionHead}>
+                <Heading as="h2" id="walk">The four-beat walk</Heading>
+                <a href={study + '#measured-balance-and-walking'}>Gait measurements</a>
               </div>
-              <dl className={pageStyles.measurements}>
-                <div><dt>Walking speed</dt><dd>0.25 m/s</dd></div>
-                <div><dt>Stride length</dt><dd>0.46 m</dd></div>
-                <div><dt>Weight on hindfeet at rest</dt><dd>65.8%</dd></div>
-              </dl>
-            </div>
-          </section>
+              <BehaviorStatus status="scripted" />
+              <div className={pageStyles.walk}>
+                <div>
+                  <p id="walk-description">The right hindfoot touches down first, followed by the right forefoot. The left pair repeats the sequence. In the steady part of the simulation, three or four feet carried weight at every sample.</p>
+                  <p>A script sets the order of the steps and the length of the strides. The living animal probably took longer strides. The reach of its foreleg and footprints that are thought to be of stegosaurs suggest about 1.15 m.</p>
+                </div>
+                <dl className={pageStyles.measurements}>
+                  <div><dt>Walking speed</dt><dd>0.25 m/s</dd></div>
+                  <div><dt>Stride length</dt><dd>0.46 m</dd></div>
+                  <div><dt>Weight on hindfeet at rest</dt><dd>65.8%</dd></div>
+                </dl>
+              </div>
+              <ReplayChoice title="Watch walking" subtitle="Scripted reference">
+                <StudyRecording descriptionId="walk-description" recording={{
+                  src: walk,
+                  poster: posterFor(walk),
+                  label: 'Stegosaurus walking on level ground with a timeline of foot contact',
+                  caption: 'Each bar shows when that foot carried weight over the previous three seconds.',
+                  source: siteFile('/static' + walk),
+                }} />
+              </ReplayChoice>
+            </section>
+          }
+        >
           <AnatomyDetail title="The bones inside the model" image="/img/animals/stegosaurus_stenops-detail.webp"
             alt="The model from its right side, with the bones drawn inside its body. The replica of the skull, the backbone, the ribs, the hips and the bones of the legs are pale. The hand, a long stretch of the front half of the tail and nearly all small bones under the tail are blue. One of the largest plates, above the front of the tail, has a blue outline.">
             <p>Pale shapes are the scanned bones of this animal, set in the pose of the model. The head is pale too, but

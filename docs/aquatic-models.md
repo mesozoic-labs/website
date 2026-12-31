@@ -7,7 +7,7 @@ description: Train two free-swimming cephalopods in MuJoCo, inspect their report
 
 *Nanaimoteuthis* swims with paired fins. *Keuppia* uses a simulated mantle jet and a tendon-driven arm. Both train as free bodies in still seawater. [Train either animal](#train-the-preliminary-control-tasks) to hold station, swim, follow a direction or recover after a disturbance.
 
-Choose an animal below, then open its **Replays** tab to see how the fins or tendons work. The dry *Keuppia* trial isolates the arm mechanism. The [open-water model](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/keuppia_levante/OPEN_WATER.md) removes the mount and the deck for training.
+Choose an animal below, then open **Behaviors** and choose the replay to see how the fins or tendons work. The dry *Keuppia* trial isolates the arm mechanism. The [open-water model](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/keuppia_levante/OPEN_WATER.md) removes the mount and the deck for training.
 
 | Model | What the trial measures | Animal profile |
 | --- | --- | --- |
