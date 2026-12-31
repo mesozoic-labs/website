@@ -433,7 +433,12 @@ test('marine animals and Stegosaurus offer their scripted study and replay toget
 test('the Triceratops profile distinguishes the two training models', async ({page}) => {
   await visit(page, '/animals/triceratops');
   await expectProfileOverview(page);
+  const hub = page.getByRole('link', {name: /Hugging Face repository for Triceratops horridus/});
+  const repository = 'https://huggingface.co/mesozoic-labs/triceratops-horridus-anatomical-ppo';
+  await expect(hub).toBeVisible();
+  await expect(hub).toHaveAttribute('href', repository);
   await page.getByRole('tab', {name: /^Behaviors/}).click();
+  await expect(hub).toBeVisible();
   const studies = page.getByRole('tabpanel', {name: /^Behaviors/});
   const variants = models.filter(model => model.species === 'triceratops_horridus');
   await expect(studies.getByRole('article')).toHaveCount(variants.flatMap(model => model.stages).length);
@@ -448,6 +453,7 @@ test('the Triceratops profile distinguishes the two training models', async ({pa
     await overview.getByRole('link', {name: label + ' behaviors'}).click();
     const versions = page.getByRole('navigation', {name: 'Choose a model'});
     await expect(versions.getByRole('link', {name: model + ' model'})).toHaveAttribute('aria-current', 'true');
+    await expect(hub).toHaveAttribute('href', repository);
     await expect(studies.locator('#movements')).toBeInViewport();
     await expectClosedRecordings(studies);
     await expect(page).toHaveURL('/animals/triceratops_horridus?version=' + model.toLowerCase() + '#movements');

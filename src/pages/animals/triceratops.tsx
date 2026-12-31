@@ -27,7 +27,7 @@ export default function TriceratopsPage() {
               <ModelBehaviors model={robot} heading="60 cm robot model" id="robot-movements" />
             </>
           }
-          researchSlug="triceratops_horridus"
+          speciesId={adult.species}
           classification="Late Cretaceous · Ceratopsian"
           collection="Anatomy & robotics"
           modelLabel="Anatomical reference"

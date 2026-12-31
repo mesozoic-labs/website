@@ -17,6 +17,24 @@
   color: var(--museum-muted);
 }
 
+.profileLinks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+
+.repository {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 24px;
+  font-size: .875rem;
+  font-weight: 610;
+  text-decoration: underline;
+}
+
 .breadcrumb a {
   display: inline-block;
   min-height: 24px;

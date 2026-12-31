@@ -31,7 +31,7 @@ export default function NanaimoteuthisPage() {
       <main className={styles.page}>
         <AnimalHeader
           animal={NANAIMOTEUTHIS}
-          researchSlug={NANAIMOTEUTHIS.slug}
+          speciesId={NANAIMOTEUTHIS.slug}
           classification="Late Cretaceous · Marine finned octopus"
           collection="Marine animals"
           collectionTo="/animals?habitat=marine"

@@ -20,7 +20,7 @@ export default function StegosaurusPage() {
       <main className={`${styles.page} ${pageStyles.profile}`}>
         <AnimalHeader
           animal={STEGOSAURUS}
-          researchSlug="stegosaurus_stenops"
+          speciesId="stegosaurus_stenops"
           classification="Late Jurassic · Stegosaur"
           collection="Anatomical studies"
           modelLabel="Anatomical reference"

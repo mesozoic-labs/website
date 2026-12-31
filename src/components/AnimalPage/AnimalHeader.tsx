@@ -1,6 +1,6 @@
 import type {ReactNode} from 'react';
 import Link from '@docusaurus/Link';
-import type {Animal} from '@site/src/data/animals';
+import {huggingFaceRepository, type Animal} from '@site/src/data/animals';
 import type {Species} from '@site/src/data/species';
 import {AnimalTabs} from './AnimalTabs';
 import {RotationButton, Turntable, useTurntableMotion} from './Turntable';
@@ -11,7 +11,7 @@ interface AnimalHeaderProps {
   model?: Species;
   behaviors: ReactNode;
   children?: ReactNode;
-  researchSlug: string;
+  speciesId: string;
   classification: string;
   collection: string;
   collectionTo?: string;
@@ -27,17 +27,25 @@ interface AnimalHeaderProps {
 }
 
 export function AnimalHeader({
-  animal, model, behaviors, children, researchSlug, classification, collection, collectionTo, modelLabel, title, description,
+  animal, model, behaviors, children, speciesId, classification, collection, collectionTo, modelLabel, title, description,
   image, alt, caption, source, sourceLabel = 'Model source', compact = false,
 }: AnimalHeaderProps) {
   const motion = useTurntableMotion();
   const {name, scientificName} = animal;
   return (
     <>
-      <div className={styles.breadcrumb}>
-        <Link to="/animals">Animal collection</Link>
-        <span aria-hidden="true"> / </span>
-        {collectionTo ? <Link to={collectionTo}>{collection}</Link> : collection}
+      <div className={styles.profileLinks}>
+        <div className={styles.breadcrumb}>
+          <Link to="/animals">Animal collection</Link>
+          <span aria-hidden="true"> / </span>
+          {collectionTo ? <Link to={collectionTo}>{collection}</Link> : collection}
+        </div>
+        <a className={styles.repository} href={huggingFaceRepository(speciesId)}>
+          Hugging Face<span className="sr-only"> repository for {scientificName} (anatomical PPO)</span>
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <path d="M3 13 13 3M4 3h9v9" />
+          </svg>
+        </a>
       </div>
       <div className={styles.titleRow}>
         <div>
@@ -73,7 +81,7 @@ export function AnimalHeader({
               <h2>{title}</h2>
               <p>{description}</p>
               <div className={styles.more}>
-                <Link to={'/docs/fossil-record/' + researchSlug}>Fossil record and references</Link>
+                <Link to={'/docs/fossil-record/' + speciesId}>Fossil record and references</Link>
               </div>
             </div>
           </div>

@@ -5,6 +5,23 @@ import {test} from 'node:test';
 
 const build = new URL('../../build/', import.meta.url);
 
+test('each profile links to the species repository outside both panels, even before a release', () => {
+  const profiles = new URL('animals/', build);
+  const aliases = {stegosaurus: 'stegosaurus_stenops', triceratops: 'triceratops_horridus'};
+  for (const file of readdirSync(profiles).filter(name => name.endsWith('.html'))) {
+    const slug = file.slice(0, -5);
+    const species = aliases[slug] ?? slug;
+    const html = readFileSync(new URL(file, profiles), 'utf8');
+    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+    assert.ok(main, file);
+    const links = [...main.matchAll(/href="(https:\/\/huggingface\.co\/[^"]+)"/g)];
+    assert.deepEqual(links.map(match => match[1]), [
+      `https://huggingface.co/mesozoic-labs/${species.replaceAll('_', '-')}-anatomical-ppo`,
+    ], file);
+    assert.ok(links[0].index < main.indexOf('role="tablist"'), file);
+  }
+});
+
 function recordings(html) {
   return [...html.matchAll(/<(?:video\b(?=[^>]*\scontrols\b)|img\b)[^>]*\ssrc="([^"]+\.(?:mp4|gif))"/g)]
     .map(([, src]) => src);

@@ -37,6 +37,12 @@ npm run test:a11y    # needs two browsers, see ACCESSIBILITY.md
 
 Don't edit the generated files by hand. [SOURCES.md](static/img/animals/SOURCES.md) records how each picture was made.
 
+### Hugging Face links
+
+Each animal header links to one species repository across both tabs and all model views. [`huggingFaceRepository`](src/data/animals.ts) follows the [Labs publisher](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/hub.py) naming convention for anatomical PPO. Use the full species ID even for a short page address. For example, `/animals/triceratops` uses `triceratops_horridus` and links to `mesozoic-labs/triceratops-horridus-anatomical-ppo`.
+
+Links appear even for planned or private repositories, including standalone studies. Visitors gain access when the corresponding repository becomes public. The site makes no availability requests, needs no token and derives certification separately.
+
 ### Show a work-in-progress replay
 
 Each animal opens on **Overview**. **Behaviors** lists the model’s movements and any recordings under each one. **Ready** means a verified result meets the current model’s certification requirements for that behavior. The other behaviors show **Preview** with a short reason. Scripted trials always show **Preview**.
