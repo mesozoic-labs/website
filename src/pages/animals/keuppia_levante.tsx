@@ -4,6 +4,7 @@ import Layout from '@theme/Layout';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
 import {BehaviorStatus} from '@site/src/components/AnimalPage/BehaviorStatus';
+import {CurrentPlant} from '@site/src/components/AnimalPage/ReplayChoice';
 import {ScriptedReplay} from '@site/src/components/AnimalPage/ScriptedReplay';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
 import {KEUPPIA} from '@site/src/data/animals';
@@ -35,6 +36,7 @@ export default function KeuppiaPage() {
                 <Heading as="h2" id="replay">Curling and releasing the arm</Heading>
                 <a href={study + 'validation.json'}>Recorded measurements</a>
               </div>
+              <CurrentPlant />
               <BehaviorStatus status="scripted" />
               <p>The animal lived in the sea. This six-second engineering trial fixes the model’s body to a dry deck.
                 One line pulls with 0.38 N of tension. The other two pull the tip back before all three lines relax.

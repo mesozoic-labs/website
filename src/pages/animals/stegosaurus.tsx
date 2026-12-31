@@ -4,7 +4,7 @@ import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
 import {BehaviorStatus} from '@site/src/components/AnimalPage/BehaviorStatus';
 import {StudyRecording} from '@site/src/components/AnimalPage/MovementStudy';
-import {ReplayChoice} from '@site/src/components/AnimalPage/ReplayChoice';
+import {CurrentPlant, ReplayChoice} from '@site/src/components/AnimalPage/ReplayChoice';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
 import {STEGOSAURUS} from '@site/src/data/animals';
 import {siteFile} from '@site/src/data/siteRepository';
@@ -37,6 +37,7 @@ export default function StegosaurusPage() {
                 <Heading as="h2" id="walk">The four-beat walk</Heading>
                 <a href={study + '#measured-balance-and-walking'}>Gait measurements</a>
               </div>
+              <CurrentPlant />
               <BehaviorStatus status="scripted" />
               <div className={pageStyles.walk}>
                 <div>

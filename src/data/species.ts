@@ -38,6 +38,13 @@ export interface PlantContract {
   visual: PlantLayerContract;
 }
 
+/** Recorded fields from plant_identity.json. Older films sometimes identify only the physics. */
+export interface RecordedPlant {
+  physics_revision: number;
+  policy_interface_revision?: number;
+  visual_revision?: number;
+}
+
 export interface SpeciesStage {
   /** Semantic stage id from the stage manifest (hold/recover/...). */
   id: string;

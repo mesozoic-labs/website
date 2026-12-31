@@ -212,6 +212,7 @@ test('preview recordings are opt-in, marked before playback and independent of c
   const choice = [...html.matchAll(/<details\b[^>]*>(.*?)<\/details>/g)].find(([row]) => row.includes(preview.path));
   assert.match(choice[1], /<summary>.*?Preview · Not ready yet.*?<\/summary>/);
   assert.ok(choice[1].includes(preview.description));
+  assert.match(choice[1], /Plant revision unknown/);
   assert.match(html, /data-status="missing">Preview<\/span>/);
   assert.ok(choice[1].includes('src="' + preview.path + '"'));
   assert.ok(html.includes('tyrannosaurus_rex_anatomical_reference_walk.mp4'));
@@ -219,4 +220,26 @@ test('preview recordings are opt-in, marked before playback and independent of c
   for (const variant of [{species: 'other'}, {embodiment: 'robot'}, {stage: 'missing'}]) {
     assert.ok(!animalPage(data, preview.species, [{...preview, ...variant}]).includes(preview.path));
   }
+});
+
+test('replay plant labels use the recording and keep visual changes separate from policy compatibility', () => {
+  const data = adapt();
+  const current = data.requireModel('tyrannosaurus_rex', 'anatomical').model.plantContract;
+  const recorded = {
+    physics_revision: current.physics.revision,
+    policy_interface_revision: current.policyInterface.revision,
+    visual_revision: current.visual.revision - 1,
+  };
+  const replay = plant => {
+    const preview = {species: 'tyrannosaurus_rex', embodiment: 'anatomical', stage: 'locomote', plant,
+      path: '/videos/preview-trial.mp4', description: 'A trial.'};
+    const html = animalPage(data, preview.species, [preview]);
+    return [...html.matchAll(/<details\b[^>]*>(.*?)<\/details>/g)].find(([row]) => row.includes(preview.path))[1];
+  };
+  assert.doesNotMatch(replay(recorded), /Older plant/);
+  assert.match(replay({...recorded, policy_interface_revision: recorded.policy_interface_revision - 1}), /Older plant/);
+  const partial = replay({physics_revision: recorded.physics_revision - 1});
+  assert.match(partial, /Older plant/);
+  assert.doesNotMatch(partial, /Policy interface r|Visual r/);
+  assert.doesNotMatch(replay(undefined), /Physics r|Policy interface r|Visual r/);
 });

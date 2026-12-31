@@ -83,3 +83,13 @@
   .choice { padding-inline: .75rem; }
   .choice svg { width: 1.75rem; }
 }
+
+.plant {
+  color: var(--museum-muted);
+  font-size: .9375rem;
+  margin: 0 0 1.125rem;
+}
+
+.plant strong { color: var(--museum-ink); margin-right: .625rem; }
+.choice .version { flex-basis: 100%; }
+.version b { color: var(--museum-ink); }

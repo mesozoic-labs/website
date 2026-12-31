@@ -12,7 +12,7 @@ The [README](README.md#versions) explains how to make a new version.
 
 ### Added
 
-- Choose a featured animal on the home page or explore the full [animal collection](https://mesozoiclabs.com/animals). Each profile opens on Overview. The Behaviors tab shows a Ready or Preview label for each movement, with its recordings underneath.
+- Choose a featured animal on the home page or explore the full [animal collection](https://mesozoiclabs.com/animals). Each profile opens on Overview. The Behaviors tab shows a Ready or Preview label for each movement, with its recordings underneath. Compare the current plant with the revisions recorded for each replay.
 - The playground has a site of its own at [play.mesozoiclabs.com](https://play.mesozoiclabs.com). Five animals walk or swim through a 3D landscape there. On land, our small robot walks beside them.
 
 ### Changed

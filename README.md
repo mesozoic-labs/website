@@ -41,6 +41,8 @@ Don't edit the generated files by hand. [SOURCES.md](static/img/animals/SOURCES.
 
 Each animal opens on **Overview**. **Behaviors** lists the model’s movements and any recordings under each one. **Ready** means a verified result meets the current model’s certification requirements for that behavior. The other behaviors show **Preview** with a short reason. Scripted trials always show **Preview**.
 
+The plant is the simulated body and its controls. Each training model shows its current physics, policy interface and visual revisions. Each replay shows only the revisions documented for the recording. An older physics or policy interface revision gets an **Older plant** label. A visual change alone does not affect compatibility.
+
 To share a trial before a model is ready, include a public, silent MP4 in `static/videos/` with a unique name starting with `preview-`. Add one entry to the `replayPreviews` array in [src/data/replayPreviews.ts](src/data/replayPreviews.ts) in the same pull request. For example, a walking trial might use
 
 ```ts
@@ -53,7 +55,7 @@ To share a trial before a model is ready, include a public, silent MP4 in `stati
 },
 ```
 
-Use the species, embodiment and stage ID from the [catalog](src/data/species.generated.json). Describe what actually happens in the clip. The build checks these identifiers and the file. Review **Preview · Not ready yet** on the branch before merging. To replace a preview, update its entry. To retire it, remove the entry and its unused file.
+Use the species, embodiment and stage ID from the [catalog](src/data/species.generated.json). Describe what actually happens in the clip. If available, copy the recorded `physics_revision`, `policy_interface_revision` and `visual_revision` into an optional `plant` object from that stage’s `plant_identity.json`. Leave it out if you cannot confirm the recording’s version. The site will say **Plant revision unknown**. The build checks the identifiers, revision numbers and file. Review **Preview · Not ready yet** on the branch before merging. To replace a preview, update its entry. To retire it, remove the entry and its unused file.
 
 Previews are public, including on the branch. This website-only option leaves the model data and release channels unchanged. The certification label comes from verified results for the current model and tests. A result below the required seed count remains provisional. “No certification on record” means the catalog contains no matching certification evidence.
 

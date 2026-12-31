@@ -98,13 +98,18 @@ test('every video of the catalog is here with its poster', () => {
 test('each work-in-progress replay matches one model, stage and local recording', () => {
   const {replayPreviews} = load('data/replayPreviews.ts');
   const registered = new Set();
-  for (const {species, embodiment, stage, path, description} of replayPreviews) {
+  for (const {species, embodiment, stage, path, description, plant} of replayPreviews) {
     const key = [species, embodiment, stage].join('/');
     const model = CATALOG.models.find(m => m.species === species && m.embodiment === embodiment);
     assert.ok(model?.stages.some(row => row.id === stage), 'Unknown preview behavior ' + key);
     assert.ok(!registered.has(key), 'Duplicate preview for ' + key);
     registered.add(key);
     assert.match(description, /\S/, key);
+    if (plant) {
+      for (const revision of [plant.physics_revision, plant.policy_interface_revision ?? 1, plant.visual_revision ?? 1]) {
+        assert.ok(Number.isInteger(revision) && revision > 0, 'Invalid plant revision for ' + key);
+      }
+    }
     assert.match(path, /^\/videos\/preview-[\w-]+\.mp4$/, key);
     assert.ok(existsSync(new URL('static' + path, SITE)), 'Missing preview file ' + path);
   }

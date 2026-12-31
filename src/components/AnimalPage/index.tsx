@@ -13,7 +13,7 @@ import {AnimalHeader} from './AnimalHeader';
 import {BehaviorStatus} from './BehaviorStatus';
 import BrachiosaurusEvidence from './BrachiosaurusEvidence';
 import {StudyRecording} from './MovementStudy';
-import {ReplayChoice} from './ReplayChoice';
+import {CurrentPlant, ReplayChoice} from './ReplayChoice';
 import {INTERPRETATIONS, studyLabel, type StudyLabel} from './interpretation';
 import styles from './styles.module.css';
 
@@ -40,6 +40,7 @@ export function ModelBehaviors({model, heading = 'Training behaviors', id = 'mov
         <h2 id={id} tabIndex={-1}>{heading}</h2>
         <Link to={docsPath}>Open model notes</Link>
       </div>
+      <CurrentPlant plant={model.model.plantContract} />
       <div className={styles.behaviors}>
         {model.stages.map(stage => {
           const label = studyLabel(study, model.embodiment, stage.id);
@@ -92,17 +93,24 @@ const movements: Record<string, string> = {
 function BehaviorReplays({model, stage, label}: {
   model: Species; stage: SpeciesStage; label?: StudyLabel;
 }) {
+  const current = model.model.plantContract;
   const preview = previewFor(model, stage.id);
   const reference = label?.referenceRecording;
   const video = stage.video;
   const caption = video && `${video.algorithm} simulation · ${video.modelRevisionStatus} model · ${video.verificationStatus} recording`;
+  // configs/plant_versions.toml at the recorded Labs commit. The recordings
+  // predate artifact hashes and retain the catalog's unverified label.
+  const archivedPlant = model.species === 'brachiosaurus_altithorax' && model.embodiment === 'anatomical' &&
+    video?.repositoryCommit === 'e179198baddbaa1b3003031b7e97472594946b34'
+    ? {physics_revision: 1, policy_interface_revision: 1, visual_revision: 1} : undefined;
   const id = model.embodiment + '-' + stage.id;
   if (!preview && !reference && !video) return <small className={styles.empty}>No replay yet</small>;
 
   return (
     <>
       {preview && (
-        <ReplayChoice title="Watch replay" subtitle="Preview · Not ready yet" preview>
+        <ReplayChoice title="Watch replay" subtitle="Preview · Not ready yet" preview
+          current={current} recorded={preview.plant}>
           <p id={id + '-preview'}>{preview.description}</p>
           <StudyRecording descriptionId={id + '-preview'} recording={{
             src: preview.path,
@@ -114,7 +122,7 @@ function BehaviorReplays({model, stage, label}: {
         </ReplayChoice>
       )}
       {video && caption && (
-        <ReplayChoice title="Watch replay" subtitle={caption}>
+        <ReplayChoice title="Watch replay" subtitle={caption} current={current} recorded={archivedPlant} fromCommit>
           <p id={id}>{trainingVideoDescription(video.path) ?? stage.description}</p>
           <StudyRecording descriptionId={id} recording={{
             src: video.path,
@@ -126,7 +134,7 @@ function BehaviorReplays({model, stage, label}: {
         </ReplayChoice>
       )}
       {reference && (
-        <ReplayChoice title="Watch replay" subtitle="Scripted reference">
+        <ReplayChoice title="Watch replay" subtitle="Scripted reference" current={current} recorded={reference.plant}>
           <p id={id + '-reference'}>{label.description}</p>
           <StudyRecording descriptionId={id + '-reference'} recording={{
             src: reference.path,

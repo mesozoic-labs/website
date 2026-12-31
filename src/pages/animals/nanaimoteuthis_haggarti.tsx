@@ -4,6 +4,7 @@ import Layout from '@theme/Layout';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
 import {BehaviorStatus} from '@site/src/components/AnimalPage/BehaviorStatus';
+import {CurrentPlant} from '@site/src/components/AnimalPage/ReplayChoice';
 import {ScriptedReplay} from '@site/src/components/AnimalPage/ScriptedReplay';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
 import {NANAIMOTEUTHIS} from '@site/src/data/animals';
@@ -47,6 +48,7 @@ export default function NanaimoteuthisPage() {
                 <Heading as="h2" id="replay">Straight swimming and turns</Heading>
                 <a href={study + 'validation.json'}>Recorded measurements</a>
               </div>
+              <CurrentPlant />
               <BehaviorStatus status="scripted" />
               <p>Each trial starts at rest in still seawater. With equal strokes, the model swims mantle-first.
                 Reducing the twist of the left fin to one quarter turns it left. The same change to the right fin

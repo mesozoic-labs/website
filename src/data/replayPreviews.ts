@@ -1,4 +1,4 @@
-import type {Species} from './species';
+import type {RecordedPlant, Species} from './species';
 
 // Manually selected work in progress. An empty list publishes no previews.
 // These records never feed the model catalog or determine certification.
@@ -8,6 +8,7 @@ type ReplayPreview = {
   stage: string;
   path: string;
   description: string;
+  plant?: RecordedPlant;
 };
 
 export const replayPreviews: ReplayPreview[] = [];

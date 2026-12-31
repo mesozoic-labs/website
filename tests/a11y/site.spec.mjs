@@ -317,6 +317,8 @@ test('choose Tyrannosaurus, read its behaviors and open its walking replay', asy
   const replay = (name, subtitle) => studies.getByRole('article', {name, exact: true})
     .locator('details > summary').filter({hasText: 'Watch replay'}).filter({hasText: subtitle});
   await expect(replay('Standing', 'PPO simulation')).toBeVisible();
+  await expect(replay('Standing', 'PPO simulation')).toContainText('Plant revision unknown');
+  await expect(replay('Walking', 'Scripted reference')).toContainText('Physics r13');
   await replay('Walking', 'Scripted reference').press('Enter');
   await expect(player).toHaveAttribute('src', /tyrannosaurus_rex.*reference_walk/);
   await expect(cards).toHaveCount(rex.stages.length);
@@ -343,6 +345,35 @@ test('choose Tyrannosaurus, read its behaviors and open its walking replay', asy
   const standing = studies.locator('video[src="' + standingPath + '"]');
   await expect(standing).toHaveJSProperty('paused', true);
   await expect(standing).toHaveJSProperty('currentTime', 0);
+});
+
+test('Brachiosaurus shows current and recorded plant revisions before playback', async ({page}) => {
+  await visit(page, '/animals/brachiosaurus_altithorax');
+  await page.getByRole('tab', {name: /^Behaviors/}).click();
+  const panel = page.getByRole('tabpanel', {name: /^Behaviors/});
+  const {model} = models.find(entry => entry.species === 'brachiosaurus_altithorax' && entry.embodiment === 'anatomical');
+  const {physics, policy_interface, visual} = model.plant_contract;
+  const current = panel.locator('p').filter({hasText: /Current plant/i});
+  await expect(current).toBeVisible();
+  await expect(current).toContainText(new RegExp([
+    'Current plant', 'Physics r' + physics.revision, 'Policy interface r' + policy_interface.revision,
+    'Visual r' + visual.revision,
+  ].join('\\b.*') + '\\b', 'is'), {useInnerText: true});
+
+  const summaries = name => panel.getByRole('article', {name, exact: true}).locator('details > summary');
+  const scripted = summaries('Walking').filter({hasText: 'Scripted reference'});
+  await expect(scripted).toBeVisible();
+  await expect(scripted).toContainText(/Physics r6\b/i, {useInnerText: true});
+  await expect(scripted).toContainText(/Older plant/i, {useInnerText: true});
+  for (const name of ['Standing', 'Walking']) {
+    const historical = summaries(name).filter({hasText: 'PPO simulation'});
+    await expect(historical).toBeVisible();
+    await expect(historical).toContainText(/unverified recording/i);
+    await expect(historical).toContainText(/Older plant.*Recorded commit.*Physics r1\b/i, {useInnerText: true});
+  }
+  await expectClosedRecordings(panel);
+  await expectNoOverflow(page);
+  await audit(page);
 });
 
 test('profile tabs wrap by keyboard and keep behaviors without recordings available', async ({page}) => {
