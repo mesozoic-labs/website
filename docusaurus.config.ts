@@ -2,7 +2,7 @@ import {themes as prismThemes, type PrismTheme} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import {consentHeadScript, measurementIdFor} from './src/components/CookieConsent/headScript';
-import {DISCUSSIONS, GITHUB, PLAYGROUND, ROBOT_LICENSES} from './src/data/links';
+import {DISCUSSIONS, GITHUB, PLAYGROUND} from './src/data/links';
 import {SITE_REPOSITORY} from './src/data/siteRepository';
 
 // Google Analytics measurement ID, or null for a build without analytics:
@@ -113,19 +113,32 @@ const config: Config = {
     },
     footer: {
       links: [
-        {label: 'Animals', to: '/animals'},
-        {label: 'Robot', href: '/#robot'},
-        {label: 'Docs', to: '/docs'},
-        {label: 'Timeline', to: '/timeline'},
-        {label: 'Blog', to: '/blog'},
-        {label: 'GitHub', href: GITHUB},
-        {label: 'Discussions', href: DISCUSSIONS},
-        {label: 'Contact', to: '/collaborate#contact'},
-        {label: 'Robot licenses', href: ROBOT_LICENSES},
-        {label: 'Privacy and cookies', to: '/docs/privacy#cookie-settings'},
-        {label: 'Finding Theta', href: 'https://findingtheta.com'},
+        {
+          title: 'Explore',
+          items: [
+            {label: 'Animals', to: '/animals'},
+            {label: 'Robot', to: '/#robot'},
+            {label: 'Playground', to: PLAYGROUND, target: '_self'},
+          ],
+        },
+        {
+          title: 'Resources',
+          items: [
+            {label: 'Docs', to: '/docs'},
+            {label: 'Timeline', to: '/timeline'},
+            {label: 'GitHub', href: GITHUB},
+          ],
+        },
+        {
+          title: 'Community',
+          items: [
+            {label: 'Blog', to: '/blog'},
+            {label: 'Discussions', href: DISCUSSIONS},
+            {label: 'Contact', to: '/collaborate#contact'},
+          ],
+        },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} Mesozoic Labs. Built with Docusaurus.`,
+      copyright: `© ${new Date().getFullYear()} Mesozoic Labs.`,
     },
     prism: {
       theme: codeTheme(prismThemes.github, {

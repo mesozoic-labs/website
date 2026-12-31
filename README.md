@@ -57,9 +57,17 @@ The reader checks the `mesozoic-replay/v1` identity and the release folder share
 
 Allow browser reads from `https://mesozoiclabs.com`, `https://www.mesozoiclabs.com` and any specific preview origin you use in the R2 CORS policy. Allow GET, HEAD and the Range request header. Bypass edge caching of `/latest.json`, including missing responses. The browser can reuse the pointer for 60 seconds. After publishing, reopen **Behaviors** after that interval to see a replacement without a site build. Keep release files immutable. All publishing credentials stay outside this website.
 
+#### Describe a silent recording
+
+Describe what the animal does and how the episode ends. Include the important dashboard readings and their units. The player shows the movement description in both views, adds the readings in Dashboard, and connects this text to the video for screen readers.
+
+The reader accepts optional plain text fields `description` and `dashboard_summary` in `latest.json`. The current publisher omits them. For a release without this text, copy its full 64-character `release` value into [replayDescriptions.ts](src/data/replayDescriptions.ts) as the key. Set `description` and `dashboardSummary` on that entry and review the text against both videos before merging. This updates the site without replacing any media.
+
+Each nonempty field from the manifest takes precedence over the corresponding site entry. A replacement recording has its own release ID and never inherits the previous episode’s text. If a description is missing, the player says so.
+
 ### Show a work-in-progress replay
 
-Each animal opens on **Overview**. **Behaviors** lists the model’s movements and any recordings under each one. **Ready** means a verified result meets the current model’s certification requirements for that behavior. The other behaviors show **Preview** with a short reason. Scripted trials always show **Preview**.
+Each animal opens on **Overview**. **Behaviors** lists the model’s movements and any recordings under each one. Back and reload restore the tab for that visit and leave all recordings closed. **Ready** means a verified result meets the current model’s certification requirements for that behavior. The other behaviors show **Preview** with a short reason. Scripted trials always show **Preview**.
 
 The plant is the simulated body and its controls. Each training model shows its current physics, policy interface and visual revisions. Each replay shows only the revisions documented for the recording. An older physics or policy interface revision gets an **Older plant** label. A visual change alone does not affect compatibility.
 

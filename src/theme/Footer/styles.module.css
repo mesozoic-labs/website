@@ -1,0 +1,79 @@
+footer.footer {
+  --ifm-footer-background-color: #000;
+  --ifm-footer-color: #a3a9ac;
+  --ifm-footer-link-color: #d5d8da;
+  --ifm-footer-link-hover-color: #fff;
+  --museum-green: #fff; /* the ring around the link that has the focus */
+  --museum-paper: #000;
+  padding: 2.375rem var(--museum-side) 1.25rem;
+  font-size: .9375rem;
+  overflow-wrap: anywhere;
+}
+
+.footer a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-width: min(44px, 100%);
+  min-height: 44px;
+  max-width: 100%;
+  line-height: 1.5;
+  text-underline-offset: .2em;
+}
+.footer a:is(:hover, :focus-visible) { text-decoration: underline; }
+
+.groups {
+  display: grid;
+  grid-template-columns: 1.65fr repeat(3, 1fr);
+  gap: 1.5rem 3.25vw;
+}
+.groups h2 {
+  margin: 0 0 .625rem;
+  color: white;
+  font-size: 1rem;
+  font-weight: 660;
+  font-stretch: normal;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+.groups ul { margin: 0; }
+.groups li { margin: 0; }
+.groups li a { min-width: min(5rem, 100%); }
+.groups .brand { align-self: start; margin-top: -.25rem; color: #f4f5f5; }
+.brand svg { display: block; width: clamp(140px, 16vw, 192px); max-width: 100%; height: auto; }
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1.6rem;
+  margin-top: 1.625rem;
+  border-top: 1px solid #3a3f42;
+  padding-top: 1rem;
+  font-size: .875rem;
+}
+.bottom p { margin: 0; }
+.bottom nav { display: flex; flex-wrap: wrap; gap: 0 clamp(1rem, 2.3vw, 2rem); }
+
+@media (max-width: 48em) {
+  footer.footer { padding-block: 1.75rem 1.5rem; }
+  .groups { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: .875rem; }
+  .brand { grid-column: 1 / -1; }
+  .brand svg { width: 9rem; }
+  .groups h2 { margin-bottom: .4rem; }
+  .bottom { flex-direction: column; align-items: start; gap: .875rem; margin-top: 1rem; padding-top: .75rem; }
+  .bottom p span { display: block; }
+}
+@media (max-width: 26em) {
+  .groups { grid-template-columns: 1fr 1fr 1.05fr; column-gap: .75rem; }
+  .groups h2 { font-size: .9375rem; }
+}
+/* Keep related links together when three columns no longer fit. */
+@media (max-width: 22em) {
+  .groups { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .groups h2 { margin-bottom: 0; }
+  .groups ul { display: flex; flex-wrap: wrap; column-gap: 1.125rem; }
+  .groups li a { min-width: 44px; }
+}

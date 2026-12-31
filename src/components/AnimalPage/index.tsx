@@ -41,7 +41,7 @@ export function ModelBehaviors({model, heading = 'Training behaviors', id = 'mov
       )}
       <div className={styles.sectionHead}>
         <h2 id={id} tabIndex={-1}>{heading}</h2>
-        <Link to={docsPath}>Open model notes</Link>
+        <Link to={docsPath}>Open model notes<span className="sr-only"> for {model.name}</span></Link>
       </div>
       <CurrentPlant plant={model.model.plantContract} />
       <div className={styles.behaviors}>
@@ -53,6 +53,7 @@ export function ModelBehaviors({model, heading = 'Training behaviors', id = 'mov
             ? 'Walk at the requested speed, stay on course and stand still when the command is zero.'
             : label?.description ?? stage.description;
           const title = movements[stage.id] ?? label?.title ?? stage.title;
+          const context = title + ' · ' + model.name;
           const titleId = id + '-' + stage.id;
           return (
             <article key={stage.id} className={styles.behavior} aria-labelledby={titleId}>
@@ -63,9 +64,9 @@ export function ModelBehaviors({model, heading = 'Training behaviors', id = 'mov
               </div>
               <div>
                 <p>{/[.!?]$/.test(description) ? description : description + '.'}</p>
-                <BehaviorReplays model={model} stage={stage} label={label} />
+                <BehaviorReplays model={model} stage={stage} label={label} context={context} />
                 <a href={REPO + '/blob/main/' + stage.configPath} className={styles.settings}>
-                  Training settings<span className="sr-only"> for {title}</span>
+                  Training settings<span className="sr-only"> for {context}</span>
                 </a>
               </div>
             </article>
@@ -79,7 +80,7 @@ export function ModelBehaviors({model, heading = 'Training behaviors', id = 'mov
             <p>{result.algorithm} · {result.date} · {result.provenance.modelRevisionStatus} model · {result.provenance.verificationStatus}</p>
           </div>
           <p><strong>{headline.value}</strong> {headline.label}</p>
-          <a href={REPO + '/blob/main/' + result.summaryPath}>Run record</a>
+          <a href={REPO + '/blob/main/' + result.summaryPath}>Run record<span className="sr-only"> for {model.name}</span></a>
         </section>
       )}
     </section>
@@ -93,8 +94,8 @@ const movements: Record<string, string> = {
   follow_direction: 'Following directions',
 };
 
-function BehaviorReplays({model, stage, label}: {
-  model: Species; stage: SpeciesStage; label?: StudyLabel;
+function BehaviorReplays({model, stage, label, context}: {
+  model: Species; stage: SpeciesStage; label?: StudyLabel; context: string;
 }) {
   const current = model.model.plantContract;
   const preview = previewFor(model, stage.id);
@@ -112,9 +113,9 @@ function BehaviorReplays({model, stage, label}: {
 
   return (
     <>
-      {published ? <PublishedReplay model={model} stage={stage} fallback={empty} /> : empty}
+      {published ? <PublishedReplay model={model} stage={stage} context={context} fallback={empty} /> : empty}
       {preview && (
-        <ReplayChoice title="Watch replay" subtitle="Preview · Not ready yet" preview
+        <ReplayChoice title="Watch replay" context={context} subtitle="Preview · Not ready yet" preview
           current={current} recorded={preview.plant}>
           <p id={id + '-preview'}>{preview.description}</p>
           <StudyRecording descriptionId={id + '-preview'} recording={{
@@ -127,7 +128,7 @@ function BehaviorReplays({model, stage, label}: {
         </ReplayChoice>
       )}
       {video && caption && (
-        <ReplayChoice title="Watch replay" subtitle={caption} current={current} recorded={archivedPlant} fromCommit>
+        <ReplayChoice title="Watch replay" context={context} subtitle={caption} current={current} recorded={archivedPlant} fromCommit>
           <p id={id}>{trainingVideoDescription(video.path) ?? stage.description}</p>
           <StudyRecording descriptionId={id} recording={{
             src: video.path,
@@ -139,7 +140,7 @@ function BehaviorReplays({model, stage, label}: {
         </ReplayChoice>
       )}
       {reference && (
-        <ReplayChoice title="Watch replay" subtitle="Scripted reference" current={current} recorded={reference.plant}>
+        <ReplayChoice title="Watch replay" context={context} subtitle="Scripted reference" current={current} recorded={reference.plant}>
           <p id={id + '-reference'}>{label.description}</p>
           <StudyRecording descriptionId={id + '-reference'} recording={{
             src: reference.path,
@@ -148,7 +149,9 @@ function BehaviorReplays({model, stage, label}: {
             caption: reference.caption,
             source: siteFile('/static' + reference.path),
           }} />
-          <a href={REPO + '/blob/main/' + reference.controllerPath}>Reference walk controller</a>
+          <a href={REPO + '/blob/main/' + reference.controllerPath}>
+            Reference walk controller<span className="sr-only"> for {model.name}</span>
+          </a>
         </ReplayChoice>
       )}
     </>

@@ -13,7 +13,9 @@ const manifest = {
   poster: release + '/poster.webp',
 };
 const signal = new AbortController().signal;
-const reader = fetch => load('components/AnimalPage/replays.ts', {}, createContext({fetch})).loadReplay;
+const reader = (fetch, replayDescriptions = {}) => load('components/AnimalPage/replays.ts', {
+  '@site/src/data/replayDescriptions': {replayDescriptions},
+}, createContext({fetch})).loadReplay;
 
 test('every land stage has its own latest pointer and immutable pair of recordings', async () => {
   for (const stage of ['hold', 'recover', 'locomote', 'follow_direction']) {
@@ -34,6 +36,33 @@ test('every land stage has its own latest pointer and immutable pair of recordin
       plant,
     });
   }
+});
+
+test('use published episode text when available and match local descriptions by exact release', async () => {
+  const local = {description: 'The body tilts.', dashboardSummary: 'The tilt reaches 12 degrees.'};
+  let current = manifest;
+  const read = reader(() => Response.json(current), {[release]: local});
+  const lookup = () => read(species, embodiment, 'recover', signal);
+  const legacy = await lookup();
+  assert.equal(legacy.description, local.description);
+  assert.equal(legacy.dashboardSummary, local.dashboardSummary);
+
+  current = {...manifest, description: ' The body tilts to the left. ', dashboard_summary: '   '};
+  const partial = await lookup();
+  assert.equal(partial.description, 'The body tilts to the left.');
+  assert.equal(partial.dashboardSummary, local.dashboardSummary);
+  current = {...manifest, description: {}, dashboard_summary: ' Peak tilt is 12 degrees. '};
+  const dashboard = await lookup();
+  assert.equal(dashboard.description, local.description);
+  assert.equal(dashboard.dashboardSummary, 'Peak tilt is 12 degrees.');
+
+  const next = 'e'.repeat(64);
+  current = {...manifest, release: next, description: ' ', dashboard_summary: [],
+    videos: {clean: next + '/clean.mp4', dashboard: next + '/dashboard.mp4'}, poster: next + '/poster.webp'};
+  const changed = await lookup();
+  assert.equal(changed.description, undefined);
+  assert.equal(changed.dashboardSummary, undefined);
+  assert.ok(changed.clean.endsWith(next + '/clean.mp4'));
 });
 
 test('support older recordings with unknown plant revisions but reject malformed recorded plants', async () => {

@@ -15,27 +15,42 @@ export function AnimalTabs({animal, behaviors, children}: {
   const id = useId();
   const [active, select] = useState<Tab>('Overview');
   const studies = useRef<HTMLDivElement>(null);
-  const {hash} = useLocation();
+  const location = useLocation();
+
+  function choose(tab: Tab) {
+    if (tab === active) return;
+    // Remember this visit only. A router navigation would scroll to the top
+    // and record another page view. Drop any anchor from the previous panel.
+    window.history.replaceState({...window.history.state, animalTab: tab}, '', location.pathname + location.search);
+    select(tab);
+  }
 
   // Old study links (including the marine #replay heading) lead to the written
   // section. A URL cannot open a recording.
   useIsomorphicLayoutEffect(() => {
-    if (!hash) return;
-    const heading = document.getElementById(hash.slice(1));
-    if (!heading) return;
-    select(studies.current?.contains(heading) ? 'Behaviors' : 'Overview');
-  }, [hash]);
+    const {hash} = window.location;
+    const heading = hash && document.getElementById(hash.slice(1));
+    const showStudies = heading ? studies.current?.contains(heading) : window.history.state?.animalTab === 'Behaviors';
+    select(showStudies ? 'Behaviors' : 'Overview');
+  }, [location]);
 
   // A hidden heading has no position until its tab is visible.
   useEffect(() => {
+    const {hash} = window.location;
     if (active !== 'Behaviors' || !hash) return;
     const heading = document.getElementById(hash.slice(1));
-    if (heading && studies.current?.contains(heading)) heading.scrollIntoView({block: 'center'});
-  }, [active, hash]);
+    if (!heading || !studies.current?.contains(heading)) return;
+    if (heading.matches('h2, h3')) {
+      heading.tabIndex = -1;
+      heading.focus({preventScroll: true});
+    }
+    heading.scrollIntoView({block: 'center'});
+  }, [active, location]);
 
   return (
     <>
       <div className={styles.tabs} role="tablist" aria-label={animal} onKeyDown={event => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
         const index = tabs.indexOf(active);
         let next: number;
         switch (event.key) {
@@ -46,12 +61,12 @@ export function AnimalTabs({animal, behaviors, children}: {
           default: return;
         }
         event.preventDefault();
-        select(tabs[next]);
+        choose(tabs[next]);
         event.currentTarget.querySelectorAll('button')[next].focus();
       }}>
         {tabs.map(tab => (
           <button key={tab} type="button" role="tab" id={id + tab + '-tab'} aria-controls={id + tab}
-            aria-selected={active === tab} tabIndex={active === tab ? 0 : -1} onClick={() => select(tab)}>
+            aria-selected={active === tab} tabIndex={active === tab ? 0 : -1} onClick={() => choose(tab)}>
             {tab}
           </button>
         ))}

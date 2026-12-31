@@ -153,6 +153,11 @@ test('an animal page names stages and results by the catalog’s own identity', 
   });
   const html = animalPage(data, 'tyrannosaurus_rex');
   const name = 'Tyrannosaurus rex (Anatomical)';
+  for (const behavior of ['Standing', 'Regaining balance']) {
+    const context = '<span class="sr-only"> for ' + behavior + ' · ' + name + '</span>';
+    assert.ok(html.includes('Watch replay' + context));
+    assert.ok(html.includes('Training settings' + context));
+  }
   assert.ok(html.includes(`aria-label="${name} simulation, stage recover: Recover (silent video)"`));
   assert.ok(html.includes(`aria-label="${name} simulation, stage 1: Hold (silent video)"`));
   assert.ok(html.includes('PPO simulation · current model · verified recording'));

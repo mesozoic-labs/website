@@ -1,9 +1,17 @@
+import {replayDescriptions} from '@site/src/data/replayDescriptions';
 import type {RecordedPlant} from '@site/src/data/species';
 
 const ROOT = 'https://media.mesozoiclabs.com/replays';
 const STAGES = ['hold', 'recover', 'locomote', 'follow_direction'];
 
-export type Replay = {clean: string; dashboard: string; poster: string; plant?: RecordedPlant};
+export type Replay = {
+  clean: string;
+  dashboard: string;
+  poster: string;
+  plant?: RecordedPlant;
+  description?: string;
+  dashboardSummary?: string;
+};
 
 function object(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -11,6 +19,10 @@ function object(value: unknown): value is Record<string, unknown> {
 
 function revision(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+}
+
+function plainText(value: unknown) {
+  return typeof value === 'string' ? value.trim() || undefined : undefined;
 }
 
 /** A release is optional. Resolve every asset from the expected identity and the same content digest. */
@@ -37,6 +49,12 @@ export async function loadReplay(species: string, embodiment: string, stage: str
       if (!revision(physics_revision) || !revision(policy_interface_revision) || !revision(visual_revision)) return null;
       replay.plant = {physics_revision, policy_interface_revision, visual_revision};
     }
+    // Older manifests can be annotated on the site without republishing the videos.
+    const local = replayDescriptions[data.release];
+    const description = plainText(data.description) ?? plainText(local?.description);
+    const dashboardSummary = plainText(data.dashboard_summary) ?? plainText(local?.dashboardSummary);
+    if (description) replay.description = description;
+    if (dashboardSummary) replay.dashboardSummary = dashboardSummary;
     return replay;
   } catch {
     // Offline, invalid JSON or a page change. The built-in study remains available.

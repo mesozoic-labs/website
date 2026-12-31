@@ -131,6 +131,15 @@
   .hero .button { padding-inline: 20px; }
 }
 
+/* Keep enlarged text and the wrapping caption clear of the animal. */
+@media (max-width: 56.25em) and (max-height: 32em) {
+  .page .hero { display: grid; grid-template-rows: auto min(75vw, var(--screen)) auto; background: #cdd6db; }
+  .hero picture { grid-area: 2 / 1; position: relative; z-index: -2; }
+  .page .hero img { object-position: 50% 80%; }
+  .page .hero::before { grid-area: 2 / 1; background: linear-gradient(#cdd6db, transparent 30% 76%, #0b0c0d); }
+  .page .hero .caption { grid-area: 3 / 1; background: #0b0c0d; padding: .5rem var(--side) 1rem; margin: 0; }
+}
+
 /* Phones. In em, so that a larger text size of the browser counts too. */
 @media (max-width: 26.875em) {
   .hero .ways { gap: 4px 1rem; font-size: .9375rem; }

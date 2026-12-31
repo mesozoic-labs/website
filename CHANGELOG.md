@@ -22,12 +22,15 @@ The [README](README.md#versions) explains how to make a new version.
 - The menu, browser tab and blog now show our *Triceratops* logo with its orange eye.
 - The whole site has a new look, with large pictures, one font, black, white and gray.
 - The front page is about the *Triceratops* robot that we're building. It shows the design of its hind leg, what comes next and where help is needed.
-- The menu opens with Animals and includes Docs. The footer includes GitHub, the blog and the project timeline.
+- The menu opens with Animals and includes Docs. The footer groups links under Explore, Resources and Community, with privacy, licenses and attribution in a separate row.
 - The *Keuppia* has a corrected body, with new pictures and new measurements.
 - The *Stegosaurus* has a corrected body, with new pictures and new measurements. A new picture shows the bones inside it, with most of the replicas in another color.
 
 ### Fixed
 
+- Back and reload restore the animal tab you were reading. Browser shortcuts still work when the tabs have focus.
+- Screen readers can distinguish the model and behavior for each replay. Published recordings can include text about the movement and dashboard readings.
+- The header and home page adapt to enlarged text. Selected tabs and replay views remain distinct in high contrast.
 - The Triceratops and lettering stay visible on dark mobile headers and menus. The orange eye keeps its color.
 - Screen readers can identify the progress bar as “Loading page” during slow navigation.
 

@@ -26,7 +26,11 @@
   color: var(--museum-ink);
 }
 
-.tabs button:hover { color: var(--museum-ink); border-color: var(--museum-orange); }
+.tabs button[aria-selected='false']:hover {
+  color: var(--museum-ink);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
 
 .choice {
   background: var(--museum-panel);
@@ -125,3 +129,12 @@
 }
 
 .views button:hover { text-decoration: underline; text-underline-offset: .2em; }
+
+/* Forced colors can make transparent borders solid and remove the pressed fill. */
+@media (forced-colors: active) {
+  .tabs button[aria-selected='false'] { border-bottom: 0; padding-bottom: 3px; }
+  .views button[aria-pressed='true'] {
+    border: 3px double ButtonText;
+    padding: calc(.375rem - 2px) calc(.875rem - 2px);
+  }
+}

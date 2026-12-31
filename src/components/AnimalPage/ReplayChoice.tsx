@@ -24,8 +24,8 @@ export function CurrentPlant({plant}: {plant?: PlantContract}) {
 }
 
 /** Native disclosures keep each recording closed until the visitor picks it. */
-export function ReplayChoice({title, subtitle, preview, recorded, current, fromCommit, children}: {
-  title: string; subtitle: string; preview?: boolean; children: ReactNode | (() => ReactNode);
+export function ReplayChoice({title, context, subtitle, preview, recorded, current, fromCommit, children}: {
+  title: string; context?: string; subtitle: string; preview?: boolean; children: ReactNode | (() => ReactNode);
   recorded?: RecordedPlant; current?: PlantContract; fromCommit?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -47,7 +47,7 @@ export function ReplayChoice({title, subtitle, preview, recorded, current, fromC
           <path d="M14 11 25 18 14 25z" fill="#0b0c0d" />
         </svg>
         <span>
-          <strong>{title}</strong>
+          <strong>{title}{context && <span className="sr-only"> for {context}</span>}</strong>
           <small className={preview ? styles.warning : undefined}>{subtitle}</small>
           <small className={styles.version}>
             {older && <b>Older plant · </b>}
