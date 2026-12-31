@@ -102,7 +102,12 @@ const config: Config = {
     // Appears when someone shares a link to a page without a picture of its own.
     image: 'img/share/home.jpg',
     navbar: {
-      title: 'Mesozoic Labs',
+      logo: {
+        alt: 'Mesozoic Labs',
+        src: 'img/mesozoic-labs.svg',
+        width: 192,
+        height: 60,
+      },
       items: [
         {href: '/#robot', label: 'Robot', position: 'right'},
         // It has the same menu as this site, so it opens in the same tab. A `label` would announce a new one.

@@ -176,6 +176,6 @@
 }
 /* The page looks the same in both themes, so it doesn't offer to switch. */
 :global(html.front .navbar__items--right > :not(.navbar__item)) { display: none; }
-@media (max-width: 22.4em) { .hero { --menu: 7rem; } } /* The menu has two rows. */
+@media (max-width: 24em) { .hero { --menu: 7rem; } } /* The menu has two rows. */
 
 @media (forced-colors: active) { .button { border: 2px solid; } }
