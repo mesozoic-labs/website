@@ -12,6 +12,7 @@ The [README](README.md#versions) explains how to make a new version.
 
 ### Added
 
+- Choose a featured animal on the home page or explore the full [animal collection](https://mesozoiclabs.com/animals). Animals with recordings have a Replays tab where you can choose a movement.
 - The playground has a site of its own at [play.mesozoiclabs.com](https://play.mesozoiclabs.com). Five animals walk or swim through a 3D landscape there. On land, our small robot walks beside them.
 
 ### Changed
@@ -19,7 +20,7 @@ The [README](README.md#versions) explains how to make a new version.
 - The menu, browser tab and blog now show our *Triceratops* logo with its orange eye.
 - The whole site has a new look, with large pictures, one font, black, white and gray.
 - The front page is about the *Triceratops* robot that we're building. It shows the design of its hind leg, what comes next and where help is needed.
-- The menu is shorter: Robot, Playground, Join in and GitHub. The other pages are linked at the bottom of every page.
+- The menu opens with Animals and includes Docs. The footer includes GitHub, the blog and the project timeline.
 - The *Keuppia* has a corrected body, with new pictures and new measurements.
 - The *Stegosaurus* has a corrected body, with new pictures and new measurements. A new picture shows the bones inside it, with most of the replicas in another color.
 

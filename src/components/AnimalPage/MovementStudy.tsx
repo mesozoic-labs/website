@@ -17,7 +17,6 @@ export type MovementStudyProps = {
   description: string;
   href: string;
   linkLabel: string;
-  video?: Recording;
 };
 
 export function StudyRecording({recording, descriptionId}: {recording: Recording; descriptionId?: string}) {
@@ -58,14 +57,12 @@ export function StudyRecording({recording, descriptionId}: {recording: Recording
   );
 }
 
-export default function MovementStudy({label, title, description, href, linkLabel, video}: MovementStudyProps) {
-  const descriptionId = useId();
+export default function MovementStudy({label, title, description, href, linkLabel}: MovementStudyProps) {
   return (
     <article className={styles.study}>
       <p className={styles.label}>{label}</p>
       <h3>{title}</h3>
-      <p id={descriptionId}>{description}</p>
-      {video && <StudyRecording key={video.src} recording={video} descriptionId={descriptionId} />}
+      <p>{description}</p>
       <Link to={href}>{linkLabel}<span className="sr-only"> for {title}</span></Link>
     </article>
   );

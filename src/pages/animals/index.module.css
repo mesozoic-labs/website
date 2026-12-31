@@ -8,24 +8,23 @@
 .intro {
   display: grid;
   grid-template-columns: 1.18fr 1fr;
-  align-items: center;
+  align-items: end;
   gap: 1.5rem;
-  margin-bottom: clamp(1.5rem, 4.5vw, 3.25rem);
+  margin-bottom: clamp(1.25rem, 3.5vw, 2.5rem);
 }
 
-.introTools {
-  display: grid;
-  justify-items: start;
-  gap: .75rem;
+.intro .tip {
+  justify-self: end;
+  max-width: 33ch;
+  font-size: .9375rem;
 }
 
-.page h1,
-.page h2 {
+.page h1 {
   margin: 0;
   color: var(--museum-ink);
 }
 
-.page h2 { font-size: 1.375rem; }
+.page h1 + p { margin-top: .625rem; }
 
 .page p {
   margin: 0;
@@ -45,12 +44,15 @@
   border-bottom: 1px solid var(--museum-rule);
 }
 
-.habitats, .sort {
+.habitats, .sort, .tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: .4rem;
 }
+
+.controls .tools { gap: .75rem 1.25rem; }
+.tools button { min-height: 2.5rem; }
 
 .habitats span, .sort {
   font-size: .875rem;
@@ -83,58 +85,10 @@
   color: var(--museum-paper);
 }
 
-.catalog {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: 2.75rem 1.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.catalog li {
-  min-width: 0;
-  margin: 0;
-}
-
-.entry {
-  display: block;
-  color: var(--museum-ink);
-}
-
-.entry:hover {
-  color: var(--museum-green);
-  text-decoration: none;
-}
-
-.entry:hover h2,
-.entry:focus-visible h2 {
-  color: var(--museum-green);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: .14em;
-}
-
-.specimen {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1.8;
-  object-fit: contain;
-  background: var(--museum-turntable);
-}
-
-.label {
-  padding: .9rem 0 .5rem;
-}
-
-.label i {
-  display: block;
-  margin-top: .3rem;
-  color: var(--museum-muted);
-}
-
 @media (max-width: 720px) {
+  .intro .tip { display: none; }
+  .controls .tools { flex: 1 0 auto; max-width: 100%; justify-content: space-between; }
+  .habitats a { padding-inline: .5rem; }
   .intro {
     grid-template-columns: 1fr;
     gap: .875rem;

@@ -42,6 +42,7 @@ function animalPage(data, slug) {
   const Page = load('components/AnimalPage/index.tsx', {
     ...shared,
     '@docusaurus/router': {useLocation: () => ({search: ''})},
+    '@docusaurus/useBrokenLinks': {default: () => ({collectAnchor() {}})},
     '@docusaurus/useIsBrowser': {default: () => false},
     '@theme/Layout': tag('div'),
     '@site/src/components/SharePreview': nothing,
@@ -49,7 +50,8 @@ function animalPage(data, slug) {
     '@site/src/data/animals': load('data/animals.ts', {'./species': data}),
     '@site/src/data/siteRepository': load('data/siteRepository.ts'),
     '@site/src/data/species': data,
-    './AnimalHeader': {AnimalHeader: () => null},
+    './AnimalHeader': {AnimalHeader: ({children, replays}) => createElement('div', null, children, replays)},
+    './ReplayChoice': load('components/AnimalPage/ReplayChoice.tsx', {...shared, './replays.module.css': styles}),
     './BrachiosaurusEvidence': nothing,
     './interpretation': load('components/AnimalPage/interpretation.ts'),
     './MovementStudy': load('components/AnimalPage/MovementStudy.tsx', {

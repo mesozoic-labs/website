@@ -27,7 +27,7 @@ for (const [slug, recording, reportedDistances] of [
     const route = '/animals/' + slug;
     assert.ok(page('animals').includes(`href="${route}"`), `missing collection entry for ${slug}`);
     const guide = page('docs/aquatic-models');
-    assert.ok(guide.includes(`href="${route}#replay"`), `missing guide link for ${slug}`);
+    assert.ok(guide.includes(`href="${route}"`), `missing guide link to the ${slug} overview`);
 
     const profile = page('animals/' + slug);
     const result = JSON.parse(readFileSync(new URL(`${slug}/validation.json`, studies), 'utf8'));

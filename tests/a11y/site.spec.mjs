@@ -14,6 +14,14 @@ async function visit(page, path) {
   await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true', {timeout: 15_000});
 }
 
+async function menuLink(page, name) {
+  const nav = page.getByRole('navigation', {name: 'Main', exact: true});
+  const item = nav.getByRole('link', {name, exact: true});
+  if (await item.isVisible()) return item;
+  await nav.getByRole('button', {name: 'Toggle navigation bar'}).press('Enter');
+  return page.getByRole('dialog', {name: 'Navigation'}).getByRole('link', {name, exact: true});
+}
+
 /** The cookie question shows only in builds with analytics (see ACCESSIBILITY.md). */
 async function requireAnalytics(page) {
   const measurementId = await page.evaluate(() => window.mzAnalytics?.id);
@@ -58,12 +66,16 @@ test('skip link bypasses navigation and preferences', async ({page}) => {
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
   await page.keyboard.press('Tab');
+  const explore = page.getByRole('link', {name: 'Explore animals'});
+  await expect(explore).toBeFocused();
+  await expect(explore).toHaveAttribute('href', '/animals');
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('link', {name: 'Help build it'})).toBeFocused();
   // Two links lead to the same section. The second one brings the focus there too.
-  for (const name of ['Help build it', 'Join in']) {
-    await page.getByRole('link', {name}).press('Enter');
-    await expect(page.locator('#join')).toBeFocused();
-  }
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#join')).toBeFocused();
+  await (await menuLink(page, 'Join in')).press('Enter');
+  await expect(page.locator('#join')).toBeFocused();
 });
 
 test('the living animal on the front page turns into the robot once visitors see it', {tag: '@safari'}, async ({page}) => {
@@ -79,7 +91,7 @@ test('the living animal on the front page turns into the robot once visitors see
 
   // From another page, where the menu takes room, a link leads exactly to the top of the section.
   await visit(page, '/timeline');
-  await page.getByRole('navigation').getByRole('link', {name: 'Robot', exact: true}).click();
+  await (await menuLink(page, 'Robot')).click();
   await expect(page.locator('html')).toHaveClass(/front/);
   expect(Math.abs(await page.locator('#robot').evaluate(section => section.getBoundingClientRect().top))).toBeLessThan(2);
 });
@@ -229,4 +241,86 @@ test('word wrapping reports whether it is active', async ({page}) => {
   await expect(wrap).toHaveAttribute('aria-pressed', 'false');
   await wrap.press('Space');
   await expect(wrap).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('home and collection grids link only to animal profiles', async ({page, viewport}) => {
+  for (const path of ['/', '/animals']) {
+    await visit(page, path);
+    const nav = page.getByRole('navigation', {name: 'Main', exact: true});
+    await expect(nav.getByRole('link', {name: 'Animals', exact: true})).toBeVisible();
+    await expect(page.locator('a[href^="/replays"]')).toHaveCount(0);
+    const cards = page.getByRole('main').getByRole('article');
+    if (path === '/') await expect(cards).toHaveCount(3);
+    else expect(await cards.count()).toBeGreaterThan(3);
+    const links = await cards.evaluateAll(items =>
+      items.map(card => [...card.querySelectorAll('a')].map(a => a.getAttribute('href'))));
+    for (const routes of links) expect(routes).toEqual([expect.stringMatching(/^\/animals\/[\w-]+$/)]);
+
+    // Count the cards in the first row at the project's desktop or phone size, plus tablet.
+    const columns = () => cards.evaluateAll(items =>
+      items.filter(item => item.getBoundingClientRect().top === items[0].getBoundingClientRect().top).length);
+    expect(await columns()).toBe(viewport.width <= 640 ? 1 : viewport.width <= 960 ? 2 : 3);
+    if (viewport.width > 960) {
+      await page.setViewportSize({width: 800, height: 900});
+      expect(await columns()).toBe(2);
+      await page.setViewportSize(viewport);
+    }
+  }
+});
+
+test('choose Tyrannosaurus before opening its walking replay', async ({page}) => {
+  await visit(page, '/');
+  await page.getByRole('link', {name: 'Explore animals', exact: true}).press('Enter');
+  await expect(page).toHaveURL('/animals');
+  await page.getByRole('link', {name: /^Tyrannosaurus/}).press('Enter');
+  await expect(page).toHaveURL('/animals/tyrannosaurus_rex');
+  const overview = page.getByRole('tab', {name: /^Overview/});
+  const replays = page.getByRole('tab', {name: /^Replays/});
+  const player = page.locator('main video[controls]:visible');
+  await expect(overview).toHaveAttribute('aria-selected', 'true');
+  await expect(player).toHaveCount(0);
+  await overview.press('ArrowRight');
+  await expect(replays).toBeFocused();
+  await expect(replays).toHaveAttribute('aria-selected', 'true');
+  const choices = page.locator('main details > summary');
+  await expect(choices.filter({hasText: 'Standing'})).toBeVisible();
+  await expect(player).toHaveCount(0);
+  await choices.filter({hasText: 'Walking'}).press('Enter');
+  await expect(player).toHaveAttribute('src', /tyrannosaurus_rex.*reference_walk/);
+  await audit(page);
+  await choices.filter({hasText: 'Standing'}).press('Enter');
+  await expect(player).toHaveCount(1);
+  await expect(player).toHaveAttribute('src', /tyrannosaurus_rex.*stage1/);
+  await replays.press('ArrowLeft');
+  await expect(overview).toBeFocused();
+  await expect(player).toHaveCount(0);
+  await replays.click();
+  await expect(player).toHaveCount(0);
+});
+
+test('each marine animal has one replay and profiles without recordings omit the tab', async ({page}) => {
+  const replays = page.getByRole('tab', {name: /^Replays/});
+  for (const slug of ['keuppia_levante', 'nanaimoteuthis_haggarti']) {
+    await visit(page, '/animals/' + slug);
+    const trial = page.locator('main img[src$=".gif"]');
+    await expect(trial).toBeHidden();
+    await replays.click();
+    const choice = page.locator('main details > summary:visible');
+    await expect(choice).toHaveCount(1);
+    await choice.press('Enter');
+    await expect(trial).toBeVisible();
+  }
+  await visit(page, '/animals/compsognathus_longipes');
+  await expect(replays).toHaveCount(0);
+});
+
+test('the Triceratops profile distinguishes the two training models', async ({page}) => {
+  for (const [label, model] of [['Adult', 'Anatomical'], ['Robot', 'Robot']]) {
+    await visit(page, '/animals/triceratops');
+    await page.getByRole('link', {name: label + ' behaviors'}).click();
+    const versions = page.getByRole('navigation', {name: 'Choose a model'});
+    await expect(versions.getByRole('link', {name: model + ' model'})).toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('#movements')).toBeInViewport();
+    await expect(page).toHaveURL('/animals/triceratops_horridus?version=' + model.toLowerCase() + '#movements');
+  }
 });

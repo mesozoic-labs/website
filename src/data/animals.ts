@@ -80,18 +80,20 @@ export const NANAIMOTEUTHIS: Animal = {
   models: [],
 };
 
+export const TRICERATOPS: Animal = {
+  slug: 'triceratops',
+  name: 'Triceratops',
+  scientificName: 'Triceratops horridus',
+  summary: 'An adult anatomical reference and two robot designs share a four-legged stance beneath the frill.',
+  image: '/img/animals/triceratops-anatomical.webp',
+  models: [],
+  habitat: 'terrestrial',
+};
+
 const standalone: Animal[] = [
   KEUPPIA,
   NANAIMOTEUTHIS,
-  {
-    slug: 'triceratops',
-    name: 'Triceratops',
-    scientificName: 'Triceratops horridus',
-    summary: 'An adult anatomical reference and two robot designs share a four-legged stance beneath the frill.',
-    image: '/img/animals/triceratops-anatomical.webp',
-    models: [],
-    habitat: 'terrestrial',
-  },
+  TRICERATOPS,
   STEGOSAURUS,
 ];
 

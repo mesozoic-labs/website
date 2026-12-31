@@ -1,4 +1,5 @@
 import {useLocation} from '@docusaurus/router';
+import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
@@ -9,7 +10,8 @@ import {siteFile} from '@site/src/data/siteRepository';
 import {headlineFor, posterFor, type Species} from '@site/src/data/species';
 import {AnimalHeader} from './AnimalHeader';
 import BrachiosaurusEvidence from './BrachiosaurusEvidence';
-import MovementStudy from './MovementStudy';
+import MovementStudy, {StudyRecording} from './MovementStudy';
+import {ReplayChoice} from './ReplayChoice';
 import {INTERPRETATIONS, studyLabel} from './interpretation';
 import styles from './styles.module.css';
 
@@ -17,6 +19,7 @@ const REPO = 'https://github.com/mesozoic-labs/mesozoic-labs';
 
 function MovementStudies({animal, model}: {animal: Animal; model: Species}) {
   const study = INTERPRETATIONS[animal.slug];
+  useBrokenLinks().collectAnchor('movements');
   const result = model.featuredResult;
   const headline = result && headlineFor(result);
   const docsPath = '/docs/models/' + animal.slug + '/' + model.embodiment;
@@ -26,35 +29,21 @@ function MovementStudies({animal, model}: {animal: Animal; model: Species}) {
     <>
       <section aria-labelledby="movements">
         <div className={styles.sectionHead}>
-          <h2 id="movements">Movement studies</h2>
+          <h2 id="movements" tabIndex={-1}>Movement studies</h2>
           <Link to={docsPath}>Open model notes</Link>
         </div>
         <div className={styles.studyGrid}>
           {model.stages.map((stage) => {
             const label = studyLabel(study, model.embodiment, stage.id);
-            const video = stage.video;
             const reference = label?.referenceRecording;
-            const path = reference?.path ?? video?.path;
-            const description = label?.description ?? stage.description;
-            const recordingDescription = path && trainingVideoDescription(path);
-            const caption = reference?.caption ?? (video &&
-              `${video.algorithm} simulation · ${video.modelRevisionStatus} model · ${video.verificationStatus} recording`);
-
             return (
               <MovementStudy
                 key={stage.id}
                 label={stage.title}
                 title={label?.title ?? stage.title}
-                description={recordingDescription ? description + ' ' + recordingDescription : description}
+                description={label?.description ?? stage.description}
                 href={REPO + '/blob/main/' + (reference?.controllerPath ?? stage.configPath)}
                 linkLabel={reference ? 'Reference walk controller' : 'Current training settings'}
-                video={path && caption ? {
-                  src: path,
-                  poster: posterFor(path),
-                  label: `${model.name} simulation, stage ${stage.label}: ${stage.title} (silent video)`,
-                  caption,
-                  source: siteFile('/static' + path),
-                } : undefined}
               />
             );
           })}
@@ -82,6 +71,42 @@ function MovementStudies({animal, model}: {animal: Animal; model: Species}) {
   );
 }
 
+const movements: Record<string, string> = {
+  hold: 'Standing',
+  recover: 'Regaining balance',
+  locomote: 'Walking',
+  follow_direction: 'Following directions',
+};
+
+function modelReplays(model: Species) {
+  const study = INTERPRETATIONS[model.species];
+  return model.stages.flatMap(stage => {
+    const label = studyLabel(study, model.embodiment, stage.id);
+    const reference = label?.referenceRecording;
+    const video = stage.video;
+    const path = reference?.path ?? video?.path;
+    const caption = reference?.caption ?? (video &&
+      `${video.algorithm} simulation · ${video.modelRevisionStatus} model · ${video.verificationStatus} recording`);
+    if (!path || !caption) return [];
+
+    const descriptionId = 'recording-' + stage.id;
+    const description = trainingVideoDescription(path) ?? label?.description ?? stage.description;
+    return [(
+      <ReplayChoice key={stage.id} title={movements[stage.id] ?? stage.title}
+        subtitle={reference ? 'Scripted reference' : caption}>
+        <p id={descriptionId}>{description}</p>
+        <StudyRecording descriptionId={descriptionId} recording={{
+          src: path,
+          poster: posterFor(path),
+          label: `${model.name} simulation, stage ${stage.label}: ${stage.title} (silent video)`,
+          caption,
+          source: siteFile('/static' + path),
+        }} />
+      </ReplayChoice>
+    )];
+  });
+}
+
 function SpeciesSpread({animal}: {animal: Animal}) {
   const location = useLocation();
   const isBrowser = useIsBrowser();
@@ -99,8 +124,9 @@ function SpeciesSpread({animal}: {animal: Animal}) {
       {animal.slug === 'brachiosaurus_altithorax' && <SharePreview page="brachiosaurus" />}
       <main className={styles.page}>
         <AnimalHeader
-          name={animal.name}
-          scientificName={animal.scientificName}
+          animal={animal}
+          model={model}
+          replays={modelReplays(model)}
           researchSlug={model.species}
           classification={study?.classification ?? model.gait}
           collection={hasVersions ? 'Anatomy & robotics' : isRobot ? 'Robot studies' : 'Anatomical studies'}
@@ -111,22 +137,12 @@ function SpeciesSpread({animal}: {animal: Animal}) {
           alt={details?.alt ?? model.name}
           caption={`MuJoCo · ${isRobot ? 'Robot' : 'Anatomical model'} in its reference pose`}
           source={REPO + '/blob/main/' + model.model.path}
-        />
-        {hasVersions && (
-          <nav className={styles.versions} aria-label="Choose a model">
-            {animal.models.map((option) => (
-              <Link key={option.embodiment}
-                to={'/animals/' + animal.slug + '?version=' + option.embodiment}
-                aria-current={option.embodiment === model.embodiment ? 'true' : undefined}>
-                {option.embodiment === 'robot' ? 'Robot' : 'Anatomical'} model
-              </Link>
-            ))}
-          </nav>
-        )}
-        {animal.slug === 'brachiosaurus_altithorax' && (
-          <BrachiosaurusEvidence image={animalModelImage(model)} />
-        )}
-        <MovementStudies key={model.embodiment} animal={animal} model={model} />
+        >
+          {animal.slug === 'brachiosaurus_altithorax' && (
+            <BrachiosaurusEvidence image={animalModelImage(model)} />
+          )}
+          <MovementStudies key={model.embodiment} animal={animal} model={model} />
+        </AnimalHeader>
       </main>
     </Layout>
   );

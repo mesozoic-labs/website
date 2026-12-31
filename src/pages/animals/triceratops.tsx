@@ -4,6 +4,7 @@ import SharePreview from '@site/src/components/SharePreview';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import RobotVersions from '@site/src/components/RobotVersions';
 import TriceratopsScale from '@site/src/components/TriceratopsScale';
+import {TRICERATOPS} from '@site/src/data/animals';
 import {anatomicalStudy, triceratopsVersions} from '@site/src/data/triceratops';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
 
@@ -14,8 +15,7 @@ export default function TriceratopsPage() {
       <main className={styles.page}>
         <AnimalHeader
           compact
-          name="Triceratops"
-          scientificName="Triceratops horridus"
+          animal={TRICERATOPS}
           researchSlug="triceratops_horridus"
           classification="Late Cretaceous · Ceratopsian"
           collection="Anatomy & robotics"

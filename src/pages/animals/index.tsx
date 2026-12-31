@@ -3,7 +3,8 @@ import Link from '@docusaurus/Link';
 import {useHistory, useLocation} from '@docusaurus/router';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import Layout from '@theme/Layout';
-import {RotationButton, Turntable, useTurntableMotion} from '@site/src/components/AnimalPage/Turntable';
+import {AnimalGrid} from '@site/src/components/AnimalPage/AnimalGrid';
+import {RotationButton, useTurntableMotion} from '@site/src/components/AnimalPage/Turntable';
 import {ANIMAL_COLLECTION} from '@site/src/data/animals';
 import styles from './index.module.css';
 
@@ -37,11 +38,11 @@ export default function Animals(): React.JSX.Element {
     >
       <main className={styles.page}>
         <header className={styles.intro}>
-          <h1>Animals</h1>
-          <div className={styles.introTools}>
-            <p>Turn a preview with the arrow buttons, left and right arrow keys, or by dragging.</p>
-            <RotationButton motion={motion} plural />
+          <div>
+            <h1>Animals</h1>
+            <p>Choose an animal to explore its anatomy, behavior and available replays.</p>
           </div>
+          <p className={styles.tip}>Drag to turn an animal or use the left and right arrow keys.</p>
         </header>
         <div className={styles.controls}>
           <nav className={styles.habitats} aria-label="Filter animals by habitat">
@@ -53,33 +54,21 @@ export default function Animals(): React.JSX.Element {
               </Link>
             ))}
           </nav>
-          <label className={styles.sort}>
-            Sort by name
-            <select value={sort} onChange={event => history.push({pathname, search: collectionSearch(habitat, event.target.value)})}>
-              <option value="az">A–Z</option>
-              <option value="za">Z–A</option>
-            </select>
-          </label>
+          <div className={styles.tools}>
+            <RotationButton motion={motion} plural />
+            <label className={styles.sort}>
+              Sort<span className="sr-only"> by name</span>
+              <select value={sort} onChange={event => history.push({pathname, search: collectionSearch(habitat, event.target.value)})}>
+                <option value="az">A–Z</option>
+                <option value="za">Z–A</option>
+              </select>
+            </label>
+          </div>
         </div>
         <p className="sr-only" role="status">
           {animals.length} {habitat === 'all' ? '' : habitat + ' '}animals, sorted by name {sort === 'az' ? 'A to Z' : 'Z to A'}.
         </p>
-        <ul className={styles.catalog} role="list">
-          {animals.map(animal => (
-            <li key={animal.slug}>
-              <article>
-                <Turntable name={animal.name} image={animal.image} alt="" className={styles.specimen} motion={motion}
-                  catalogLink={{to: `/animals/${animal.slug}`, className: styles.entry}}>
-                  <div className={styles.label}>
-                    <h2>{animal.name}</h2>
-                    <i>{animal.scientificName}</i>
-                  </div>
-                </Turntable>
-                <p>{animal.summary}</p>
-              </article>
-            </li>
-          ))}
-        </ul>
+        <AnimalGrid animals={animals} motion={motion} />
       </main>
     </Layout>
   );

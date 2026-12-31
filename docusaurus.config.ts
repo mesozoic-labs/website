@@ -109,18 +109,19 @@ const config: Config = {
         height: 60,
       },
       items: [
+        {to: '/animals', label: 'Animals', position: 'right', className: 'nav-animals'},
         {href: '/#robot', label: 'Robot', position: 'right'},
-        // It has the same menu as this site, so it opens in the same tab. A `label` would announce a new one.
+        // Keep the playground in this tab. A `label` would announce a new one.
         {href: PLAYGROUND, html: 'Playground', target: '_self', position: 'right'},
+        {to: '/docs', label: 'Docs', position: 'right'},
         {href: '/#join', label: 'Join in', position: 'right'},
-        {href: GITHUB, label: 'GitHub', position: 'right'},
       ],
     },
     footer: {
       links: [
+        {label: 'Animals', to: '/animals'},
         {label: 'Robot', href: '/#robot'},
         {label: 'Docs', to: '/docs'},
-        {label: 'Animals', to: '/animals'},
         {label: 'Timeline', to: '/timeline'},
         {label: 'Blog', to: '/blog'},
         {label: 'GitHub', href: GITHUB},
