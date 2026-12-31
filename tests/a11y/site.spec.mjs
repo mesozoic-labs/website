@@ -405,6 +405,8 @@ test('slow animal navigation announces loading until the profile arrives', async
   try {
     await page.getByRole('link', {name: /^Tyrannosaurus/}).press('Enter');
     await expect(progress).toBeVisible();
+    await expect(page.getByRole('region', {name: 'Page navigation'}).getByRole('progressbar')).toBeVisible();
+    await audit(page);
   } finally {
     loading.resolve();
   }

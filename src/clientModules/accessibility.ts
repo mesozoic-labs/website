@@ -1,11 +1,13 @@
 import type {ClientModule} from '@docusaurus/types';
 import nprogress from 'nprogress';
 
-// NProgress uses an invalid role="bar" as its selector. Keep the theme's
-// styling and expose a named, indeterminate progress bar during navigation.
+// NProgress appends its template directly to the body, outside the page
+// landmarks. Give the indicator its own region and use a class for its selector.
 nprogress.configure({
   barSelector: '.bar',
-  template: '<div class="bar" role="progressbar" aria-label="Loading page"><div class="peg"></div></div>',
+  template: `<div role="region" aria-label="Page navigation">
+    <div class="bar" role="progressbar" aria-label="Loading page"><div class="peg"></div></div>
+  </div>`,
 });
 
 // Infima gives wide tables their own horizontal scrollbar. Only add a tab
