@@ -90,9 +90,6 @@ h1, h2, h3, h4, h5, h6 {
   width: 12rem;
   height: auto;
   margin-right: 0;
-  padding: .125rem .25rem;
-  border-radius: .25rem;
-  background: #fff; /* Keep the original black logo legible on every page. */
 }
 .navbar__logo img { width: 100%; height: auto; vertical-align: middle; }
 .navbar .navbar__item { display: block; min-width: 44px; padding: .625rem 0; } /* The build puts Docusaurus' styles for narrow windows behind these, so this needs both names. */
