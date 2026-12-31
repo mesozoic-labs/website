@@ -287,6 +287,25 @@ test('home and collection grids link only to animal profiles', async ({page, vie
   }
 });
 
+test('slow animal navigation announces loading until the profile arrives', async ({page}) => {
+  await visit(page, '/animals');
+  // Hold the route scripts so even a fast local server shows the progress bar.
+  const loading = Promise.withResolvers();
+  await page.route('**/assets/js/*.js', async route => {
+    await loading.promise;
+    await route.continue();
+  });
+  const progress = page.getByRole('progressbar', {name: 'Loading page'});
+  try {
+    await page.getByRole('link', {name: /^Tyrannosaurus/}).press('Enter');
+    await expect(progress).toBeVisible();
+  } finally {
+    loading.resolve();
+  }
+  await expectProfileOverview(page);
+  await expect(progress).toHaveCount(0);
+});
+
 test('choose Tyrannosaurus, read its behaviors and open its walking replay', async ({page}) => {
   await visit(page, '/');
   await page.getByRole('link', {name: 'Explore animals', exact: true}).press('Enter');

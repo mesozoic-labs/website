@@ -25,6 +25,10 @@ The [README](README.md#versions) explains how to make a new version.
 - The *Keuppia* has a corrected body, with new pictures and new measurements.
 - The *Stegosaurus* has a corrected body, with new pictures and new measurements. A new picture shows the bones inside it, with most of the replicas in another color.
 
+### Fixed
+
+- Screen readers can identify the progress bar as “Loading page” during slow navigation.
+
 ### Removed
 
 - The two 3D models to play with and the 3D explorer on the animals' pages. Five of the animals now move in the playground, and the old addresses under `/play` lead there.
