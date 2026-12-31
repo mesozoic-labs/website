@@ -92,6 +92,9 @@ h1, h2, h3, h4, h5, h6 {
   margin-right: 0;
 }
 .navbar__logo img { width: 100%; height: auto; vertical-align: middle; }
+/* The front page always has a light sky. Elsewhere, follow the site's theme. */
+html[data-theme='dark']:not(.front) .navbar__logo img { content: url('/img/mesozoic-labs.svg#dark'); }
+html[data-theme='dark'] .avatar__photo[src='/img/logo.svg'] { content: url('/img/logo.svg#dark'); }
 .navbar .navbar__item { display: block; min-width: 44px; padding: .625rem 0; } /* The build puts Docusaurus' styles for narrow windows behind these, so this needs both names. */
 .navbar__link { font-weight: 560; }
 .navbar__link:hover { text-decoration: underline; text-underline-offset: .2em; }

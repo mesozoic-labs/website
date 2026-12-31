@@ -1,8 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 252 1668 520" role="img" aria-label="Mesozoic Labs"><title>Mesozoic Labs</title>
+<svg xmlns="http://www.w3.org/2000/svg" id="dark" viewBox="0 252 1668 520" role="img" aria-label="Mesozoic Labs"><title>Mesozoic Labs</title>
 <style>
-  @media (prefers-color-scheme: dark) {
-    #triceratops, #wordmark { fill: #fff; }
-  }
+  :target #triceratops, :target #wordmark { fill: #fff; }
 </style>
 <g id="triceratops" fill="#0B0C0D"><path d="M115.6 684
 C94 687 85 672 82 650
