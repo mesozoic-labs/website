@@ -84,13 +84,17 @@ h1, h2, h3, h4, h5, h6 {
 }
 .navbar__items { flex: 1 0 auto; }
 .navbar__items--right { flex-grow: 0; gap: 0 clamp(18px, 2.4vw, 36px); }
-.navbar__brand { margin: 0; padding-block: .625rem; }
-.navbar__title {
-  font-size: 1.125rem;
-  font-stretch: 118%;
-  font-weight: 700;
-  letter-spacing: -.01em;
+.navbar__brand { margin: 0; padding-block: .25rem; }
+.navbar__brand .navbar__logo {
+  flex-shrink: 1;
+  width: 12rem;
+  height: auto;
+  margin-right: 0;
+  padding: .125rem .25rem;
+  border-radius: .25rem;
+  background: #fff; /* Keep the original black logo legible on every page. */
 }
+.navbar__logo img { width: 100%; height: auto; vertical-align: middle; }
 .navbar .navbar__item { display: block; min-width: 44px; padding: .625rem 0; } /* The build puts Docusaurus' styles for narrow windows behind these, so this needs both names. */
 .navbar__link { font-weight: 560; }
 .navbar__link:hover { text-decoration: underline; text-underline-offset: .2em; }
@@ -105,11 +109,11 @@ h1, h2, h3, h4, h5, h6 {
   .main-wrapper { --ifm-spacing-horizontal: var(--museum-side); }
 }
 html.plugin-docs { --museum-side: 20px; } /* In line with the side menu. */
+@media (max-width: 38em) { .navbar__brand .navbar__logo { width: 8.5rem; } }
 @media (max-width: 32em) { .navbar .navbar__link[href^='https://github.com'] { display: none; } } /* The footer has it too. */
 @media (max-width: 27em) {
   .navbar__inner { gap: 0 12px; }
   .navbar .navbar__items--right { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-start; gap: 0 12px; }
-  .navbar__title { font-size: clamp(.9375rem, 4.1vw, 1rem); }
   .navbar .navbar__link { padding-block: .6875rem; font-size: clamp(.875rem, 3.9vw, .9375rem); }
 }
 /* Only the documentation and the blog have a side menu to open. */
