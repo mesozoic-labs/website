@@ -32,6 +32,7 @@ export function StudyRecording({recording, descriptionId}: {recording: Recording
           controls
           playsInline
           preload="none"
+          crossOrigin={src.startsWith('https://') ? 'anonymous' : undefined}
           src={src}
           poster={poster}
           aria-label={recording.label}

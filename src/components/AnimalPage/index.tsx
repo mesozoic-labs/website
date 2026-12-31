@@ -1,3 +1,4 @@
+import {useContext} from 'react';
 import {useLocation} from '@docusaurus/router';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import useIsBrowser from '@docusaurus/useIsBrowser';
@@ -10,9 +11,11 @@ import {siteFile} from '@site/src/data/siteRepository';
 import {headlineFor, posterFor, type Species, type SpeciesStage} from '@site/src/data/species';
 import {previewFor} from '@site/src/data/replayPreviews';
 import {AnimalHeader} from './AnimalHeader';
+import {BehaviorsActive} from './AnimalTabs';
 import {BehaviorStatus} from './BehaviorStatus';
 import BrachiosaurusEvidence from './BrachiosaurusEvidence';
 import {StudyRecording} from './MovementStudy';
+import {PublishedReplay} from './PublishedReplay';
 import {CurrentPlant, ReplayChoice} from './ReplayChoice';
 import {INTERPRETATIONS, studyLabel, type StudyLabel} from './interpretation';
 import styles from './styles.module.css';
@@ -104,10 +107,12 @@ function BehaviorReplays({model, stage, label}: {
     video?.repositoryCommit === 'e179198baddbaa1b3003031b7e97472594946b34'
     ? {physics_revision: 1, policy_interface_revision: 1, visual_revision: 1} : undefined;
   const id = model.embodiment + '-' + stage.id;
-  if (!preview && !reference && !video) return <small className={styles.empty}>No replay yet</small>;
+  const published = useContext(BehaviorsActive) && model.embodiment === 'anatomical' && stage.deliverable;
+  const empty = !preview && !reference && !video ? <small className={styles.empty}>No replay yet</small> : null;
 
   return (
     <>
+      {published ? <PublishedReplay model={model} stage={stage} fallback={empty} /> : empty}
       {preview && (
         <ReplayChoice title="Watch replay" subtitle="Preview · Not ready yet" preview
           current={current} recorded={preview.plant}>

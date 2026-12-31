@@ -93,3 +93,35 @@
 .plant strong { color: var(--museum-ink); margin-right: .625rem; }
 .choice .version { flex-basis: 100%; }
 .version b { color: var(--museum-ink); }
+
+.pending, .hub { font-size: .875rem; }
+.pending { margin-right: 1rem; color: var(--museum-muted); }
+.hub { display: inline-block; min-height: 24px; }
+
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+  margin-bottom: .75rem;
+}
+
+.views button {
+  border: 1px solid var(--museum-muted);
+  border-radius: .25rem;
+  background: transparent;
+  color: var(--museum-ink);
+  min-height: 40px;
+  padding: .375rem .875rem;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 610;
+  cursor: pointer;
+}
+
+.views button[aria-pressed='true'] {
+  border-color: var(--museum-ink);
+  background: var(--museum-ink);
+  color: var(--museum-paper);
+}
+
+.views button:hover { text-decoration: underline; text-underline-offset: .2em; }

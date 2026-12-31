@@ -27,6 +27,7 @@ npm run test:a11y    # needs two browsers, see ACCESSIBILITY.md
 | What | Where it is here | Where it comes from |
 |---|---|---|
 | Model facts, stages and pass criteria | `src/data/species.generated.json` | The species catalog of mesozoic-labs |
+| Published clean and dashboard replays | [Public replay reader](src/components/AnimalPage/replays.ts) | The approved release on Cloudflare R2 and Hugging Face |
 | Training videos and their first frames | `static/videos/*_ppo_*.mp4`, `static/img/posters/` | mesozoic-labs |
 | Walk videos | `static/videos/*_reference_walk.mp4`, `static/img/posters/` | The `render_review` scripts of mesozoic-labs |
 | Rotating views and cards | `static/videos/turntables/`, `static/img/animals/` | `render_turntables.py` in mesozoic-labs |
@@ -41,7 +42,20 @@ Don't edit the generated files by hand. [SOURCES.md](static/img/animals/SOURCES.
 
 Each animal header links to one species repository across both tabs and all model views. [`huggingFaceRepository`](src/data/animals.ts) follows the [Labs publisher](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/hub.py) naming convention for anatomical PPO. Use the full species ID even for a short page address. For example, `/animals/triceratops` uses `triceratops_horridus` and links to `mesozoic-labs/triceratops-horridus-anatomical-ppo`.
 
-Links appear even for planned or private repositories, including standalone studies. Visitors gain access when the corresponding repository becomes public. The site makes no availability requests, needs no token and derives certification separately.
+Links appear even for planned or private repositories, including standalone studies. Visitors gain access when the corresponding repository becomes public. The site never checks Hugging Face for availability and needs no token.
+
+### Published replays
+
+The manual publishing workflow selects one episode for each behavior and publishes both views to R2 and Hugging Face. Opening **Behaviors** requests the public `latest.json` for each anatomical PPO deliverable (`hold`, `recover`, `locomote`, `follow_direction`). For example, the Tyrannosaurus walk uses
+
+```text
+https://media.mesozoiclabs.com/replays/tyrannosaurus_rex/anatomical/ppo/locomote/latest.json
+https://huggingface.co/mesozoic-labs/tyrannosaurus-rex-anatomical-ppo/tree/main/locomote
+```
+
+The reader checks the `mesozoic-replay/v1` identity and the release folder shared by `clean.mp4`, `dashboard.mp4` and `poster.webp`. Each replay shows the recorded plant, or **Plant revision unknown** for earlier releases without it. Opening the replay loads the player with **Clean** selected. **Dashboard** shows that episode with readings. Existing previews, historical recordings and scripted demonstrations remain separate choices, including when a release is missing or invalid. Only verified catalog results determine **Ready**.
+
+Allow browser reads from `https://mesozoiclabs.com`, `https://www.mesozoiclabs.com` and any specific preview origin you use in the R2 CORS policy. Allow GET, HEAD and the Range request header. Bypass edge caching of `/latest.json`, including missing responses. The browser can reuse the pointer for 60 seconds. After publishing, reopen **Behaviors** after that interval to see a replacement without a site build. Keep release files immutable. All publishing credentials stay outside this website.
 
 ### Show a work-in-progress replay
 

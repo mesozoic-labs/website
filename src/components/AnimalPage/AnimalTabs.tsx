@@ -1,10 +1,13 @@
-import {useEffect, useId, useRef, useState, type ReactNode} from 'react';
+import {createContext, useEffect, useId, useRef, useState, type ReactNode} from 'react';
 import useIsomorphicLayoutEffect from '@docusaurus/useIsomorphicLayoutEffect';
 import {useLocation} from '@docusaurus/router';
 import styles from './replays.module.css';
 
 const tabs = ['Overview', 'Behaviors'] as const;
 type Tab = typeof tabs[number];
+
+// The static page contains both panels for legacy links and visitors without scripts.
+export const BehaviorsActive = createContext(false);
 
 export function AnimalTabs({animal, behaviors, children}: {
   animal: string; behaviors: ReactNode; children: ReactNode;
@@ -59,7 +62,7 @@ export function AnimalTabs({animal, behaviors, children}: {
       {/* Remount the study panel to stop videos and close all recordings on exit. */}
       <div role="tabpanel" id={id + 'Behaviors'} aria-labelledby={id + 'Behaviors-tab'}
         key={active} ref={studies} hidden={active !== 'Behaviors'} className={styles.panel}>
-        {behaviors}
+        <BehaviorsActive.Provider value={active === 'Behaviors'}>{behaviors}</BehaviorsActive.Provider>
       </div>
     </>
   );

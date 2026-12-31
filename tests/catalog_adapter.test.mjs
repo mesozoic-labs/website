@@ -54,6 +54,8 @@ function animalPage(data, slug, previews = []) {
     '@site/src/data/species': data,
     '@site/src/data/replayPreviews': previewData,
     './BehaviorStatus': load('components/AnimalPage/BehaviorStatus.tsx', shared),
+    './AnimalTabs': {BehaviorsActive: react.createContext(false)},
+    './PublishedReplay': {PublishedReplay: () => assert.fail('Static profiles must not request published media')},
     './AnimalHeader': {AnimalHeader: ({children, behaviors}) => createElement('div', null, children, behaviors)},
     './ReplayChoice': load('components/AnimalPage/ReplayChoice.tsx', {...shared, './replays.module.css': styles}),
     './BrachiosaurusEvidence': nothing,

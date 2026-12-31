@@ -9,6 +9,21 @@ const pages = readdirSync(new URL('../../build/', import.meta.url), {recursive: 
   .filter(path => path.endsWith('.html'))
   .map(path => path === 'index.html' ? '/' : '/' + path.slice(0, -5).replaceAll('\\', '/'));
 
+const media = 'https://media.mesozoiclabs.com/replays/';
+const cors = {'Access-Control-Allow-Origin': '*'};
+
+// Keep all scans independent of live releases. Tests can override individual pointers.
+test.beforeEach(async ({page}) => {
+  await page.route(media + '**', route => route.fulfill({status: 404, headers: cors}));
+});
+
+function replay(species, stage, release, plant) {
+  return {
+    schema: 'mesozoic-replay/v1', species, embodiment: 'anatomical', algorithm: 'ppo', stage, release, plant,
+    videos: {clean: release + '/clean.mp4', dashboard: release + '/dashboard.mp4'}, poster: release + '/poster.webp',
+  };
+}
+
 async function visit(page, path) {
   const response = await page.goto(path);
   expect(response.ok()).toBe(true);
@@ -364,6 +379,103 @@ test('choose Tyrannosaurus, read its behaviors and open its walking replay', asy
   const standing = studies.locator('video[src="' + standingPath + '"]');
   await expect(standing).toHaveJSProperty('paused', true);
   await expect(standing).toHaveJSProperty('currentTime', 0);
+});
+
+test('published walking replay pairs both views without replacing the archive or scripted study', async ({page}) => {
+  const species = 'tyrannosaurus_rex';
+  const base = media + species + '/anatomical/ppo/';
+  const requests = [];
+  let release = 'a'.repeat(64);
+  let plant = {physics_revision: 12, policy_interface_revision: 19, visual_revision: 5};
+  await page.route(base + '**', route => {
+    const path = route.request().url().slice(base.length);
+    requests.push(path);
+    if (path === 'hold/latest.json') return route.fulfill({headers: cors, json: {stage: 'hold'}});
+    if (path === 'locomote/latest.json') {
+      return route.fulfill({headers: cors, json: replay(species, 'locomote', release, plant)});
+    }
+    if (path.endsWith('.mp4')) {
+      return route.fulfill({headers: cors, path: 'static/videos/tyrannosaurus_rex_anatomical_ppo_stage2_best.mp4'});
+    }
+    if (path.endsWith('.webp')) {
+      return route.fulfill({headers: cors, path: 'static/img/animals/tyrannosaurus_rex-anatomical.webp'});
+    }
+    return route.fallback();
+  });
+  await visit(page, '/animals/' + species);
+  await expectProfileOverview(page);
+  const labels = page.locator('main [data-status]');
+  const certification = await labels.allTextContents();
+  expect(requests).toEqual([]);
+  const behaviors = page.getByRole('tab', {name: /^Behaviors/});
+  await behaviors.press('Enter');
+  const panel = page.getByRole('tabpanel', {name: /^Behaviors/});
+  const walking = panel.getByRole('article', {name: 'Walking', exact: true});
+  const published = walking.locator('details').filter({hasText: 'Published PPO · Clean and dashboard'});
+  const summary = published.locator('summary');
+  await expect(summary).toContainText(/Watch replay.*Older plant.*Physics r12.*Policy interface r19.*Visual r5/);
+  await expectClosedRecordings(panel);
+  await expect(published.locator('video')).toHaveCount(0);
+  await expect.poll(() => [...requests].sort()).toEqual([
+    'follow_direction/latest.json', 'hold/latest.json', 'locomote/latest.json', 'recover/latest.json',
+  ]);
+  await expect(labels).toHaveText(certification);
+  await expect(panel.getByRole('article', {name: 'Standing'}).locator('summary').filter({hasText: 'PPO simulation'})).toBeVisible();
+  await expect(panel.getByRole('article', {name: 'Regaining balance'})).toContainText('No replay yet');
+  await summary.press('Enter');
+  const video = published.locator('video');
+  const source = base + 'locomote/' + release + '/';
+  await expect(video).toHaveAttribute('src', source + 'clean.mp4');
+  await expect(video).toHaveAttribute('poster', source + 'poster.webp');
+  await expect(published.getByRole('button', {name: 'Clean'})).toHaveAttribute('aria-pressed', 'true');
+  const dashboard = published.getByRole('button', {name: 'Dashboard'});
+  await dashboard.press('Space');
+  await expect(dashboard).toBeFocused();
+  await expect(dashboard).toHaveAttribute('aria-pressed', 'true');
+  await expect(video).toHaveAttribute('src', source + 'dashboard.mp4');
+  await expect(published.locator('a[href="' + source + 'dashboard.mp4"]')).toBeVisible();
+  const hub = 'https://huggingface.co/mesozoic-labs/tyrannosaurus-rex-anatomical-ppo/tree/main/locomote';
+  await expect(published.locator('a[href="' + hub + '"]')).toBeVisible();
+  await expectNoOverflow(page);
+  await audit(page);
+  for (const local of ['PPO simulation', 'Scripted reference']) {
+    await walking.locator('summary').filter({hasText: local}).press('Enter');
+    await expect(walking.locator('details[open] video')).toHaveAttribute('src', /^\/videos\//);
+  }
+
+  // A new release on the next visit can have no recorded revisions.
+  await page.getByRole('tab', {name: /^Overview/}).press('Enter');
+  release = 'b'.repeat(64);
+  plant = undefined;
+  await behaviors.press('Enter');
+  await expect(summary).toContainText('Plant revision unknown');
+  await expectClosedRecordings(panel);
+  await summary.press('Enter');
+  await expect(video).toHaveAttribute('src', base + 'locomote/' + release + '/clean.mp4');
+});
+
+test('switching to the robot neither requests nor reuses anatomical releases', async ({page}) => {
+  const species = 'compsognathus_longipes';
+  const requests = [];
+  await page.route(media + '**', route => {
+    requests.push(route.request().url());
+    if (!route.request().url().endsWith('/hold/latest.json')) return route.fallback();
+    return route.fulfill({headers: cors, json: replay(species, 'hold', 'c'.repeat(64))});
+  });
+  await visit(page, '/animals/' + species);
+  const behaviors = page.getByRole('tab', {name: /^Behaviors/});
+  const published = page.locator('summary').filter({hasText: 'Published PPO'});
+  await behaviors.click();
+  await expect(published).toBeVisible();
+  await expect.poll(() => requests.length).toBe(4);
+  const robot = page.getByRole('link', {name: 'Robot model', exact: true});
+  await robot.press('Enter');
+  await expect(robot).toHaveAttribute('aria-current', 'true');
+  await expectProfileOverview(page);
+  await behaviors.click();
+  await expect(page.getByText('No replay yet', {exact: true}).first()).toBeVisible();
+  await expect(published).toHaveCount(0);
+  expect(requests).toHaveLength(4);
 });
 
 test('Brachiosaurus shows current and recorded plant revisions before playback', async ({page}) => {

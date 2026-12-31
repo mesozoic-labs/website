@@ -1,4 +1,4 @@
-import type {ReactNode} from 'react';
+import {useState, type ReactNode} from 'react';
 import type {PlantContract, RecordedPlant} from '@site/src/data/species';
 import styles from './replays.module.css';
 
@@ -25,9 +25,10 @@ export function CurrentPlant({plant}: {plant?: PlantContract}) {
 
 /** Native disclosures keep each recording closed until the visitor picks it. */
 export function ReplayChoice({title, subtitle, preview, recorded, current, fromCommit, children}: {
-  title: string; subtitle: string; preview?: boolean; children: ReactNode;
+  title: string; subtitle: string; preview?: boolean; children: ReactNode | (() => ReactNode);
   recorded?: RecordedPlant; current?: PlantContract; fromCommit?: boolean;
 }) {
+  const [open, setOpen] = useState(false);
   // A visual-only revision does not retire a policy. Never fill gaps in a
   // recording's identity with values from the current catalog.
   const older = recorded && current && (recorded.physics_revision < current.physics.revision ||
@@ -37,6 +38,7 @@ export function ReplayChoice({title, subtitle, preview, recorded, current, fromC
   return (
     <details {...group} className={styles.choice} onToggle={event => {
       const choice = event.currentTarget;
+      if (typeof children === 'function') setOpen(choice.open);
       if (!choice.open) choice.querySelector('video')?.pause();
     }}>
       <summary>
@@ -54,7 +56,8 @@ export function ReplayChoice({title, subtitle, preview, recorded, current, fromC
         </span>
         <span aria-hidden="true" className={styles.toggle} />
       </summary>
-      {children}
+      {/* Remote players fetch posters even with preload="none". Mount them only on demand. */}
+      {typeof children === 'function' ? open && children() : children}
     </details>
   );
 }
