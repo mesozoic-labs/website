@@ -2,6 +2,7 @@
 import {readdirSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {test, expect} from '@playwright/test';
+import sharp from 'sharp';
 
 const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 const {models} = createRequire(import.meta.url)('../../src/data/species.generated.json');
@@ -160,6 +161,45 @@ test('arrow buttons turn an animal by mouse', {tag: '@safari'}, async ({page}) =
     await expect(page.getByRole('status').filter({hasText: 'starting view'})).toHaveCount(1);
     await expect(page).toHaveURL(path);
   }
+});
+
+test('mobile logo contrasts with the profile, home picture and menu', {tag: '@safari'}, async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
+  await visit(page, '/animals/tyrannosaurus_rex');
+  const header = page.locator('.navbar__inner');
+  const menu = page.getByRole('dialog', {name: 'Navigation'});
+
+  // The orange eye alone used to remain visible on some phones. Check the
+  // painted pixels of the dinosaur and wordmark independently of the theme CSS.
+  async function checkLogo(container, white) {
+    const logo = container.getByRole('link', {name: 'Mesozoic Labs', exact: true});
+    await expect(logo).toHaveAttribute('href', '/');
+    const png = await logo.locator('.navbar__logo').screenshot({animations: 'disabled', scale: 'css'});
+    const {data, info} = await sharp(png).removeAlpha().raw().toBuffer({resolveWithObject: true});
+    let head = 0, lettering = 0, eye = 0;
+    for (let i = 0; i < data.length; i += 3) {
+      const r = data[i], g = data[i + 1], b = data[i + 2];
+      if (r > 210 && g > 80 && g < 170 && b < 95) eye++;
+      if (white ? Math.min(r, g, b) > 220 : Math.max(r, g, b) < 45) {
+        if ((i / 3) % info.width < info.width * .39) head++;
+        else lettering++;
+      }
+    }
+    expect(head, 'Triceratops silhouette').toBeGreaterThan(100);
+    expect(lettering, 'Mesozoic Labs lettering').toBeGreaterThan(100);
+    expect(eye, 'orange eye').toBeGreaterThan(0);
+  }
+
+  await checkLogo(header, true);
+  await header.getByRole('link', {name: 'Mesozoic Labs'}).click();
+  await expect(page.locator('html')).toHaveClass(/\bfront\b/);
+  await checkLogo(header, false);
+  await header.getByRole('button', {name: 'Toggle navigation bar'}).click();
+  await checkLogo(menu, true);
+  await menu.getByRole('button', {name: /Switch between dark and light mode/}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await checkLogo(menu, false);
 });
 
 test('mobile menu and table of contents expose their state', async ({page}) => {

@@ -28,6 +28,7 @@ The [README](README.md#versions) explains how to make a new version.
 
 ### Fixed
 
+- The Triceratops and lettering stay visible on dark mobile headers and menus. The orange eye keeps its color.
 - Screen readers can identify the progress bar as “Loading page” during slow navigation.
 
 ### Removed

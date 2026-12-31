@@ -102,12 +102,6 @@ const config: Config = {
     // Appears when someone shares a link to a page without a picture of its own.
     image: 'img/share/home.jpg',
     navbar: {
-      logo: {
-        alt: 'Mesozoic Labs',
-        src: 'img/mesozoic-labs.svg',
-        width: 192,
-        height: 60,
-      },
       items: [
         {to: '/animals', label: 'Animals', position: 'right', className: 'nav-animals'},
         {href: '/#robot', label: 'Robot', position: 'right'},
