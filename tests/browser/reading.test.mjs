@@ -78,13 +78,16 @@ test('the site menu keeps its links in order on land, under water and in the mob
 });
 
 test('the mobile header uses the site theme over both land and sea', async t => {
-  const {page, close} = await read(server.address, {colorScheme: 'dark', viewport: {width: 393, height: 699}});
-  t.after(close);
-  const bar = page.locator('header nav');
   for (const path of ['', 'keuppia/']) {
-    for (const theme of ['light', 'dark']) {
-      await page.goto(server.address + path + '#ml-theme=' + theme);
-      const dark = theme === 'dark';
+    const {page, close} = await read(server.address + path + '#ml-theme=light', {colorScheme: 'dark', viewport: {width: 393, height: 699}});
+    t.after(close);
+    const bar = page.locator('header nav');
+    for (const dark of [false, true]) {
+      if (dark) {
+        await bar.locator('.open-menu').click();
+        await page.getByRole('button', {name: /Switch between dark and light mode/}).click();
+        await page.keyboard.press('Escape');
+      }
       const ink = dark ? 'rgb(244, 245, 245)' : 'rgb(11, 12, 13)';
       const paper = dark ? 'rgb(11, 12, 13)' : 'rgb(255, 255, 255)';
       assert.equal((await bar.boundingBox()).height, 72);
