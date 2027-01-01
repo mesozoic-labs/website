@@ -199,8 +199,8 @@ test('a Playground color mode keeps the destination section and page URL', async
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
-test('mobile logo and menu icon contrast with the profile, home picture and menu', {tag: '@safari'}, async ({page}) => {
-  await page.setViewportSize({width: 390, height: 844});
+test('mobile logo and menu icon contrast with the profile, homepage and menu', {tag: '@safari'}, async ({page, browserName}) => {
+  await page.setViewportSize({width: 393, height: 699});
   await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
   await visit(page, '/animals/tyrannosaurus_rex');
   const header = page.locator('.navbar__inner');
@@ -229,6 +229,12 @@ test('mobile logo and menu icon contrast with the profile, home picture and menu
   }
 
   async function checkHome(white) {
+    // Measure an empty corner of the bar too. Counting just the foreground
+    // would also pass if the entire header had been painted the same color.
+    const bar = await header.screenshot({animations: 'disabled', scale: 'css'});
+    const [background] = await sharp(bar).greyscale().raw().toBuffer();
+    if (white) expect(background, 'Dark header').toBeLessThan(30);
+    else expect(background, 'Light header').toBeGreaterThan(245);
     await checkLogo(header, white);
     const png = await open.locator('svg').screenshot({animations: 'disabled', scale: 'css'});
     const pixels = await sharp(png).greyscale().raw().toBuffer();
@@ -249,11 +255,21 @@ test('mobile logo and menu icon contrast with the profile, home picture and menu
   await expect(menu).toBeHidden();
   await checkHome(false);
 
-  // Reopen in Light on a dark device. Model a stale SVG tint independently
-  // of the page theme so we can catch white icons on the pale sky.
+  // Reopen in Light on a dark device. Chromium can also darken the painted
+  // page independently of the colors reported by getComputedStyle.
+  if (browserName === 'chromium') {
+    const session = await page.context().newCDPSession(page);
+    await session.send('Emulation.setAutoDarkModeOverride', {enabled: true});
+  }
   await visit(page, '/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await page.addStyleTag({content: '.navbar__inner svg { color: white !important; }'});
+  await checkHome(false);
+
+  // Model a retained SVG tint and automatic image inversion in both engines.
+  await page.addStyleTag({content: `
+    .navbar__inner svg { color: white !important; }
+    svg[role="img"] { filter: invert(1) hue-rotate(180deg); }
+  `});
   await checkHome(false);
 });
 

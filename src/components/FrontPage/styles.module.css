@@ -62,7 +62,7 @@
   --mist: linear-gradient(#08121cde, #08121c9e 4.5rem, transparent 13rem),
     radial-gradient(ellipse 70% 85% at 0 0, #08131eee, #08131ec7 63%, #07131c24);
 }
-.hero .say { padding: calc(4.5rem + clamp(8px, 4.2vh, 64px)) var(--side) 0; }
+.hero .say { padding: calc(var(--ml-header-height) + clamp(8px, 4.2vh, 64px)) var(--side) 0; }
 .hero h1 { max-width: 9.5em; margin: 0; font-size: min(14vw, clamp(2.625rem, min(6.4vw, 11.4vh), 7rem)); } /* 14vw: the longest word fits, also with large text. */
 .hero p { max-width: min(30em, 42vw); margin: clamp(14px, 1.7vw, 26px) 0 0; font-size: clamp(1.1875rem, 1.6vw, 1.625rem); line-height: 1.35; font-weight: 500; }
 .hero .caption { max-width: none; margin: auto var(--side) 22px; padding-top: 24px; color: #fff; font-weight: 450; }
@@ -193,13 +193,17 @@
 }
 
 /* ---------- the menu on this page ---------- */
-/* It lies on the first picture and takes no room of its own. */
+/* The hero already reserves the header's height. Keep the ordinary solid
+   bar behind the mobile controls, even when the sky stays light. */
 :global(html.front .navbar) {
   position: relative;
-  align-items: flex-start;
-  height: 0;
-  background: none;
-  box-shadow: none;
+  margin-bottom: calc(-1 * var(--ml-header-height));
+}
+@media (min-width: 997px) {
+  :global(html.front .navbar) {
+    background: none;
+    box-shadow: none;
+  }
 }
 /* Paint the SVGs with the same theme color as the headline, even when the
    browser retains the previous currentColor. Leave the orange eye alone. */
