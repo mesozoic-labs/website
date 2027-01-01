@@ -42,6 +42,9 @@
   --docusaurus-highlighted-code-line-bg: rgba(11, 12, 13, 0.08);
 }
 
+/* Honor a saved Light choice even when the browser automatically darkens pages. */
+html[data-theme='light'][data-theme-choice='light'] { color-scheme: only light; }
+
 html[data-theme='dark'] {
   --museum-turntable: #2e2f30; /* No channel may be darker than in #222e27, the background of the dark films. */
   --ifm-color-primary: var(--museum-green);
@@ -84,6 +87,7 @@ h1, h2, h3, h4, h5, h6 {
 .navbar__brand { margin: 0; padding-block: .25rem; }
 .navbar__brand .navbar__logo {
   color: var(--ifm-navbar-link-color);
+  filter: none; /* The inline logo follows the text. An image filter would invert it twice. */
   flex-shrink: 1;
   min-width: 0;
   width: var(--ml-logo-width);
