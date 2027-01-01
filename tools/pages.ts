@@ -7,6 +7,7 @@ import {address, description, facts, profileLabel, robotLine, title} from '../sr
 
 /** Where the playground is published. Shared links and search engines need the full address. */
 const SITE = 'https://play.mesozoiclabs.com/';
+const colorMode = readFileSync('src/colorMode.js', 'utf8');
 /** Same SVG as website/static/img/mesozoic-labs.svg. Inline so it follows the color of the scene. */
 const wordmark = readFileSync('src/mesozoic-labs.svg', 'utf8').trim();
 /** The pictures that show before the 3D view is there, and the one for shared links. `npm run pictures` makes them. */
@@ -42,7 +43,7 @@ function fill(html: string, animal: Animal, home: string) {
     dark: place.dark ? 'data-dark' : '', color: place.air.high,
   };
   const parts: Record<string, string> = {
-    wordmark,
+    wordmark, colorMode: `<script>${colorMode}</script>`,
     links: [
       `<link rel="icon" href="${home}favicon.ico">`, `<link rel="canonical" href="${page}">`,
       ...Object.entries({type: 'website', url: page, title: words.title, description: words.description, ...pictures.includes('share.jpg') && {image: `${SITE}${address}/share.jpg`}})

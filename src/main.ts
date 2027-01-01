@@ -1,6 +1,7 @@
 // The page around the 3D view: the animal's name and facts, the way to the others, and the buttons.
 import {TURN_STEP} from './look';
 import {findPlace, isSea} from './places';
+import {setupTheme} from './theme';
 import {makeView} from './view';
 import {animals, robot, type Entry} from './walkers';
 import {address, facts, profileLabel, robotLine, title} from './words';
@@ -18,7 +19,8 @@ const feedback = find('.feedback');
 const menu = find<HTMLDialogElement>('#menu');
 find('#menu form').prepend(find('header .brand').cloneNode(true));
 find('#menu nav').append(find('header .links').cloneNode(true));
-find('header button').addEventListener('click', () => menu.showModal());
+const setSkyColor = setupTheme(menu);
+find('header .open-menu').addEventListener('click', () => menu.showModal());
 if (typeof menu.showModal === 'function') find('header').setAttribute('data-ready', '');
 menu.addEventListener('click', event => {
   if (event.target === menu && event.clientX > menu.getBoundingClientRect().right) menu.close();
@@ -60,7 +62,8 @@ function start(first: Entry) {
         sources.href = about.sources;
         find('.robot').hidden = swims;
         find('.robot span').textContent = robotLine(robot!.about, swims);
-        document.documentElement.toggleAttribute('data-dark', Boolean(place.dark)); find<HTMLMetaElement>('[name=theme-color]').content = place.air.high;
+        document.documentElement.toggleAttribute('data-dark', Boolean(place.dark));
+        setSkyColor(place.air.high);
         const shared = find<HTMLLinkElement>('[rel=canonical]'); shared.href = new URL(`/${address(about)}/`, shared.href).href; // Phones share this address.
       }
       // The first picture shows the animal whose page was opened. From now on the view itself says what there is to see.
