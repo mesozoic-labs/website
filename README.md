@@ -8,7 +8,7 @@ Profiles and collection cards link to the scenes listed in [src/data/links.ts](s
 
 ## Shared design
 
-[mesozoic.css](src/css/mesozoic.css), the [color mode script](src/colorMode.js) and the [wordmark](static/img/mesozoic-labs.svg) are the originals for both sites. Use the shared colors, type, header dimensions, focus ring and turn controls on both. Keep scene lighting in the respective stylesheets. With the two checkouts side by side, run `npm run sync:design` and `npm run check:design` in Playground after changing any of these files. Include the updated files in the Playground change.
+[mesozoic.css](src/css/mesozoic.css), the [color mode script](src/colorMode.js), the [consent scripts](src/components/CookieConsent) (`headScript.ts` and `consent.ts`) and the [wordmark](static/img/mesozoic-labs.svg) are the originals for both sites. Use the shared colors, type, header dimensions, focus ring and turn controls on both. Keep scene lighting in the respective stylesheets. With the two checkouts side by side, run `npm run sync:design` and `npm run check:design` in Playground after changing any of these files. Include the updated files in the Playground change.
 
 Both sites follow the system by default. Docusaurus stores an explicit Light or Dark choice in local storage under `theme`. Playground uses the same key on its own origin. When visitors follow a link between the sites, the inline script passes the choice in a temporary URL fragment and restores any section anchor before the page renders.
 
@@ -153,7 +153,11 @@ The browser tests run only in GitHub Actions, and Cloudflare doesn't wait for th
 
 To go back to what was live before, open the Worker `mesozoic-labs` in the Cloudflare dashboard, go to **Deployments**, select the three dots next to it and **Rollback**. Then repair `main`, because the next push publishes it again.
 
-Visitors are counted with Google Analytics, and only after they accept cookies. Only Cloudflare's builds of `main` count visits. To use another Google Analytics property, set `GA_MEASUREMENT_ID` in the Worker under **Settings > Build > Build variables and secrets**. Google's script counts page changes inside the site by itself. For that, **Page changes based on browser history events** has to stay on in the property, under **Admin > Data streams > the site > Enhanced measurement > Page views > Show advanced settings**. It is on by default.
+The website and Playground share a Google Analytics 4 stream. Google loads only after acceptance. On HTTPS production hosts, `mesozoic_cookie_consent` remembers either answer on `mesozoiclabs.com` for up to 180 days. A previous website-only refusal is preserved. Visitors who accepted website-only tracking are asked once about both sites. See the [privacy policy](docs/privacy.md).
+
+Cloudflare builds of `main` use the shared default measurement ID. Set the same `GA_MEASUREMENT_ID` in both Workers under **Settings > Build > Build variables and secrets** to change streams. Branch previews stay off. For local tests, use `GA_MEASUREMENT_ID=G-A11YTEST npm run build` and intercept requests to Google. Localhost uses origin-local storage. To test the shared cookie, route both HTTPS production hostnames to the test builds in an isolated browser context.
+
+Keep **Page changes based on browser history events** enabled in GA4 under **Admin > Data streams > the site > Enhanced measurement > Page views > Show advanced settings**. This counts navigation on both sites without extra page-view events.
 
 ## Versions
 

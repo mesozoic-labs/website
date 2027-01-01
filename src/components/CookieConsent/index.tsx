@@ -2,7 +2,7 @@ import React, {createContext, useContext, useEffect, useState} from 'react';
 import Link from '@docusaurus/Link';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import styles from './styles.module.css';
-import {acceptAnalytics, declineAnalytics, followStoredConsent, isAnalyticsEnabled, readStoredConsent} from './consent';
+import {acceptAnalytics, declineAnalytics, followStoredConsent, isAnalyticsEnabled} from './consent';
 
 const DismissBanner = createContext<(() => void) | null>(null);
 
@@ -12,8 +12,14 @@ const DismissBanner = createContext<(() => void) | null>(null);
 export function CookieConsentProvider({children}: {children: React.ReactNode}) {
   const [visible, setVisible] = useState(true);
   useEffect(() => {
-    setVisible(isAnalyticsEnabled() && readStoredConsent() === null);
-    return followStoredConsent();
+    if (!isAnalyticsEnabled()) {
+      setVisible(false);
+      return;
+    }
+    return followStoredConsent(choice => {
+      document.documentElement.toggleAttribute('data-ask-cookies', choice === null);
+      setVisible(choice === null);
+    });
   }, []);
 
   return (
@@ -41,7 +47,7 @@ export default function CookieConsent() {
       <div className={styles.bannerContent}>
         <p>
           <strong id="cookie-preferences">Cookie preferences</strong>{' '}
-          May we use analytics cookies to learn how people use the site?{' '}
+          May we use analytics cookies on the website and Playground?{' '}
           <Link to="/docs/privacy">Privacy policy</Link>
         </p>
         <div className={styles.buttonContainer}>

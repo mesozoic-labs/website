@@ -26,7 +26,11 @@ const buildTime = load('components/CookieConsent/headScript.ts', {
  * scripts appended to <head>, and events (`fire`).
  * With `analytics`, the consent head script runs first, as on a real page.
  */
-function browser({analytics = true, stored, storageThrows = false, hostname = 'www.mesozoiclabs.com', cookies = []} = {}) {
+function browser({
+  analytics = true, id = ID, stored, storageThrows = false, cookiesBlocked = false,
+  hostname = 'www.mesozoiclabs.com', protocol = 'http:', cookies = [],
+  jar = new Map(cookies.map(([name, domain]) => [`${name}|${domain}`, '1'])),
+} = {}) {
   const store = new Map(stored === undefined ? [] : [[KEY, stored]]);
   const blocked = () => {
     throw new Error('SecurityError: site data is blocked');
@@ -38,7 +42,6 @@ function browser({analytics = true, stored, storageThrows = false, hostname = 'w
         setItem: (key, value) => store.set(key, String(value)),
         removeItem: (key) => store.delete(key),
       };
-  const jar = new Set(cookies.map(([name, domain]) => `${name}|${domain}`));
   const cookieWrites = [];
   const scripts = [];
   const marks = [];
@@ -49,33 +52,39 @@ function browser({analytics = true, stored, storageThrows = false, hostname = 'w
     head: {appendChild: (element) => scripts.push(element)},
     createElement: (tagName) => ({tagName}),
     get cookie() {
-      return [...jar].map((entry) => `${entry.split('|')[0]}=1`).join('; ');
+      if (cookiesBlocked) return blocked();
+      return [...jar].map(([entry, value]) => `${entry.split('|')[0]}=${value}`).join('; ');
     },
     set cookie(value) {
+      if (cookiesBlocked) return blocked();
       cookieWrites.push(value);
       const [pair, ...attributes] = value.split(';').map((part) => part.trim());
       const name = pair.split('=')[0];
-      const domain = attributes.find((a) => /^domain=/i.test(a))?.slice('domain='.length) ?? '';
+      const domain = attributes.find((a) => /^domain=/i.test(a))?.slice('domain='.length).replace(/^\.?/, '.') ?? '';
       if (attributes.some((a) => /^max-age=0$/i.test(a))) {
         jar.delete(`${name}|${domain}`);
       } else {
-        jar.add(`${name}|${domain}`);
+        jar.set(`${name}|${domain}`, pair.slice(name.length + 1));
       }
     },
   };
   const window = {
-    location: {hostname},
+    location: {hostname, protocol},
     localStorage,
     document,
+    Event,
+    dispatchEvent: event => fire(event.type),
     addEventListener: (type, listener) => listeners.push({type, listener}),
     removeEventListener: (type, listener) => {
       listeners = listeners.filter((one) => one.type !== type || one.listener !== listener);
     },
   };
+  document.addEventListener = window.addEventListener;
+  document.removeEventListener = window.removeEventListener;
   window.window = window;
   const context = vm.createContext(window);
   if (analytics) {
-    vm.runInContext(buildTime.consentHeadScript(ID), context);
+    vm.runInContext(buildTime.consentHeadScript(id), context);
   }
   const consent = load('components/CookieConsent/consent.ts', {}, context);
   const commands = () => JSON.parse(JSON.stringify((window.dataLayer ?? []).map((args) => Array.from(args))));
@@ -101,6 +110,7 @@ test('measurementIdFor: env var, else production only when Cloudflare builds mai
   assert.equal(measurementIdFor({GA_MEASUREMENT_ID: 'G-OTHER'}), 'G-OTHER');
   for (const [label, env] of [
     ['a preview of a branch', {...main, WORKERS_CI_BRANCH: 'new-page'}],
+    ['a preview with a measurement override', {...main, WORKERS_CI_BRANCH: 'new-page', GA_MEASUREMENT_ID: 'G-OTHER'}],
     ['a branch with main in its name', {...main, WORKERS_CI_BRANCH: 'main-menu'}],
     ['a Cloudflare build without a branch', {CI: 'true', WORKERS_CI: '1'}],
     ['GitHub Actions on main', {CI: 'true', GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY: SITE_REPOSITORY, GITHUB_REF_NAME: 'main'}],
@@ -167,7 +177,7 @@ test('decline stores the choice, denies consent and deletes GA cookies on every 
   assert.deepEqual(page.commands().at(-1), ['consent', 'update', {analytics_storage: 'denied'}]);
   assert.equal(page.scripts.length, 0);
   assert.equal(page.window[`ga-disable-${ID}`], true);
-  assert.deepEqual([...page.jar], ['theme|']);
+  assert.deepEqual([...page.jar.keys()], ['theme|']);
   assert.ok(page.cookieWrites.every((w) => w.includes('Path=/') && w.includes('Max-Age=0')));
 });
 
@@ -178,7 +188,7 @@ test('reset after accept forgets the choice, disables gtag.js and deletes GA coo
   assert.deepEqual(page.commands().at(-1), ['consent', 'update', {analytics_storage: 'denied'}]);
   assert.equal(page.window[`ga-disable-${ID}`], true);
   assert.equal(page.consent.isAnalyticsActive(), false);
-  assert.deepEqual([...page.jar], ['theme|']);
+  assert.deepEqual([...page.jar.keys()], ['theme|']);
 });
 
 test('blocked storage: every choice still applies for the page view', () => {
@@ -190,7 +200,7 @@ test('blocked storage: every choice still applies for the page view', () => {
   page.consent.declineAnalytics();
   page.consent.resetConsent();
   assert.equal(page.consent.isAnalyticsActive(), false);
-  assert.deepEqual([...page.jar], ['theme|']);
+  assert.deepEqual([...page.jar.keys()], ['theme|']);
 });
 
 test('a build without analytics: no banner, decline and reset are harmless', () => {
@@ -200,7 +210,7 @@ test('a build without analytics: no banner, decline and reset are harmless', () 
   page.consent.declineAnalytics();
   page.consent.resetConsent();
   assert.equal(page.window.dataLayer, undefined);
-  assert.deepEqual([...page.jar], ['theme|']);
+  assert.deepEqual([...page.jar.keys()], ['theme|']);
   // A single-label host has no parent domain to try.
   assert.ok(page.cookieWrites.every((w) => !/domain=/i.test(w)));
 });
@@ -219,7 +229,7 @@ for (const [label, change] of [
     page.fire('storage');
     assert.equal(page.consent.isAnalyticsActive(), false);
     assert.deepEqual(page.commands().at(-1), ['consent', 'update', {analytics_storage: 'denied'}]);
-    assert.deepEqual([...page.jar], ['theme|']);
+    assert.deepEqual([...page.jar.keys()], ['theme|']);
   });
 }
 
@@ -229,10 +239,10 @@ test('a choice withdrawn between the head script and React stops analytics', () 
   page.consent.followStoredConsent();
   assert.equal(page.consent.isAnalyticsActive(), false);
   assert.equal(page.window[`ga-disable-${ID}`], true);
-  assert.deepEqual([...page.jar], ['theme|']);
+  assert.deepEqual([...page.jar.keys()], ['theme|']);
 });
 
-test('other changes in storage neither stop nor start analytics', () => {
+test('only changes to consent in storage start or stop analytics', () => {
   const accepted = browser({stored: 'granted', cookies: GA_COOKIES});
   accepted.consent.followStoredConsent();
   const before = accepted.commands();
@@ -242,13 +252,13 @@ test('other changes in storage neither stop nor start analytics', () => {
   assert.deepEqual(accepted.commands(), before);
   assert.equal(accepted.jar.size, GA_COOKIES.length);
 
-  // An open page keeps to its own question: accepting elsewhere counts from the next page load.
+  // The open page follows consent from another tab.
   const undecided = browser();
   undecided.consent.followStoredConsent();
   undecided.store.set(KEY, 'granted');
   undecided.fire('storage');
-  assert.equal(undecided.scripts.length, 0);
-  assert.equal(undecided.consent.isAnalyticsActive(), false);
+  assert.equal(undecided.scripts.length, 1);
+  assert.equal(undecided.consent.isAnalyticsActive(), true);
 
   // With blocked storage, an acceptance holds until the page is reloaded.
   const blocked = browser({storageThrows: true});
@@ -276,4 +286,66 @@ test('re-granting after reset clears ga-disable before pushing consent update', 
   assert.equal(page.window[`ga-disable-${ID}`], false);
   assert.equal(page.scripts.length, 1);
   assert.deepEqual(page.commands().at(-1), ['consent', 'update', {analytics_storage: 'granted'}]);
+});
+
+const secure = {protocol: 'https:', hostname: 'mesozoiclabs.com'};
+const play = {...secure, hostname: 'play.mesozoiclabs.com'};
+
+test('both hosts follow one secure choice on return, including a reset in another tab', () => {
+  const site = browser(secure);
+  const viewer = browser({...play, jar: site.jar});
+  const shown = [];
+  viewer.consent.followStoredConsent(choice => shown.push(choice));
+  assert.equal(site.jar.size, 0);
+  site.consent.acceptAnalytics();
+  assert.deepEqual(site.cookieWrites, [KEY + '=granted; Domain=mesozoiclabs.com; Path=/; Secure; SameSite=Lax; Max-Age=15552000']);
+  assert.equal(site.store.has(KEY), false);
+  viewer.fire('pageshow');
+  viewer.fire('focus');
+  assert.equal(viewer.scripts.length, 1);
+  assert.deepEqual(viewer.commands().at(-1), ['config', ID, {anonymize_ip: true, cookie_domain: secure.hostname}]);
+  viewer.consent.declineAnalytics();
+  assert.equal(site.window['ga-disable-' + ID], true, 'without waiting for focus');
+  assert.equal(browser({...secure, jar: site.jar}).consent.readStoredConsent(), 'denied');
+  site.consent.resetConsent();
+  viewer.fire('visibilitychange');
+  assert.deepEqual(shown, [null, 'granted', 'denied', null]);
+  assert.equal(site.jar.size, 0);
+});
+
+test('migrate a legacy refusal, ask again for website-only consent and never resurrect it after a reset', () => {
+  const prior = browser({...secure, stored: 'granted'});
+  assert.equal(prior.scripts.length, 0);
+  assert.equal(prior.store.has(KEY), false);
+  assert.deepEqual(prior.marks, ['data-ask-cookies']);
+  const refusal = browser({...secure, stored: 'denied'});
+  const viewer = browser({...play, jar: refusal.jar});
+  assert.equal(viewer.consent.readStoredConsent(), 'denied');
+  viewer.consent.acceptAnalytics();
+  const site = browser({...secure, jar: viewer.jar, stored: 'denied'});
+  assert.equal(site.scripts.length, 1, 'new shared preference supersedes legacy storage');
+  assert.equal(site.store.has(KEY), false);
+  site.consent.resetConsent();
+  assert.equal(refusal.jar.size, 0);
+});
+
+test('blocked cookies keep the choice on this page only', () => {
+  const page = browser({...play, cookiesBlocked: true, storageThrows: true});
+  page.consent.followStoredConsent();
+  assert.equal(page.scripts.length, 0);
+  page.consent.acceptAnalytics();
+  page.fire('focus');
+  assert.equal(page.consent.isAnalyticsActive(), true);
+  page.consent.declineAnalytics();
+  assert.equal(page.consent.isAnalyticsActive(), false);
+  assert.equal(page.jar.size, 0);
+});
+
+test('production measurement is disabled off the approved HTTPS origins', () => {
+  for (const host of [{...play, hostname: 'preview.workers.dev'}, {...play, protocol: 'http:'}]) {
+    const page = browser({...host, id: buildTime.PRODUCTION_MEASUREMENT_ID, stored: 'granted'});
+    assert.equal(page.consent.isAnalyticsEnabled(), false);
+    assert.equal(page.scripts.length, 0);
+    assert.equal(page.jar.size, 0);
+  }
 });
