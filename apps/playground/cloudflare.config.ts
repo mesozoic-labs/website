@@ -1,10 +1,11 @@
-import {defineConfig} from 'cf/config';
+import {defineConfig, triggers} from 'cf/config';
 
-// The public domain stays in the Workers dashboard. Both cf commands serve Vite's dist/ directly.
+// Keep both custom domains in the dashboard. Only the /play/ route belongs to this app.
 export default defineConfig({
   worker: {
     name: 'playground',
     compatibilityDate: '2026-12-17',
+    triggers: [triggers.fetch({pattern: 'mesozoiclabs.com/play/*', zone: 'mesozoiclabs.com'})],
     assets: {notFoundHandling: '404-page'},
     workersDev: true,
     previewUrls: true,

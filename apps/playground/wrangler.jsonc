@@ -5,6 +5,7 @@
   // The Worker in the Cloudflare dashboard must have the same name.
   "name": "playground",
   "compatibility_date": "2026-12-17",
+  "routes": [{"pattern": "mesozoiclabs.com/play/*", "zone_name": "mesozoiclabs.com"}],
   // Browsers ask again before they show a file that they have kept. A rule that lets them do without it would also count for missing files.
   "assets": {"directory": "./dist", "not_found_handling": "404-page"},
   // The test address, and one for each branch. The real address is set in the dashboard, where a build can't change it.

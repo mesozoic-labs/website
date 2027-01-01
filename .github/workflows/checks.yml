@@ -1,6 +1,7 @@
 name: Checks
 
-# Cloudflare builds and publishes the site (see README.md). This workflow checks it and releases new versions.
+# Cloudflare builds and publishes each app. Keep the workflow on every PR so
+# "Web checks" can be required even when only one of the apps needs testing.
 
 on:
   push:
@@ -17,13 +18,58 @@ permissions:
   contents: read
 
 concurrency:
-  # Each PR has its own refs/pull/<number>/merge. Scheduled scans use the
-  # default branch too, so keep them apart from its other runs.
-  group: checks-${{ github.event_name == 'schedule' && 'accessibility' || github.ref }}
+  # A new PR revision supersedes its previous checks. Keep independent pushes
+  # separate so a long Playground run never holds up a website release.
+  group: web-checks-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    name: Select apps
+    runs-on: ubuntu-latest
+    outputs:
+      website: ${{ steps.select.outputs.website }}
+      playground: ${{ steps.select.outputs.playground }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: select
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          website=false
+          playground=false
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            website=true
+          elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            # Also run both for a multi-commit push without the previous tip.
+            website=true
+            playground=true
+          else
+            # Treat moves as deletion + addition. Both apps may be affected.
+            git diff --no-renames --name-only -z "$BASE_SHA" HEAD > "$RUNNER_TEMP/paths"
+            while IFS= read -r -d '' path; do
+              case "$path" in
+                .github/*|apps/playground/walkers/*/about.json|\
+                src/data/navigation.json|src/data/scenes.json|src/colorMode.js|src/css/mesozoic.css|\
+                src/components/CookieConsent/consent.ts|src/components/CookieConsent/headScript.ts|\
+                static/img/mesozoic-labs.svg|static/img/cookie.svg|static/favicon.ico|static/apple-touch-icon.png)
+                  website=true
+                  playground=true ;;
+                apps/playground/*) playground=true ;;
+                *) website=true ;;
+              esac
+            done < "$RUNNER_TEMP/paths"
+          fi
+          echo "website=$website" >> "$GITHUB_OUTPUT"
+          echo "playground=$playground" >> "$GITHUB_OUTPUT"
+
   build:
+    name: Website build
+    needs: changes
+    if: needs.changes.outputs.website == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -68,8 +114,9 @@ jobs:
 
   # A version number in package.json that has no release yet gets one, with its part of CHANGELOG.md.
   release:
+    name: Website release
     needs: build
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && needs.build.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -88,3 +135,85 @@ jobs:
           fi
           awk -v heading="## [$version]" '/^## /{inside = index($0, heading) == 1; next} inside' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           gh release create "$version" --target "$GITHUB_SHA" --title "$version" --notes-file "$RUNNER_TEMP/notes.md"
+
+  quality:
+    name: Playground quality
+    needs: changes
+    if: &playground needs.changes.outputs.playground == 'true'
+    defaults: &playground-defaults
+      run:
+        working-directory: apps/playground
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/playground/package-lock.json
+      - run: npm ci
+      - name: Lint JavaScript and TypeScript
+        run: npm run lint
+      - name: Check formatting
+        run: npm run format:check
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-lint.txt
+      - name: Lint Python tools
+        run: ruff check tools
+      - name: Check Python formatting
+        run: ruff format --check tools
+
+  browser:
+    name: Playground browser (${{ matrix.part }})
+    needs: changes
+    if: *playground
+    defaults: *playground-defaults
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [page, reading, consent]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/playground/package-lock.json
+      - run: npm ci
+      # Checks the types and the files first. Cloudflare runs the same command, so there it keeps broken files from being published.
+      - run: npm run build
+        env:
+          GA_MEASUREMENT_ID: ${{ matrix.part == 'consent' && 'G-A11YTEST' || '' }}
+      - name: Validate Cloudflare packaging and preview arguments
+        if: matrix.part == 'reading'
+        run: |
+          npm run deploy -- --dry-run
+          npm run deploy:preview -- --dry-run
+      - if: matrix.part != 'consent'
+        run: npx playwright install --with-deps --only-shell chromium
+      - if: matrix.part == 'consent'
+        run: |
+          # A normal local build skips the consent test. This job must exercise it.
+          grep -q G-A11YTEST dist/play/index.html
+          npx playwright install --with-deps webkit
+      - run: node --test tests/browser/${{ matrix.part }}.test.mjs
+
+  checks:
+    name: Web checks
+    if: always() && github.event_name == 'pull_request'
+    needs: [changes, build, quality, browser]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require the selected jobs to pass
+        env:
+          PASSED: >-
+            ${{ needs.changes.result == 'success' &&
+                (needs.changes.outputs.website == 'false' || needs.build.result == 'success') &&
+                (needs.changes.outputs.playground == 'false' ||
+                  (needs.quality.result == 'success' && needs.browser.result == 'success')) }}
+        run: test "$PASSED" = true

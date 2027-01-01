@@ -1,4 +1,4 @@
-// Shared with Playground via npm run sync:design. Both sites use one GA4 stream.
+// The website and /play/ use one GA4 stream.
 import {CONSENT_STORAGE_KEY} from './consent';
 
 export const PRODUCTION_MEASUREMENT_ID = 'G-GGSQ47QSJN';
@@ -9,8 +9,8 @@ export function measurementIdFor(env: Record<string, string | undefined>): strin
 }
 
 /**
- * Runs before first paint on both sites. Only the production hosts share
- * cookies. Local tests with a placeholder ID keep their origin-local storage.
+ * Keep the existing domain and Path=/ so previously saved choices still apply
+ * at /play/. Local tests with a placeholder ID keep their origin-local storage.
  * Basic consent mode: no Google request or configuration before acceptance.
  */
 export function consentHeadScript(measurementId: string): string {
@@ -18,7 +18,7 @@ export function consentHeadScript(measurementId: string): string {
   return `(function () {
     var id = ${id}, key = ${JSON.stringify(CONSENT_STORAGE_KEY)};
     var shared = location.protocol === 'https:' &&
-      ['mesozoiclabs.com', 'www.mesozoiclabs.com', 'play.mesozoiclabs.com'].includes(location.hostname);
+      ['mesozoiclabs.com', 'www.mesozoiclabs.com'].includes(location.hostname);
     if (!shared && id === ${JSON.stringify(PRODUCTION_MEASUREMENT_ID)}) return;
 
     var temporary;

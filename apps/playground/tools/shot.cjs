@@ -1,12 +1,12 @@
 // Pictures of the scene, drawn without a graphics chip. `npm start` has to run.
 //   node tools/shot.cjs OUT 1280x720 NAME:who=tyrannosaurus_rex&walked=20&yaw=40&pitch=10&zoom=2&robot=3 ...
 // walked: how far the animal has come. yaw, pitch and zoom turn the first view. robot: how far ahead the robot is, if not where it starts.
-// AT=address takes them from another server than http://127.0.0.1:5173/, and DPR=2 draws them twice as fine.
+// AT=address takes them from another server than http://127.0.0.1:5173/play/, and DPR=2 draws them twice as fine.
 const fs = require('fs'),
   {chromium} = require(process.env.PLAYWRIGHT || 'playwright');
 const [out, size, ...list] = process.argv.slice(2),
   [width, height] = size.split('x').map(Number),
-  base = process.env.AT || 'http://127.0.0.1:5173/';
+  base = process.env.AT || 'http://127.0.0.1:5173/play/';
 fs.mkdirSync(out, {recursive: true});
 (async () => {
   const browser = await chromium.launch({

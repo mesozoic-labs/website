@@ -6,16 +6,16 @@ Watch the animals of [Mesozoic Labs](https://mesozoiclabs.com) move through thei
 
 ## Run it
 
-Use Node 24.11 or later on the Node 24 LTS line. Node 22.19 or later on the Node 22 LTS line also works.
+Run the commands below from `apps/playground/` in a full checkout of [the website repo](../../README.md). Open `/play/` on the Vite development server. Use Node 24.11 or later on the Node 24 LTS line. Node 22.19 or later on the Node 22 LTS line also works.
 
 ```sh
 npm ci
 npm start                          # shows the address, and reloads as you edit
 ```
 
-Run `npm run check` for ESLint, Prettier, strict TypeScript and unit tests. Use `npm run lint` for ESLint, `npm run typecheck` for the compiler alone and `npm run format` to apply Prettier to JavaScript and TypeScript. ESLint uses Babel to parse TypeScript 7 syntax. The TypeScript compiler checks types, undeclared names and unused declarations. Edit the shared files in the website and sync them here.
+Run `npm run check` for ESLint, Prettier, strict TypeScript and unit tests. Use `npm run lint` for ESLint, `npm run typecheck` for the compiler alone and `npm run format` to apply Prettier to JavaScript and TypeScript. ESLint uses Babel to parse TypeScript 7 syntax. The TypeScript compiler checks types, undeclared names and unused declarations. Edit shared files once at the repository root.
 
-For the [browser checks](.github/workflows/checks.yml), run
+For the [browser checks](../../.github/workflows/checks.yml), run
 
 ```sh
 npm run build                      # types, files and words, then the finished site in dist/
@@ -39,7 +39,7 @@ Use `ruff format tools` to apply formatting. These checks run in CI without load
 
 ## Dependency updates
 
-[Dependabot](.github/dependabot.yml) checks npm packages, GitHub Actions and the Ruff pin in `requirements-lint.txt` on Mondays. It groups minor and patch updates by ecosystem and opens separate pull requests for major upgrades. Review the changes and wait for CI and the Cloudflare preview before merging.
+[Dependabot](../../.github/dependabot.yml) checks npm packages, GitHub Actions and the Ruff pin in `requirements-lint.txt` on Mondays. It groups minor and patch updates by ecosystem and opens separate pull requests for major upgrades. Review the changes and wait for CI and the Cloudflare preview before merging.
 
 GitHub manages **Dependabot alerts** and **Dependabot security updates** separately under the repository's security settings. When enabled, security fixes can arrive before the next weekly check.
 
@@ -47,11 +47,7 @@ Miniflare `5.20261217.1` pins `ws` to `8.23.1`. The npm override applies only to
 
 ## Shared design
 
-The [website menu](https://github.com/mesozoic-labs/website/blob/main/src/data/navigation.json) supplies the labels, order, destinations, mobile shortcut and cookie preferences label. The build reads the synced copy in `src/navigation.json` and embeds the links in every page. Visitors can use the menu even if the website is unavailable. The [shared design check](.github/workflows/shared-design.yml) compares the main branches daily and can also run manually.
-
-The [website](https://github.com/mesozoic-labs/website) owns the wordmark, favicon, Apple touch icon, color mode script, analytics consent scripts (`headScript.ts` and `consent.ts`) and shared styles for type, spacing, colors, navigation, focus and turn controls. Their local copies keep the viewer independent of another server. Edit the originals there. To refresh or compare them, run `npm run sync:design` or `npm run check:design` here with the website checked out in `../website`. Append `-- /path/to/website` for another location.
-
-Both sites follow the system by default. Selecting Light or Dark saves `theme` in local storage. Selecting System clears it. The inline script passes the choice in a temporary URL fragment when visitors follow links between the two sites and restores any section anchor on arrival.
+The [shared menu](../../src/data/navigation.json), [scene registry](../../src/data/scenes.json), [CSS](../../src/css/mesozoic.css), [color mode](../../src/colorMode.js), [consent logic](../../src/components/CookieConsent) and brand assets come from the website directly. Both builds work independently from one checkout. The browser uses one theme preference and one consent choice across the website and `/play/`.
 
 ## What is where
 
@@ -63,7 +59,7 @@ Both sites follow the system by default. Selecting Light or Dark saves `theme` i
 | `tools/` | The scripts that make the files in `walkers/` and `places/` |
 | `tests/` | The checks |
 
-Nothing else has to know about a new folder in `walkers/`: the page, its addresses and the checks find it by themselves.
+Each animal folder has one entry in the shared scene registry. The robot is a companion in the land scenes.
 
 ## Add an animal, or a finer version of one
 
@@ -71,16 +67,16 @@ The animals are built in [mesozoic-skins](https://github.com/mesozoic-labs/mesoz
 
 1. Build it there: `make.py` of the animal writes its skin and its textures into `build/ANIMAL`.
 2. Make the folder `walkers/ANIMAL/` with two files. Copy them from the animal that is most like it:
-   - `about.json`: its name, its facts, its place and the first look at it. [`src/walkers.ts`](src/walkers.ts) explains every entry. Its address on the page comes from its name.
+   - `about.json`: its name, its facts, its place and the first look at it. [`src/walkers.ts`](src/walkers.ts) explains every entry.
    - `skin.json`: how fine its 3D file gets. [`tools/walker.mjs`](tools/walker.mjs) explains every entry. The parts are those that `adult.xml` lists as `<skin>`.
 3. Make its 3D file, and its footprints if it walks:
 
    ```sh
-   node tools/walker.mjs ANIMAL ../mesozoic-skins/ANIMAL/adult.xml ../mesozoic-skins/build/ANIMAL
+   node tools/walker.mjs ANIMAL ../../../mesozoic-skins/ANIMAL/adult.xml ../../../mesozoic-skins/build/ANIMAL
    node tools/soles.mjs ANIMAL
    ```
 
-4. If the animal has a profile on mesozoiclabs.com, put its full URL in `"profile"` in `about.json`. Add the scene to [the website’s links](https://github.com/mesozoic-labs/website/blob/main/src/data/links.ts) when it goes live.
+4. Register its folder ID, permanent URL slug and return profile slug in [scenes.json](../../src/data/scenes.json). Use `null` for an unpublished profile. The first animal is the default. Both the website and the viewer read this list.
    Look at it with `npm start`. Change `"view"` and `"tall"` in `about.json` until no words lie on it, in a wide window and in a tall one.
 5. Make its first pictures with `npm run pictures -- ANIMAL`.
 6. Run the checks. `npm run build` says what is missing, too old or too large for a phone. After it, `npm run test:browser` tries the whole page.
@@ -117,19 +113,9 @@ They need Python with numpy, scipy and Pillow. After you move the sun of the flo
 
 ## How it is published
 
-Use the Cloudflare CLI (`cf`) for production and preview deployments, as on the main website. Here, `npm run build` checks the types and tests, then Vite generates `dist/`. The `cf` commands package those static files directly. The [Worker configuration](cloudflare.config.ts) keeps real animal pages and the custom 404 page. The dashboard owns the domain `play.mesozoiclabs.com`.
+The [deployment guide](../../DEPLOYMENT.md) covers both Workers. Use the existing `playground` Worker with root `apps/playground`. `npm run build` creates `dist/play/`, tests the generated routes and writes the redirects and missing-page response at the root of `dist/`. Deploy the whole `dist/` directory. Open `/play/` on the preview hostname.
 
-Use these Workers Builds settings for the existing `playground` Worker. The GitHub app **Cloudflare Workers and Pages** needs access to this repository.
-
-| Setting | Command |
-| --- | --- |
-| Build | `npm run build` |
-| Deploy from `main` | `npm run deploy` |
-| Deploy a branch preview | `npm run deploy:preview` |
-
-After building, `npm run deploy -- --dry-run` packages the site locally without uploading. To check preview arguments only, run `npm run deploy:preview -- --dry-run`.
-
-Workers Builds stores its commands outside Git. Keep [wrangler.jsonc](wrangler.jsonc) for existing Wrangler commands until both commands above have run successfully in the dashboard. During the transition, keep the Worker name, compatibility date, preview settings and 404 behavior identical. Leave custom domains out of both files.
+Run `npm run deploy -- --dry-run` to check Cloudflare packaging and `npm run deploy:preview -- --dry-run` to validate preview arguments. [cloudflare.config.ts](cloudflare.config.ts) declares the path route. [wrangler.jsonc](wrangler.jsonc) mirrors it for compatibility with existing tooling. Custom domains stay in the dashboard.
 
 ### Cookies and analytics
 

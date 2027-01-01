@@ -1,24 +1,25 @@
-# Mesozoic Labs website
+# Mesozoic Labs website and Playground
 
-The source of [mesozoiclabs.com](https://mesozoiclabs.com): the front page about our *Triceratops* robot, the animal collection, the blog and the documentation of the training models. It is a [Docusaurus](https://docusaurus.io) site.
+[mesozoiclabs.com](https://mesozoiclabs.com) runs two apps from this repository. Both use Node 24 and npm. Install and run each app from its own directory with its own lockfile.
 
-The simulations and training code are in [mesozoic-labs](https://github.com/mesozoic-labs/mesozoic-labs). The [playground](https://play.mesozoiclabs.com), where the animals walk through a 3D landscape, has [a repository of its own](https://github.com/mesozoic-labs/playground) too, which says how to add an animal there. The menu and the front page here lead to it, and so do the old addresses under `/play`, as listed in [_redirects](static/_redirects).
+| App | Directory | Production | Cloudflare Worker |
+|---|---|---|---|
+| Website, animal profiles and Docs (Docusaurus) | Repository root | [Home](https://mesozoiclabs.com/) | `mesozoic-labs` |
+| Playground (Vite and Three.js) | [apps/playground](apps/playground/README.md) | [Playground](https://mesozoiclabs.com/play/) | `playground` |
 
-Profiles and collection cards link to the scenes listed in [src/data/links.ts](src/data/links.ts). When adding a scene, set `profile` in the playground’s `walkers/ANIMAL/about.json` to the full URL of the collection profile. Check that the two links lead back to each other.
+The [simulation and training code](https://github.com/mesozoic-labs/mesozoic-labs) stays in its own repository. See [deployment and migration](DEPLOYMENT.md) for build roots, watch paths, redirects, rollout order and rollback.
 
-## Shared design
+## Shared design and routes
 
-Edit [navigation.json](src/data/navigation.json) to change the main menu on both sites. The order is shared. Use a site-relative `path` for website pages. The `playground` item opens the current animal's scene when possible and `mobileShortcut` keeps Animals visible on phones. The website keeps its Docs submenu. Playground renders the same items into its own HTML at build time.
+Edit [navigation.json](src/data/navigation.json) once for both menus. Use a website-relative `path` for a page. The `playground` entry opens the selected animal's scene when available. The `mobileShortcut` flag keeps Animals visible on phones. Docusaurus also manages the Docs submenu.
 
-Run `npm run sync:design` in the adjacent Playground checkout and include the updated copy there. Its daily [shared design check](https://github.com/mesozoic-labs/playground/actions/workflows/shared-design.yml) reports differences between the two main branches.
+[scenes.json](src/data/scenes.json) pairs stable scene slugs with animal IDs and return profiles. The first entry is the default at `/play/`. Keep published slugs stable when changing a display name. See [adding an animal](apps/playground/README.md#add-an-animal-or-a-finer-version-of-one).
 
-The [favicon](static/favicon.ico) and [Apple touch icon](static/apple-touch-icon.png) are shared with Playground. The touch icon is a 180 × 180 PNG rendered from [the Triceratops mark](static/img/logo.svg) on white. Both sites version the favicon link from the file contents so a new icon gets a new URL.
+Both builds use [shared CSS](src/css/mesozoic.css), [the theme script](src/colorMode.js), [consent logic](src/components/CookieConsent), the [wordmark](static/img/mesozoic-labs.svg), [cookie icon](static/img/cookie.svg), [favicon](static/favicon.ico) and [Apple touch icon](static/apple-touch-icon.png) directly. Each deployment bundles what it needs. No sync command is needed. Both apps read the same `theme` setting in local storage. System clears that key.
 
-[mesozoic.css](src/css/mesozoic.css), the [color mode script](src/colorMode.js), the [consent scripts](src/components/CookieConsent) (`headScript.ts` and `consent.ts`) and the [wordmark](static/img/mesozoic-labs.svg) are the originals for both sites. Use the shared colors, type, header dimensions, focus ring and turn controls on both. Keep scene lighting in the respective stylesheets. With the two checkouts side by side, run `npm run sync:design` and `npm run check:design` in Playground after changing any of these files. Include the updated files in the Playground change.
+Run checks for shared changes in both directories. The [Checks workflow](.github/workflows/checks.yml) selects each affected app and reports one **Web checks** result for the PR.
 
-Both sites follow the system by default. Docusaurus stores an explicit Light or Dark choice in local storage under `theme`. Playground uses the same key on its own origin. When visitors follow a link between the sites, the inline script passes the choice in a temporary URL fragment and restores any section anchor before the page renders.
-
-## Run it
+## Run the website
 
 You need Node 24 (22.19 or later also works).
 
@@ -165,7 +166,7 @@ This saves it in both sizes that the page needs. It also takes the pictures agai
 
 ## Publishing
 
-[Cloudflare](https://developers.cloudflare.com/workers/ci-cd/builds/) publishes the site. It watches this repository and runs `npm run build` for every push. Then it publishes `main` and gives every other branch a preview address of its own. [cloudflare.config.ts](cloudflare.config.ts) says what it publishes. [worker/videos.ts](worker/videos.ts) lets browsers jump inside the videos, which turning an animal needs. If a build fails, the site stays as it was and a branch gets no new preview. The build starts with the type check and the unit tests, so code that fails them isn't published.
+[Cloudflare](https://developers.cloudflare.com/workers/ci-cd/builds/) publishes the site. It runs `npm run build` for changes to the website or its shared inputs. Then it publishes `main` and gives every other branch a preview address of its own. [cloudflare.config.ts](cloudflare.config.ts) says what it publishes. [worker/videos.ts](worker/videos.ts) lets browsers jump inside the videos, which turning an animal needs. If a build fails, the site stays as it was and a branch gets no new preview. The build starts with the type check and the unit tests, so code that fails them isn't published.
 
 The Worker needs these commands, under **Settings > Build**:
 
@@ -183,7 +184,7 @@ To go back to what was live before, open the Worker `mesozoic-labs` in the Cloud
 
 The website and Playground share a Google Analytics 4 stream. Google loads only after acceptance. On HTTPS production hosts, `mesozoic_cookie_consent` remembers either answer on `mesozoiclabs.com` for up to 180 days. A previous website-only refusal is preserved. Visitors who accepted website-only tracking are asked once about both sites. See the [privacy policy](docs/privacy.md).
 
-Cloudflare builds of `main` use the shared default measurement ID. Set the same `GA_MEASUREMENT_ID` in both Workers under **Settings > Build > Build variables and secrets** to change streams. Branch previews stay off. For local tests, use `GA_MEASUREMENT_ID=G-A11YTEST npm run build` and intercept requests to Google. Localhost uses origin-local storage. To test the shared cookie, route both HTTPS production hostnames to the test builds in an isolated browser context.
+Cloudflare builds of `main` use the shared default measurement ID. Set the same `GA_MEASUREMENT_ID` in both Workers under **Settings > Build > Build variables and secrets** to change streams. Branch previews stay off. For local tests, use `GA_MEASUREMENT_ID=G-A11YTEST npm run build` and intercept requests to Google. Localhost uses origin-local storage. To test the shared cookie, map the HTTPS production host to both local builds in an isolated browser context. Serve `/play/*` from `apps/playground/dist/` and the other paths from `build/`.
 
 Keep **Page changes based on browser history events** enabled in GA4 under **Admin > Data streams > the site > Enhanced measurement > Page views > Show advanced settings**. This counts navigation on both sites without extra page-view events.
 

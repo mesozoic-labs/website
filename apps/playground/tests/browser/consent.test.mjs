@@ -6,11 +6,12 @@ import {devices, webkit} from 'playwright';
 
 const id = 'G-A11YTEST',
   key = 'mesozoic_cookie_consent';
-const playground = 'https://play.mesozoiclabs.com',
-  website = 'https://mesozoiclabs.com';
+const website = 'https://mesozoiclabs.com',
+  playground = website + '/play';
 const tag = `https://www.googletagmanager.com/gtag/js?id=${id}`;
 const skip =
-  !readFileSync('dist/index.html', 'utf8').includes(id) && `Build with GA_MEASUREMENT_ID=${id} to exercise analytics`;
+  !readFileSync('dist/play/index.html', 'utf8').includes(id) &&
+  `Build with GA_MEASUREMENT_ID=${id} to exercise analytics`;
 
 test(
   'mobile Playground shares consent with the website and stops analytics when consent is withdrawn',
@@ -26,7 +27,7 @@ test(
     const external = [];
     await context.route('**/*', route => {
       const {origin, pathname, href} = new URL(route.request().url());
-      if (origin === playground)
+      if (origin === website && pathname.startsWith('/play/'))
         return route.fulfill({path: join('dist', pathname, pathname.endsWith('/') ? 'index.html' : '')});
       if (href === website + '/') return route.fulfill({contentType: 'text/html', body: '<title>Website</title>'});
       external.push(href);

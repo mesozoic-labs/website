@@ -2,10 +2,11 @@
 import {setupCookieBanner} from './cookieBanner';
 import {TURN_STEP} from './look';
 import {findPlace, isSea} from './places';
+import {sceneFor, scenes} from './scenes';
 import {setupTheme} from './theme';
 import {makeView} from './view';
 import {animals, robot, type Entry} from './walkers';
-import {address, facts, profileLabel, robotLine, title} from './words';
+import {description, facts, profileLabel, robotLine, title} from './words';
 
 const find = <E extends Element = HTMLElement>(name: string) => document.querySelector<E>(name)!;
 const {who, home = './'} = document.documentElement.dataset,
@@ -60,8 +61,8 @@ function choose(id?: string) {
     else link.removeAttribute('aria-current');
 }
 /** Every animal has its own address, so links to it can be shared and the browser's way back works. */
-function name({about}: Entry, how: 'pushState' | 'replaceState') {
-  const {href} = new URL(`${address(about)}/`, root);
+function name({id}: Entry, how: 'pushState' | 'replaceState') {
+  const {href} = new URL(`${sceneFor(id).address}/`, root);
   try {
     if (href !== location.href) history[how](null, '', href);
   } catch {
@@ -82,13 +83,14 @@ function start(first: Entry) {
           name(entry, 'replaceState');
           missed = false;
         } // This one is here instead.
-        if (find('h1').textContent !== about.name) {
-          const {place} = findPlace(about.place),
+        if (document.documentElement.dataset.who !== id) {
+          const scene = sceneFor(id),
+            {place} = findPlace(about.place),
             swims = isSea(place);
           find('h1').textContent = about.name;
           find('.facts').textContent = facts({about, measured, swims});
-          profile.hidden = !about.profile;
-          profile.href = about.profile ?? '';
+          profile.hidden = !scene.profile;
+          profile.href = scene.profile;
           profile.textContent = about.study ?? 'Animal profile';
           profile.setAttribute('aria-label', profileLabel(about));
           sources.href = about.sources;
@@ -96,8 +98,14 @@ function start(first: Entry) {
           find('.robot span').textContent = robotLine(robot!.about, swims);
           document.documentElement.toggleAttribute('data-dark', Boolean(place.dark));
           setSkyColor(place.air.high);
-          const shared = find<HTMLLinkElement>('[rel=canonical]');
-          shared.href = new URL(`/${address(about)}/`, shared.href).href; // Phones share this address.
+          find<HTMLLinkElement>('[rel=canonical]').href = scene.canonical;
+          find<HTMLMetaElement>('meta[property="og:url"]').content = scene.canonical;
+          const image = document.querySelector<HTMLMetaElement>('meta[property="og:image"]');
+          if (image) image.content = scene.image;
+          for (const meta of document.querySelectorAll<HTMLMetaElement>(
+            'meta[name="description"], meta[property="og:description"]',
+          ))
+            meta.content = description({about, measured, swims});
         }
         // The first picture shows the animal whose page was opened. From now on the view itself says what there is to see.
         if (id !== who) document.querySelector('#view picture')?.remove();
@@ -186,8 +194,8 @@ function start(first: Entry) {
       go(entry);
     });
   addEventListener('popstate', () => {
-    const entry = animals.find(({about}) => location.pathname.endsWith(`/${address(about)}/`)) ?? animals[0];
-    go(entry);
+    const route = scenes.find(({address}) => location.pathname.endsWith(`/${address}/`));
+    go(byId(route?.id) ?? animals[0]);
   });
   go(first);
 }

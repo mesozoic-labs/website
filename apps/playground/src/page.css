@@ -1,6 +1,6 @@
 /* The page around the 3D view, in the look of mesozoiclabs.com: the scene fills the window, and few words lie on it. */
 @import '@fontsource-variable/mona-sans/standard.css';
-@import './mesozoic.css';
+@import '../../../src/css/mesozoic.css';
 
 :root {
   --ink: var(--ml-ink);

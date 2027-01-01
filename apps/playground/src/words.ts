@@ -4,8 +4,6 @@ import type {About, Measured} from './walkers';
 /** `swims`: it lives in a place under water. */
 type Who = {about: About; measured: Measured; swims: boolean};
 
-/** The last part of its address. */
-export const address = ({name}: About) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 export const facts = ({about: {facts, known}, measured: {walk}, swims}: Who) =>
   `${facts}, shown ${swims ? 'swimming' : 'walking'} at ${((walk.length / walk.seconds) * 3.6).toFixed(1)} km/h.${known ? ` ${known}` : ''}`.replace(
     /(\d) /g,

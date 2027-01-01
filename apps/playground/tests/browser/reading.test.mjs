@@ -1,18 +1,15 @@
 // Can everybody read and use the built page? Small windows, large letters, keyboard, and the rules of axe.
 import assert from 'node:assert/strict';
-import {readdirSync, readFileSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {after, before, test} from 'node:test';
-import {address} from '../../src/words.ts';
+import {scenes} from '../../src/scenes.ts';
 import {launch, open, serve} from './open.mjs';
 
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-const navigation = JSON.parse(readFileSync('src/navigation.json', 'utf8'));
+const navigation = JSON.parse(readFileSync('../../src/data/navigation.json', 'utf8'));
 /** The pages of all animals, however many there are. */
-const animals = readdirSync('walkers')
-  .map(id => JSON.parse(readFileSync(`walkers/${id}/about.json`, 'utf8')))
-  .filter(({kind}) => kind === 'animal')
-  .map(about => `${address(about)}/`);
+const animals = scenes.map(({address}) => `${address}/`);
 let server, browser;
 before(async () => {
   server = await serve();

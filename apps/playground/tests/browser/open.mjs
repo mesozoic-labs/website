@@ -36,7 +36,7 @@ export async function serve(folder = 'dist') {
     createReadStream(file).pipe(response);
   });
   await new Promise(done => server.listen(0, '127.0.0.1', done));
-  return {address: `http://127.0.0.1:${server.address().port}/`, close: () => server.close()};
+  return {address: `http://127.0.0.1:${server.address().port}/play/`, close: () => server.close()};
 }
 
 export const launch = () =>

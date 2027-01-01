@@ -1,16 +1,16 @@
 // What a visitor can do on the built page: npm run build && npm run test:browser
 import assert from 'node:assert/strict';
-import {existsSync, readdirSync, readFileSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import {after, afterEach, before, test} from 'node:test';
 import sharp from 'sharp';
+import {scenes} from '../../src/scenes.ts';
 import {launch, open, picture, serve, shows} from './open.mjs';
 
-const animals = readdirSync('walkers')
-  .map(id => ({id, ...JSON.parse(readFileSync(`walkers/${id}/about.json`, 'utf8'))}))
-  .filter(({kind}) => kind === 'animal')
-  .sort((a, b) => a.order - b.order);
-const [first, second] = animals,
-  address = ({name}) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const animals = scenes.map(scene => ({
+  ...scene,
+  ...JSON.parse(readFileSync(`walkers/${scene.id}/about.json`, 'utf8')),
+}));
+const [first, second] = animals;
 let server, browser;
 before(async () => {
   server = await serve();
@@ -26,10 +26,15 @@ async function checkProfile(page, animal) {
   const expected = `3D ${animal.name} | Mesozoic Labs Playground`;
   assert.equal(await page.title(), expected);
   assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'), expected);
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), animal.canonical);
+  assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), animal.canonical);
+  assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'), animal.image);
+  for (const tag of ['meta[name="description"]', 'meta[property="og:description"]'])
+    assert.ok((await page.locator(tag).getAttribute('content')).includes(animal.name));
   const icon = page.locator('link[rel="icon"]'),
     touch = page.locator('link[rel="apple-touch-icon"]');
   const favicon = new URL(await icon.evaluate(link => link.href));
-  assert.equal(favicon.pathname, '/favicon.ico');
+  assert.equal(favicon.pathname, '/play/favicon.ico');
   assert.ok(favicon.searchParams.get('v'));
   assert.equal(await touch.evaluate(link => link.href), server.address + 'apple-touch-icon.png');
   assert.equal(await touch.getAttribute('sizes'), '180x180');
@@ -51,13 +56,13 @@ const isOn = async (page, animal) => {
       await page.locator('.animals a[aria-current]').getAttribute('data-id'),
       new URL(page.url()).pathname,
     ],
-    [animal.name, animal.id, `/${address(animal)}/`],
+    [animal.name, animal.id, `/play/${animal.address}/`],
   );
 };
 
 test('without scripts there is a picture with name, facts and the way to every animal', async () => {
   for (const animal of animals) {
-    const {page, wrong, close} = await open(browser, `${server.address}${address(animal)}`, {javaScriptEnabled: false});
+    const {page, wrong, close} = await open(browser, `${server.address}${animal.address}`, {javaScriptEnabled: false});
     assert.equal(await title(page), animal.name);
     await checkProfile(page, animal);
     assert.match(await page.locator('.facts').textContent(), /km\/h/);
@@ -143,16 +148,16 @@ test('every animal has its own address, and the way back works', async () => {
   await page.click(`.animals a[data-id=${second.id}]`);
   await shows(page, second.id);
   assert.equal(await title(page), second.name);
-  assert.equal(new URL(page.url()).pathname, `/${address(second)}/`);
+  assert.equal(new URL(page.url()).pathname, `/play/${second.address}/`);
   await checkProfile(page, second);
   assert.deepEqual(
     await page.$$eval('.animals a', links => links.map(({href}) => new URL(href).pathname)),
-    animals.map(animal => `/${address(animal)}/`),
+    animals.map(animal => `/play/${animal.address}/`),
     'the links lead to the same places as before',
   );
   assert.match(
     await page.locator('link[rel=canonical]').getAttribute('href'),
-    new RegExp(`/${address(second)}/$`),
+    new RegExp(`/${second.address}/$`),
     'phones share this one',
   );
   await page.goBack();
@@ -166,7 +171,7 @@ test('every animal has its own address, and the way back works', async () => {
 test('a tour leads through all animals and back to where it began', async () => {
   // It begins with the last one, for that one swims: so the robot comes later.
   const last = animals.at(-1),
-    {page, wrong, close} = await open(browser, `${server.address}${address(last)}/`);
+    {page, wrong, close} = await open(browser, `${server.address}${last.address}/`);
   await shows(page, last.id);
   for (const animal of animals) {
     const {id, name} = animal;
@@ -274,7 +279,7 @@ test('who goes back before the next animal has arrived still sees the first one 
   const swimmer = animals.find(
     ({place}) => JSON.parse(readFileSync(`places/${place}/place.json`, 'utf8')).ground.water > 0,
   );
-  const {page, wrong, close} = await open(browser, `${server.address}${address(swimmer)}/`);
+  const {page, wrong, close} = await open(browser, `${server.address}${swimmer.address}/`);
   await shows(page, swimmer.id);
   let arrive;
   const held = new Promise(done => {
@@ -334,7 +339,7 @@ test('the first picture shows what the 3D view shows then', async () => {
       [1024, 768],
       [390, 844],
     ]) {
-      const {page, close} = await open(browser, `${server.address}${address(animal)}/?still`, {
+      const {page, close} = await open(browser, `${server.address}${animal.address}/?still`, {
         viewport: {width, height},
       });
       await shows(page, animal.id);
@@ -374,7 +379,7 @@ test('the words leave the animal and the robot free', async () => {
       [667, 375],
       [1024, 768],
     ]) {
-      const {page, close} = await open(browser, `${server.address}${address(animal)}/?still`, {
+      const {page, close} = await open(browser, `${server.address}${animal.address}/?still`, {
         viewport: {width, height},
       });
       await shows(page, animal.id);
@@ -456,7 +461,7 @@ test('without 3D the picture stays, and the links still work', async () => {
   if (existsSync(`walkers/${first.id}/wide.webp`))
     assert.ok(await page.locator('#view img').evaluate(image => image.decode().then(() => image.naturalWidth > 500)));
   await page.click(`.animals a[data-id=${second.id}]`);
-  await page.waitForURL(`**/${address(second)}/`);
+  await page.waitForURL(`**/${second.address}/`);
   assert.equal(await title(page), second.name);
   assert.equal(await page.locator('.feedback .profile').getAttribute('href'), second.profile);
   await close();

@@ -1,4 +1,4 @@
-// Shared with Playground via npm run sync:design. The inline script owns
+// Shared by both builds. The inline script owns
 // storage so that first paint and subsequent UI decisions use the same value.
 export const CONSENT_STORAGE_KEY = 'mesozoic_cookie_consent';
 

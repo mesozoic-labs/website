@@ -1,7 +1,6 @@
 {
   "name": "Triceratops robot",
   "kind": "robot",
-  "order": 0,
   "place": "floodplain",
   "facts": "60 cm tall",
   "sources": "https://github.com/mesozoic-labs/triceratops-robot",

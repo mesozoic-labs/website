@@ -1,4 +1,6 @@
-// Finds every animal and robot: each has a folder in walkers/. A new one needs nothing but its folder.
+// Each animal and robot has its own folder in walkers/.
+import {scenes} from './scenes';
+
 export interface Sight {
   /** From where to look, in degrees. 0 is ahead of the animal, 90 to its left, 180 behind it. */
   yaw: number;
@@ -17,8 +19,6 @@ export interface About {
   species?: string;
   /** Visitors choose among the animals. The one robot walks along. */
   kind: 'animal' | 'robot';
-  /** Its place in the list. The animal with the lowest number is on the first page. */
-  order: number;
   /** The folder in places/ that it walks through. */
   place: string;
   /** Its size, and what else is worth one line. For the robot, only its height: "60 cm tall". */
@@ -27,8 +27,6 @@ export interface About {
   known?: string;
   /** What one sees, for people who can't see it. */
   picture: string;
-  /** The animal's profile on mesozoiclabs.com, if published. */
-  profile?: string;
   /** A particular study to explore on the profile, e.g. the Keuppia arm. */
   study?: string;
   /** The guide that says where everything about it comes from. */
@@ -81,22 +79,20 @@ const models = import.meta.glob<string>('/walkers/*/model.glb', {eager: true, qu
 const soles = import.meta.glob<Soles>('/walkers/*/soles.json', {eager: true, import: 'default'});
 const prints = import.meta.glob<string>('/walkers/*/soles.png', {eager: true, query: '?url', import: 'default'});
 
-const all = Object.entries(abouts)
-  .map(([path, about]): Entry => {
-    const folder = path.slice(0, path.lastIndexOf('/')),
-      id = folder.slice(folder.lastIndexOf('/') + 1);
-    const feet = soles[`${folder}/soles.json`],
-      picture = prints[`${folder}/soles.png`];
-    return {
-      id,
-      about,
-      measured: measures[`${folder}/measured.json`],
-      model: models[`${folder}/model.glb`],
-      soles: feet && picture ? {...feet, picture} : undefined,
-    };
-  })
-  .sort((a, b) => a.about.order - b.about.order);
+const all = Object.entries(abouts).map(([path, about]): Entry => {
+  const folder = path.slice(0, path.lastIndexOf('/')),
+    id = folder.slice(folder.lastIndexOf('/') + 1);
+  const feet = soles[`${folder}/soles.json`],
+    picture = prints[`${folder}/soles.png`];
+  return {
+    id,
+    about,
+    measured: measures[`${folder}/measured.json`],
+    model: models[`${folder}/model.glb`],
+    soles: feet && picture ? {...feet, picture} : undefined,
+  };
+});
 
-export const animals = all.filter(entry => entry.about.kind === 'animal');
+export const animals = scenes.map(({id}) => all.find(entry => entry.id === id)!);
 /** The one that is being built. */
 export const robot = all.find(entry => entry.about.kind === 'robot');

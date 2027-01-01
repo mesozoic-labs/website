@@ -34,6 +34,7 @@ function browser({
   cookiesBlocked = false,
   hostname = 'www.mesozoiclabs.com',
   protocol = 'http:',
+  pathname = '/',
   cookies = [],
   jar = new Map(cookies.map(([name, domain]) => [`${name}|${domain}`, '1'])),
 } = {}) {
@@ -79,7 +80,7 @@ function browser({
     },
   };
   const window = {
-    location: {hostname, protocol},
+    location: {hostname, protocol, pathname},
     localStorage,
     document,
     Event,
@@ -316,9 +317,9 @@ test('re-granting after reset clears ga-disable before pushing consent update', 
 });
 
 const secure = {protocol: 'https:', hostname: 'mesozoiclabs.com'};
-const play = {...secure, hostname: 'play.mesozoiclabs.com'};
+const play = {...secure, pathname: '/play/keuppia/'};
 
-test('both hosts follow one secure choice on return, including a reset in another tab', () => {
+test('the website and /play/ follow one secure choice on return, including a reset in another tab', () => {
   const site = browser(secure);
   const viewer = browser({...play, jar: site.jar});
   const shown = [];
@@ -372,6 +373,7 @@ test('blocked cookies keep the choice on this page only', () => {
 
 test('production measurement is disabled off the approved HTTPS origins', () => {
   for (const host of [
+    {...secure, hostname: 'play.mesozoiclabs.com'},
     {...play, hostname: 'preview.workers.dev'},
     {...play, protocol: 'http:'},
   ]) {

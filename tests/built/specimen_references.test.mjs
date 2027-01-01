@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
+import catalog from '../../src/data/scenes.json' with {type: 'json'};
 
 const build = new URL('../../build/', import.meta.url);
 
@@ -13,14 +14,8 @@ function mainContent(route) {
 }
 
 test('collection cards and their profiles link to the same published playground scene', () => {
-  const scenes = new Map([
-    ['keuppia_levante', 'keuppia'],
-    ['nanaimoteuthis_haggarti', 'nanaimoteuthis'],
-    ['triceratops', 'triceratops'],
-    ['tyrannosaurus_rex', 'tyrannosaurus-rex'],
-    ['velociraptor_mongoliensis', 'velociraptor'],
-  ]);
-  const links = html => [...html.matchAll(/href="https:\/\/play\.mesozoiclabs\.com\/([^"]*)"/g)].map(match => match[1]);
+  const scenes = new Map(catalog.animals.filter(scene => scene.profile).map(({profile, slug}) => [profile, slug]));
+  const links = html => [...html.matchAll(/href="https:\/\/mesozoiclabs\.com\/play\/([^"]*)"/g)].map(match => match[1]);
   for (const [, card] of mainContent('/animals').matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)) {
     const slug = card.match(/href="\/animals\/([a-z_]+)"/)[1];
     const expected = scenes.has(slug) ? [scenes.get(slug) + '/'] : [];

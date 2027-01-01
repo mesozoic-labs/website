@@ -337,7 +337,7 @@ test('footer groups the main destinations and keeps the privacy shortcut reachab
   ]);
   await expect(groups.getByRole('link', {name: 'Animals'})).toHaveAttribute('href', '/animals');
   const playground = groups.getByRole('link', {name: 'Playground', exact: true});
-  await expect(playground).toHaveAttribute('href', 'https://play.mesozoiclabs.com/');
+  await expect(playground).toHaveAttribute('href', 'https://mesozoiclabs.com/play/');
   await expect(playground).toHaveAttribute('target', '_self');
   const policies = footer.getByRole('navigation', {name: 'Policies and attribution'});
   await expect(policies.getByRole('link')).toHaveText(['Privacy and cookies', 'Robot licenses', 'Finding Theta']);
@@ -568,11 +568,11 @@ test('cards open profiles first and the collection offers separate 3D links', as
     for (const [profile, ...extra] of links) {
       expect(profile).toMatch(/^\/animals\/[\w-]+$/);
       if (path === '/' || !extra.length) expect(extra).toEqual([]);
-      else expect(extra).toEqual([expect.stringMatching(/^https:\/\/play\.mesozoiclabs\.com\/[a-z-]+\/$/)]);
+      else expect(extra).toEqual([expect.stringMatching(/^https:\/\/mesozoiclabs\.com\/play\/[a-z-]+\/$/)]);
     }
     if (path === '/animals') {
       const scene = cards.getByRole('link', {name: /^View in 3D .*Tyrannosaurus rex in the Playground$/});
-      await expect(scene).toHaveAttribute('href', 'https://play.mesozoiclabs.com/tyrannosaurus-rex/');
+      await expect(scene).toHaveAttribute('href', 'https://mesozoiclabs.com/play/tyrannosaurus-rex/');
       await expect(scene).toBeVisible();
     }
 
@@ -619,7 +619,7 @@ test('choose Tyrannosaurus, read its behaviors and open its walking replay', asy
   await expect(page).toHaveURL('/animals/tyrannosaurus_rex');
   await expectProfileOverview(page);
   const scene = page.getByRole('link', {name: /^View in 3D .*Tyrannosaurus rex in the Playground$/});
-  await expect(scene).toHaveAttribute('href', 'https://play.mesozoiclabs.com/tyrannosaurus-rex/');
+  await expect(scene).toHaveAttribute('href', 'https://mesozoiclabs.com/play/tyrannosaurus-rex/');
   const overview = page.getByRole('tab', {name: /^Overview/});
   const behaviors = page.getByRole('tab', {name: /^Behaviors/});
   const player = page.locator('main video[controls]:visible');

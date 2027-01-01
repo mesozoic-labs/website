@@ -4,7 +4,8 @@ import {existsSync, readdirSync, readFileSync, statSync} from 'node:fs';
 import {test} from 'node:test';
 import {crc32} from 'node:zlib';
 import sharp from 'sharp';
-import {address, description, facts, robotLine, title} from '../src/words.ts';
+import {sceneFor, scenes} from '../src/scenes.ts';
+import {description, facts, robotLine, title} from '../src/words.ts';
 
 /** Says which file is missing or can't be read, and not only that one is. */
 const read = path => {
@@ -52,7 +53,7 @@ for (const {id, folder, about, measured} of walkers)
     );
     for (const key of ['name', 'place', 'facts', 'madeFrom', 'view', 'tall', ...(animal ? ['species', 'picture'] : [])])
       assert.ok(about[key], `about.json says nothing about "${key}"`);
-    for (const key of ['order', 'sinks', 'nearest'])
+    for (const key of ['sinks', 'nearest'])
       assert.equal(typeof about[key], 'number', `about.json says nothing about "${key}"`);
     assert.ok(places[about.place], `there is no folder places/${about.place}`);
     assert.match(about.sources, /^https:\/\/github\.com\/mesozoic-labs\//);
@@ -133,6 +134,19 @@ test('the first visit stays small', () => {
   }
 });
 
+test('each animal folder has one stable scene URL, independent of its display name', () => {
+  assert.deepEqual(scenes.map(scene => scene.id).sort(), animals.map(animal => animal.id).sort());
+  assert.equal(new Set(scenes.map(scene => scene.address)).size, scenes.length);
+  assert.equal(scenes[0].id, 'triceratops_horridus');
+  assert.equal(scenes[0].canonical, 'https://mesozoiclabs.com/play/');
+  for (const scene of scenes) {
+    assert.match(scene.address, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+    const base = `https://mesozoiclabs.com/play/${scene.address}/`;
+    if (scene !== scenes[0]) assert.equal(scene.canonical, base);
+    assert.equal(scene.image, base + 'share.jpg');
+  }
+});
+
 test('the published profiles point to the collection, including the shorter Triceratops address', () => {
   for (const id of [
     'keuppia_levante',
@@ -142,7 +156,7 @@ test('the published profiles point to the collection, including the shorter Tric
     'velociraptor_mongoliensis',
   ]) {
     const slug = id === 'triceratops_horridus' ? 'triceratops' : id;
-    assert.equal(animals.find(animal => animal.id === id)?.about.profile, `https://mesozoiclabs.com/animals/${slug}`);
+    assert.equal(sceneFor(id).profile, `https://mesozoiclabs.com/animals/${slug}`);
   }
 });
 
@@ -169,11 +183,6 @@ test('the words say what is shown', () => {
     robotLine(robots[0].about, false),
     /Proposed robot, \d+\scm tall · Scripted walk in simulation\./,
     'nobody may think that the robot has been built',
-  );
-  assert.equal(
-    new Set(animals.map(({about}) => address(about))).size,
-    animals.length,
-    'every animal needs an address of its own',
   );
   for (const animal of animals) {
     const who = {...animal, swims: swims(animal)};

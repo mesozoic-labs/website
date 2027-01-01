@@ -14,10 +14,6 @@ export default defineConfig([
     '.cloudflare/',
     'places/',
     'walkers/',
-    // Synced from the website by tools/design.mjs.
-    'src/colorMode.js',
-    'src/headScript.ts',
-    'src/consent.ts',
   ]),
   js.configs.recommended,
   {

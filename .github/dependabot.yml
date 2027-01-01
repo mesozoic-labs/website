@@ -17,6 +17,24 @@ updates:
         exclude-patterns: ["react", "react-dom"]
         update-types: [minor, patch]
 
+  - package-ecosystem: npm
+    directory: /apps/playground
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      playground-routine:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # Ruff is pinned in requirements-lint.txt.
+  - package-ecosystem: pip
+    directory: /apps/playground
+    schedule:
+      interval: weekly
+      day: monday
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

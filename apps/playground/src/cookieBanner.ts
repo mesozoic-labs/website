@@ -1,4 +1,9 @@
-import {acceptAnalytics, declineAnalytics, followStoredConsent, isAnalyticsEnabled} from './consent';
+import {
+  acceptAnalytics,
+  declineAnalytics,
+  followStoredConsent,
+  isAnalyticsEnabled,
+} from '../../../src/components/CookieConsent/consent';
 
 export function setupCookieBanner(menu: HTMLDialogElement) {
   if (!isAnalyticsEnabled()) return;
