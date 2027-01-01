@@ -35,7 +35,7 @@ npm run test:a11y    # needs two browsers, see ACCESSIBILITY.md
 
 ## Dependency updates
 
-[Dependabot](.github/dependabot.yml) checks npm packages and GitHub Actions on Mondays. It groups minor and patch updates by ecosystem and opens separate pull requests for major upgrades. Review the changes and wait for CI and the Cloudflare preview before merging.
+[Dependabot](.github/dependabot.yml) checks npm packages and GitHub Actions on Mondays. It groups minor and patch updates by ecosystem. Major upgrades get individual pull requests, except React and React DOM move together because their versions must match. Review the changes and wait for CI and the Cloudflare preview before merging.
 
 GitHub manages **Dependabot alerts** and **Dependabot security updates** separately under the repository's security settings. When enabled, security fixes can arrive before the next weekly check.
 
