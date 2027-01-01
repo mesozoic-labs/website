@@ -1,0 +1,7 @@
+{
+  "dark": true,
+  "air": {"low": "#1a6892", "high": "#6cb8d0", "deep": "#427e96", "glow": "#3a5a5a", "clear": 0, "thick": 7, "top": 100000, "lost": [2.2, 1, 0.7], "curve": 1},
+  "light": {"height": 55, "side": 140, "sun": 2.7, "color": "#e6f4f0", "sky": 0.72, "above": "#74b9d0", "below": "#6f8f8e", "lamp": 1.1, "net": 1.25},
+  "ground": {"tile": 1.6, "relief": 0.0136, "water": 10, "low": -1.35, "high": -0.95, "dark": "#b0a48e", "light": "#e4dbc8"},
+  "flecks": {"many": 5000, "box": 2.6, "size": 0.0012}
+}

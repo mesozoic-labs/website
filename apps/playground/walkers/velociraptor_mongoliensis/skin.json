@@ -1,0 +1,12 @@
+{
+  "picture": 2048,
+  "quality": [80, 80, 70],
+  "feathers": {"picture": 2048, "barbs": 1024, "quality": [60, 40, 60], "roughness": 0.72},
+  "parts": {
+    "hide": {"triangles": 16000, "roughness": [0.8, 0.5]},
+    "quills": {"feathers": true},
+    "claws": {"triangles": 4000, "roughness": [0.66, 0.52]},
+    "eyes": {"triangles": 1200, "apart": 512, "roughness": 0.3, "coat": [0.7, 0.07]},
+    "plumage": {"feathers": true}
+  }
+}

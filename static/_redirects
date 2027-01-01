@@ -1,9 +1,5 @@
 # Older pages and bookmarks used this icon address.
 /img/favicon.ico /favicon.ico 301
 
-# The play pages moved to a site of their own at the end of 2026. People have shared these addresses, so keep them working.
-/play/tyrannosaurus_rex https://play.mesozoiclabs.com/tyrannosaurus-rex/ 301
-/play/tyrannosaurus_rex/ https://play.mesozoiclabs.com/tyrannosaurus-rex/ 301
-/play https://play.mesozoiclabs.com/ 301
-# Not for good, because one of these may get a page of its own there.
-/play/* https://play.mesozoiclabs.com/ 302
+# The Playground Worker serves /play/* on this host.
+/play /play/ 301

@@ -1,0 +1,292 @@
+/* The page around the 3D view, in the look of mesozoiclabs.com: the scene fills the window, and few words lie on it. */
+@import '@fontsource-variable/mona-sans/standard.css';
+@import '../../../src/css/mesozoic.css';
+
+:root {
+  --ink: var(--ml-ink);
+  --orange: var(--ml-accent);
+  --words: var(--ink);
+  --halo: #dfe5e8b3;
+  --far: linear-gradient(#b4c1cb, #c9cfd0 46%, #6b6055 62%, #3c342d);
+  --sky: #b4c1cb; /* Some browsers give this color to their bars. */
+  --mist: max(75vw, 36rem) min(max(60vh, 22rem), 100vw);
+  --night: 15rem;
+  --side: var(--ml-side);
+}
+/* Match the website when someone chooses Light on a device that darkens pages. */
+html[data-theme='light'][data-theme-choice='light'] { color-scheme: only light; }
+/* Keep the sea readable in either theme. Dark mode deepens the sky and
+   the shading behind the controls, without recoloring the animal. */
+[data-theme='dark'] { --words: var(--ml-light); --halo: #07131cbb; --sky: #101b24; --far: linear-gradient(#142331, #354550 50%, #191b1d); }
+[data-dark] { --words: #fff; --halo: #03131f99; --far: linear-gradient(#1c5a76, #082e47 45%, #04202f); --sky: #1c5a76; }
+*, ::before, ::after { box-sizing: border-box; }
+[hidden]:not(.tools) { display: none !important; }
+html { min-height: 100%; overscroll-behavior: none; background: var(--sky) var(--far) fixed; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  font: 1.0625rem/1.5 var(--ml-font);
+  overflow-wrap: break-word;
+}
+a { color: inherit; text-decoration: underline 1px; text-underline-offset: .25em; }
+a:hover { text-decoration-thickness: 2px; }
+p { margin: 0; text-wrap: pretty; }
+:is(a, button):focus-visible { outline: var(--ml-focus) solid currentColor; outline-offset: var(--ml-focus); border-radius: var(--ml-radius); }
+
+/* As on the website, the banner takes its own space before the header. */
+.cookies {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.5rem;
+  padding: .75rem var(--side);
+  border-bottom: 1px solid var(--ml-line);
+  color: var(--ml-text);
+  background: var(--ml-panel);
+  font-size: .9375rem;
+  line-height: 1.65;
+}
+[data-ask-cookies] .cookies { display: flex; }
+.cookies p { flex: 1 1 34rem; }
+.cookies strong { display: block; }
+.cookies a { text-underline-offset: .17em; }
+.cookies div { display: flex; flex-wrap: wrap; gap: .75rem; }
+.cookies button {
+  min-height: var(--ml-target);
+  padding: .5rem 1rem;
+  border: 1px solid var(--ml-text);
+  border-radius: .2rem;
+  background: var(--ml-surface);
+  color: var(--ml-text);
+  font: inherit;
+  font-weight: var(--ml-action-weight);
+  cursor: pointer;
+}
+.cookies button:disabled { opacity: .5; cursor: default; }
+.cookies button:enabled:hover { background: var(--ml-text); color: var(--ml-surface); }
+
+/* ---------- the scene ---------- */
+.stage { flex: 1; display: flex; flex-direction: column; }
+/* While asking, keep the fixed view and its shading below the banner.
+   Short screens can scroll past it without shrinking the animal further. */
+[data-ask-cookies] .stage { contain: layout; min-height: min(100dvh, 40rem); }
+#view { position: fixed; inset: 0; overflow: hidden; }
+#view > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; outline: 0; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#view > canvas:active { cursor: grabbing; }
+#view > canvas { transition: opacity .7s; }
+#view > canvas.waits { opacity: 0; visibility: hidden; }
+[data-scrolls] #view > canvas { touch-action: pan-y; }
+[data-enlarged] #view > canvas { touch-action: auto; } /* Two fingers have enlarged the whole page. Then they can also make it small again. */
+/* The mark of the keyboard lies above the mist. */
+#view:has(> canvas:focus-visible) ~ main::after { content: ''; position: fixed; inset: 0; border: 3px solid #fff; outline: 3px solid var(--ink); outline-offset: -6px; pointer-events: none; }
+#view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* A little more mist, or darker water, behind the words above, and more night behind the ones below. Drags go through to the scene. */
+.stage::before, .stage::after {
+  content: '';
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(transparent calc(100% - var(--night)), #0b0c0dc4), linear-gradient(#e6ebed80, #e6ebed00 150px), radial-gradient(var(--mist) at 0 0, #e6ebedb8, #e6ebed94 50%, #e6ebed00);
+  pointer-events: none;
+  transition: opacity .7s;
+}
+.stage::after { background: linear-gradient(transparent calc(100% - var(--night)), #02080da8), linear-gradient(#03131f66, #03131f00 150px), radial-gradient(var(--mist) at 0 0, #03131f80, #03131f00); }
+html:not([data-dark], [data-theme='dark']) .stage::after, :is([data-dark], [data-theme='dark']) .stage::before { opacity: 0; }
+[data-theme='dark'] .stage::after {
+  background:
+    linear-gradient(transparent calc(100% - var(--night)), #05090ee6),
+    linear-gradient(#08121cde, #08121c9e 4.5rem, transparent 13rem),
+    radial-gradient(var(--mist) at 0 0, #08131eee, #08131eb8 55%, transparent),
+    linear-gradient(#07131c33, #07131c24);
+}
+/* Where somebody has moved the view, anything may lie behind the words. */
+header::before { content: ''; position: fixed; z-index: -1; inset: 0; opacity: 0; background: linear-gradient(#e6ebed99, #e6ebed8e 60px, #e6ebed00 170px), radial-gradient(var(--mist) at 0 0, #e6ebed76, #e6ebed74 50%, #e6ebed00); pointer-events: none; transition: opacity .7s; }
+:is([data-dark], [data-theme='dark']) header::before { background: linear-gradient(transparent calc(100% - var(--night)), #02080d59 calc(100% - .6 * var(--night))), linear-gradient(#03131faa, #03131f97 60px, #03131f00 170px), radial-gradient(var(--mist) at 0 0, #03131fb3, #03131fb0 50%, #03131f00); }
+[data-strays] header::before { opacity: 1; }
+header, main { position: relative; z-index: 2; color: var(--words); pointer-events: none; transition: color .7s; }
+:is(header, main) :is(a, button), h1, .title p, .robot { pointer-events: auto; touch-action: manipulation; }
+/* Where the page scrolls far, the words leave the mist, so they bring their own ground. */
+[data-scrolls=far] .stage::before, [data-scrolls=far] .stage::after, [data-scrolls=far] header::before { display: none; }
+[data-scrolls=far] :is(header, .title) { background: #e6ebedcc; }
+[data-scrolls=far]:is([data-dark], [data-theme='dark']) :is(header, .title) { background: #03131fcc; }
+[data-scrolls=far] .bar { background: #0b0c0dcc; }
+
+/* ---------- the menu ---------- */
+header { min-height: var(--ml-header-height); padding: 0 var(--side); font-size: 1rem; }
+header nav { min-height: inherit; display: flex; align-items: center; gap: 0 var(--ml-nav-gap); }
+header .links { display: flex; flex-wrap: wrap; gap: 0 var(--ml-nav-gap); margin-left: auto; }
+.brand, .links a { display: flex; align-items: center; min-width: var(--ml-target); min-height: var(--ml-target); font-weight: var(--ml-nav-weight); text-decoration: none; }
+.brand { width: var(--ml-logo-width); min-width: 0; }
+.brand svg { width: 100%; height: auto; filter: none; }
+.links a:hover { text-decoration: underline 1px; text-underline-offset: .2em; }
+.links .here { text-decoration: underline 2px; text-underline-offset: var(--ml-active-offset); }
+:is(header, #menu) button:not(.cookie-settings) { flex: none; width: var(--ml-target); height: var(--ml-target); border: none; padding: 0; background: none; color: inherit; cursor: pointer; }
+:is(header, #menu) button:not(.cookie-settings) svg { width: var(--ml-icon); height: var(--ml-icon); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+header .open-menu { display: none; }
+.ml-mode svg > * { display: none; }
+[data-theme-choice='system'] .ml-mode .system,
+[data-theme-choice='light'] .ml-mode .light,
+[data-theme-choice='dark'] .ml-mode .dark { display: inline; }
+:is(header, #menu) .ml-mode button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+#menu { margin: 0; padding: 0; border: none; width: min(20rem, 100vw - 2rem); height: 100%; max-height: 100%; color: var(--ml-text); background: var(--ml-surface); font-size: 1rem; overscroll-behavior: contain; }
+#menu::backdrop { background: #0009; }
+#menu form { display: flex; align-items: center; gap: var(--ml-gap); min-height: 4rem; box-shadow: 0 1px var(--ml-line); }
+#menu .brand { margin-right: auto; }
+#menu .links { padding-block: var(--ml-gap); }
+#menu form, #menu .links { padding-inline: max(16px, env(safe-area-inset-left)); }
+#menu .links a { padding: 0 .75rem; border-radius: var(--ml-radius); }
+#menu .links a:is(:hover, .here) { background: var(--ml-panel); }
+
+/* Keep all links available until the drawer works. Animals stays one tap away. */
+@media (max-width: 996px) {
+  /* Paint the same solid bar as the website, above the scene's mist.
+     Underwater scenes keep white titles even when the menu is light. */
+  header { padding: 0; }
+  header nav {
+    gap: 0;
+    padding-inline: var(--side);
+    color: var(--ml-text);
+    background: var(--ml-surface);
+    box-shadow: 0 1px var(--ml-line);
+    pointer-events: auto;
+  }
+  header .open-menu { --ml-icon: 30px; }
+  .open-menu path { stroke: var(--ml-text); }
+  .brand [fill='currentColor'] { fill: var(--ml-text); }
+  header .links { padding-left: var(--ml-gap); }
+  header:not([data-ready]) nav { flex-wrap: wrap; }
+  header:not([data-ready]) .links { margin-left: 0; }
+  header .ml-mode { display: none; }
+  header[data-ready] .open-menu { display: grid; place-items: center; margin-inline: -.5rem .25rem; }
+  header[data-ready] .links a:not(.nav-animals) { display: none; }
+}
+@media (max-width: 27em) {
+  header .links { font-size: .9375rem; }
+}
+
+/* ---------- the animal's name ---------- */
+main { flex: 1; display: flex; flex-direction: column; }
+.title { padding: clamp(0px, 2.6vh - 1rem, 24px) var(--side) 0; }
+.kind { display: flex; align-items: center; gap: var(--ml-gap); width: fit-content; font-size: var(--ml-control-size); font-weight: var(--ml-action-weight); margin-bottom: var(--ml-gap); }
+.kind::before { content: ''; width: 1.25rem; height: 3px; background: var(--orange); }
+h1 { width: fit-content; max-width: 9.5em; margin: 0; font-size: min(10.6vw, clamp(2.625rem, min(6vw, 10.4vh), 6.5rem)); font-stretch: var(--ml-heading-width); font-weight: var(--ml-heading-weight); line-height: 1; letter-spacing: var(--ml-heading-spacing); text-wrap: balance; }
+.title p { width: fit-content; max-width: 34em; margin-top: clamp(8px, 1vw, 16px); font-size: clamp(1.0625rem, 1.35vw, 1.375rem); line-height: 1.4; font-weight: 500; text-shadow: 0 0 5px var(--halo), 0 0 16px var(--halo), 0 0 28px var(--halo); }
+.profile { font-weight: var(--ml-heading-weight); }
+.title .profile { margin-right: .5em; display: inline-block; max-width: 100%; }
+.feedback { max-width: min(22rem, 38vw); display: flex; flex-direction: column; align-items: end; grid-area: 1 / 2 / 3; font-size: var(--ml-control-size); text-align: right; pointer-events: auto; }
+.feedback .profile { display: flex; align-items: center; min-height: var(--ml-target); font-size: 1rem; }
+.feedback:not([hidden]) + .tools[hidden] { display: none; }
+.feedback:has(+ .tools:not([hidden])) { grid-column: 1 / -1; grid-row: 3; max-width: 100%; text-align: left; justify-self: start; }
+
+/* ---------- below: the robot, the other animals, the buttons ---------- */
+.bar { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px clamp(20px, 3vw, 48px); margin-top: auto; padding: 28px var(--side) max(16px, env(safe-area-inset-bottom)); color: var(--ml-paper); text-shadow: 0 0 3px #0b0c0d80, 0 0 14px #0b0c0db3; }
+.robot { grid-column: 1; justify-self: start; max-width: 54em; font-size: .9375rem; line-height: 1.45; text-wrap: balance; }
+.robot a { font-weight: var(--ml-heading-weight); white-space: nowrap; }
+.animals { grid-column: 1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 0 clamp(18px, 2vw, 32px); }
+.animals a { display: inline-flex; align-items: center; min-width: var(--ml-target); min-height: var(--ml-target); font-size: 1.125rem; font-stretch: 112%; font-weight: var(--ml-action-weight); letter-spacing: -.01em; color: #d9dcde; text-decoration: none; }
+.animals a:hover { color: #fff; text-decoration: underline 1px; text-underline-offset: .5em; }
+.animals a[aria-current] { color: #fff; text-decoration: underline; text-decoration-color: var(--orange); text-decoration-thickness: 3px; text-underline-offset: .45em; }
+.short { display: none; }
+.tools { display: grid; grid-template-columns: repeat(5, var(--ml-target)) max(var(--ml-target), 2.35rem); grid-area: 1 / 2 / 3; justify-self: end; gap: 4px; margin-right: -8px; }
+.tools button { border: 0; background: none; color: var(--ml-paper); }
+.tools button:hover { background: #ffffff2e; }
+.tools[hidden] { visibility: hidden; } /* Reserve the space while loading. */
+.tools :is(.play, .full) { fill: currentColor; }
+.tools [aria-label='Pause animation'] .play, .tools [aria-label='Play animation'] .bars { display: none; }
+.tools [data-does=pause] { width: auto; font: var(--ml-action-weight) .75rem/1 var(--ml-font); align-content: center; }
+.hint { min-width: 0; grid-column: 1 / -1; font-size: var(--ml-control-size); text-align: right; margin-inline: 8px; font-weight: 500; }
+.hint .keys, .hint .touch { display: none; }
+@media (pointer: coarse) {
+  .hint .mouse { display: none; }
+  .hint .touch { display: inline; }
+}
+#view:has(canvas:focus-visible) ~ main .hint > span:first-child { display: none; }
+#view:has(canvas:focus-visible) ~ main .hint .keys { display: inline; }
+@media (max-width: 23.4em) {
+  .tools { column-gap: 0; }
+}
+progress { position: fixed; inset: auto 0 0; display: block; width: 100%; height: 3px; border: 0; background: none; color: var(--orange); -webkit-appearance: none; appearance: none; }
+progress::-webkit-progress-bar { background: none; }
+progress::-webkit-progress-value { background: var(--orange); transition: width .3s; }
+progress::-moz-progress-bar { background: var(--orange); }
+
+@media (max-width: 68em) {
+  .long { display: none; }
+  .short { display: inline; }
+}
+@media (max-width: 40em) {
+  :root { --night: 20rem; }
+  [data-ask-cookies] .stage { min-height: min(100dvh, 42rem); }
+  .bar { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .tools, .feedback { grid-column: 1; grid-row: 3; justify-self: stretch; }
+  .feedback:has(+ .tools:not([hidden])) { grid-row: 4; }
+  .animals { gap: 0 clamp(14px, 5.4vw, 28px); }
+  .animals a { font-size: clamp(.9375rem, 4vw, 1.0625rem); }
+  .tools { justify-content: space-between; margin: 0 -8px; }
+  .hint { text-align: center; }
+  .feedback { max-width: none; align-items: start; text-align: left; }
+}
+@media (max-width: 40em) and (max-height: 44em) { /* The phones with the smallest windows. */
+  .bar { padding-top: 8px; gap: 2px; }
+  .title p { font-size: .9375rem; }
+  .robot { font-size: .875rem; }
+  .feedback .profile { font-size: .9375rem; }
+  /* Keep the small robot above the links in a short, upright still view. */
+  html:not([data-dark]):has(.feedback:not([hidden]) + .tools[hidden]) #view img {
+    height: 92%;
+    mask-image: linear-gradient(black 80%, transparent);
+  }
+  .kind { margin-bottom: 2px; }
+}
+/* Leave space above the animal for longer marine descriptions on short portrait screens. */
+@media (max-height: 44em) and (max-aspect-ratio: 5/6) {
+  [data-dark] #view img { top: var(--ml-header-height); }
+}
+@media (max-height: 38em) and (max-aspect-ratio: 5/6) {
+  /* Even Tyrannosaurus rex fits on one line above the animal. */
+  h1 { max-width: none; font-size: 8.6vw; }
+  .title p { margin-top: 4px; line-height: 1.3; }
+}
+
+/* A phone held sideways: the words stand on the left and the animal walks on the right, as in src/look.ts. */
+@media (max-height: 30em) and (min-aspect-ratio: 8/5) {
+  :root { --night: clamp(12rem, 27rem - 30vw, 15rem); }
+  #view img { object-position: min(0px, 74vw - 160vh) 50%; }
+  #view > canvas { transition-duration: .15s; } /* Here the view makes more room for the words than the picture does. A slow change would show the animal twice. */
+  .title { padding-top: 0; }
+  .title p, .robot { max-width: min(22em, 46vw); }
+  .title p { font-size: .9375rem; line-height: 1.3; }
+  .robot { font-size: .875rem; }
+  .title .profile { display: inline; }
+  h1 { font-size: min(5.8vw, 9vh); }
+  .animals { gap: 0 12px; }
+  .animals a { font-size: .9375rem; }
+  .bar { grid-template-columns: 1fr auto; gap: 2px 12px; padding-block: 4px max(6px, env(safe-area-inset-bottom)); }
+  .robot { grid-column: 1; }
+  .tools { grid-area: 1 / 2 / 3; justify-self: end; grid-template-columns: repeat(2, var(--ml-target)) max(var(--ml-target), 2.35rem); gap: 0; }
+  .hint { text-align: center; font-size: .8125rem; }
+  .feedback { grid-area: 1 / 2 / 3; align-items: end; text-align: right; max-width: 32vw; }
+  .feedback .profile { font-size: .9375rem; }
+  .bar:has(.feedback:not([hidden])) .animals { gap: 0 8px; }
+  .kind { margin-bottom: 2px; }
+}
+
+@media (max-width: 996px) {
+  .title { padding-top: clamp(8px, 1.8vh, 1rem); }
+}
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } }
+@media (forced-colors: active) {
+  .stage::before, .stage::after, header::before { display: none; }
+  .title, .bar, header { background: Canvas !important; color: CanvasText; }
+  .tools button { border: 1px solid; }
+  :focus-visible { outline-color: Highlight !important; }
+  progress { forced-color-adjust: none; }
+  progress::-webkit-progress-value { background: Highlight; }
+  progress::-moz-progress-bar { background: Highlight; }
+}
+@media print { .tools, progress, header nav { display: none; } }

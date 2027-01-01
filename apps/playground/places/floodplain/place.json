@@ -1,0 +1,6 @@
+{
+  "air": {"low": "#c3c7c7", "high": "#8b9cb5", "glow": "#1c1a14", "clear": 9, "thick": 18, "top": 20},
+  "light": {"height": 31, "side": 98, "sun": 3.6, "color": "#fff1dd", "sky": 0.95, "above": "#c3cdd6", "below": "#4a3c2e"},
+  "ground": {"tile": 4, "relief": 0.03, "water": -0.05, "low": -0.16, "high": 0.16, "dark": "#4e4a45", "light": "#7d7468",
+    "leaves": ["#675b4f", "#433b36", "#5d4c42", "#736a5e"]}
+}

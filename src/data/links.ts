@@ -1,21 +1,13 @@
 /** Where the menu, the front page and the footer lead. An address that will change stands here once. */
 
-/** The playground is a site of its own. Its code and the animals' 3D files are in github.com/mesozoic-labs/playground. */
-export const PLAYGROUND = 'https://play.mesozoiclabs.com/';
+import scenes from './scenes.json';
 
-// The playground uses the animal's display name in its address. Only published scenes belong here.
-const scenes = new Map([
-  ['keuppia_levante', 'keuppia'],
-  ['nanaimoteuthis_haggarti', 'nanaimoteuthis'],
-  ['triceratops_horridus', 'triceratops'],
-  ['tyrannosaurus_rex', 'tyrannosaurus-rex'],
-  ['velociraptor_mongoliensis', 'velociraptor'],
-]);
+export const PLAYGROUND = scenes.playground;
 
 /** Both the Triceratops profile and its training models share one scene. */
 export function playgroundFor(slug: string): string | undefined {
-  const scene = scenes.get(slug === 'triceratops' ? 'triceratops_horridus' : slug);
-  return scene && `${PLAYGROUND}${scene}/`;
+  const scene = scenes.animals.find(animal => animal.id === slug || animal.profile === slug);
+  return scene && `${PLAYGROUND}${scene.slug}/`;
 }
 
 /** Keep the selected animal when leaving a profile through the main menu or footer. */

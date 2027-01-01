@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- The page of every animal. tools/pages.ts fills in the words in double braces. -->
+<html lang="en" data-who="{{id}}" data-home="{{home}}" {{dark}}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="{{color}}">
+<!--{{colorMode}}-->
+<!--{{links}}-->
+<link rel="stylesheet" href="/src/page.css">
+</head>
+<body>
+<section class="cookies" aria-labelledby="cookie-preferences">
+  <p>
+    <strong id="cookie-preferences">{{preferences}}</strong>
+    May we use analytics cookies on the website and Playground?
+    <a href="https://mesozoiclabs.com/docs/privacy">Privacy policy</a>
+  </p>
+  <div>
+    <button type="button" value="denied" aria-label="Decline cookies" autocomplete="off" disabled>Decline</button>
+    <button type="button" value="granted" aria-label="Accept cookies" autocomplete="off" disabled>Accept</button>
+  </div>
+</section>
+<div class="stage">
+<section id="view" aria-label="3D view"><!--{{picture}}--></section>
+<header>
+  <nav aria-label="Main">
+    <button type="button" class="open-menu" aria-label="Toggle navigation bar" aria-haspopup="dialog" aria-controls="menu">
+      <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 7h22M4 15h22M4 23h22"/></svg>
+    </button>
+    <a class="brand" href="{{website}}/" aria-label="Mesozoic Labs"><!--{{wordmark}}--></a>
+    <div class="links"><!--{{navigation}}--></div>
+    <button type="button" class="cookie-settings ml-cookie-icon" title="{{preferences}}" aria-label="{{preferences}}" hidden><!--{{cookie}}--></button>
+    <div class="ml-mode" hidden>
+      <button type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <g class="system"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16Z" fill="currentColor"/></g>
+          <path class="dark" d="M20 14a8.4 8.4 0 1 1-10-10 7.2 7.2 0 0 0 10 10Z"/>
+          <g class="light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
+        </svg>
+      </button>
+    </div>
+  </nav>
+</header>
+<dialog id="menu" aria-label="Navigation">
+  <form method="dialog">
+    <button aria-label="Close navigation bar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M21 3 3 21" stroke-width="1.6" stroke-linecap="butt"/></svg>
+    </button>
+  </form>
+  <nav aria-label="Main"></nav>
+  <div class="ml-cookie-section" hidden>
+    <button type="button" class="cookie-settings ml-cookie-row">{{preferences}}</button>
+  </div>
+</dialog>
+<main>
+  <div class="title" aria-live="polite">
+    <div class="kind">Animated reconstruction</div>
+    <h1>{{name}}</h1>
+    <p><span class="facts">{{facts}}</span> <noscript>Still image.</noscript> <a class="profile" href="{{profile}}" aria-label="{{profileLabel}}" {{hideProfile}}>{{profileText}}</a> <a class="sources" href="{{sources}}">Sources</a></p>
+  </div>
+  <div class="bar">
+    <p class="robot" {{hideRobot}}><span>{{robot}}</span> <a href="https://mesozoiclabs.com/#robot">Meet the robot</a></p>
+    <nav class="animals" aria-label="Animals"><!--{{animals}}--></nav>
+    <div class="feedback" hidden><span class="note" role="status"></span></div>
+    <div class="tools" role="group" aria-label="Look around" hidden>
+      <p class="hint" id="guide"><span><span class="mouse">Drag or ← → to turn · Scroll or ± to zoom</span><span class="touch">Drag to turn · Pinch to zoom</span></span><span class="keys">← → turn · ↑ ↓ tilt · + − zoom · Home resets</span></p>
+      <button type="button" class="ml-turn" data-does="left" aria-label="Turn left" title="Turn left 15° (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 5 15.5"/></svg></button>
+      <button type="button" class="ml-turn" data-does="right" aria-label="Turn right" title="Turn right 15° (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M19.4 10A8 8 0 1 0 19 15.5"/></svg></button>
+      <button type="button" class="ml-turn" data-does="above" aria-label="From above or from the side" title="Switch between top and side views"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="full" d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 7.5v9l8 4.5 8-4.5v-9M12 12v9"/></svg></button>
+      <button type="button" class="ml-turn" data-does="away" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button type="button" class="ml-turn" data-does="closer" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+      <button type="button" class="ml-turn" data-does="pause" aria-label="Pause animation" title="Pause animation"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M8 5v14M16 5v14"/><path class="play" d="M8 5l11 7-11 7z"/></svg><span>Pause</span></button>
+    </div>
+  </div>
+  <progress max="1" value="0" aria-label="Loading the 3D view" hidden></progress>
+</main>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

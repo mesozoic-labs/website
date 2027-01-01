@@ -9,7 +9,7 @@ Last updated January 2027
 
 ## Overview
 
-Mesozoic Labs ("we", "our", or "us") respects your privacy and is committed to protecting your personal data. This privacy policy explains how we collect and use information when you visit [mesozoiclabs.com](https://mesozoiclabs.com/) or the [Playground](https://play.mesozoiclabs.com/).
+Mesozoic Labs ("we", "our", or "us") respects your privacy and is committed to protecting your personal data. This privacy policy explains how we collect and use information when you visit [mesozoiclabs.com](https://mesozoiclabs.com/) or the [Playground](https://mesozoiclabs.com/play/).
 
 ## Information We Collect
 
@@ -61,8 +61,8 @@ its subdomains. It contains only your answer. Google Analytics sets its own cook
 | `_ga_*` | Keeps track of a visit across both sites | Up to 2 years |
 
 The website and Playground also use local storage to remember your Light or Dark setting under `theme`.
-Selecting System clears the saved setting. When you follow a link between the two sites, your browser
-carries the setting in a temporary URL fragment. This works without analytics cookies.
+Both use the same setting on mesozoiclabs.com. Selecting System clears the saved setting. This works
+without analytics cookies.
 
 ### Managing Cookies
 

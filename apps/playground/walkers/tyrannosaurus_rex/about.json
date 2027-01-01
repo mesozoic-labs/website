@@ -1,0 +1,15 @@
+{
+  "name": "Tyrannosaurus rex",
+  "short": "T. rex",
+  "species": "Tyrannosaurus rex",
+  "kind": "animal",
+  "place": "floodplain",
+  "facts": "12.3 m long, about 9 tonnes",
+  "picture": "A Tyrannosaurus rex walks through a misty floodplain. A small robot in the shape of a Triceratops walks along.",
+  "sources": "https://github.com/mesozoic-labs/mesozoic-skins/tree/main/tyrannosaurus_rex/sculpt",
+  "madeFrom": "mesozoic-skins 0.1.0",
+  "sinks": 0.03,
+  "view": {"yaw": 49, "pitch": 2, "far": 21, "up": 2.2, "ahead": -0.5},
+  "tall": {"yaw": 28, "pitch": 4, "far": 29, "up": 1.9, "ahead": 0.2},
+  "nearest": 4.6
+}
