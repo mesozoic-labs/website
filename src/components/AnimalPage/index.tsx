@@ -16,7 +16,7 @@ import {StudyRecording} from './MovementStudy';
 import {PublishedReplay, usePublishedReplay} from './PublishedReplay';
 import type {Replay} from './replays';
 import {CurrentPlant, ReplayChoice} from './ReplayChoice';
-import {INTERPRETATIONS, studyLabel, type StudyLabel} from './interpretation';
+import {adultWalk, standingTrial, INTERPRETATIONS, studyLabel, type StudyLabel} from './interpretation';
 import styles from './styles.module.css';
 
 const REPO = 'https://github.com/mesozoic-labs/mesozoic-labs';
@@ -132,6 +132,11 @@ function BehaviorReplays({
 }) {
   const current = model.model.plantContract;
   const preview = previewFor(model, stage.id);
+  // Both adult Triceratops routes already show these episodes above the tabs.
+  // Keep new releases available here without repeating the featured recordings.
+  const featuredWalk = label?.referenceRecording === adultWalk;
+  const featuredHold =
+    model.species === 'triceratops_horridus' && model.embodiment === 'anatomical' && stage.id === 'hold';
   const reference = label?.referenceRecording;
   const video = stage.video;
   const caption =
@@ -150,8 +155,20 @@ function BehaviorReplays({
 
   return (
     <>
-      {release && <PublishedReplay model={model} stage={stage} context={context} release={release} />}
-      {release === null && empty}
+      {featuredWalk && (
+        <p>
+          <a href="#simulation">See the scripted walk</a>
+        </p>
+      )}
+      {featuredHold && (
+        <p>
+          <a href="#standing-trial">See the standing trial</a>
+        </p>
+      )}
+      {release && release.clean !== standingTrial + 'clean.mp4' && (
+        <PublishedReplay model={model} stage={stage} context={context} release={release} />
+      )}
+      {!featuredWalk && !featuredHold && release === null && empty}
       {preview && (
         <ReplayChoice
           title="Watch replay"
@@ -196,7 +213,7 @@ function BehaviorReplays({
           />
         </ReplayChoice>
       )}
-      {reference && (
+      {!featuredWalk && reference && (
         <ReplayChoice
           title="Watch replay"
           context={context}

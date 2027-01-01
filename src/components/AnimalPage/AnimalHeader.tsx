@@ -2,6 +2,7 @@ import type {ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import {fossilPath, huggingFaceRepository, type Animal} from '@site/src/data/animals';
 import type {Species} from '@site/src/data/species';
+import {SimulationPreview} from '../SimulationPreview';
 import {LifeStudy} from '../FossilStudy';
 import {SpeciesNav} from './SpeciesNav';
 import {AnimalTabs} from './AnimalTabs';
@@ -76,7 +77,6 @@ export function AnimalHeader({
         <>
           <SpeciesNav animal={animal} />
           <LifeStudy animal={pilot} />
-          <h2>Simulation research</h2>
         </>
       )}
       {model && animal.models.length > 1 && (
@@ -91,6 +91,10 @@ export function AnimalHeader({
             </Link>
           ))}
         </nav>
+      )}
+      {pilot && <SimulationPreview animal={pilot} profile />}
+      {model?.species === 'triceratops_horridus' && model.embodiment === 'anatomical' && (
+        <SimulationPreview animal="triceratops" profile />
       )}
       <AnimalTabs
         key={model?.embodiment}

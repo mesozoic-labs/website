@@ -4,7 +4,6 @@
   gap: 1.25rem 2rem;
 }
 
-.profile figure video { aspect-ratio: 8 / 5; }
 .walk p:last-child { margin-bottom: 0; }
 
 .measurements { margin: 0; }

@@ -17,6 +17,18 @@
   font-weight: var(--ml-action-weight);
 }
 
+.nav .videos {
+  margin-inline-start: auto;
+  gap: .25rem;
+  color: var(--museum-ink);
+}
+
+@media (max-width: 23em) {
+  .nav:has(.videos) {
+    column-gap: .5rem;
+  }
+}
+
 .nav a[aria-current='page'] {
   border-color: currentColor;
   text-decoration: none;

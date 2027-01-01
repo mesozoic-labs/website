@@ -3,9 +3,10 @@ sidebar_position: 1
 sidebar_label: Anatomical
 title: Triceratops horridus (Anatomical)
 pagination_label: Triceratops horridus (Anatomical)
+description: Watch a life-size Triceratops walk in MuJoCo. Inspect foot loads, compare joint measurements and train the adult model to balance.
 ---
 
-import useBaseUrl from '@docusaurus/useBaseUrl';
+import {SimulationPreview} from '@site/src/components/SimulationPreview';
 import SpeciesCatalog from '@site/src/components/SpeciesCatalog';
 import {requireModel} from '@site/src/data/species';
 
@@ -13,53 +14,83 @@ export const MODEL = requireModel('triceratops_horridus', 'anatomical');
 
 # Triceratops horridus (Anatomical)
 
-This simulation models an adult *Triceratops horridus* at life size. It weighs 5,936 kg and measures 6.80 m from beak to tail tip, or 7.14 m with its brow horns. In its standing pose the hip joints are 2.06 m above the floor and the shoulder joints 1.27 m. Its 26 joint motors apply torques.
+How does a **5,936 kg** model take a step while keeping three feet on the ground? The lab uses a scripted walk to test the body in MuJoCo. A separate [training task](#training-the-adult) asks a controller to learn balance.
 
-Physics r2 (decision D-D87, December 2026) gives the model the evidence-based proportions of an adult the size of USNM 4842, the *Triceratops* mount of the Smithsonian. The previous body, physics r1, used the lengths of whole bones as the distances between joints, although joint centers lie inside the bones. Its shoulder joints stood 1.61 m above the floor. The forelegs of the mount would put them at only about 1.50 m even if they were completely straight. The mass stays at 5,936 kg. The 71 observations and 26 actions keep their order, and the commanded speeds are unchanged. Policy interface r3 marks the new touch volumes under the feet, so every checkpoint of physics r1 is retired and Hold trains first. No policy has been trained on this body, and nobody has shown that one can be. The [proportions review](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/TRICERATOPS_ADULT_PROPORTIONS_2026_12.md) lists the measurements and their sources.
+## Walking and balance {#reference-walk}
 
-<SpeciesCatalog species={MODEL} />
+<SimulationPreview animal="triceratops" />
+
+<p id="walk-description">For three seconds the adult stands without motor torque. A script then drives 16 leg motors. In the final 14.8 seconds the model travels 3.58 m at 0.243 m/s. It makes 24 landings and keeps weight on at least three feet throughout.</p>
+
+[Animal profile](/animals/triceratops) · [Fossil record](/animals/triceratops/fossils) · [Walking tests and measurements](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/triceratops_horridus/README.md)
+
+<details>
+<summary>Compare footfalls, strides and terrain tests</summary>
+
+The bars light up when a foot carries more than 1% of the body weight. In a longer level trial the model covered 23.96 m in 98.4 seconds over 40 strides. The chart below shows 12 strides, with four landings in each.
+
+![The forefeet land 0.88 m apart and the hind feet 0.70 m apart over 48 landings. The feet leave the ground one at a time. Each hind foot carries up to about half the body weight.](./img/footfalls.png)
+
+The [level controller](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/triceratops_horridus/reference_walk.py) has one pace and a 0.60 m stride. It cannot follow variable speed commands. The [proportions review](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/TRICERATOPS_ADULT_PROPORTIONS_2026_12.md) estimates a natural walk at about 0.6 m/s (0.35–1.0 m/s) with 1.65 m strides (1.4–2.4 m). The published trials do not test that gait.
+
+The model also completed quarter turns in both directions on a 5 m radius. With the ground shape supplied in advance, the [terrain controller](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/triceratops_horridus/terrain_walk.py) handled 8° slopes up and down and mounds up to 6 cm high. The level controller lost the sequence of footfalls on those mounds.
+
+</details>
 
 ## Anatomy
 
-The Smithsonian mount is a composite of about ten animals. The museum enlarged its skull by 15%, and the model uses the skull’s original size. The thigh bone is 1.16 m long in the museum’s [3D scan](https://3d.si.edu/object/3d/triceratops-horridus-marsh-1889%3Ad8c623be-4ebc-11ea-b77f-2e728ce88125), and the joint centers of the model are estimated from that scan. The hip and knee turn about centers 0.936 m apart, and the knee and ankle about centers 0.788 m apart. In the foreleg the shoulder and elbow are 0.591 m apart, and the elbow and wrist 0.573 m. In the standing pose the inner angle is 146° at the knee and 112° at the elbow. The forefeet then carry about half of the weight.
+The adult measures **6.80 m** from beak to tail tip, or 7.14 m including the brow horns. The hips stand 2.06 m above the floor and the shoulders 1.27 m. At rest the forefeet carry about half the weight.
 
-![At the same scale, the previous Triceratops holds its head high and its shoulder joints 1.61 m above the floor. The revised model has shoulder joints at 1.27 m, so its back slopes down more steeply from the hips to a smaller head that points down, and its tail hangs lower. Dots mark the centers of the joints.](./img/anatomy.png)
+The Smithsonian’s [3D scan of Hatcher](https://3d.si.edu/object/3d/triceratops-horridus-marsh-1889%3Ad8c623be-4ebc-11ea-b77f-2e728ce88125) shows why the distance between two joints matters. The thigh bone is 1.16 m long, but the estimated centers of the hip and knee are just 0.936 m apart. The lab used the joint centers to set the length of each segment.
 
-A script in the mesozoic-labs repository builds the skin on these joints, around a body outline estimated from the bones. Fossils do not settle how far the elbows bend, how the head and tail are held, or which way the brow horns point. These are choices, like the colors and the fine shape of the skin.
+![At the same scale, dots mark the joint centers. The revised model has lower shoulders, a smaller head pointing down and a lower tail than the earlier model.](./img/anatomy.png)
+
+Both figures on this page come from the [Mesozoic Labs proportions review](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/TRICERATOPS_ADULT_PROPORTIONS_2026_12.md). The museum’s composite cast draws on about ten animals. The lab reversed the 15% enlargement of the skull for display, fitted a body outline around the bones and added skin. Elbow bend, head and tail position, horn direction and skin color all involve judgment.
+
+<details>
+<summary>Joint measurements and checkpoint compatibility</summary>
+
+In the standing pose the knee bends to an inner angle of 146° and the elbow to 112°. The distances between joint centers are 0.788 m from knee to ankle, 0.591 m from shoulder to elbow and 0.573 m from elbow to wrist.
+
+The previous model used whole bone lengths for joint spacing. Its shoulders stood at 1.61 m, higher than the 1.50 m possible even with the mount’s forelegs straight. Physics revision 2 corrected the geometry in December 2026 (decision D-D87). The model kept its mass, speed commands and the ordering of its 71 observations and 26 motor actions.
+
+Policy interface revision 3 changed the areas under the feet that register contact. Checkpoints from physics revision 1 cannot load on this body. Start with a new hold.
+
+</details>
 
 ## How the adult passes a hold
 
-The test turns the animal and its heading reference together. It repeats the same 40 starts at −90°, −45°, 0°, 45°, 90° and 180°. The adult uses a pyramidal friction model. Turning 45° can change the forces under its feet even when the controller applies the same torques.
+With every motor set to zero torque, the adult already passes the quiet standing test from all 40 starting positions. When the `recover` test adds pushes, it stays up in only 14 of 40 trials. These two tests separate the stability of the body at rest from its ability to recover after a disturbance.
 
-After 75 settling steps (0.75 seconds), each leg must carry at least 16% of the combined leg load over the rest of the hold. Each foot must average at least 1.2 of its three rounded pads bearing weight. A foot that stands on just one pad throughout the hold fails this check, even if it carries enough weight. The trunk must finish within 25 mm horizontally of its position at the end of settling.
+<details>
+<summary>Six headings, foot loads and the 25 mm limit</summary>
 
-At each heading, at least 38 trials must last ten seconds and the mean return must reach 900. At least 37 of the same 40 starts must meet all the balance criteria at every heading.
+The test turns the animal and its heading reference together. It repeats the same 40 starts at −90°, −45°, 0°, 45°, 90° and 180°. The simulator uses a pyramidal friction model, so turning 45° can change the forces under the feet even with identical motor torques.
 
-With zero action on every motor, the model already meets all the criteria from all 40 starts. A pass shows quiet standing. The pushes of the `recover` stage test balance, and the model with zero action stays up through them in 14 of 40 episodes.
+After 75 settling steps (0.75 seconds), each leg must carry at least 16% of the total leg load over the rest of the hold. Each foot must average at least 1.2 of its three rounded pads bearing weight. One pad carrying the full load throughout would fail this check. The trunk must finish within 25 mm horizontally of its position at the end of settling.
 
-Checkpoints from before physics r2 do not load on this body. Train a new hold and certify it with this test before the locomote stage builds on it. [Checkpoint selection and certification](/docs/training/recipes)
+At each heading, at least 38 trials must last ten seconds and the mean return must reach 900. At least 37 of the same 40 starts must meet all balance criteria at every heading. [Checkpoint selection and certification](/docs/training/recipes)
+
+</details>
 
 ## Training the adult
 
-In the SB3 notebook choose `SPECIES = "triceratops_horridus"`, `EMBODIMENT = "anatomical"` and `BEHAVIOR = "hold"`. Select PPO or SAC with `ALGORITHM`. For a later locomote session select `BEHAVIOR = "locomote"` and reuse a certified adult hold through `TRUNK_FROM`. The locomote stage draws a forward cruise speed of 0.13–0.26 m/s and a heading within 0.26 radians of the starting direction. About 15% of episodes ask the animal to stand still. [Training notebook](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/notebooks/sb3_training.ipynb) · [Adult configuration](https://github.com/mesozoic-labs/mesozoic-labs/tree/main/configs/triceratops_horridus/anatomical)
-
-From the repository root, the same adult hold stage can train through the CLI.
+In the [SB3 training notebook](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/notebooks/sb3_training.ipynb), choose `SPECIES = "triceratops_horridus"`, `EMBODIMENT = "anatomical"` and `BEHAVIOR = "hold"`. Set `ALGORITHM` to `"ppo"` or `"sac"`. To run the same hold with PPO from the [repository](https://github.com/mesozoic-labs/mesozoic-labs) root, use the command line.
 
 ```bash
-pip install -e ".[train]"
+python -m pip install -c constraints.txt -e ".[train]"
 python -m environments.shared.train --species triceratops_horridus --embodiment anatomical train --stage 1 --algorithm ppo
 ```
 
-The 60 cm, twelve-servo hardware model trains under the `robot` embodiment and has its own policy checkpoints. [Robot model](/docs/models/triceratops_horridus/robot)
+For later stages, leave `TRUNK_FROM = "auto"` to reuse certified runs. Check `warm_start_from` in your checkout’s [stage manifest](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/configs/triceratops_horridus/anatomical/stages.toml) to see which stage each one depends on. In `locomote`, the target speed is 0.13–0.26 m/s and the heading is within 0.26 radians of the starting direction. About 15% of episodes ask the animal to stand still.
 
-## Reference walk
+<details>
+<summary>Training catalog, pass criteria and published results</summary>
 
-<video controls playsInline preload="metadata" width="100%" src={useBaseUrl('/videos/triceratops_horridus_anatomical_reference_walk.mp4')} aria-describedby="walk-description" aria-label="Silent video. The adult Triceratops stands and then walks on level ground, above bars that show when each foot carries weight" />
+Training order varies by version. The [earlier configuration](https://github.com/mesozoic-labs/mesozoic-labs/blob/5ebb07424402835bfde1b440c2d0681e080c21d7/configs/triceratops_horridus/anatomical/stages.toml) starts locomotion from a certified hold. The [newer training configuration](https://github.com/mesozoic-labs/mesozoic-labs/blob/8e9b96710c975fecf6252cd5984dc7a30f9efd45/configs/triceratops_horridus/anatomical/stages.toml) adds recovery before locomotion.
 
-<p id="walk-description">The film shows one simulated trial in real time. The animal stands for three seconds without motor torque, and then a scripted controller walks it on its 16 leg motors. The bars show when each foot carries more than 1% of the body weight. In the last 14.8 seconds the animal moved 3.58 m at 0.243 m/s and made 24 touchdowns, and at least three feet always carried weight.</p>
+<SpeciesCatalog species={MODEL} />
 
-![Forty-eight landings of the level walk form two tracks. The forefeet land 0.88 m apart and the hind feet 0.70 m. The force traces show the feet leaving the ground one after another, and each hind foot carries up to about half of the body weight.](./img/footfalls.png)
+</details>
 
-The controller is a script that tests the body, and no trained policy moves the animal in this film. It has one pace and does not follow the commands of the locomote stage. The walk is slow, with short strides of 0.60 m. For a natural walk the proportions review assumes about 0.6 m/s (range 0.35–1.0) and strides of 1.65 m (1.4–2.4). Such a walk has not been tried on this body.
-
-Over 40 strides the model walked 23.96 m in 98.4 seconds. The scripted walk also passes its tests in both directions through a quarter circle of 5 m radius. Knowing the shape of the ground in advance, it passes them on slopes of 8° up and down and over mounds up to 6 cm high. [Walking tests and measurements](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/triceratops_horridus/README.md)
+The [60 cm robot](/docs/models/triceratops_horridus/robot) uses twelve servos, trains under the `robot` embodiment and has its own checkpoints. [Adult configuration](https://github.com/mesozoic-labs/mesozoic-labs/tree/main/configs/triceratops_horridus/anatomical)

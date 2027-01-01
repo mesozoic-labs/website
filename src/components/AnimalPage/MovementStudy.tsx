@@ -19,6 +19,15 @@ export type MovementStudyProps = {
   linkLabel: string;
 };
 
+export function pauseOtherRecordings(active: HTMLVideoElement) {
+  active
+    .closest('main')
+    ?.querySelectorAll<HTMLVideoElement>('video[controls]')
+    .forEach(player => {
+      if (player !== active && !player.paused) player.pause();
+    });
+}
+
 export function StudyRecording({recording, descriptionId}: {recording: Recording; descriptionId?: string}) {
   const [failed, setFailed] = useState(false);
   const captionId = useId();
@@ -37,15 +46,7 @@ export function StudyRecording({recording, descriptionId}: {recording: Recording
           poster={poster}
           aria-label={recording.label}
           aria-describedby={descriptionId ? `${descriptionId} ${captionId}` : captionId}
-          onPlay={event => {
-            const active = event.currentTarget;
-            active
-              .closest('main')
-              ?.querySelectorAll<HTMLVideoElement>('video[controls]')
-              .forEach(player => {
-                if (player !== active && !player.paused) player.pause();
-              });
-          }}
+          onPlay={event => pauseOtherRecordings(event.currentTarget)}
           onError={() => setFailed(true)}
         />
       )}

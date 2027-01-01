@@ -6,6 +6,12 @@ import {test} from 'node:test';
 const build = new URL('../../build/', import.meta.url);
 const profiles = new URL('animals/', build);
 const profilePages = readdirSync(profiles).filter(name => name.endsWith('.html') && name !== 'fossil-record.html');
+const walks = {
+  'triceratops.html': '/videos/triceratops_horridus_anatomical_reference_walk.mp4',
+  'stegosaurus.html': '/videos/stegosaurus_stenops_anatomical_reference_walk.mp4',
+};
+const standingTrial =
+  'https://media.mesozoiclabs.com/replays/triceratops_horridus/anatomical/ppo/hold/e3b8b6c755ba632affda9f5785b99b8d5934b9d7e4d7583047eac1f0f20f6484/clean.mp4';
 
 test('each profile links to the species repository outside both panels, even before a release', () => {
   const aliases = {stegosaurus: 'stegosaurus_stenops', triceratops: 'triceratops_horridus'};
@@ -16,15 +22,18 @@ test('each profile links to the species repository outside both panels, even bef
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
     assert.ok(main, file);
     const links = [...main.matchAll(/href="(https:\/\/huggingface\.co\/[^"]+)"/g)];
+    const repository = `https://huggingface.co/mesozoic-labs/${species.replaceAll('_', '-')}-anatomical-ppo`;
+    const expected = [repository];
+    if (slug === 'triceratops') {
+      expected.unshift(repository + '/blob/1127355d6d693aeea395deeb2af5f90da65ef38c/hold/README.md');
+    }
     assert.deepEqual(
       links.map(match => match[1]),
-      [`https://huggingface.co/mesozoic-labs/${species.replaceAll('_', '-')}-anatomical-ppo`],
+      expected,
       file,
     );
-    assert.ok(
-      links[0].index > main.lastIndexOf('role="tabpanel"') && links[0].index > main.lastIndexOf('</div>'),
-      file,
-    );
+    const hub = links.at(-1);
+    assert.ok(hub.index > main.lastIndexOf('role="tabpanel"') && hub.index > main.lastIndexOf('</div>'), file);
   }
 });
 
@@ -34,7 +43,36 @@ function recordings(html) {
   );
 }
 
-test('recordings on animal profiles are inside closed replay choices', () => {
+function checkAsset(src) {
+  const asset = statSync(new URL(src.slice(1), build));
+  assert.ok(asset.isFile() && asset.size > 0, src);
+}
+
+test('only the featured simulations appear before the panels, with a native player before hydration', () => {
+  for (const [file, walk] of Object.entries(walks)) {
+    const html = readFileSync(new URL(file, profiles), 'utf8');
+    const beforePanels = html.split('role="tabpanel"')[0];
+    const simulation = beforePanels.split('id="simulation"')[1];
+    assert.ok(simulation, file);
+    const expected = file === 'triceratops.html' ? [walk, standingTrial] : [walk];
+    assert.deepEqual(recordings(beforePanels), expected, file);
+    for (const src of expected) {
+      const player = simulation.match(/<video\b[^>]*>/g)?.find(tag => tag.includes(`src="${src}"`));
+      assert.ok(player, file);
+      assert.match(player, /\scontrols\b/, file);
+      assert.match(player, /\splaysinline\b/i, file);
+      assert.match(player, /\spreload="none"/, file);
+      assert.doesNotMatch(player, /\sautoplay\b/i, file);
+      const poster = player.match(/\sposter="([^"]+)"/)?.[1];
+      assert.ok(poster, file);
+      if (src.startsWith('/')) checkAsset(src);
+      if (poster.startsWith('/')) checkAsset(poster);
+      assert.equal(recordings(html).filter(url => url === src).length, 1, file);
+    }
+  }
+});
+
+test('recordings in movement tests stay inside closed replay choices', () => {
   let count = 0;
   for (const file of profilePages) {
     const html = readFileSync(new URL(file, profiles), 'utf8');
@@ -42,12 +80,12 @@ test('recordings on animal profiles are inside closed replay choices', () => {
     assert.ok(main, file);
     assert.doesNotMatch(main, /href="\/videos\/[^"]+\.mp4"/, 'A profile bypasses its behavior: ' + file);
     assert.equal(main.match(/role="tab"/g)?.length, 2, file);
-    const media = recordings(main);
-    const [overview, behaviors] = main.split('role="tabpanel"').slice(1);
+    const [beforePanels, overview, behaviors] = main.split('role="tabpanel"');
+    if (!walks[file]) assert.deepEqual(recordings(beforePanels), [], file);
     assert.deepEqual(recordings(overview), [], file);
-    assert.deepEqual(recordings(behaviors), media, file);
+    const media = recordings(behaviors);
     assert.match(behaviors, /data-status="[^"]+">(Preview|Ready)<\/span>/, file);
-    const choices = [...main.matchAll(/<details\b([^>]*)>([\s\S]*?)<\/details>/g)];
+    const choices = [...behaviors.matchAll(/<details\b([^>]*)>([\s\S]*?)<\/details>/g)];
     const enclosed = [];
     for (const [, attributes, contents] of choices) {
       const sources = recordings(contents);
@@ -55,10 +93,7 @@ test('recordings on animal profiles are inside closed replay choices', () => {
       assert.doesNotMatch(attributes, /\sopen\b/, file);
       assert.match(contents, /<summary\b/, file);
       for (const src of sources) {
-        if (src.startsWith('/')) {
-          const asset = statSync(new URL(src.slice(1), build));
-          assert.ok(asset.isFile() && asset.size > 0, src);
-        }
+        if (src.startsWith('/')) checkAsset(src);
       }
       enclosed.push(...sources);
     }

@@ -1,18 +1,15 @@
+import Link from '@docusaurus/Link';
 import Heading from '@theme/Heading';
 import Layout from '@theme/Layout';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
 import {BehaviorStatus} from '@site/src/components/AnimalPage/BehaviorStatus';
-import {StudyRecording} from '@site/src/components/AnimalPage/MovementStudy';
-import {CurrentPlant, ReplayChoice} from '@site/src/components/AnimalPage/ReplayChoice';
+import {CurrentPlant} from '@site/src/components/AnimalPage/ReplayChoice';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
 import {STEGOSAURUS} from '@site/src/data/animals';
-import {siteFile} from '@site/src/data/siteRepository';
-import {posterFor} from '@site/src/data/species';
 import pageStyles from './stegosaurus.module.css';
 
 const study = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/stegosaurus_stenops/README.md';
-const walk = '/videos/stegosaurus_stenops_anatomical_reference_walk.mp4';
 
 export default function StegosaurusPage() {
   return (
@@ -20,7 +17,7 @@ export default function StegosaurusPage() {
       title={STEGOSAURUS.name}
       description="Inspect a Stegosaurus reconstruction in 3D, trace the plates back to Sophie and explore what a simulation can tell us about its walk."
     >
-      <main className={`${styles.page} ${pageStyles.profile}`}>
+      <main className={styles.page}>
         <AnimalHeader
           animal={STEGOSAURUS}
           speciesId="stegosaurus_stenops"
@@ -71,18 +68,7 @@ export default function StegosaurusPage() {
                   </div>
                 </dl>
               </div>
-              <ReplayChoice title="Watch walking" subtitle="Scripted reference">
-                <StudyRecording
-                  descriptionId="walk-description"
-                  recording={{
-                    src: walk,
-                    poster: posterFor(walk),
-                    label: 'Stegosaurus walking on level ground with a timeline of foot contact',
-                    caption: 'Each bar shows when that foot carried weight over the previous three seconds.',
-                    source: siteFile('/static' + walk),
-                  }}
-                />
-              </ReplayChoice>
+              <Link to="#simulation">See the scripted walk</Link>
             </section>
           }
         >

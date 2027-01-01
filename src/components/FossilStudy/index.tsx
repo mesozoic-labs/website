@@ -120,8 +120,8 @@ export function LifeStudy({animal}: {animal: Pilot}) {
               the shoulders and hips.
             </p>
             <p>
-              In the Playground, follow one front foot through a step. The walk is scripted. In the movement tests
-              below, a trained controller has to keep the model balanced.
+              Follow one front foot through a step in the Playground. In the lab, we test whether a trained controller
+              can keep the animal balanced.
             </p>
           </>
         ) : (
@@ -137,7 +137,7 @@ export function LifeStudy({animal}: {animal: Pilot}) {
           </>
         )}
         <a className={styles.action} href={playgroundFor(animal)} aria-describedby="scene-description">
-          Watch it walk →
+          Open Playground →
         </a>
         <span className="sr-only" id="scene-description">
           Animated reconstruction of {profile.name} walking in the Playground

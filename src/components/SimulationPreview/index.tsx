@@ -1,0 +1,121 @@
+import {useId, useState} from 'react';
+import Link from '@docusaurus/Link';
+import useBrokenLinks from '@docusaurus/useBrokenLinks';
+import {siteFile} from '@site/src/data/siteRepository';
+import {adultWalk, standingTrial} from '../AnimalPage/interpretation';
+import {Player} from './Player';
+import styles from './styles.module.css';
+
+type Animal = 'triceratops' | 'stegosaurus';
+const study = {
+  triceratops: {
+    name: 'Triceratops',
+    species: 'triceratops_horridus',
+    path: adultWalk.path,
+    poster: adultWalk.poster,
+    duration: '0:23',
+    caption: 'After three seconds at rest, the model steps forward. Follow the bars to see which feet carry weight.',
+  },
+  stegosaurus: {
+    name: 'Stegosaurus',
+    species: 'stegosaurus_stenops',
+    path: '/videos/stegosaurus_stenops_anatomical_reference_walk.mp4',
+    poster: '/img/posters/stegosaurus_stenops_anatomical_reference_walk.webp',
+    duration: '0:10',
+    caption:
+      'Watch the hips shift as each hind foot lifts. The bars show which feet carried weight over the last three seconds.',
+  },
+};
+
+function Walk({animal}: {animal: Animal}) {
+  const clip = study[animal];
+  const description = useId();
+  return (
+    <figure className={styles.clip}>
+      <Player
+        src={clip.path}
+        poster={clip.poster}
+        duration={clip.duration}
+        label={clip.name + ' walking on level ground'}
+        descriptionId={description}
+      />
+      <figcaption>
+        <p className={styles.kicker}>Scripted walk · MuJoCo</p>
+        <h3>Walking on level ground</h3>
+        <p id={description}>{clip.caption}</p>
+        <a className={styles.source} href={siteFile('/static' + clip.path)}>
+          Original recording<span className="sr-only"> of {clip.name} walking</span>
+        </a>
+      </figcaption>
+    </figure>
+  );
+}
+
+function StandingTrial() {
+  const description = useId();
+  const readings = useId();
+  const [open, setOpen] = useState(false);
+  useBrokenLinks().collectAnchor('standing-trial');
+  return (
+    <figure className={styles.clip} id="standing-trial">
+      <Player
+        src={standingTrial + 'clean.mp4'}
+        poster={standingTrial + 'poster.webp'}
+        duration="0:10"
+        label="Triceratops standing and balancing"
+        descriptionId={description}
+      />
+      <figcaption>
+        <p className={styles.kicker}>Trained controller · PPO preview</p>
+        <h3>Standing and balance</h3>
+        <p id={description}>
+          Can a trained controller keep the animal still? In this ten-second trial it finishes 0.78 cm from its starting
+          point.
+        </p>
+        <details onToggle={event => setOpen(event.currentTarget.open)}>
+          <summary>Dashboard and trial details</summary>
+          <p id={readings}>
+            The lab reconstructed this dashboard from archived measurements. Peak drift was 0.85 cm. All three training
+            seeds passed the original test. This episode remains a preview.
+          </p>
+          <p>Seed 42 · Physics r2 · Policy interface r3 · Visual r2</p>
+          {open && (
+            <Player
+              src={standingTrial + 'dashboard.mp4'}
+              poster={standingTrial + 'poster.webp'}
+              duration="0:10"
+              label="Triceratops standing with dashboard"
+              descriptionId={readings}
+            />
+          )}
+          <a
+            className={styles.source}
+            href="https://huggingface.co/mesozoic-labs/triceratops-horridus-anatomical-ppo/blob/1127355d6d693aeea395deeb2af5f90da65ef38c/hold/README.md"
+          >
+            Published episode and measurements
+          </a>
+        </details>
+      </figcaption>
+    </figure>
+  );
+}
+
+export function SimulationPreview({animal, profile = false}: {animal: Animal; profile?: boolean}) {
+  const {collectAnchor} = useBrokenLinks();
+  if (profile) collectAnchor('simulation');
+  const trike = animal === 'triceratops';
+  return (
+    <div className={styles.preview} data-simulation={animal}>
+      {profile && (
+        <div className={styles.heading}>
+          <h2 id="simulation">Movement &amp; simulation</h2>
+          <Link to={'/docs/models/' + study[animal].species + '/anatomical'}>Model notes and tests →</Link>
+        </div>
+      )}
+      <div className={trike ? styles.pair : styles.single}>
+        <Walk animal={animal} />
+        {trike && <StandingTrial />}
+      </div>
+    </div>
+  );
+}

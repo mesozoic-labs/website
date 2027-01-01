@@ -52,6 +52,19 @@ export function studyLabel(
   return label && {title: label.title, description: label.description};
 }
 
+export const adultWalk = {
+  path: '/videos/triceratops_horridus_anatomical_reference_walk.mp4',
+  plant: {physics_revision: 2}, // Website film commits 9c7fcbb and aa17928
+  poster: '/img/posters/triceratops_horridus_anatomical_reference_walk.webp',
+  caption: 'Adult anatomical model · Scripted reference walk · Real-time playback',
+  controllerPath: 'examples/triceratops_horridus/reference_walk.py',
+};
+
+// An immutable episode chosen for teaching. The live catalog independently
+// checks the latest release when a visitor opens the training results.
+export const standingTrial =
+  'https://media.mesozoiclabs.com/replays/triceratops_horridus/anatomical/ppo/hold/e3b8b6c755ba632affda9f5785b99b8d5934b9d7e4d7583047eac1f0f20f6484/';
+
 export const INTERPRETATIONS: Record<string, Interpretation> = {
   allosaurus_fragilis: {
     classification: 'Late Jurassic · Theropod',
@@ -264,13 +277,7 @@ export const INTERPRETATIONS: Record<string, Interpretation> = {
         title: 'Walking on four feet',
         description:
           'The adult starts from a stand and walks across level ground. The readouts show how much weight each foot carries.',
-        referenceRecording: {
-          path: '/videos/triceratops_horridus_anatomical_reference_walk.mp4',
-          plant: {physics_revision: 2}, // Website film commits 9c7fcbb and aa17928
-          poster: '/img/animals/triceratops-adult-profile.webp',
-          caption: 'Adult anatomical model · Scripted reference walk · Real-time playback',
-          controllerPath: 'examples/triceratops_horridus/reference_walk.py',
-        },
+        referenceRecording: adultWalk,
       },
     },
   },

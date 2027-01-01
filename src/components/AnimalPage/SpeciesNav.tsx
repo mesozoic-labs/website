@@ -11,6 +11,11 @@ export function SpeciesNav({animal, record = false}: {animal: Animal; record?: b
       <Link to={fossilPath(animal)} aria-current={record ? 'page' : undefined}>
         Fossil record
       </Link>
+      {!record && (
+        <a href="#simulation" className={styles.videos}>
+          Videos <span aria-hidden="true">↓</span>
+        </a>
+      )}
     </nav>
   );
 }

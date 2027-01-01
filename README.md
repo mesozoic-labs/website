@@ -72,9 +72,20 @@ Each animal header links to one species repository across both tabs and all mode
 
 Links appear even for planned or private repositories, including standalone studies. Visitors gain access when the corresponding repository becomes public. The site never checks Hugging Face for availability and needs no token.
 
+### Featured simulations
+
+[SimulationPreview](src/components/SimulationPreview) shares the same recordings between the Triceratops and Stegosaurus profiles and their anatomical model guides. The walk posters are stills from the lab’s scripted reference walks. They omit the measurement overlays to leave space for playback controls. Playback shows the full recording. To regenerate the stills from the project root, run
+
+```bash
+ffmpeg -ss 7.2 -i static/videos/triceratops_horridus_anatomical_reference_walk.mp4 -vf 'crop=800:344:0:46,pad=800:500:0:18,fillborders=top=18:bottom=138:mode=smear' -frames:v 1 -quality 90 static/img/posters/triceratops_horridus_anatomical_reference_walk.webp
+ffmpeg -ss 4.04 -i static/videos/stegosaurus_stenops_anatomical_reference_walk.mp4 -vf 'crop=960:446:0:0,pad=960:600:0:12,fillborders=top=12:bottom=142:mode=smear' -frames:v 1 -quality 90 static/img/posters/stegosaurus_stenops_anatomical_reference_walk.webp
+```
+
+The trained Triceratops standing preview uses one immutable public episode. Update its [release folder](src/components/AnimalPage/interpretation.ts), measurements and source link together. Only the release reader in **Movement tests** reports the current publication status.
+
 ### Published replays
 
-The manual publishing workflow selects one episode for each behavior and publishes both views to R2 and Hugging Face. Opening **Behaviors** requests the public `latest.json` for each anatomical PPO deliverable (`hold`, `recover`, `locomote`, `follow_direction`). For example, the Tyrannosaurus walk uses
+The manual publishing workflow selects one episode for each behavior and publishes both views to R2 and Hugging Face. Opening **Movement tests** requests the public `latest.json` for each anatomical PPO deliverable (`hold`, `recover`, `locomote`, `follow_direction`). For example, the Tyrannosaurus walk uses
 
 ```text
 https://media.mesozoiclabs.com/replays/tyrannosaurus_rex/anatomical/ppo/locomote/latest.json
@@ -83,7 +94,7 @@ https://huggingface.co/mesozoic-labs/tyrannosaurus-rex-anatomical-ppo/tree/main/
 
 The reader checks the `mesozoic-replay/v1` identity and the release folder shared by `clean.mp4`, `dashboard.mp4` and `poster.webp`. Each replay shows the recorded plant, or **Plant revision unknown** for earlier releases without it. Opening the replay loads the player with **Clean** selected. **Dashboard** shows that episode with readings. Existing previews, historical recordings and scripted demonstrations remain separate choices, including when a release is missing or invalid.
 
-Allow browser reads from `https://mesozoiclabs.com`, `https://www.mesozoiclabs.com` and any specific preview origin you use in the R2 CORS policy. Allow GET, HEAD and the Range request header. Bypass edge caching of `/latest.json`, including missing responses. Reopen **Behaviors** after publishing to refresh both the badge and recording without a site build. The browser requests a fresh pointer on each visit. Keep release files immutable. All publishing credentials stay outside this website.
+Allow browser reads from `https://mesozoiclabs.com`, `https://www.mesozoiclabs.com` and any specific preview origin you use in the R2 CORS policy. Allow GET, HEAD and the Range request header. Bypass edge caching of `/latest.json`, including missing responses. Reopen **Movement tests** after publishing to refresh both the badge and recording without a site build. The browser requests a fresh pointer on each visit. Keep release files immutable. All publishing credentials stay outside this website.
 
 #### How release badges work
 
