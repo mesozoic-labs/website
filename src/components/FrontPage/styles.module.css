@@ -60,7 +60,7 @@
 :global([data-theme='dark']) .hero { background: #101b24; }
 :global([data-theme='dark']) .hero::before {
   --mist: linear-gradient(#08121cde, #08121c9e 4.5rem, transparent 13rem),
-    linear-gradient(100deg, #08131eee, #08131ec7 34%, #07131c24 65%);
+    radial-gradient(ellipse 70% 85% at 0 0, #08131eee, #08131ec7 63%, #07131c24);
 }
 .hero .say { padding: calc(4.5rem + clamp(8px, 4.2vh, 64px)) var(--side) 0; }
 .hero h1 { max-width: 9.5em; margin: 0; font-size: min(14vw, clamp(2.625rem, min(6.4vw, 11.4vh), 7rem)); } /* 14vw: the longest word fits, also with large text. */
@@ -182,7 +182,9 @@
   }
   .page .shot .picture > * { inset: 0; width: 100%; object-fit: cover; -webkit-mask-image: none; mask-image: none; }
   :global([data-theme='dark']) .page .shot:not(.night) .picture {
-    mask-image: linear-gradient(transparent, #000d 32% 83%, transparent);
+    /* The picture starts behind the caption. Keep the overlap fully dark. */
+    --start: calc(-100% * var(--up, 0));
+    mask-image: linear-gradient(transparent var(--start), #000d calc(var(--start) + 15%) 83%, transparent);
   }
   .page .night .picture > * { object-position: 90% 50%; }
   .page .shot.head .picture { -webkit-mask-image: linear-gradient(transparent, #000 14% 80%, transparent); mask-image: linear-gradient(transparent, #000 14% 80%, transparent); }
