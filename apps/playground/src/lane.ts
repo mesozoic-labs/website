@@ -1,6 +1,7 @@
 // Where the small robot walks: beside the animal, at its own pace, so the animal slowly leaves it behind. Then it is put ahead of the
 // animal again, but only while nobody can see the place that it leaves and the place that it comes to.
 import type {Air} from './air';
+import type {Place} from './places';
 import type {Measured} from './walkers';
 
 type Size = Measured['size'];
@@ -29,13 +30,14 @@ const WAIT = 1;
 /** How much faster it falls back in each second while only its shadow is left in the picture, and how fast at most. */
 const HURRY = 2;
 
-/** The robot with its shadow, and with its mirror image in puddles, whose water stands 5 cm lower than its feet. A little is spare on all sides. */
-export function outline({back, front, height, side}: Size, sun: Spot): Box {
+/** The robot with its shadow and, where the water reaches the ground, its reflection across the waterline. */
+export function outline({back, front, height, side}: Size, sun: Spot, {water, low}: Place['ground']): Box {
   const x = (-sun.x / sun.y) * height,
     z = (-sun.z / sun.y) * height,
+    bottom = water > low && water <= 0 ? 2 * water - height : 0,
     spare = 0.1; // At x and z lies the tip of its shadow.
   return {
-    low: {x: back + Math.min(0, x) - spare, y: -0.1 - height - spare, z: -side + Math.min(0, z) - spare},
+    low: {x: back + Math.min(0, x) - spare, y: bottom - spare, z: -side + Math.min(0, z) - spare},
     high: {x: front + Math.max(0, x) + spare, y: height + spare, z: side + Math.max(0, z) + spare},
   };
 }
@@ -44,7 +46,8 @@ export function outline({back, front, height, side}: Size, sun: Spot): Box {
 export function sight({clear, thick, top, curve = 2}: Air, eye: Spot, height: number) {
   const rise = (height - eye.y) / top,
     thinner = Math.abs(rise) < 0.001 ? 1 : rise / (1 - Math.exp(-rise));
-  return (clear + thick * (-Math.log(0.03)) ** (1 / curve)) * Math.exp(eye.y / top) * thinner;
+  // The terrain fades out completely at 118 m even in clear air.
+  return Math.min(118, (clear + thick * (-Math.log(0.03)) ** (1 / curve)) * Math.exp(eye.y / top) * thinner);
 }
 
 /** Where on the lane at `z` one sees something of the box. `picture` is what the camera does with every place: its projection times its view. */
@@ -91,7 +94,7 @@ export class Lane {
    * Another animal walks. The taller it is, the more room the robot leaves, for a tall one swings wider with its feet and its tail.
    * It walks on the left, where visitors look from at first. But there it would hide an animal of its own size, so it walks behind that.
    */
-  begin(animal: Size, robot: Size, air: Air, sun: Spot) {
+  begin(animal: Size, robot: Size, {air, ground}: Place, sun: Spot) {
     const room = 0.3 * (animal.height - robot.height),
       behind = animal.height < 2 * robot.height;
     this.x = this.start = animal.front + room;
@@ -100,8 +103,8 @@ export class Lane {
     this.unseen = this.hurry = 0;
     this.back = animal.back;
     this.height = robot.height;
-    this.box = outline(robot, sun);
-    this.bare = outline(robot, {x: 0, y: 1, z: 0});
+    this.box = outline(robot, sun, ground);
+    this.bare = outline(robot, {x: 0, y: 1, z: 0}, ground);
     this.air = air;
     this.tips = [0, robot.height].flatMap(y => [-robot.side, robot.side].map(z => ({x: robot.front + 0.1, y, z})));
   }

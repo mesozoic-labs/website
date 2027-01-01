@@ -21,6 +21,7 @@ test('the menu and footer open the current animal when it has a scene', () => {
     ['animals/triceratops', 'triceratops/'],
     ['animals/triceratops_horridus', 'triceratops/'],
     ['animals/tyrannosaurus_rex', 'tyrannosaurus-rex/'],
+    ['animals/stegosaurus', 'stegosaurus/'],
     ['animals/keuppia_levante', 'keuppia/'],
   ]) {
     const links = [...built(path + '.html').matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>Playground<\/a>/g)];

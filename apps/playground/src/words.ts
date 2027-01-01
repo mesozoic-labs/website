@@ -10,10 +10,11 @@ export const facts = ({about: {facts, known}, measured: {walk}, swims}: Who) =>
     '$1\u00a0',
   ); // No line break between a number and its unit.
 export const title = ({name}: About) => `3D ${name} | Mesozoic Labs Playground`;
-export const description = ({about: {name}, swims}: Who) =>
-  swims
-    ? `Watch a ${name} swim through its sea in 3D. Turn the view and come closer.`
-    : `Watch a ${name} walk through its landscape in 3D. Turn the view, come closer, and see the small robot that Mesozoic Labs is building, so far only in simulation.`;
+export const description = ({about: {name, place}, swims}: Who) => {
+  if (swims) return `Watch a ${name} swim through its sea in 3D. Turn the view and come closer.`;
+  const route = place === 'dry_river' ? 'along a dry riverbed' : 'through its landscape';
+  return `Watch a ${name} walk ${route} in 3D. Turn the view, come closer, and see the small robot that Mesozoic Labs is building, so far only in simulation.`;
+};
 /** Keep the profile link specific when the research model differs from the animated animal. */
 export const profileLabel = (about: About) => about.study ?? `Animal profile for ${about.name}`;
 /** The small robot is an unbuilt design with a scripted gait. It only appears on land. */

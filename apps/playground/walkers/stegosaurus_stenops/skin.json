@@ -1,0 +1,14 @@
+{
+  "picture": 2816,
+  "quality": [81, 80, 67],
+  "parts": {
+    "body": {"triangles": 23000, "ease": 0.25},
+    "near": {"triangles": 18000, "finer": {"skull": 1.4}},
+    "plates": {"triangles": 12000},
+    "horn": {"triangles": 3600},
+    "hooves": {"triangles": 3000},
+    "eyes": {"triangles": 900, "apart": 256, "roughness": 0.35, "coat": [0.62, 0.04]},
+    "mouth": {"triangles": 1000},
+    "teeth": {"triangles": 800, "roughness": 0.35}
+  }
+}

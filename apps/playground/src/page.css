@@ -184,10 +184,14 @@ h1 { width: fit-content; max-width: 9.5em; margin: 0; font-size: min(10.6vw, cla
 
 /* ---------- below: the robot, the other animals, the buttons ---------- */
 .bar { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px clamp(20px, 3vw, 48px); margin-top: auto; padding: 28px var(--side) max(16px, env(safe-area-inset-bottom)); color: var(--ml-paper); text-shadow: 0 0 3px #0b0c0d80, 0 0 14px #0b0c0db3; }
+/* The sunlit riverbed needs more shade where the first line of white text falls, even when the links wrap. */
+[data-who=stegosaurus_stenops] .bar { position: relative; }
+[data-who=stegosaurus_stenops] .bar::before { content: ''; position: absolute; inset: -2rem 0 0; z-index: -1; background: linear-gradient(transparent, #0b0c0d70 3.5rem, transparent); }
 .robot { grid-column: 1; justify-self: start; max-width: 54em; font-size: .9375rem; line-height: 1.45; text-wrap: balance; }
 .robot a { font-weight: var(--ml-heading-weight); white-space: nowrap; }
-.animals { grid-column: 1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 0 clamp(18px, 2vw, 32px); }
-.animals a { display: inline-flex; align-items: center; min-width: var(--ml-target); min-height: var(--ml-target); font-size: 1.125rem; font-stretch: 112%; font-weight: var(--ml-action-weight); letter-spacing: -.01em; color: #d9dcde; text-decoration: none; }
+/* Balance whole links across lines. Space the links apart, keeping words within a name together. */
+.animals { grid-column: 1; grid-row: 2; text-wrap: balance; word-spacing: clamp(14px, 1.6vw, 28px); }
+.animals a { display: inline-flex; align-items: center; min-width: var(--ml-target); min-height: var(--ml-target); font-size: 1.125rem; font-stretch: 112%; font-weight: var(--ml-action-weight); letter-spacing: -.01em; word-spacing: normal; color: #d9dcde; text-decoration: none; }
 .animals a:hover { color: #fff; text-decoration: underline 1px; text-underline-offset: .5em; }
 .animals a[aria-current] { color: #fff; text-decoration: underline; text-decoration-color: var(--orange); text-decoration-thickness: 3px; text-underline-offset: .45em; }
 .short { display: none; }
@@ -214,7 +218,7 @@ progress::-webkit-progress-bar { background: none; }
 progress::-webkit-progress-value { background: var(--orange); transition: width .3s; }
 progress::-moz-progress-bar { background: var(--orange); }
 
-@media (max-width: 68em) {
+@media (max-width: 80em) {
   .long { display: none; }
   .short { display: inline; }
 }
@@ -224,11 +228,15 @@ progress::-moz-progress-bar { background: var(--orange); }
   .bar { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .tools, .feedback { grid-column: 1; grid-row: 3; justify-self: stretch; }
   .feedback:has(+ .tools:not([hidden])) { grid-row: 4; }
-  .animals { gap: 0 clamp(14px, 5.4vw, 28px); }
+  .animals { word-spacing: clamp(8px, 3vw, 24px); }
   .animals a { font-size: clamp(.9375rem, 4vw, 1.0625rem); }
   .tools { justify-content: space-between; margin: 0 -8px; }
   .hint { text-align: center; }
   .feedback { max-width: none; align-items: start; text-align: left; }
+}
+@media (max-width: 22em) {
+  .animals { word-spacing: 5px; }
+  .animals a { font-stretch: 96%; }
 }
 @media (max-width: 40em) and (max-height: 44em) { /* The phones with the smallest windows. */
   .bar { padding-top: 8px; gap: 2px; }
@@ -263,7 +271,7 @@ progress::-moz-progress-bar { background: var(--orange); }
   .robot { font-size: .875rem; }
   .title .profile { display: inline; }
   h1 { font-size: min(5.8vw, 9vh); }
-  .animals { gap: 0 12px; }
+  .animals { word-spacing: 8px; }
   .animals a { font-size: .9375rem; }
   .bar { grid-template-columns: 1fr auto; gap: 2px 12px; padding-block: 4px max(6px, env(safe-area-inset-bottom)); }
   .robot { grid-column: 1; }
@@ -271,7 +279,7 @@ progress::-moz-progress-bar { background: var(--orange); }
   .hint { text-align: center; font-size: .8125rem; }
   .feedback { grid-area: 1 / 2 / 3; align-items: end; text-align: right; max-width: 32vw; }
   .feedback .profile { font-size: .9375rem; }
-  .bar:has(.feedback:not([hidden])) .animals { gap: 0 8px; }
+  .bar:has(.feedback:not([hidden])) .animals { word-spacing: 4px; }
   .kind { margin-bottom: 2px; }
 }
 
@@ -281,7 +289,7 @@ progress::-moz-progress-bar { background: var(--orange); }
 
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } }
 @media (forced-colors: active) {
-  .stage::before, .stage::after, header::before { display: none; }
+  .stage::before, .stage::after, header::before, .bar::before { display: none; }
   .title, .bar, header { background: Canvas !important; color: CanvasText; }
   .tools button { border: 1px solid; }
   :focus-visible { outline-color: Highlight !important; }

@@ -1,0 +1,14 @@
+{
+  "name": "Stegosaurus",
+  "species": "Stegosaurus stenops",
+  "kind": "animal",
+  "place": "dry_river",
+  "facts": "5.7 m long, about 1.7 tonnes",
+  "picture": "A Stegosaurus with two rows of rust-colored plates walks along a sandy riverbed. A small Triceratops robot walks beside it.",
+  "sources": "https://github.com/mesozoic-labs/mesozoic-skins/tree/0.2.0/stegosaurus_stenops/sculpt",
+  "madeFrom": "mesozoic-skins 0.2.0",
+  "sinks": 0.016,
+  "view": {"yaw": 53, "pitch": 2, "far": 11.65, "up": 1.2, "ahead": 0.56},
+  "tall": {"yaw": 31, "pitch": 6.5, "far": 16.5, "up": 0.94, "ahead": 0.27},
+  "nearest": 2.4
+}

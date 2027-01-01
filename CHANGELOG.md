@@ -15,7 +15,7 @@ The [README](README.md#versions) explains how to make a new version.
 - Published replays appear under the matching behavior. Switch between the clean recording and its dashboard, check the recorded plant, or open that behavior on Hugging Face.
 - Each animal has a Hugging Face link above Overview and Behaviors. The link stays the same across the animal’s model views.
 - Choose a featured animal on the home page or explore the full [animal collection](https://mesozoiclabs.com/animals). Each profile opens on Overview. The Behaviors tab shows a Ready or Preview label for each movement, with its recordings underneath. Compare the current plant with the revisions recorded for each replay.
-- The playground has a site of its own at [play.mesozoiclabs.com](https://play.mesozoiclabs.com). Five animals walk or swim through a 3D landscape there. On land, our small robot walks beside them.
+- Watch [Stegosaurus](https://mesozoiclabs.com/play/stegosaurus/) walk along a dry riverbed in the [Playground](https://mesozoiclabs.com/play/). You can now follow six animals through their landscapes in 3D. On land, our small robot walks beside them.
 
 ### Changed
 

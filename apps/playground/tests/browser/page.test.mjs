@@ -346,9 +346,19 @@ test('the first picture shows what the 3D view shows then', async () => {
       await page.addStyleTag({
         content: 'header, main { visibility: hidden; } #view > canvas { transition: none !important; }',
       });
-      await page.evaluate(() => {
-        window.playground.view.still(0);
+      const {calls, triangles} = await page.evaluate(() => {
+        const {view} = window.playground;
+        view.still(0);
+        // Counts for the main view, after the separate reflection pass.
+        return view.inside.renderer.info.render;
       });
+      if (animal.place === 'dry_river') {
+        assert.ok(
+          triangles > 0 && triangles <= 330000,
+          `dry river draws ${triangles} triangles at ${width} × ${height}`,
+        );
+        assert.ok(calls > 0 && calls <= 40, `dry river takes ${calls} calls at ${width} × ${height}`);
+      }
       // A little blurred, because the picture was drawn finer than the view.
       const look = async () =>
           sharp(await page.screenshot())

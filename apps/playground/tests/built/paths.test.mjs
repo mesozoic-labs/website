@@ -5,6 +5,14 @@ import {scenes} from '../../src/scenes.ts';
 
 const read = file => readFileSync('dist/' + file, 'utf8');
 
+test('the Stegosaurus page shares the dry river scene and links back to the anatomical study', () => {
+  const page = read('play/stegosaurus/index.html');
+  assert.match(page, /<meta property="og:description" content="Watch a Stegosaurus walk along a dry riverbed/);
+  assert.ok(page.includes('property="og:image" content="https://mesozoiclabs.com/play/stegosaurus/share.jpg"'));
+  assert.ok(page.includes('class="profile" href="https://mesozoiclabs.com/animals/stegosaurus"'));
+  assert.ok(!page.includes('class="robot" hidden'));
+});
+
 test('every generated page loads its assets from the Playground Worker', () => {
   for (const scene of scenes) {
     const page = read(`play/${scene.address}/index.html`);
@@ -45,4 +53,10 @@ test('old bookmarks redirect to existing pages and the new paths stay put', () =
     if (source.startsWith('/play/')) assert.ok(existsSync('dist' + destination + 'index.html'), destination);
   }
   assert.match(read('404.html'), /Scene not found/);
+});
+
+test('the published credits include the model notices', () => {
+  const credits = read('play/licenses.txt');
+  for (const id of ['stegosaurus_stenops', 'triceratops_robot'])
+    assert.ok(credits.includes(readFileSync(`walkers/${id}/NOTICE`, 'utf8')), id);
 });

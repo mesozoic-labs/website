@@ -18,14 +18,12 @@ for (const {id, about, measured} of animals)
     ['tall', 0.46],
   ])
     test(`${id}, ${name} window: the camera stays outside, and near by it looks at the head`, () => {
-      const {
-          ground: {water, high: ground},
-        } = read(`places/${about.place}/place.json`),
+      const {ground} = read(`places/${about.place}/place.json`),
         camera = new PerspectiveCamera(30, shape),
         look = makeLook({addEventListener() {}}, camera, () => {});
       const {back, front, low, high, side} = measured.reach,
         {ahead, up} = measured.head;
-      look.show({about, measured}, water > 0 ? ground : 0);
+      look.show({about, measured}, ground);
       for (let pitch = -100; pitch <= 100; pitch += 10)
         for (let yaw = 0; yaw < 360; yaw += 10)
           for (let closer = -4; closer <= 12; closer++) {
@@ -95,4 +93,32 @@ test('upright tablets see just as much of the width as the tall picture shows, s
       return [...camera.position, camera.projectionMatrix.elements[0]];
     });
   for (const other of others) for (const [k, value] of other.entries()) assert.ok(Math.abs(value - first[k]) < 1e-6);
+});
+
+test('zooming out on a phone keeps both riverbanks below the view of the feet', () => {
+  // A large animal lets the orbit reach beyond both banks.
+  const animal = animals.find(({id}) => id === 'tyrannosaurus_rex'),
+    {ground} = read('places/dry_river/place.json'),
+    camera = new PerspectiveCamera(30, 390 / 844),
+    look = makeLook({addEventListener() {}}, camera, () => {});
+  look.show(animal, ground);
+  look.aim(0);
+  const first = camera.position.clone();
+  for (const [from, to] of ground.banks.between) {
+    const edge = from > 0 ? from : to;
+    look.reset();
+    look.zoom(0.1);
+    look.turn(-Math.sign(edge) * 90 - animal.about.tall.yaw, -90);
+    look.aim(Infinity);
+    const {y, z} = camera.position;
+    assert.ok(z / edge > 1, 'the test orbit must extend beyond this bank');
+    assert.ok((y * edge) / z > ground.high, 'the bank obscures the animal');
+  }
+  look.show(animal, read(`places/${animal.about.place}/place.json`).ground);
+  look.aim(0);
+  assert.ok(camera.position.distanceTo(first) < 1e-6, 'the river changed the first view');
+  look.turn(-120, -8);
+  look.zoom(0.1);
+  look.aim(Infinity);
+  assert.ok(camera.position.y < ground.high, 'the camera still avoids banks after leaving the river');
 });

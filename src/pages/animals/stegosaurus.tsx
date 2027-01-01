@@ -48,9 +48,9 @@ export default function StegosaurusPage() {
                     sequence. In the steady part of the simulation, three or four feet carried weight at every sample.
                   </p>
                   <p>
-                    A script sets the order of the steps and the length of the strides. The living animal probably took
-                    longer strides. The reach of its foreleg and footprints that are thought to be of stegosaurs suggest
-                    about 1.15 m.
+                    The video shows a scripted walk at 0.25 m/s. The Playground animation uses a longer stride of 1.15 m
+                    at about 0.58 m/s. We estimated that stride from the reach of the foreleg and tracks that may belong
+                    to stegosaurs.
                   </p>
                 </div>
                 <dl className={pageStyles.measurements}>

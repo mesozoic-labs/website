@@ -86,6 +86,28 @@ test('no window is too narrow and no letters are too large', async () => {
     }
 });
 
+test('the animal links stay in order and wrap into balanced rows on the dry river', async t => {
+  const {page, close} = await read(server.address + 'stegosaurus/');
+  t.after(close);
+  const links = page.locator('.animals a');
+  assert.deepEqual(
+    await links.evaluateAll(items => items.map(item => item.dataset.id)),
+    scenes.map(scene => scene.id),
+  );
+  for (const [width, height] of [
+    [1152, 640],
+    [1024, 768],
+    [390, 844],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({width, height});
+    const rows = await links.evaluateAll(items =>
+      Object.values(Object.groupBy(items, item => item.offsetTop)).map(row => row.length),
+    );
+    assert.ok(rows.length <= 2 && Math.max(...rows) - Math.min(...rows) <= 1, `${width} px: ${rows.join(' + ')}`);
+  }
+});
+
 test('the site menu keeps its links in order on land, under water and in the mobile drawer', async () => {
   for (const path of ['', 'nanaimoteuthis/']) {
     const {page, close} = await read(server.address + path, {viewport: {width: 1280, height: 720}});
