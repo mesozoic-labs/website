@@ -10,7 +10,7 @@ export default function Home() {
   return (
     <HtmlClassNameProvider className="front">
       <Layout
-        title="An open-source Triceratops robot"
+        title="Open-Source Triceratops Robot"
         description="We’re building a walking Triceratops robot, 60 cm tall and open source. See the design of its hind leg, what comes next, and where help is needed."
       >
         <SharePreview page="home" />

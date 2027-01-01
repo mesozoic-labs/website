@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import {crc32} from 'node:zlib';
 import {themes as prismThemes, type PrismTheme} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
@@ -31,7 +32,7 @@ function codeTheme(
 const config: Config = {
   title: 'Mesozoic Labs',
   tagline: 'Building robots inspired by Mesozoic animals',
-  favicon: 'img/favicon.ico',
+  favicon: `favicon.ico?v=${crc32(readFileSync('./static/favicon.ico')).toString(16)}`,
 
   // Production site URL - used for sitemap, canonical URLs, and social sharing
   url: 'https://mesozoiclabs.com',
@@ -58,15 +59,12 @@ const config: Config = {
   // nothing reaches Google before consent; that is also why there is no
   // preconnect to googletagmanager.com.  A build without a measurement ID
   // gets no analytics script, and the cookie banner stays hidden.
-  headTags: GA_MEASUREMENT_ID
-    ? [
-        {
-          tagName: 'script',
-          attributes: {},
-          innerHTML: consentHeadScript(GA_MEASUREMENT_ID),
-        },
-      ]
-    : [],
+  headTags: [
+    {tagName: 'link', attributes: {rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png'}},
+    ...(GA_MEASUREMENT_ID
+      ? [{tagName: 'script', attributes: {}, innerHTML: consentHeadScript(GA_MEASUREMENT_ID)}]
+      : []),
+  ],
 
   clientModules: ['./src/clientModules/accessibility.ts', './src/clientModules/frontPage.ts'],
 
