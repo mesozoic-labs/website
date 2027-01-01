@@ -23,7 +23,7 @@ npm run test:browser
 
 ## Shared design
 
-The [website](https://github.com/mesozoic-labs/website) owns the wordmark, the color mode script and shared styles for type, spacing, colors, navigation, focus and turn controls. Their local copies keep the viewer independent of another server. Edit the originals there. To refresh or compare them, run `npm run sync:design` or `npm run check:design` here with the website checked out in `../website`. Append `-- /path/to/website` for another location.
+The [website](https://github.com/mesozoic-labs/website) owns the wordmark, the color mode script, the analytics consent scripts (`headScript.ts` and `consent.ts`) and shared styles for type, spacing, colors, navigation, focus and turn controls. Their local copies keep the viewer independent of another server. Edit the originals there. To refresh or compare them, run `npm run sync:design` or `npm run check:design` here with the website checked out in `../website`. Append `-- /path/to/website` for another location.
 
 Both sites follow the system by default. Selecting Light or Dark saves `theme` in local storage. Selecting System clears it. The inline script passes the choice in a temporary URL fragment when visitors follow links between the two sites and restores any section anchor on arrival.
 
@@ -95,7 +95,13 @@ Cloudflare builds every push with `npm run build` and serves the folder `dist/`,
 
 Two settings belong to this. On GitHub, the app **Cloudflare Workers and Pages** needs access to this repository. Otherwise Cloudflare doesn't hear of a push. In the Cloudflare dashboard, the Worker `playground` holds the address play.mesozoiclabs.com.
 
-The page needs no server of its own, sets no cookies and counts nobody.
+### Cookies and analytics
+
+The website and Playground share a Google Analytics 4 stream and a preference cookie, `mesozoic_cookie_consent`. The cookie remembers either answer on `mesozoiclabs.com` for up to 180 days. Google loads only after acceptance. Use **Cookie preferences** in the menu to change the choice on both sites. See the [privacy policy](https://mesozoiclabs.com/docs/privacy).
+
+Only Cloudflare builds of `main` use the default measurement ID. Keep any `GA_MEASUREMENT_ID` override identical in both Workers. Leave **Page changes based on browser history events** enabled in GA4 Enhanced measurement so each animal change counts once. Branch previews and ordinary local builds have analytics off.
+
+For the consent test, run `GA_MEASUREMENT_ID=G-A11YTEST npm run build` and then `node --test tests/browser/consent.test.mjs`. The test serves the build at the production hostname inside an isolated browser and replaces Google's script with a test double.
 
 ## License
 

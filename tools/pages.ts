@@ -1,6 +1,7 @@
 // Gives every animal a page of its own: the same index.html with its name, its facts and its first picture.
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import type {Plugin} from 'vite';
+import {consentHeadScript, measurementIdFor} from '../src/headScript.ts';
 import type {Place} from '../src/places.ts';
 import type {About, Measured} from '../src/walkers.ts';
 import {address, description, facts, profileLabel, robotLine, title} from '../src/words.ts';
@@ -8,6 +9,8 @@ import {address, description, facts, profileLabel, robotLine, title} from '../sr
 /** Where the playground is published. Shared links and search engines need the full address. */
 const SITE = 'https://play.mesozoiclabs.com/';
 const colorMode = readFileSync('src/colorMode.js', 'utf8');
+const measurementId = measurementIdFor(process.env);
+const analytics = measurementId ? `<script>${consentHeadScript(measurementId)}</script>` : '';
 /** Same SVG as website/static/img/mesozoic-labs.svg. Inline so it follows the color of the scene. */
 const wordmark = readFileSync('src/mesozoic-labs.svg', 'utf8').trim();
 /** The pictures that show before the 3D view is there, and the one for shared links. `npm run pictures` makes them. */
@@ -43,7 +46,7 @@ function fill(html: string, animal: Animal, home: string) {
     dark: place.dark ? 'data-dark' : '', color: place.air.high,
   };
   const parts: Record<string, string> = {
-    wordmark, colorMode: `<script>${colorMode}</script>`,
+    wordmark, colorMode: `<script>${colorMode}</script>` + analytics,
     links: [
       `<link rel="icon" href="${home}favicon.ico">`, `<link rel="canonical" href="${page}">`,
       ...Object.entries({type: 'website', url: page, title: words.title, description: words.description, ...pictures.includes('share.jpg') && {image: `${SITE}${address}/share.jpg`}})

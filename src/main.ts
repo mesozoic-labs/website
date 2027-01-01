@@ -1,4 +1,5 @@
 // The page around the 3D view: the animal's name and facts, the way to the others, and the buttons.
+import {setupCookieBanner} from './cookieBanner';
 import {TURN_STEP} from './look';
 import {findPlace, isSea} from './places';
 import {setupTheme} from './theme';
@@ -14,6 +15,7 @@ const byId = (id?: string | null) => animals.find(entry => entry.id === id);
 const NO_VIEW = 'Still image · 3D unavailable in this browser.';
 const profile = find<HTMLAnchorElement>('.profile'), sources = find<HTMLAnchorElement>('.sources');
 const feedback = find('.feedback');
+const stage = find('.stage');
 
 // The drawer shows the very same links. A native dialog handles Escape, focus and the page behind it.
 const menu = find<HTMLDialogElement>('#menu');
@@ -22,6 +24,7 @@ find('#menu nav').append(find('header .links').cloneNode(true));
 find('#menu .links a').autofocus = true;
 const mobile = matchMedia('(max-width: 996px)');
 const setSkyColor = setupTheme(menu, mobile);
+setupCookieBanner(menu);
 find('header .open-menu').addEventListener('click', () => menu.showModal());
 if (typeof menu.showModal === 'function') find('header').setAttribute('data-ready', '');
 menu.addEventListener('click', event => {
@@ -90,10 +93,13 @@ function start(first: Entry) {
       choose(document.documentElement.dataset.who); missed = true; // This one is still here.
       say('DecompressionStream' in window ? 'Something didn’t load. Please check your connection and load the page again.' : NO_VIEW); // Browsers before 2023 can't unpack the plants.
     },
-    words: () => [...document.querySelectorAll('header a, .kind, h1, .title p, .robot, .animals a, .hint, .tools button')].flatMap(words => {
-      const range = document.createRange(); range.selectNodeContents(words);
-      return [...range.getClientRects()].map(({left, top, right, bottom}) => ({left, top: top + scrollY, right, bottom: bottom + scrollY})); // However far somebody has scrolled.
-    }),
+    words() {
+      const origin = stage.getBoundingClientRect().top; // Exclude the banner and account for scrolling.
+      return [...document.querySelectorAll('header a, header .cookie-settings, .kind, h1, .title p, .robot, .animals a, .hint, .tools button')].flatMap(words => {
+        const range = document.createRange(); range.selectNodeContents(words);
+        return [...range.getClientRects()].map(({left, top, right, bottom}) => ({left, top: top - origin, right, bottom: bottom - origin}));
+      });
+    },
   }, ask.has('still'));
   view.canvas.classList.add('waits');
   const does: Record<string, () => void> = {
@@ -119,8 +125,8 @@ function start(first: Entry) {
 // Where the words don't fit into the window, as with large letters, the page scrolls. Then moving up and down must not turn the view.
 const page = document.documentElement;
 new ResizeObserver(() => {
-  const more = document.body.scrollHeight - innerHeight;
-  if (more > 1) page.dataset.scrolls = more > 48 ? 'far' : ''; else delete page.dataset.scrolls;
+  if (document.body.scrollHeight > innerHeight + 1) page.dataset.scrolls = stage.scrollHeight > innerHeight + 48 ? 'far' : '';
+  else delete page.dataset.scrolls;
 }).observe(document.body);
 visualViewport?.addEventListener('resize', () => page.toggleAttribute('data-enlarged', visualViewport!.scale > 1.01));
 
