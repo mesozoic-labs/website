@@ -1,4 +1,4 @@
-import {useId, useState} from 'react';
+import {useId, useState, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {siteFile} from '@site/src/data/siteRepository';
@@ -26,6 +26,27 @@ const study = {
       'Watch the hips shift as each hind foot lifts. The bars show which feet carried weight over the last three seconds.',
   },
 };
+
+export function ProfileWalk({animal, children}: {animal: Animal; children: (play: ReactNode) => ReactNode}) {
+  const clip = study[animal];
+  const description = useId();
+  useBrokenLinks().collectAnchor('simulation');
+  return (
+    <div id="simulation" className={styles.profileWalk} data-simulation={animal}>
+      <Player
+        src={clip.path}
+        poster={clip.poster}
+        duration={clip.duration}
+        label={clip.name + ' walking on level ground'}
+        descriptionId={description}
+        renderModel={children}
+      />
+      <span className="sr-only" id={description}>
+        Scripted MuJoCo simulation. {clip.caption}
+      </span>
+    </div>
+  );
+}
 
 function Walk({animal}: {animal: Animal}) {
   const clip = study[animal];
@@ -100,15 +121,15 @@ function StandingTrial() {
   );
 }
 
-export function SimulationPreview({animal, profile = false}: {animal: Animal; profile?: boolean}) {
+export function SimulationPreview({animal, heading}: {animal: Animal; heading?: string}) {
   const {collectAnchor} = useBrokenLinks();
-  if (profile) collectAnchor('simulation');
+  if (heading) collectAnchor('simulation');
   const trike = animal === 'triceratops';
   return (
     <div className={styles.preview} data-simulation={animal}>
-      {profile && (
+      {heading && (
         <div className={styles.heading}>
-          <h2 id="simulation">Movement &amp; simulation</h2>
+          <h2 id="simulation">{heading}</h2>
           <Link to={'/docs/models/' + study[animal].species + '/anatomical'}>Model notes and tests →</Link>
         </div>
       )}

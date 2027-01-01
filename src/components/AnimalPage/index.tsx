@@ -132,7 +132,7 @@ function BehaviorReplays({
 }) {
   const current = model.model.plantContract;
   const preview = previewFor(model, stage.id);
-  // Both adult Triceratops routes already show these episodes above the tabs.
+  // Both adult Triceratops studies already show these episodes above the results.
   // Keep new releases available here without repeating the featured recordings.
   const featuredWalk = label?.referenceRecording === adultWalk;
   const featuredHold =

@@ -2,9 +2,11 @@ import {useEffect, useRef, useState, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
-import {ANIMAL_COLLECTION, fossilPath, STEGOSAURUS, TRICERATOPS} from '@site/src/data/animals';
+import {ANIMAL_COLLECTION, fossilPath, simulationPath, STEGOSAURUS, TRICERATOPS} from '@site/src/data/animals';
 import {playgroundFor} from '@site/src/data/links';
-import {SpeciesNav} from '../AnimalPage/SpeciesNav';
+import {ProfileWalk} from '../SimulationPreview';
+import page from '../AnimalPage/styles.module.css';
+import {SpeciesNav, SpeciesHeading} from '../AnimalPage/SpeciesNav';
 import {Credit, PhotoCredit} from './Credits';
 import {SpecimenViewer} from './SpecimenViewer';
 import styles from './styles.module.css';
@@ -14,16 +16,23 @@ type Pilot = 'triceratops' | 'stegosaurus';
 export function FossilRecord({slug, children}: {slug: string; children: ReactNode}) {
   const animal = ANIMAL_COLLECTION.find(entry => entry.slug === slug);
   if (!animal) throw new Error('Missing animal for fossil record ' + slug);
+  const simulations = simulationPath(animal);
   return (
-    <div className={styles.record}>
-      <div className={styles.crumbs}>
-        <Link to="/animals">Animals</Link> / <Link to="/animals/fossil-record">All fossil records</Link>
-      </div>
-      <h1>{animal.scientificName}</h1>
-      <SpeciesNav animal={animal} record />
+    <div className={simulations ? page.page + ' ' + styles.featured : styles.record}>
+      {simulations ? (
+        <SpeciesHeading animal={animal} active="fossils" />
+      ) : (
+        <>
+          <div className={styles.crumbs}>
+            <Link to="/animals">Animals</Link> / <Link to="/animals/fossil-record">All fossil records</Link>
+          </div>
+          <h1>{animal.scientificName}</h1>
+          <SpeciesNav animal={animal} active="fossils" />
+        </>
+      )}
       <div className={styles.article}>{children}</div>
       <footer className={styles.next}>
-        <Link to={'/animals/' + slug}>Explore {animal.name} in simulation →</Link>
+        <Link to={simulations ?? '/animals/' + slug}>Explore {animal.name} in simulation →</Link>
         <Link to="/animals/fossil-record">All fossil records</Link>
       </footer>
     </div>
@@ -97,15 +106,20 @@ export function LifeStudy({animal}: {animal: Pilot}) {
   return (
     <section className={styles.split}>
       <figure>
-        <SpecimenViewer
-          specimen={animal}
-          label="Life reconstruction"
-          alt={
-            trike
-              ? 'A Triceratops with a low head, a broad frill and pebbled skin'
-              : 'A Stegosaurus with tall plates along its back and paired spikes at its tail tip'
-          }
-        />
+        <ProfileWalk animal={animal}>
+          {play => (
+            <SpecimenViewer
+              action={play}
+              specimen={animal}
+              label="Life reconstruction"
+              alt={
+                trike
+                  ? 'A Triceratops with a low head, a broad frill and pebbled skin'
+                  : 'A Stegosaurus with tall plates along its back and paired spikes at its tail tip'
+              }
+            />
+          )}
+        </ProfileWalk>
         <figcaption>
           <Credit specimen={animal} />
         </figcaption>
@@ -116,12 +130,12 @@ export function LifeStudy({animal}: {animal: Pilot}) {
         {trike ? (
           <>
             <p>
-              Our model carries its heavy head low. Look at the bend in the elbows and the difference in height between
-              the shoulders and hips.
+              Watch one foot lift during the scripted walk. The other three keep carrying weight. The bars under the
+              animal show when each foot touches down.
             </p>
             <p>
-              Follow one front foot through a step in the Playground. In the lab, we test whether a trained controller
-              can keep the animal balanced.
+              That three-foot support is why we chose a four-legged design for our first build, a{' '}
+              <Link to="/robot">60 cm Triceratops robot</Link> now in simulation.
             </p>
           </>
         ) : (
@@ -131,14 +145,19 @@ export function LifeStudy({animal}: {animal: Pilot}) {
               with the tail stretched out behind.
             </p>
             <p>
-              We used Sophie’s bones to set the proportions and fossil tracks to guide the stride. The walk is scripted.
-              The color of the hide is an artistic choice.
+              The skeleton of a young adult named Sophie guided the proportions. Play the scripted walk to see how the
+              hips shift before a hind foot lifts.
             </p>
           </>
         )}
-        <a className={styles.action} href={playgroundFor(animal)} aria-describedby="scene-description">
-          Open Playground →
-        </a>
+        <div className={styles.destinations}>
+          <Link className={styles.action} to={'/animals/' + animal + '/simulations'}>
+            Explore results →
+          </Link>
+          <a href={playgroundFor(animal)} aria-describedby="scene-description">
+            Open Playground ↗
+          </a>
+        </div>
         <span className="sr-only" id="scene-description">
           Animated reconstruction of {profile.name} walking in the Playground
         </span>

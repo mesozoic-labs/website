@@ -5,6 +5,7 @@ const sharp = require('sharp');
 const fossilCards = require('../src/data/fossil-cards.json');
 
 function specimen(route, files) {
+  if (route === 'animals/stegosaurus/simulations') return 'stegosaurus_stenops-anatomical.webp';
   const species = route.split('/').find(part => files.some(file => file.startsWith(part + '-')));
   const variant = route.endsWith('/robot') ? 'robot' : 'anatomical';
   if (species) {

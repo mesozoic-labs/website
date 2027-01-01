@@ -17,16 +17,15 @@
   font-weight: var(--ml-action-weight);
 }
 
-.nav .videos {
-  margin-inline-start: auto;
-  gap: .25rem;
-  color: var(--museum-ink);
-}
-
-@media (max-width: 23em) {
-  .nav:has(.videos) {
+@media (max-width: 27em) {
+  .nav:has(a:nth-child(3)) {
+    justify-content: space-between;
     column-gap: .5rem;
   }
+}
+
+@media (max-width: 22em) {
+  .nav:has(a:nth-child(3)) a { font-size: .8125rem; }
 }
 
 .nav a[aria-current='page'] {

@@ -47,16 +47,18 @@ test('browser tabs distinguish pages that share a heading or animal name', () =>
   checkPage('animals.html', 'Animals', 'Animals');
   checkPage('animals/fossil-record.html', 'Fossil record', 'Fossil record');
   checkPage('animals/triceratops.html', 'Triceratops', 'Triceratops');
+  checkPage('animals/triceratops/simulations.html', 'Triceratops simulations', 'Triceratops');
+  checkPage('animals/stegosaurus/simulations.html', 'Stegosaurus simulations', 'Stegosaurus');
   checkPage('animals/keuppia_levante.html', 'Keuppia levante', 'Keuppia');
 });
 
-test('species records identify the fossil record in the tab and keep the taxon as the heading', () => {
+test('species records identify the fossil record in the tab and keep the animal name as the heading', () => {
   const index = readFileSync(new URL('animals/fossil-record.html', build), 'utf8');
   const records = [...index.matchAll(/href="\/animals\/([a-z_]+)\/fossils"/g)];
   assert.ok(records.length);
   const featured = {
-    triceratops: ['Triceratops fossils, skeleton and skin', 'Triceratops horridus'],
-    stegosaurus: ['Stegosaurus fossils, plates and tail spikes', 'Stegosaurus stenops'],
+    triceratops: ['Triceratops fossils, skeleton and skin', 'Triceratops'],
+    stegosaurus: ['Stegosaurus fossils, plates and tail spikes', 'Stegosaurus'],
   };
   for (const [, slug] of records) {
     const name = slug[0].toUpperCase() + slug.slice(1).replaceAll('_', ' ');

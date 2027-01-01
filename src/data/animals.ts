@@ -134,3 +134,7 @@ export function fossilPath({slug}: Pick<Animal, 'slug'>): string {
   const profile = slug === 'triceratops_horridus' ? TRICERATOPS.slug : slug;
   return `/animals/${profile}/fossils`;
 }
+
+export function simulationPath({slug}: Pick<Animal, 'slug'>): string | undefined {
+  return slug === 'triceratops' || slug === 'stegosaurus' ? '/animals/' + slug + '/simulations' : undefined;
+}

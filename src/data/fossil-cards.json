@@ -14,6 +14,11 @@
     "alt": "A Stegosaurus tail spike tapering from a thick, curved base to a point.",
     "credit": "Tail spike · Smithsonian National Museum of Natural History · USNM V6531 · CC0"
   },
+  "/animals/triceratops": {
+    "image": "triceratops",
+    "alt": "An adult Triceratops reconstruction with two long brow horns and a low head.",
+    "credit": "Mesozoic Labs · Adapted from Hatcher, Smithsonian National Museum of Natural History · CC0 scan"
+  },
   "/animals/stegosaurus": {
     "image": "stegosaurus",
     "alt": "A reconstruction of Stegosaurus with staggered plates and four tail spikes.",

@@ -293,3 +293,28 @@
   font-weight: 600;
   text-decoration: underline;
 }
+
+.readings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0 0 1.5rem;
+  padding: 1.35rem clamp(1rem, 2.2vw, 2rem);
+  background: var(--museum-panel);
+}
+.readings dt { font-size: .875rem; color: var(--museum-muted); line-height: 1.4; }
+.readings dd {
+  margin: .25rem 0 0;
+  font-size: clamp(1.25rem, 2.1vw, 1.625rem);
+  line-height: 1.25;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.025em;
+}
+.measureText { max-width: 76ch; line-height: 1.65; margin-bottom: 1.75rem; }
+.page :is(h2, h3, article, #walk-description) { scroll-margin-top: calc(var(--ifm-navbar-height) + 1.5rem); }
+@media (max-width: 40rem) {
+  .readings { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: .75rem; }
+  .readings dt { font-size: .8125rem; }
+  .readings dd { font-size: 1.125rem; }
+}

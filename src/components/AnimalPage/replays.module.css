@@ -146,6 +146,3 @@
     padding: calc(.375rem - 2px) calc(.875rem - 2px);
   }
 }
-@media (max-width: 355px) {
-  .robotPrefix { display: none; }
-}

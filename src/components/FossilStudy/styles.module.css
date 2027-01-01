@@ -156,3 +156,26 @@
   .bar span { font-size: .8125rem; }
   .controls { gap: 0; justify-content: space-around; }
 }
+
+.destinations {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .25rem 1.125rem;
+}
+.destinations a:not(.action) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  font-size: .9375rem;
+  font-weight: 610;
+}
+
+/* MDX pages have a fluid container and vertical margins. Match the layout of
+   the two adjacent animal pages so the links stay put between visits. */
+:global(main.container):has(.featured) {
+  margin-block: 0 !important;
+  max-width: none;
+}
+.featured { width: min(100vw - 2 * var(--museum-side), 73.125rem); }
