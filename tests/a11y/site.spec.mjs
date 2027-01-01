@@ -368,7 +368,7 @@ test('word wrapping reports whether it is active', async ({page}) => {
   await expect(wrap).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('home and collection grids link only to animal profiles', async ({page, viewport}) => {
+test('cards open profiles first and the collection offers separate 3D links', async ({page, viewport}) => {
   for (const path of ['/', '/animals']) {
     await visit(page, path);
     const nav = page.getByRole('navigation', {name: 'Main', exact: true});
@@ -379,7 +379,16 @@ test('home and collection grids link only to animal profiles', async ({page, vie
     else expect(await cards.count()).toBeGreaterThan(3);
     const links = await cards.evaluateAll(items =>
       items.map(card => [...card.querySelectorAll('a')].map(a => a.getAttribute('href'))));
-    for (const routes of links) expect(routes).toEqual([expect.stringMatching(/^\/animals\/[\w-]+$/)]);
+    for (const [profile, ...extra] of links) {
+      expect(profile).toMatch(/^\/animals\/[\w-]+$/);
+      if (path === '/' || !extra.length) expect(extra).toEqual([]);
+      else expect(extra).toEqual([expect.stringMatching(/^https:\/\/play\.mesozoiclabs\.com\/[a-z-]+\/$/)]);
+    }
+    if (path === '/animals') {
+      const scene = cards.getByRole('link', {name: /^View in 3D .*Tyrannosaurus rex in the Playground$/});
+      await expect(scene).toHaveAttribute('href', 'https://play.mesozoiclabs.com/tyrannosaurus-rex/');
+      await expect(scene).toBeVisible();
+    }
 
     // Count the cards in the first row at the project's desktop or phone size, plus tablet.
     const columns = () => cards.evaluateAll(items =>
@@ -421,6 +430,8 @@ test('choose Tyrannosaurus, read its behaviors and open its walking replay', asy
   await page.getByRole('link', {name: /^Tyrannosaurus/}).press('Enter');
   await expect(page).toHaveURL('/animals/tyrannosaurus_rex');
   await expectProfileOverview(page);
+  const scene = page.getByRole('link', {name: /^View in 3D .*Tyrannosaurus rex in the Playground$/});
+  await expect(scene).toHaveAttribute('href', 'https://play.mesozoiclabs.com/tyrannosaurus-rex/');
   const overview = page.getByRole('tab', {name: /^Overview/});
   const behaviors = page.getByRole('tab', {name: /^Behaviors/});
   const player = page.locator('main video[controls]:visible');
@@ -429,6 +440,7 @@ test('choose Tyrannosaurus, read its behaviors and open its walking replay', asy
   await overview.press('ArrowRight');
   await expect(behaviors).toBeFocused();
   const studies = page.getByRole('tabpanel', {name: /^Behaviors/});
+  await expect(scene).toBeVisible();
   await expect(studies.locator('#movements')).toBeVisible();
   const cards = studies.getByRole('article');
   const rex = models.find(model => model.species === 'tyrannosaurus_rex' && model.embodiment === 'anatomical');

@@ -2,6 +2,7 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {ANIMAL_COLLECTION, type Animal} from '@site/src/data/animals';
+import {PlaygroundLink} from './PlaygroundLink';
 import {Turntable, type useTurntableMotion} from './Turntable';
 import styles from './grid.module.css';
 
@@ -33,7 +34,12 @@ function AnimalCard({animal, motion}: {animal: Animal; motion?: Motion}) {
           {label}
         </Link>
       )}
-      {motion && <p>{animal.summary}</p>}
+      {motion && (
+        <>
+          <p>{animal.summary}</p>
+          <PlaygroundLink animal={animal} />
+        </>
+      )}
     </article>
   );
 }

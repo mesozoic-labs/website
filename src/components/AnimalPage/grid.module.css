@@ -12,6 +12,16 @@
   margin: 0;
 }
 
+/* Keep the 3D links level when summaries wrap to different heights. */
+.catalog article {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.catalog article > p { flex-grow: 1; }
+.catalog article > p + a { align-self: flex-start; }
+
 .entry {
   display: block;
   color: var(--museum-ink);

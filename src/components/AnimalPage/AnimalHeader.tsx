@@ -3,6 +3,7 @@ import Link from '@docusaurus/Link';
 import {huggingFaceRepository, type Animal} from '@site/src/data/animals';
 import type {Species} from '@site/src/data/species';
 import {AnimalTabs} from './AnimalTabs';
+import {PlaygroundLink} from './PlaygroundLink';
 import {RotationButton, Turntable, useTurntableMotion} from './Turntable';
 import styles from './styles.module.css';
 
@@ -52,7 +53,10 @@ export function AnimalHeader({
           <h1>{name}</h1>
           <p className={styles.scientificName}><i>{scientificName}</i></p>
         </div>
-        <p className={styles.classification}>{classification}</p>
+        <div className={styles.profileAction}>
+          <p className={styles.classification}>{classification}</p>
+          <PlaygroundLink animal={animal} />
+        </div>
       </div>
       {model && animal.models.length > 1 && (
         <nav className={styles.versions} aria-label="Choose a model">
