@@ -1,4 +1,3 @@
-import {useContext} from 'react';
 import {useLocation} from '@docusaurus/router';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import useIsBrowser from '@docusaurus/useIsBrowser';
@@ -11,11 +10,11 @@ import {siteFile} from '@site/src/data/siteRepository';
 import {headlineFor, posterFor, type Species, type SpeciesStage} from '@site/src/data/species';
 import {previewFor} from '@site/src/data/replayPreviews';
 import {AnimalHeader} from './AnimalHeader';
-import {BehaviorsActive} from './AnimalTabs';
 import {BehaviorStatus} from './BehaviorStatus';
 import BrachiosaurusEvidence from './BrachiosaurusEvidence';
 import {StudyRecording} from './MovementStudy';
-import {PublishedReplay} from './PublishedReplay';
+import {PublishedReplay, usePublishedReplay} from './PublishedReplay';
+import type {Replay} from './replays';
 import {CurrentPlant, ReplayChoice} from './ReplayChoice';
 import {INTERPRETATIONS, studyLabel, type StudyLabel} from './interpretation';
 import styles from './styles.module.css';
@@ -31,7 +30,6 @@ export function ModelBehaviors({
   heading?: string;
   id?: string;
 }) {
-  const study = INTERPRETATIONS[model.species];
   useBrokenLinks().collectAnchor(id);
   const result = model.featuredResult;
   const headline = result && headlineFor(result);
@@ -56,34 +54,9 @@ export function ModelBehaviors({
       </div>
       <CurrentPlant plant={model.model.plantContract} />
       <div className={styles.behaviors}>
-        {model.stages.map(stage => {
-          const label = studyLabel(study, model.embodiment, stage.id);
-          // Reference captions describe a scripted film. Use the actual training
-          // objective here so a successful demonstration cannot imply a pass.
-          const description =
-            stage.id === 'locomote' && label?.referenceRecording
-              ? 'Walk at the requested speed, stay on course and stand still when the command is zero.'
-              : (label?.description ?? stage.description);
-          const title = movements[stage.id] ?? label?.title ?? stage.title;
-          const context = title + ' · ' + model.name;
-          const titleId = id + '-' + stage.id;
-          return (
-            <article key={stage.id} className={styles.behavior} aria-labelledby={titleId}>
-              <div>
-                <p className={styles.label}>{stage.title}</p>
-                <h3 id={titleId}>{title}</h3>
-                <BehaviorStatus model={model} stage={stage} />
-              </div>
-              <div>
-                <p>{/[.!?]$/.test(description) ? description : description + '.'}</p>
-                <BehaviorReplays model={model} stage={stage} label={label} context={context} />
-                <a href={REPO + '/blob/main/' + stage.configPath} className={styles.settings}>
-                  Training settings<span className="sr-only"> for {context}</span>
-                </a>
-              </div>
-            </article>
-          );
-        })}
+        {model.stages.map(stage => (
+          <Behavior key={stage.id} model={model} stage={stage} id={id} />
+        ))}
       </div>
       {result && headline && (
         <section className={styles.result} aria-labelledby={runId}>
@@ -113,12 +86,45 @@ const movements: Record<string, string> = {
   follow_direction: 'Following directions',
 };
 
+function Behavior({model, stage, id}: {model: Species; stage: SpeciesStage; id: string}) {
+  const release = usePublishedReplay(model, stage);
+  const study = INTERPRETATIONS[model.species];
+  const label = studyLabel(study, model.embodiment, stage.id);
+  // Reference captions describe a scripted film. Use the actual training
+  // objective here so a successful demonstration cannot imply a pass.
+  const description =
+    stage.id === 'locomote' && label?.referenceRecording
+      ? 'Walk at the requested speed, stay on course and stand still when the command is zero.'
+      : (label?.description ?? stage.description);
+  const title = movements[stage.id] ?? label?.title ?? stage.title;
+  const context = title + ' · ' + model.name;
+  const titleId = id + '-' + stage.id;
+  return (
+    <article className={styles.behavior} aria-labelledby={titleId}>
+      <div>
+        <p className={styles.label}>{stage.title}</p>
+        <h3 id={titleId}>{title}</h3>
+        <BehaviorStatus model={model} stage={stage} release={release} />
+      </div>
+      <div>
+        <p>{/[.!?]$/.test(description) ? description : description + '.'}</p>
+        <BehaviorReplays model={model} stage={stage} label={label} context={context} release={release} />
+        <a href={REPO + '/blob/main/' + stage.configPath} className={styles.settings}>
+          Training settings<span className="sr-only"> for {context}</span>
+        </a>
+      </div>
+    </article>
+  );
+}
+
 function BehaviorReplays({
   model,
   stage,
   label,
   context,
+  release,
 }: {
+  release: Replay | null | undefined;
   model: Species;
   stage: SpeciesStage;
   label?: StudyLabel;
@@ -140,12 +146,12 @@ function BehaviorReplays({
       ? {physics_revision: 1, policy_interface_revision: 1, visual_revision: 1}
       : undefined;
   const id = model.embodiment + '-' + stage.id;
-  const published = useContext(BehaviorsActive) && model.embodiment === 'anatomical' && stage.deliverable;
   const empty = !preview && !reference && !video ? <small className={styles.empty}>No replay yet</small> : null;
 
   return (
     <>
-      {published ? <PublishedReplay model={model} stage={stage} context={context} fallback={empty} /> : empty}
+      {release && <PublishedReplay model={model} stage={stage} context={context} release={release} />}
+      {release === null && empty}
       {preview && (
         <ReplayChoice
           title="Watch replay"

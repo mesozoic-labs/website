@@ -19,6 +19,7 @@ The [README](README.md#versions) explains how to make a new version.
 
 ### Changed
 
+- Behavior badges update with the published replay when you reopen Behaviors. Ready requires a verified release for the current physics and controls, or a verified catalog result when no release is available.
 - One cookie choice now covers the website and Playground for up to 180 days. Both ask before loading analytics, and you can change your answer on either site.
 - The menu, browser tab and blog now show our *Triceratops* logo with its orange eye.
 - The whole site has a new look, with large pictures, one font, black, white and gray.

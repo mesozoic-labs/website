@@ -1,9 +1,11 @@
 import type {Species, SpeciesStage} from '@site/src/data/species';
+import type {Replay} from './replays';
 import styles from './movement.module.css';
 
 const labels = {
   certified: 'Certified in simulation',
   replicated: 'Certified in simulation · replicated',
+  preview: 'Published without certification',
   provisional: 'Provisional',
   uncertified: 'Not certified',
   missing: 'No certification on record',
@@ -18,7 +20,7 @@ type Status = keyof typeof labels;
 // evidence for this model and stage, without pooling seeds across runs.
 const priority = ['missing', 'historical', 'unverified', 'uncertified', 'provisional', 'certified', 'replicated'];
 
-function certification(model: Species, stage: SpeciesStage): {status: Status; note?: string} {
+function catalogStatus(model: Species, stage: SpeciesStage): {status: Status; note?: string} {
   if (!stage.deliverable) return {status: 'training'};
   let best: Status = 'missing';
   let seeds = 0;
@@ -60,16 +62,40 @@ function certification(model: Species, stage: SpeciesStage): {status: Status; no
   };
 }
 
-type StatusProps = {status: 'scripted'} | {model: Species; stage: SpeciesStage};
+function releaseStatus(model: Species, stage: SpeciesStage, release: Replay): {status: Status; note?: string} {
+  const {verdict, plant} = release;
+  if (!('passingSeeds' in verdict)) return verdict;
+  const current = model.model.plantContract;
+  // A visual revision can change the rendering without changing the policy.
+  if (
+    !plant ||
+    plant.physics_revision !== current.physics.revision ||
+    plant.policy_interface_revision !== current.policyInterface.revision
+  ) {
+    return {status: 'historical', note: 'Certified on a different plant'};
+  }
+  if (verdict.passingSeeds < stage.certificationSeeds) {
+    return {status: 'provisional', note: `${verdict.passingSeeds} of ${stage.certificationSeeds} training seeds`};
+  }
+  return {status: verdict.status};
+}
+
+type StatusProps = {status: 'scripted'} | {model: Species; stage: SpeciesStage; release: Replay | null | undefined};
 
 export function BehaviorStatus(props: StatusProps) {
+  if ('model' in props && props.release === undefined) {
+    return (
+      <div className={styles.status} aria-busy="true">
+        <small>Checking release…</small>
+      </div>
+    );
+  }
   const {status, note} =
-    'model' in props
-      ? certification(props.model, props.stage)
-      : {
-          status: props.status,
-          note: 'This movement follows a script. Only trained behaviors can earn certification.',
-        };
+    'status' in props
+      ? {status: props.status, note: 'This movement follows a script. Only trained behaviors can earn certification.'}
+      : props.release
+        ? releaseStatus(props.model, props.stage, props.release)
+        : catalogStatus(props.model, props.stage);
   const ready = status === 'certified' || status === 'replicated';
   return (
     <div className={styles.status}>

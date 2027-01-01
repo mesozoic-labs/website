@@ -4,7 +4,10 @@ import type {RecordedPlant} from '@site/src/data/species';
 const ROOT = 'https://media.mesozoiclabs.com/replays';
 const STAGES = ['hold', 'recover', 'locomote', 'follow_direction'];
 
+type Verdict = {status: 'preview' | 'unverified'} | {status: 'certified' | 'replicated'; passingSeeds: number};
+
 export type Replay = {
+  verdict: Verdict;
   clean: string;
   dashboard: string;
   poster: string;
@@ -17,8 +20,33 @@ function object(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function revision(value: unknown): value is number {
+function positiveInteger(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+}
+
+// Only Training Ops' certified publisher emits these counts. A preview can
+// have perfect evaluation scores, and older releases lack a group verdict.
+function verdict(data: Record<string, unknown>): Verdict {
+  const {status, certification} = data;
+  if (status === 'preview') return {status};
+  if (
+    (status === 'certified' || status === 'replicated') &&
+    object(certification) &&
+    data.plant !== undefined &&
+    data.reconstruction === undefined &&
+    data.certified === undefined
+  ) {
+    const {passing_seeds: passed, required_seeds: required} = certification;
+    if (
+      positiveInteger(passed) &&
+      positiveInteger(required) &&
+      passed >= required &&
+      (status === 'replicated') === passed > 1
+    ) {
+      return {status, passingSeeds: passed};
+    }
+  }
+  return {status: 'unverified'};
 }
 
 function plainText(value: unknown) {
@@ -43,6 +71,7 @@ export async function loadReplay(
   try {
     const response = await fetch(base + 'latest.json', {
       signal,
+      cache: 'no-store',
       credentials: 'omit',
       redirect: 'error',
       referrerPolicy: 'no-referrer',
@@ -69,12 +98,17 @@ export async function loadReplay(
       clean: base + data.videos.clean,
       dashboard: base + data.videos.dashboard,
       poster: base + data.poster,
+      verdict: verdict(data),
     };
     // Early v1 releases omit the recorded plant. New ones supply all three revisions.
     if (data.plant !== undefined) {
       if (!object(data.plant)) return null;
       const {physics_revision, policy_interface_revision, visual_revision} = data.plant;
-      if (!revision(physics_revision) || !revision(policy_interface_revision) || !revision(visual_revision))
+      if (
+        !positiveInteger(physics_revision) ||
+        !positiveInteger(policy_interface_revision) ||
+        !positiveInteger(visual_revision)
+      )
         return null;
       replay.plant = {physics_revision, policy_interface_revision, visual_revision};
     }

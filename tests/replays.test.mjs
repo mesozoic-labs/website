@@ -39,6 +39,7 @@ test('every land stage has its own latest pointer and immutable pair of recordin
     const replay = await read(species, embodiment, stage, signal);
     assert.equal(request.url, base + 'latest.json');
     assert.equal(request.options.signal, signal);
+    assert.equal(request.options.cache, 'no-store');
     assert.equal(request.options.credentials, 'omit');
     assert.equal(request.options.redirect, 'error');
     assert.equal(request.options.referrerPolicy, 'no-referrer');
@@ -47,7 +48,45 @@ test('every land stage has its own latest pointer and immutable pair of recordin
       dashboard: base + manifest.videos.dashboard,
       poster: base + manifest.poster,
       plant,
+      verdict: {status: 'unverified'},
     });
+  }
+});
+
+test('only complete, consistent certified groups can supply a Ready verdict', async () => {
+  let patch;
+  const read = reader(() => Response.json({...manifest, ...patch}));
+  const verdict = async metadata => {
+    patch = metadata;
+    const result = await read(species, embodiment, 'recover', signal);
+    assert.ok(result?.dashboard.endsWith(manifest.videos.dashboard), 'the recording remains available');
+    return structuredClone(result.verdict);
+  };
+  const single = {status: 'certified', certification: {passing_seeds: 1, required_seeds: 1}};
+  const group = {status: 'replicated', certification: {passing_seeds: 3, required_seeds: 2}};
+  assert.deepEqual(await verdict(single), {status: 'certified', passingSeeds: 1});
+  assert.deepEqual(await verdict(group), {status: 'replicated', passingSeeds: 3});
+  assert.deepEqual(await verdict({...group, status: 'preview'}), {status: 'preview'});
+  for (const bad of [
+    {},
+    {status: 'unknown'},
+    {status: 'certified'},
+    {status: 'provisional'},
+    {...single, status: 'replicated'},
+    {...group, status: 'certified'},
+    {...group, plant: undefined},
+    {...group, reconstruction: {}},
+    {...group, certified: false},
+    {...group, certification: null},
+    {...group, certification: {passing_seeds: 2, required_seeds: 3}},
+  ])
+    assert.deepEqual(await verdict(bad), {status: 'unverified'});
+  for (const key of ['passing_seeds', 'required_seeds']) {
+    for (const value of [undefined, null, true, '2', 0, -1, 2.5, Number.MAX_SAFE_INTEGER + 1]) {
+      assert.deepEqual(await verdict({...group, certification: {...group.certification, [key]: value}}), {
+        status: 'unverified',
+      });
+    }
   }
 });
 

@@ -98,9 +98,7 @@
 .choice .version { flex-basis: 100%; }
 .version b { color: var(--museum-ink); }
 
-.pending, .hub { font-size: .875rem; }
-.pending { margin-right: 1rem; color: var(--museum-muted); }
-.hub { display: inline-block; min-height: 24px; }
+.hub { display: inline-block; min-height: 24px; font-size: .875rem; }
 
 .views {
   display: flex;

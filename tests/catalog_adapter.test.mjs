@@ -55,8 +55,10 @@ function animalPage(data, slug, previews = []) {
     '@site/src/data/species': data,
     '@site/src/data/replayPreviews': previewData,
     './BehaviorStatus': load('components/AnimalPage/BehaviorStatus.tsx', shared),
-    './AnimalTabs': {BehaviorsActive: react.createContext(false)},
-    './PublishedReplay': {PublishedReplay: () => assert.fail('Static profiles must not request published media')},
+    './PublishedReplay': {
+      usePublishedReplay: () => null,
+      PublishedReplay: () => assert.fail('Static profiles must not request published media'),
+    },
     './AnimalHeader': {AnimalHeader: ({children, behaviors}) => createElement('div', null, children, behaviors)},
     './ReplayChoice': load('components/AnimalPage/ReplayChoice.tsx', {...shared, './replays.module.css': styles}),
     './BrachiosaurusEvidence': nothing,
@@ -279,6 +281,58 @@ test('the Behaviors tab separates certified, provisional and unsuccessful result
   const retired = structuredClone(RESULTS[0]);
   retired.provenance = current.provenance;
   assert.equal(statuses([retired]).Locomote, 'historical');
+});
+
+test('the published group takes precedence over catalog history and must fit the current behavior', () => {
+  const complete = structuredClone(RESULTS[1]);
+  Object.assign(complete.provenance, {model_revision_status: 'current', verification_status: 'verified'});
+  Object.assign(
+    complete.deliverables.find(row => row.id === 'hold'),
+    {
+      replication_count: 2,
+      certification_status: 'replicated',
+      replicated: true,
+      provisional: false,
+    },
+  );
+  const data = adapt((_, find) => {
+    find('tyrannosaurus_rex').historical_results = [complete];
+  });
+  const model = data.requireModel('tyrannosaurus_rex', 'anatomical');
+  const stage = model.stages.find(row => row.id === 'hold');
+  const {physics, policyInterface, visual} = model.model.plantContract;
+  const plant = {
+    physics_revision: physics.revision,
+    policy_interface_revision: policyInterface.revision,
+    visual_revision: visual.revision,
+  };
+  const {BehaviorStatus} = load('components/AnimalPage/BehaviorStatus.tsx', {
+    'react/jsx-runtime': jsx,
+    './movement.module.css': {default: {}},
+  });
+  const badge = release => renderToStaticMarkup(createElement(BehaviorStatus, {model, stage, release}));
+  const verified = {verdict: {status: 'replicated', passingSeeds: 2}, plant};
+  assert.match(badge(null), />Ready</, 'missing replay falls back to verified catalog evidence');
+  assert.doesNotMatch(badge(undefined), />Ready</, 'do not flash a stale badge during loading');
+  for (const status of ['preview', 'unverified']) {
+    assert.match(badge({verdict: {status}, plant}), />Preview</);
+  }
+  assert.match(badge({...verified, plant: {...plant, visual_revision: visual.revision + 1}}), />Ready</);
+  for (const key of ['physics_revision', 'policy_interface_revision']) {
+    assert.match(badge({...verified, plant: {...plant, [key]: plant[key] + 1}}), /data-status="historical">Preview</);
+  }
+  const single = {verdict: {status: 'certified', passingSeeds: 1}, plant};
+  assert.match(badge(single), /data-status="provisional">Preview<.*1 of 2 training seeds/);
+  assert.match(
+    renderToStaticMarkup(
+      createElement(BehaviorStatus, {
+        model,
+        stage: {...stage, certificationSeeds: 1},
+        release: single,
+      }),
+    ),
+    /data-status="certified">Ready</,
+  );
 });
 
 test('preview recordings are opt-in, marked before playback and independent of certification', () => {
