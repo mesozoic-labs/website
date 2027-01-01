@@ -1,0 +1,37 @@
+.specs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  gap: 1.5rem 1rem;
+}
+.specs div { display: flex; flex-direction: column-reverse; justify-content: end; }
+.specs dt { font-size: 1rem; color: var(--museum-muted); }
+.specs dd {
+  margin: 0 0 .375rem;
+  font-weight: var(--ml-heading-weight);
+  font-stretch: var(--ml-heading-width);
+  letter-spacing: var(--ml-heading-spacing);
+  font-size: clamp(1.625rem, 3vw, 2.75rem);
+  line-height: 1.15;
+}
+
+.columns, .bench {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gutter);
+}
+.columns section { display: flex; flex-direction: column; align-items: start; }
+.columns a { margin-top: auto; }
+.bench { align-items: center; }
+.bench img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: right bottom;
+}
+
+@media (max-width: 48.99em) {
+  .specs { grid-template-columns: repeat(2, 1fr); }
+  .specs dd { font-size: clamp(1.375rem, 6vw, 2rem); }
+  .columns, .bench { grid-template-columns: 1fr; }
+}

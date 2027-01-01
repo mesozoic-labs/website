@@ -4,6 +4,7 @@ import {PageMetadata} from '@docusaurus/theme-common';
 const descriptions = {
   home: 'A Triceratops in a misty floodplain. Its front half is a living animal and its rear half is a robot with metal legs.',
   triceratops: 'The small Triceratops robot in front of the living animal, which is many times larger.',
+  robot: 'An early design of the Triceratops robot’s hind leg, with three motors and a dark sole.',
   timeline: 'Design of a test table: a motor presses a lever against a force sensor behind a clear sheet.',
   collaborate: 'Design of the robot’s head without its skin: gray plates, small motors and two large orange eyes.',
   brachiosaurus: 'Brachiosaurus in its reconstructed standing pose, with four supporting legs and an elevated neck.',

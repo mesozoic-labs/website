@@ -132,11 +132,9 @@ test('skip link bypasses navigation and preferences', async ({page}) => {
   await expect(explore).toHaveAttribute('href', 'https://mesozoiclabs.com/play/triceratops/');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', {name: 'Help build it'})).toBeFocused();
-  // Two links lead to the same section. The second one brings the focus there too.
   await page.keyboard.press('Enter');
-  await expect(page.locator('#join')).toBeFocused();
-  await (await menuLink(page, 'Join in')).press('Enter');
-  await expect(page.locator('#join')).toBeFocused();
+  await expect(page).toHaveURL('/collaborate');
+  await expect(page.getByRole('heading', {level: 1, name: 'Join in'})).toBeInViewport();
 });
 
 test(
@@ -155,15 +153,39 @@ test(
     await expect(robot).toHaveJSProperty('complete', true);
     expect(await robot.evaluate(picture => picture.naturalWidth)).toBeGreaterThan(1000);
 
-    // From another page, where the menu takes room, a link leads exactly to the top of the section.
+    // Follow a legacy bookmark from another page to check the section after the header changes.
     await visit(page, '/timeline');
-    await (await menuLink(page, 'Robot')).click();
+    await visit(page, '/#robot');
     await expect(page.locator('html')).toHaveClass(/front/);
     expect(
       Math.abs(await page.locator('#robot').evaluate(section => section.getBoundingClientRect().top)),
     ).toBeLessThan(2);
   },
 );
+
+test('the project menu opens the robot and contribution pages at the top', {tag: '@safari'}, async ({page}) => {
+  await visit(page, '/animals/triceratops');
+  const main = page.getByRole('main');
+  await (await menuLink(page, 'The Robot')).press('Enter');
+  await expect(page).toHaveURL('/robot');
+  await expect(main.getByRole('heading', {level: 1, name: 'The Triceratops robot'})).toBeInViewport();
+  await expect(main.getByRole('link', {name: /Read the build guide/})).toHaveAttribute(
+    'href',
+    /triceratops-robot.*docs\/guide\/README.md/,
+  );
+  await main.getByRole('link', {name: 'Project timeline'}).click();
+  await expect(page).toHaveURL('/timeline');
+  await (await menuLink(page, 'Join in')).press('Enter');
+  await expect(page).toHaveURL('/collaborate');
+  await expect(main.getByRole('heading', {level: 1, name: 'Join in'})).toBeInViewport();
+  await expect(main.getByRole('link', {name: /Find tasks on GitHub/})).toHaveAttribute(
+    'href',
+    /CONTRIBUTING.md#where-hands-are-missing$/,
+  );
+  await main.getByRole('link', {name: 'Contact the team'}).press('Enter');
+  await expect(page).toHaveURL('/collaborate#contact');
+  await expect(page.locator('#contact a[href^="mailto:"]')).toBeInViewport();
+});
 
 test('filters keep focus and announce results, manual turns pause rotation', async ({page, reducedMotion}) => {
   await visit(page, '/animals');
@@ -323,15 +345,16 @@ test('footer groups the main destinations and keeps the privacy shortcut reachab
   const groups = footer.getByRole('navigation', {name: 'Footer'});
   await expect(groups.getByRole('link', {name: 'Mesozoic Labs home'})).toHaveAttribute('href', '/');
   const headings = groups.getByRole('heading', {level: 2});
-  await expect(headings).toHaveText(['Explore', 'Resources', 'Community']);
+  await expect(headings).toHaveText(['Explore', 'Project', 'Community']);
   await expect(groups.getByRole('listitem')).toHaveText([
     'Animals',
-    'Robot',
     'Playground',
-    'Docs',
-    'Timeline',
-    'GitHub',
     'Blog',
+    'The Robot',
+    'Timeline',
+    'Docs',
+    'GitHub',
+    'Join in',
     'Discussions',
     'Contact',
   ]);
