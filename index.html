@@ -37,20 +37,22 @@
 </dialog>
 <main>
   <div class="title" aria-live="polite">
+    <div class="kind">Animated reconstruction</div>
     <h1>{{name}}</h1>
-    <p><span class="facts">{{facts}}</span> <a class="profile" href="{{profile}}" aria-label="Animal profile for {{name}}" {{hideProfile}}>Animal profile</a> <a class="sources" href="{{sources}}">Sources</a></p>
+    <p><span class="facts">{{facts}}</span> <noscript>Still image.</noscript> <a class="profile" href="{{profile}}" aria-label="{{profileLabel}}" {{hideProfile}}>{{profileText}}</a> <a class="sources" href="{{sources}}">Sources</a></p>
   </div>
-  <p class="note" role="status" hidden></p>
   <div class="bar">
-    <p class="robot"><span>{{robot}}</span> <a href="https://mesozoiclabs.com/#robot">Meet the robot</a></p>
+    <p class="robot" {{hideRobot}}><span>{{robot}}</span> <a href="https://mesozoiclabs.com/#robot">Meet the robot</a></p>
     <nav class="animals" aria-label="Animals"><!--{{animals}}--></nav>
+    <div class="feedback" hidden><span class="note" role="status"></span></div>
     <div class="tools" role="group" aria-label="Look around" hidden>
-      <button type="button" data-does="left" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 5 15.5"/></svg></button>
-      <button type="button" data-does="right" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M19.4 10A8 8 0 1 0 19 15.5"/></svg></button>
-      <button type="button" data-does="above" aria-label="From above or from the side"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="full" d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 7.5v9l8 4.5 8-4.5v-9M12 12v9"/></svg></button>
-      <button type="button" data-does="away" aria-label="Move away"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-      <button type="button" data-does="closer" aria-label="Come closer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
-      <button type="button" data-does="pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M8 5v14M16 5v14"/><path class="play" d="M8 5l11 7-11 7z"/></svg></button>
+      <p class="hint" id="guide"><span><span class="mouse">Drag or ← → to turn · Scroll or ± to zoom</span><span class="touch">Drag to turn · Pinch to zoom</span></span><span class="keys">← → turn · ↑ ↓ tilt · + − zoom · Home resets</span></p>
+      <button type="button" class="ml-turn" data-does="left" aria-label="Turn left" title="Turn left 15° (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 5 15.5"/></svg></button>
+      <button type="button" class="ml-turn" data-does="right" aria-label="Turn right" title="Turn right 15° (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M19.4 10A8 8 0 1 0 19 15.5"/></svg></button>
+      <button type="button" class="ml-turn" data-does="above" aria-label="From above or from the side" title="Switch between top and side views"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="full" d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 7.5v9l8 4.5 8-4.5v-9M12 12v9"/></svg></button>
+      <button type="button" class="ml-turn" data-does="away" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button type="button" class="ml-turn" data-does="closer" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+      <button type="button" class="ml-turn" data-does="pause" aria-label="Pause animation" title="Pause animation"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M8 5v14M16 5v14"/><path class="play" d="M8 5l11 7-11 7z"/></svg><span>Pause</span></button>
     </div>
   </div>
   <progress max="1" value="0" aria-label="Loading the 3D view" hidden></progress>

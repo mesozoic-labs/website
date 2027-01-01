@@ -13,9 +13,13 @@ afterEach(() => Promise.all(browser.contexts().map(context => context.close())))
 after(async () => { await browser.close(); server.close(); });
 const title = page => page.locator('h1').textContent();
 async function checkProfile(page, animal) {
-  const link = page.getByRole('link', {name: `Animal profile for ${animal.name}`, exact: true});
+  const link = page.getByRole('link', {name: animal.study ?? `Animal profile for ${animal.name}`, exact: true});
   assert.equal(await link.count(), animal.profile ? 1 : 0);
   if (animal.profile) assert.equal(await link.getAttribute('href'), animal.profile);
+  assert.equal(await page.locator('.kind').textContent(), 'Animated reconstruction');
+  const sea = JSON.parse(readFileSync(`places/${animal.place}/place.json`, 'utf8')).ground.water > 0;
+  assert.equal(await page.locator('.robot').isHidden(), sea);
+  if (!sea) assert.match(await page.locator('.robot').textContent(), /Scripted walk in simulation/);
 }
 /** Waits for an animal. Then its name, the mark in the menu and the address have to say the same. */
 const isOn = async (page, animal) => {
@@ -47,7 +51,7 @@ test('the animal moves, pauses, and can be looked at from all sides', async () =
   const one = await picture(page);
   await page.waitForTimeout(600);
   assert.notEqual(await picture(page), one, 'it moves by itself');
-  await page.getByRole('button', {name: 'Pause'}).click();
+  await page.getByRole('button', {name: 'Pause animation'}).click();
   await page.waitForTimeout(500);
   const still = await picture(page);
   await page.waitForTimeout(600);
@@ -61,6 +65,29 @@ test('the animal moves, pauses, and can be looked at from all sides', async () =
   await changes('a key turns it', () => page.keyboard.press('ArrowRight'));
   assert.deepEqual(wrong, []);
   assert.deepEqual(elsewhere, [], 'nothing comes from elsewhere');
+  await close();
+});
+
+test('the camera buttons and keyboard take the same 15 degree steps', async () => {
+  const {page, close} = await open(browser, server.address + 'keuppia/?still', {reducedMotion: 'reduce', hasTouch: true, viewport: {width: 390, height: 844}});
+  await shows(page, 'keuppia_levante');
+  assert.match(await page.locator('.hint').innerText(), /Drag to turn · Pinch to zoom/);
+  const yaw = () => page.evaluate(() => {
+    const {look, inside: {camera}} = window.playground.view;
+    look.aim(Infinity);
+    const {x, z} = camera.position.clone().sub(look.spot);
+    return Math.round(Math.atan2(-z, x) * 180 / Math.PI);
+  });
+  const start = await yaw();
+  const left = page.getByRole('button', {name: 'Turn left'});
+  assert.equal(await left.getAttribute('title'), 'Turn left 15° (←)');
+  await left.tap();
+  assert.equal(await yaw(), start - 15);
+  await page.keyboard.press('Tab');
+  await page.locator('canvas').focus();
+  assert.match(await page.locator('.hint').innerText(), /Home resets/);
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await yaw(), start);
   await close();
 });
 
@@ -220,7 +247,7 @@ test('the words leave the animal and the robot free', async () => {
     const {page, close} = await open(browser, `${server.address}${address(animal)}/?still`, {viewport: {width, height}});
     await shows(page, animal.id);
     const hidden = await page.evaluate(() => {
-      const {inside: {camera, animal, robot, lane}, look} = window.playground.view, words = [...document.querySelectorAll('h1, .title p, .robot, .animals a, .tools button')].flatMap(element => {
+      const {inside: {camera, animal, robot, lane}, look} = window.playground.view, words = [...document.querySelectorAll('.kind, h1, .title p, .robot, .animals a, .hint, .tools button')].flatMap(element => {
         const range = document.createRange(); range.selectNodeContents(element);
         return element.matches('button') ? element.getBoundingClientRect() : [...range.getClientRects()];
       });
@@ -246,7 +273,7 @@ test('nothing moves for people who asked for less motion, until they want it', a
   const one = await picture(page);
   await page.waitForTimeout(800);
   assert.equal(await picture(page), one);
-  await page.getByRole('button', {name: 'Continue'}).click();
+  await page.getByRole('button', {name: 'Play animation'}).click();
   await page.waitForTimeout(800);
   assert.notEqual(await picture(page), one);
   await close();
@@ -256,11 +283,14 @@ test('without 3D the picture stays, and the links still work', async () => {
   const {page, close} = await open(browser, 'about:blank');
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
   await page.goto(server.address);
-  assert.match(await page.locator('.note').textContent(), /can’t show the 3D view/);
+  assert.match(await page.locator('.note').textContent(), /Still image · 3D unavailable/);
+  assert.ok(await page.locator('.tools').isHidden());
+  assert.equal(await page.locator('.feedback .profile').getAttribute('href'), first.profile);
   if (existsSync(`walkers/${first.id}/wide.webp`)) assert.ok(await page.locator('#view img').evaluate(image => image.decode().then(() => image.naturalWidth > 500)));
   await page.click(`.animals a[data-id=${second.id}]`);
   await page.waitForURL(`**/${address(second)}/`);
   assert.equal(await title(page), second.name);
+  assert.equal(await page.locator('.feedback .profile').getAttribute('href'), second.profile);
   await close();
 });
 

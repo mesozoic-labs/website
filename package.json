@@ -7,6 +7,8 @@
   "type": "module",
   "scripts": {
     "start": "vite",
+    "check:design": "node tools/design.mjs --check",
+    "sync:design": "node tools/design.mjs --write",
     "prebuild": "tsc && npm test",
     "build": "vite build",
     "test": "node --test tests/*.test.mjs",

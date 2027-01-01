@@ -1,15 +1,18 @@
 // The page around the 3D view: the animal's name and facts, the way to the others, and the buttons.
+import {TURN_STEP} from './look';
 import {findPlace, isSea} from './places';
 import {makeView} from './view';
 import {animals, robot, type Entry} from './walkers';
-import {address, facts, robotLine, title} from './words';
+import {address, facts, profileLabel, robotLine, title} from './words';
 
 const find = <E extends Element = HTMLElement>(name: string) => document.querySelector<E>(name)!;
 const {who, home = './'} = document.documentElement.dataset, ask = new URLSearchParams(location.search), root = new URL(home, location.href);
 const [host, tools, note, loaded] = [find('#view'), find('.tools'), find('.note'), find<HTMLProgressElement>('progress')];
 const pause = find<HTMLButtonElement>('[data-does=pause]'), links = [...document.querySelectorAll<HTMLAnchorElement>('.animals a')];
 const byId = (id?: string | null) => animals.find(entry => entry.id === id);
-const NO_VIEW = 'This browser can’t show the 3D view, so here is a picture of it.';
+const NO_VIEW = 'Still image · 3D unavailable in this browser.';
+const profile = find<HTMLAnchorElement>('.profile'), sources = find<HTMLAnchorElement>('.sources');
+const feedback = find('.feedback');
 
 // The drawer shows the very same links. A native dialog handles Escape, focus and the page behind it.
 const menu = find<HTMLDialogElement>('#menu');
@@ -25,7 +28,13 @@ matchMedia('(max-width: 996px)').addEventListener('change', event => { if (!even
 // The address changes with the animal, but the links in the page start from where it was opened.
 document.head.prepend(Object.assign(document.createElement('base'), {href: location.href}));
 
-function say(text = '') { note.hidden = !text; note.textContent = text; }
+// Keep a single profile link, beside the still-image notice when 3D is unavailable.
+function say(text = '') {
+  feedback.hidden = !text;
+  note.textContent = text;
+  if (text && tools.hidden) feedback.append(profile);
+  else if (feedback.contains(profile)) sources.before(profile, ' ');
+}
 /** Shows which animal is coming, while the old one still walks. */
 function choose(id?: string) { for (const link of links) if (link.dataset.id === id) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current'); }
 /** Every animal has its own address, so links to it can be shared and the browser's way back works. */
@@ -44,11 +53,13 @@ function start(first: Entry) {
       if (find('h1').textContent !== about.name) {
         const {place} = findPlace(about.place), swims = isSea(place);
         find('h1').textContent = about.name; find('.facts').textContent = facts({about, measured, swims});
-        const profile = find<HTMLAnchorElement>('.profile');
         profile.hidden = !about.profile;
         profile.href = about.profile ?? '';
-        profile.setAttribute('aria-label', `Animal profile for ${about.name}`);
-        find<HTMLAnchorElement>('.sources').href = about.sources; find('.robot span').textContent = robotLine(robot!.about, swims);
+        profile.textContent = about.study ?? 'Animal profile';
+        profile.setAttribute('aria-label', profileLabel(about));
+        sources.href = about.sources;
+        find('.robot').hidden = swims;
+        find('.robot span').textContent = robotLine(robot!.about, swims);
         document.documentElement.toggleAttribute('data-dark', Boolean(place.dark)); find<HTMLMetaElement>('[name=theme-color]').content = place.air.high;
         const shared = find<HTMLLinkElement>('[rel=canonical]'); shared.href = new URL(`/${address(about)}/`, shared.href).href; // Phones share this address.
       }
@@ -61,22 +72,27 @@ function start(first: Entry) {
       if (ask.has('still')) Object.assign(window, {playground: {view, ready: true}});
     },
     loading(share) { loaded.hidden = false; loaded.value = share; say(); },
-    paused(now) { pause.setAttribute('aria-label', now ? 'Continue' : 'Pause'); },
+    paused(now) {
+      const action = now ? 'Play' : 'Pause';
+      pause.querySelector('span')!.textContent = action;
+      pause.title = `${action} animation`;
+      pause.setAttribute('aria-label', pause.title);
+    },
     failed(reason, lost) {
       console.warn(reason);
       loaded.hidden = true; view.canvas.classList.toggle('waits', Boolean(lost || tools.hidden));
-      if (lost) { say('The 3D view has stopped. If it doesn’t come back, please load the page again.'); return; } // When it comes back, it shows the last choice.
+      if (lost) { tools.hidden = true; say('The 3D view has stopped. If it doesn’t come back, please load the page again.'); return; } // When it comes back, it shows the last choice.
       choose(document.documentElement.dataset.who); missed = true; // This one is still here.
       say('DecompressionStream' in window ? 'Something didn’t load. Please check your connection and load the page again.' : NO_VIEW); // Browsers before 2023 can't unpack the plants.
     },
-    words: () => [...document.querySelectorAll('header a, h1, .title p, .robot, .animals a, .tools')].flatMap(words => {
+    words: () => [...document.querySelectorAll('header a, .kind, h1, .title p, .robot, .animals a, .hint, .tools button')].flatMap(words => {
       const range = document.createRange(); range.selectNodeContents(words);
       return [...range.getClientRects()].map(({left, top, right, bottom}) => ({left, top: top + scrollY, right, bottom: bottom + scrollY})); // However far somebody has scrolled.
     }),
   }, ask.has('still'));
   view.canvas.classList.add('waits');
   const does: Record<string, () => void> = {
-    left: () => view.look.turn(-30), right: () => view.look.turn(30), above: () => view.look.nod(), closer: () => view.look.zoom(1.35), away: () => view.look.zoom(1 / 1.35), pause: () => view.pause(),
+    left: () => view.look.turn(-TURN_STEP), right: () => view.look.turn(TURN_STEP), above: () => view.look.nod(), closer: () => view.look.zoom(1.35), away: () => view.look.zoom(1 / 1.35), pause: () => view.pause(),
   };
   for (const button of tools.querySelectorAll('button')) button.addEventListener('click', does[button.dataset.does!]);
 
@@ -85,7 +101,7 @@ function start(first: Entry) {
     const entry = byId(link.dataset.id);
     if (!entry || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (link.getAttribute('aria-current') && note.hidden) return; // If something didn't load, another click tries again.
+    if (link.getAttribute('aria-current') && feedback.hidden) return; // If something didn't load, another click tries again.
     name(entry, 'pushState'); go(entry);
   });
   addEventListener('popstate', () => {

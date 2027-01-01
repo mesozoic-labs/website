@@ -21,6 +21,10 @@ npx playwright install chromium    # once
 npm run test:browser
 ```
 
+## Shared design
+
+The [website](https://github.com/mesozoic-labs/website) owns the wordmark and shared styles for type, spacing, colors, navigation, focus and turn controls. Their local copies keep the viewer independent of another server. Edit the originals there. To refresh or compare them, run `npm run sync:design` or `npm run check:design` here with the website checked out in `../website`. Append `-- /path/to/website` for another location.
+
 ## What is where
 
 | Folder | What is in it |

@@ -13,7 +13,9 @@ export const title = ({name}: About) => `${name} in 3D | Mesozoic Labs Playgroun
 export const description = ({about: {name}, swims}: Who) => swims
   ? `Watch a ${name} swim through its sea in 3D. Turn the view and come closer.`
   : `Watch a ${name} walk through its landscape in 3D. Turn the view, come closer, and see the small robot that Mesozoic Labs is building, so far only in simulation.`;
-/** What the page says about the robot. It walks along on land only. As long as it hasn't been built, both lines have to make that clear. */
+/** Keep the profile link specific when the research model differs from the animated animal. */
+export const profileLabel = (about: About) => about.study ?? `Animal profile for ${about.name}`;
+/** The small robot is an unbuilt design with a scripted gait. It only appears on land. */
 export const robotLine = ({facts}: About, swims: boolean) => swims
-  ? 'No robot down here: the one we’re building will walk on land.'
-  : `The small robot is the one we’re building: ${facts.replace(/(\d) /g, '$1\u00a0')}, so far only in simulation.`;
+  ? ''
+  : `Proposed robot, ${facts.replace(/(\d) /g, '$1\u00a0')} · Scripted walk in simulation.`;

@@ -18,7 +18,13 @@ async function read(address, options) {
   const opened = await open(browser, 'about:blank', options);
   await opened.page.addInitScript(plain);
   await opened.page.goto(address);
-  await opened.page.evaluate(() => { document.querySelector('.tools').hidden = false; return document.fonts.ready; });
+  // Exercise the interactive layout without waiting for WebGL. The still view moves the profile into the notice.
+  await opened.page.evaluate(() => {
+    document.querySelector('.sources').before(document.querySelector('.profile'), ' ');
+    document.querySelector('.feedback').hidden = true;
+    document.querySelector('.tools').hidden = false;
+    return document.fonts.ready;
+  });
   return opened;
 }
 
@@ -101,6 +107,6 @@ test('the keyboard reaches everything in the order of the page', async () => {
     if (!name || way.includes(name)) break;
     way.push(name);
   }
-  for (const name of ['Mesozoic Labs', 'Animals', 'Robot', 'Docs', 'Join in', 'Sources', 'Meet the robot', 'Turn left', 'Come closer', 'Pause']) assert.ok(way.includes(name), `${name} is missing in: ${way.join(', ')}`);
+  for (const name of ['Mesozoic Labs', 'Animals', 'Robot', 'Docs', 'Join in', 'Sources', 'Meet the robot', 'Turn left', 'Zoom in', 'Pause animation']) assert.ok(way.includes(name), `${name} is missing in: ${way.join(', ')}`);
   await close();
 });
