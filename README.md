@@ -4,6 +4,8 @@ The source of [mesozoiclabs.com](https://mesozoiclabs.com): the front page about
 
 The simulations and training code are in [mesozoic-labs](https://github.com/mesozoic-labs/mesozoic-labs). The [playground](https://play.mesozoiclabs.com), where the animals walk through a 3D landscape, has [a repository of its own](https://github.com/mesozoic-labs/playground) too, which says how to add an animal there. The menu and the front page here lead to it, and so do the old addresses under `/play`, as listed in [_redirects](static/_redirects).
 
+Profiles and collection cards link to the scenes listed in [src/data/links.ts](src/data/links.ts). When adding a scene, set `profile` in the playground’s `walkers/ANIMAL/about.json` to the full URL of the collection profile. Check that the two links lead back to each other.
+
 ## Run it
 
 You need Node 24 (22.19 or later also works).

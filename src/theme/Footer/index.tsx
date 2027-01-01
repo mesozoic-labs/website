@@ -1,12 +1,14 @@
 import Link from '@docusaurus/Link';
+import {useLocation} from '@docusaurus/router';
 import {isMultiColumnFooterLinks, useThemeConfig} from '@docusaurus/theme-common';
 import LinkItem from '@theme/Footer/LinkItem';
-import {ROBOT_LICENSES} from '@site/src/data/links';
+import {PLAYGROUND, playgroundFrom, ROBOT_LICENSES} from '@site/src/data/links';
 import Wordmark from '@site/static/img/mesozoic-labs.svg';
 import styles from './styles.module.css';
 
 export default function Footer() {
   const {footer} = useThemeConfig();
+  const {pathname} = useLocation();
   if (!footer || !footer.links.length || !isMultiColumnFooterLinks(footer.links)) return null;
 
   return (
@@ -19,7 +21,11 @@ export default function Footer() {
           <div key={title}>
             <h2>{title}</h2>
             <ul className="clean-list">
-              {items.map(item => <li key={item.label}><LinkItem item={item} /></li>)}
+              {items.map(item => (
+                <li key={item.label}>
+                  <LinkItem item={item.to === PLAYGROUND ? {...item, to: playgroundFrom(pathname)} : item} />
+                </li>
+              ))}
             </ul>
           </div>
         ))}

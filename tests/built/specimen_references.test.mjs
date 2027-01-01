@@ -12,6 +12,26 @@ function mainContent(route) {
   return main[1];
 }
 
+test('collection cards and their profiles link to the same published playground scene', () => {
+  const scenes = new Map([
+    ['keuppia_levante', 'keuppia'],
+    ['nanaimoteuthis_haggarti', 'nanaimoteuthis'],
+    ['triceratops', 'triceratops'],
+    ['tyrannosaurus_rex', 'tyrannosaurus-rex'],
+    ['velociraptor_mongoliensis', 'velociraptor'],
+  ]);
+  const links = html => [...html.matchAll(/href="https:\/\/play\.mesozoiclabs\.com\/([^"]*)"/g)].map(match => match[1]);
+  for (const [, card] of mainContent('/animals').matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)) {
+    const slug = card.match(/href="\/animals\/([a-z_]+)"/)[1];
+    const expected = scenes.has(slug) ? [scenes.get(slug) + '/'] : [];
+    assert.deepEqual(links(card), expected, 'Collection card for ' + slug);
+    assert.deepEqual(links(mainContent('/animals/' + slug)), expected, 'Profile for ' + slug);
+    scenes.delete(slug);
+  }
+  assert.deepEqual([...scenes.keys()], [], 'Missing collection cards');
+  assert.deepEqual(links(mainContent('/animals/triceratops_horridus')), ['triceratops/']);
+});
+
 test('every collection card opens its species fossil record', () => {
   const cards = [...mainContent('/animals').matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)];
   assert.ok(cards.length > 0, 'Animal collection has no specimen cards');

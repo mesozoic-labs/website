@@ -12,6 +12,17 @@ test('the menu and the front page lead to the playground', () => {
   for (const words of ['Playground', 'Open the playground']) assert.match(page, new RegExp(`<a\\b[^>]*href="${PLAYGROUND}"[^>]*>${words}</a>`), words);
 });
 
+test('the menu and footer open the current animal when it has a scene', () => {
+  for (const [path, scene] of [
+    ['animals', ''], ['animals/allosaurus_fragilis', ''],
+    ['animals/triceratops', 'triceratops/'], ['animals/triceratops_horridus', 'triceratops/'],
+    ['animals/tyrannosaurus_rex', 'tyrannosaurus-rex/'], ['animals/keuppia_levante', 'keuppia/'],
+  ]) {
+    const links = [...built(path + '.html').matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>Playground<\/a>/g)];
+    assert.deepEqual(links.map(link => link[1]), [PLAYGROUND + scene, PLAYGROUND + scene], path);
+  }
+});
+
 test('the old play addresses lead to the playground', () => {
   const rules = built('_redirects').split('\n').filter(line => line && !line.startsWith('#')).map(line => line.split(' '));
   // Cloudflare takes the first rule that fits. A star at the end stands for anything, also for nothing.

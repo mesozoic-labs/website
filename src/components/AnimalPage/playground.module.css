@@ -1,0 +1,13 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  color: var(--museum-ink);
+  font-size: .9375rem;
+  font-weight: 610;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.link:hover { text-decoration-thickness: 2px; }
