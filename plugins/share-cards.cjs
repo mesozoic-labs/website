@@ -2,19 +2,19 @@
 const {mkdir, readFile, readdir} = require('node:fs/promises');
 const {join, dirname} = require('node:path');
 const sharp = require('sharp');
+const fossilCards = require('../src/data/fossil-cards.json');
 
 function specimen(route, files) {
+  if (route === 'animals/stegosaurus/simulations') return 'stegosaurus_stenops-anatomical.webp';
   const species = route.split('/').find(part => files.some(file => file.startsWith(part + '-')));
   const variant = route.endsWith('/robot') ? 'robot' : 'anatomical';
   if (species) {
     if (species === 'keuppia_levante') return 'keuppia_levante-robot.webp';
-    if (species === 'triceratops_horridus' && route.includes('fossil-record')) return 'triceratops-anatomical.webp';
     const preferred = species + '-' + variant + '.webp';
     if (files.includes(preferred)) return preferred;
     if (species === 'triceratops_horridus' && route.endsWith('/anatomical')) return 'triceratops-anatomical.webp';
     return files.find(file => file.startsWith(species + '-') && file.endsWith('.webp'));
   }
-  if (route === 'animals/stegosaurus') return 'stegosaurus_stenops-anatomical.webp';
   if (route === 'docs/aquatic-models') return 'nanaimoteuthis_haggarti-anatomical.webp';
   if (route === 'docs/flight-models') return 'quetzalcoatlus_northropi-anatomical.webp';
   if (route.startsWith('blog')) return 'tyrannosaurus_rex-anatomical.webp';
@@ -25,10 +25,11 @@ function specimen(route, files) {
 async function render(outDir, route, title, files) {
   const folder = join(outDir, 'img');
   const file = join(folder, 'cards', route + '.jpg');
-  const picture = await sharp(join(folder, 'animals', specimen(route, files)))
-    .resize(1020, 393, {fit: 'inside'})
-    .png()
-    .toBuffer({resolveWithObject: true});
+  const study = fossilCards['/' + route];
+  const image = study
+    ? join(folder, 'fossils', study.image + '.webp')
+    : join(folder, 'animals', specimen(route, files));
+  const picture = await sharp(image).resize(1020, 393, {fit: 'inside'}).png().toBuffer({resolveWithObject: true});
   const section = {animals: 'Animals', docs: 'Documentation', blog: 'Lab notes'}[route.split('/')[0]];
   const size = Math.min(76, Math.floor(1600 / title.length));
   const label = Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
@@ -36,6 +37,7 @@ async function render(outDir, route, title, files) {
     <g font-family="DejaVu Sans, sans-serif" font-weight="bold" fill="#111">
       <text x="142" y="67" font-size="29">Mesozoic Labs · ${section}</text>
       <text x="60" y="164" font-size="${size}">${title}</text>
+      ${study ? `<text x="60" y="606" font-size="18" font-weight="normal">${study.credit.replaceAll('&', '&amp;')}</text>` : ''}
     </g></svg>`);
   await mkdir(dirname(file), {recursive: true});
   await sharp({create: {width: 1200, height: 630, channels: 3, background: '#ebedec'}})

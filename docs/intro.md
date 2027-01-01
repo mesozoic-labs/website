@@ -11,7 +11,6 @@ slug: /
 
 - [Install the tools](/docs/getting-started/installation)
 - [Run your first simulation](/docs/getting-started/quick-start)
-- [Check the fossil evidence](/docs/fossil-record)
 - [Train a model](/docs/training/ppo) or [choose a behavior recipe](/docs/training/recipes)
 - [Browse the code on GitHub](https://github.com/mesozoic-labs/mesozoic-labs)
 
@@ -21,7 +20,7 @@ These docs cover the simulation tools behind the [animal collection](/animals). 
 
 Our first [flight experiment](/docs/flight-models) starts a [*Quetzalcoatlus northropi* model](/animals/quetzalcoatlus_northropi) in midair. Compare its glide with a fall from the same height under gravity alone.
 
-The [fossil record](/docs/fossil-record) links each species to its specimens and published research, with notes on how the lab reconstructs the animal.
+How do we choose the size of a skull or the number of plates along a spine? Explore the [fossil record](/animals/fossil-record) to compare the specimens, the published measurements and the choices behind each model.
 
 ## Key Features
 

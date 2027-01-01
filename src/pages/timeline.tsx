@@ -132,7 +132,7 @@ const planned: Milestone[] = [
     title: 'Walk the 60 cm Triceratops in public',
     description:
       'The robot is to be built in nine stages, each tested before the next one is paid for: legs first, then the body, and the head after it walks.',
-    href: '/animals/triceratops#scale-comparison',
+    href: '/animals/triceratops/simulations#scale-comparison',
     linkText: 'See the 60 cm design to scale',
   },
   {

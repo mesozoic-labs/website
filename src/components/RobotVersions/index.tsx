@@ -49,7 +49,7 @@ export default function RobotVersions({speciesPath, versions}: RobotVersionsProp
         {versions.map(option => (
           <Link
             key={option.slug}
-            to={`${speciesPath}?version=${encodeURIComponent(option.slug)}`}
+            to={`${speciesPath}?version=${encodeURIComponent(option.slug)}#robot-heading`}
             aria-current={option.slug === version.slug ? 'true' : undefined}
           >
             <strong>{option.label}</strong>

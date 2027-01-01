@@ -1,0 +1,48 @@
+---
+title: Stegosaurus fossils, plates and tail spikes
+description: Explore the plates, skull and missing feet of Sophie the Stegosaurus, then see how fossil footprints help the lab reconstruct a walking stride.
+hide_table_of_contents: true
+---
+
+import {FossilRecord, FossilStudy} from '@site/src/components/FossilStudy';
+
+<FossilRecord slug="stegosaurus">
+
+<FossilStudy animal="stegosaurus" />
+
+## Where is Sophie’s skull? {#skull}
+
+The skull you see on the mount in London is a replica. The Natural History Museum keeps the real skull of Sophie (NHMUK PV R36730) in about 50 separate pieces. [Lautenschlager and colleagues](https://doi.org/10.1038/srep26495) used CT scans to fit the pieces together digitally. That reconstruction gives the lab’s model its head length.
+
+Sophie lived in what is now Wyoming during the Late Jurassic. The rocks of the Morrison Formation preserved enough of this young adult for researchers to map the skeleton in detail. In the [published 3D scan of the mounted body (64 MB PDF)](https://doi.org/10.1371/journal.pone.0138352.s001), some bones are replicas too. The entire left forelimb, both hands and the left hip blade were missing. The team found tail vertebrae 4 through 19, but they were too fragile to recover.
+
+## Reconstructing the model {#reconstructing-the-model}
+
+### How tall was Sophie? {#size}
+
+The lab’s model measures **5.7 m from beak to tail tip**, within the published range of 5.5–6 m. In its standing pose the shoulder joints are 0.84 m above the ground, the hips 1.48 m and the tip of the tallest plate **2.38 m**. The simulation uses an estimated mass of 1,560 kg. Two later reconstructions of the same animal give 1,676 and 2,063 kg. The [proportions review](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/STEGOSAURUS_PROPORTIONS_2026_12.md) explains each measurement.
+
+The lab chose the **19-plate** interpretation. A plate from the specimen that defines the species (USNM 4934) supplied the shape for the extra plate above the tail. The mount guides which plates sit on the left and right. Their tilt, the depth of the belly, the position of the head and tail, and the colour of the skin are reconstruction choices. The walking simulation uses the bony dimensions of the plates and spikes. For the [life reconstruction](https://github.com/mesozoic-labs/mesozoic-skins/tree/0.2.0/stegosaurus_stenops/sculpt), the artists added a keratin covering to the plates. Its thickness is an estimate.
+
+### How do you model a walk without the front feet? {#walk}
+
+The lab compared the replica forefeet with hand bones from two other skeletons (USNM 7401 and USNM 4937). The long bones of the hand stood upright in a semicircle. Tracks attributed to stegosaurs offer another clue, showing a broad front foot and three short toes on the hind foot.
+
+In the lab’s [scripted walking trial](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/stegosaurus_stenops/README.md), one foot travels **0.46 m** between successive landings. The Playground animation uses a longer **1.15 m** stride based on foreleg reach and fossil tracks. Most of those tracks belong to a footprint type called *Deltapodus*. Relatives of *Dacentrurus*, another stegosaur, may have made them. No known trackway can be confidently assigned to *Stegosaurus* itself.
+
+[Explore the Stegosaurus model](/animals/stegosaurus)
+
+## References {#references}
+
+- The anatomical description lists the bones that were found, gives their measurements and infers a nineteenth plate. Its supplement holds the surface scan of the mounted skeleton. [Maidment, Brassey & Barrett (2015), *The Postcranial Skeleton of an Exceptionally Complete Individual of the Plated Dinosaur Stegosaurus stenops (Dinosauria: Thyreophora) from the Upper Jurassic Morrison Formation of Wyoming, U.S.A.*](https://doi.org/10.1371/journal.pone.0138352)
+- The author fills the gap in the row of plates with one that was found about 2 m from the tail, and counts eighteen. [Galton (2020), *Dermal armor of plated ornithischian dinosaur Stegosaurus from Morrison Formation (Upper Jurassic) of Colorado and Wyoming (based mostly on bones collected in 1877-1889 for O. C. Marsh), and Utah*](https://doi.org/10.5281/zenodo.4460690)
+- The authors put Sophie’s skull together on the computer from CT scans of its loose bones. [Lautenschlager, Brassey, Button & Barrett (2016), *Decoupled form and function in disparate herbivorous dinosaur clades*](https://doi.org/10.1038/srep26495)
+- Two press articles report that the head of the mounted skeleton is a replica, and that the museum keeps the bones of the real skull apart. [Spencer & Griffiths (2014), *Dinosaur fossil ‘inspires genuine wonder’*](https://iol.co.za/news/2014-12-04-dinosaur-fossil-inspires-genuine-wonder/) · [Higgs (2024), *Are Dinosaur Skeletons In Museums The Real Thing?*](https://www.iflscience.com/are-dinosaur-skeletons-in-museums-the-real-thing-75146)
+- The authors fitted volumes around a digital skeleton to estimate Sophie’s mass at 1,560 kg, with a 95% prediction interval of 1,082–2,256 kg. [Brassey, Maidment & Barrett (2015), *Body mass estimates of an exceptionally complete Stegosaurus (Ornithischia: Thyreophora): comparing volumetric and linear bivariate mass estimation methods*](https://doi.org/10.1098/rsbl.2014.0984)
+- Two volume models of the same skeleton weigh 1,676 and 2,063 kg. [Dempsey, Cross, Maidment, Hutchinson & Bates (2025), *New perspectives on body size and shape evolution in dinosaurs*](https://doi.org/10.1111/brv.70026)
+- Gilmore describes the type specimen used to model the proposed nineteenth plate and the hand bones of USNM 7401 and USNM 4937. [Gilmore (1914), *Osteology of the armored Dinosauria in the United States National Museum, with special reference to the genus Stegosaurus*](https://doi.org/10.5962/bhl.title.63658)
+- The long bones of the hand stood upright side by side in a half circle, as in sauropods. [Senter (2010), *Evidence for a sauropod-like metacarpal configuration in stegosaurian dinosaurs*](https://doi.org/10.4202/app.2009.1105)
+- Footprints from Spain that are thought to be of stegosaurs show wide forefeet, hindfeet with three short toes and the length of the strides. [Castanera, Mampel & Cobos (2024), *The complexity of tracking stegosaurs and their gregarious behavior*](https://doi.org/10.1038/s41598-024-64298-9)
+- The authors compare footprints from Portugal and discuss which stegosaurs made the type *Deltapodus*. [Guillaume, Costa & Mateus (2022), *Stegosaur tracks from the Upper Jurassic of Portugal: new occurrences and perspectives*](https://doi.org/10.21695/cterraesj.v20i1.437)
+
+</FossilRecord>

@@ -8,7 +8,7 @@ const page = path => readFileSync(new URL(`../../build/${path}.html`, import.met
 
 test('the flight guide links the study to its fossils and reports the recorded trial', () => {
   const guide = page('docs/flight-models');
-  const fossil = 'docs/fossil-record/quetzalcoatlus_northropi';
+  const fossil = 'animals/quetzalcoatlus_northropi/fossils';
   assert.ok(page('animals/quetzalcoatlus_northropi').includes('href="/docs/flight-models#compare-the-descents"'));
   assert.ok(guide.includes(`href="/${fossil}"`));
   assert.ok(page(fossil).includes('href="/docs/flight-models"'));
@@ -32,16 +32,21 @@ test('the flight profile and model page use the same local recordings and poster
   const model = 'docs/models/quetzalcoatlus_northropi/anatomical';
   assert.ok(profile.includes(`href="/${model}"`));
   assert.ok(page(model).includes('href="/animals/quetzalcoatlus_northropi"'));
-  assert.equal(profile.match(/data-status="scripted"/g)?.length, 2);
+  const [, overview, movements] = profile.split('role="tabpanel"');
+  assert.ok(overview.includes('Anatomical model'));
+  assert.equal(movements.match(/data-status="scripted">Preview<\/span>/g)?.length, 2);
   assert.doesNotMatch(profile, /data-status="(certified|replicated)"/);
   assert.match(profile, /\(no published policy\)/, 'Mark the site’s standard repository link as unpublished');
   for (const recording of ['reference_glide', 'bank_recovery']) {
     const name = 'quetzalcoatlus_northropi_anatomical_' + recording;
     const video = '/videos/' + name + '.mp4';
     const poster = '/img/posters/' + name + '.jpg';
-    for (const html of [profile, page(model)]) {
-      assert.ok(html.includes(`src="${video}"`), video);
-      assert.ok(html.includes(`poster="${poster}"`), poster);
+    for (const html of [movements, page(model)]) {
+      const player = html.match(/<video\b[^>]*>/g)?.find(tag => tag.includes(`src="${video}"`));
+      assert.ok(player, video);
+      assert.match(player, /\scontrols\b/);
+      assert.match(player, /\spreload="none"/);
+      assert.ok(player.includes(`poster="${poster}"`), poster);
     }
     for (const path of [video, poster]) assert.ok(statSync(new URL('../../build' + path, import.meta.url)).size > 0);
   }

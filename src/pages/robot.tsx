@@ -46,7 +46,7 @@ export default function Robot() {
             An early model stayed upright in all 40 flat-floor trials. On a 5° ramp it slowed down by 27%. Those tests
             used an earlier foot design.
           </p>
-          <Link to="/animals/triceratops#robot-heading">Compare designs and walking tests</Link>
+          <Link to="/animals/triceratops/simulations#robot-heading">Compare designs and walking tests</Link>
         </section>
         <section>
           <h2>Inside the hind leg</h2>

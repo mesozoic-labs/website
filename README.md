@@ -74,9 +74,20 @@ Each animal header links to one species repository across both tabs and all mode
 
 Links appear even for planned or private repositories, including standalone studies. Visitors gain access when the corresponding repository becomes public. The site never checks Hugging Face for availability and needs no token.
 
+### Featured simulations
+
+[SimulationPreview](src/components/SimulationPreview) shares the walks across the Triceratops and Stegosaurus profiles, simulation pages and anatomical model guides. The animal profiles can play a walk in the reconstruction viewer. Training results, the MuJoCo turntables and robot designs live under the animal’s **Simulations** link. Old study fragments and robot version links are handled in [SpeciesPage](src/components/AnimalPage/SpeciesPage.tsx). The walk posters are stills from the lab’s scripted reference walks. They omit the measurement overlays to leave space for playback controls. Playback shows the full recording. To regenerate the stills from the project root, run
+
+```bash
+ffmpeg -ss 7.2 -i static/videos/triceratops_horridus_anatomical_reference_walk.mp4 -vf 'crop=800:344:0:46,pad=800:500:0:18,fillborders=top=18:bottom=138:mode=smear' -frames:v 1 -quality 90 static/img/posters/triceratops_horridus_anatomical_reference_walk.webp
+ffmpeg -ss 4.04 -i static/videos/stegosaurus_stenops_anatomical_reference_walk.mp4 -vf 'crop=960:446:0:0,pad=960:600:0:12,fillborders=top=12:bottom=142:mode=smear' -frames:v 1 -quality 90 static/img/posters/stegosaurus_stenops_anatomical_reference_walk.webp
+```
+
+The trained Triceratops standing preview uses one immutable public episode. Update its [release folder](src/components/AnimalPage/interpretation.ts), measurements and source link together. Only the release reader on the Triceratops **Simulations** page or in **Movement tests** on the training model reports the current publication status.
+
 ### Published replays
 
-The manual publishing workflow selects one episode for each behavior and publishes both views to R2 and Hugging Face. Opening **Behaviors** requests the public `latest.json` for each anatomical PPO deliverable (`hold`, `recover`, `locomote`, `follow_direction`). For example, the Tyrannosaurus walk uses
+The manual publishing workflow selects one episode for each behavior and publishes both views to R2 and Hugging Face. Opening the Triceratops **Simulations** page or a training model’s **Movement tests** requests the public `latest.json` for each anatomical PPO deliverable (`hold`, `recover`, `locomote`, `follow_direction`). For example, the Tyrannosaurus walk uses
 
 ```text
 https://media.mesozoiclabs.com/replays/tyrannosaurus_rex/anatomical/ppo/locomote/latest.json
@@ -85,7 +96,7 @@ https://huggingface.co/mesozoic-labs/tyrannosaurus-rex-anatomical-ppo/tree/main/
 
 The reader checks the `mesozoic-replay/v1` identity and the release folder shared by `clean.mp4`, `dashboard.mp4` and `poster.webp`. Each replay shows the recorded plant, or **Plant revision unknown** for earlier releases without it. Opening the replay loads the player with **Clean** selected. **Dashboard** shows that episode with readings. Existing previews, historical recordings and scripted demonstrations remain separate choices, including when a release is missing or invalid.
 
-Allow browser reads from `https://mesozoiclabs.com`, `https://www.mesozoiclabs.com` and any specific preview origin you use in the R2 CORS policy. Allow GET, HEAD and the Range request header. Bypass edge caching of `/latest.json`, including missing responses. Reopen **Behaviors** after publishing to refresh both the badge and recording without a site build. The browser requests a fresh pointer on each visit. Keep release files immutable. All publishing credentials stay outside this website.
+Allow browser reads from `https://mesozoiclabs.com`, `https://www.mesozoiclabs.com` and any specific preview origin you use in the R2 CORS policy. Allow GET, HEAD and the Range request header. Bypass edge caching of `/latest.json`, including missing responses. Reopen the simulation page or **Movement tests** after publishing to refresh both the badge and recording without a site build. The browser requests a fresh pointer on each visit. Keep release files immutable. All publishing credentials stay outside this website.
 
 #### How release badges work
 
@@ -189,6 +200,23 @@ The website and Playground share a Google Analytics 4 stream. Google loads only 
 Cloudflare builds of `main` use the shared default measurement ID. Set the same `GA_MEASUREMENT_ID` in both Workers under **Settings > Build > Build variables and secrets** to change streams. Branch previews stay off. For local tests, use `GA_MEASUREMENT_ID=G-A11YTEST npm run build` and intercept requests to Google. Localhost uses origin-local storage. To test the shared cookie, map the HTTPS production host to both local builds in an isolated browser context. Serve `/play/*` from `apps/playground/dist/` and the other paths from `build/`.
 
 Keep **Page changes based on browser history events** enabled in GA4 under **Admin > Data streams > the site > Enhanced measurement > Page views > Show advanced settings**. This counts navigation on both sites without extra page-view events.
+
+### Measuring the fossil-to-project journey
+
+The site uses GA4's existing `page_view` for visits to a fossil record, a simulation or `/robot`. After consent the [journey module](src/clientModules/journey.ts) also sends three events. No new cookie or visitor ID is needed.
+
+| Event | When it fires | Event parameters |
+| --- | --- | --- |
+| `fossil_walk_click` | The reader chooses **Watch the simulated walk** on a featured fossil page. Tab and footer visits are still counted by page views. | `animal` |
+| `simulation_play` | A featured recording actually starts playing on a profile, simulation page or model guide. Counted once per clip per page visit, even after pauses, buffering or fragment jumps. | `animal`, `clip` |
+| `project_github_click` | A visitor follows a link to either engineering repository, including files and guides. This excludes website media credits, skins and the organization page. | `repository` |
+
+In GA4 **Admin → Custom definitions**, register the event-scoped dimensions `animal` (triceratops, stegosaurus), `clip` (walk, balance, dashboard) and `repository` (mesozoic-labs, triceratops-robot) to break down the events. Event totals work without those dimensions. Use **Realtime** to confirm collection after deployment. Keep automated checks on the test ID. Previews intentionally send nothing.
+
+1. In **Explore**, segment sessions by **Landing page** equal to `/animals/triceratops/fossils` or `/animals/stegosaurus/fossils`. To isolate organic traffic, filter **Session default channel group** to **Organic Search**. Include **Session source** = `google` for Google alone.
+2. For each animal, compare sessions reaching its `/simulations` path, playing its clip, visiting `/robot` or clicking a project link against all sessions in the same landing segment. Use **Sessions** and a session segment per outcome. Count each outcome independently because visitors can play on the profile or go straight to GitHub. Avoid summing custom clicks and Enhanced measurement's outbound `click`.
+3. For the ordered journey, use a closed **Funnel exploration** with indirectly following steps, allowing other actions in between. Start with the fossil `page_view`, then the matching simulations `page_view`, `simulation_play`, the `/robot` page view and `project_github_click`. Use **Page path** for page steps. This funnel counts users. A click does not prove a visit, star or contribution on GitHub.
+4. For returning visitors, break down **Total users** by **New / returning** on simulation and robot pages. This shows return visits to the site. To check return to a particular page, use a cohort with that path in both inclusion and return criteria. All reports reflect consenting traffic only.
 
 ## Versions
 
