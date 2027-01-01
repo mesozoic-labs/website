@@ -1,0 +1,11 @@
+{
+ "size": {"back":-2.253,"front":3.95,"height":1.2171,"side":5},
+ "reach": {"back":-2.253,"front":4.0306,"low":14.668,"high":16.1787,"side":5.0001},
+ "head": {"ahead":2.0581,"up":15.6125},
+ "walk": {"length":103.0787,"seconds":4.3333},
+ "bodies": [
+  {"name":"torso","mass":160,"centre":[0,0,0]},
+  {"name":"l_wing","mass":20,"centre":[0,1.4,0]},
+  {"name":"r_wing","mass":20,"centre":[0,-1.4,0]}
+ ]
+}

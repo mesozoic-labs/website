@@ -1,0 +1,69 @@
+---
+title: Flight models
+description: Compare a four-second Quetzalcoatlus northropi glide with free fall and run the MuJoCo experiment locally.
+---
+
+import GlideComparison from '@site/src/components/GlideComparison';
+
+# Flight models
+
+How much height can a pair of outstretched wings save in four seconds? Our first flight experiment starts a *Quetzalcoatlus northropi* model 100 m up, moving horizontally at 24 m/s. The script sets a target of 0.08 radians (4.6°) for the upward tilt of each wing’s leading edge. The model moves freely, so the angle between each wing and the airflow can change.
+
+![A pterosaur seen from above with a long bill, trailing legs and two outstretched wings tapering to narrow tips.](/img/animals/quetzalcoatlus_northropi-glide.webp)
+
+This view shows the [reconstructed animal](/animals/quetzalcoatlus_northropi) 1.5 seconds into the [scripted glide](/animals/quetzalcoatlus_northropi#glide) in still air. The trial uses no trained policy and covers only the glide. Takeoff, flapping and landing remain open questions.
+
+## Compare the descents
+
+The model glided **95.15 m forward** and lost **6.39 m of height** in four seconds. With the same start and wing commands but no air, it fell **78.52 m**. The wings saved 72.13 m of height in this trial.
+
+The solid line tracks the height of the model’s center of mass in air. The dashed line tracks its height under gravity alone. Move the slider to compare height and forward travel every quarter second.
+
+<GlideComparison />
+
+## Run the experiment
+
+From the root of a [mesozoic-labs checkout](https://github.com/mesozoic-labs/mesozoic-labs), install the core dependencies and run the validator.
+
+```bash
+python -m pip install -c constraints.txt -e .
+python -m examples.quetzalcoatlus_northropi.validate --json glide.json
+```
+
+Compare `glide` and `vacuum` in the output to reproduce the chart. A third run, `neutral`, keeps the air and sets both wing tilt targets to zero. The model lost **16.30 m** of height in that run. The [experiment notes](https://github.com/mesozoic-labs/mesozoic-labs/tree/main/examples/quetzalcoatlus_northropi) explain the checks.
+
+## Try the experimental controls
+
+The [Gymnasium task](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/quetzalcoatlus_northropi/env.py) lets you adjust the left and right wings separately. Import `GlideEnv` directly from the source checkout. This experiment has no registered Gymnasium ID or training notebook entry.
+
+Start level and send a zero adjustment to both wings every 0.05 seconds to reproduce the scripted glide.
+
+```python
+from examples.quetzalcoatlus_northropi.env import GlideEnv
+
+with GlideEnv() as env:
+    env.reset(seed=0, options={"bank_deg": 0})
+    while True:
+        _, _, terminated, truncated, info = env.step([0.0, 0.0])
+        if terminated or truncated:
+            print(info)
+            break
+```
+
+Set `bank_deg` to 5 to begin with one wing higher than the other. Compare the final altitude and sideways drift with the level start, then try [correcting the bank](/docs/models/quetzalcoatlus_northropi/anatomical#correcting-a-bank). In this task, zero means keeping the scripted tilt target. The neutral trial above sets that target itself to zero.
+
+## How the wings carry weight
+
+The [fossil record](/docs/fossil-record/quetzalcoatlus_northropi) leaves room for different estimates of body mass and wing shape. For this trial we chose a 10 m span and a mass of 200 kg. Each [panel in the force calculation](/docs/models/quetzalcoatlus_northropi/anatomical#where-lift-and-drag-act) extends 4.8 m from the shoulder. It tapers from 1.4 m wide at the root to 0.10 m at the tip. Together the panels cover 7.2 m².
+
+Gravity pulls down with 200 × 9.81 = 1,962 newtons. Dividing by the wing area gives **272.5 newtons per square meter**. This is the wing loading. A heavier animal with the same wing area would need more lift to stay level.
+
+The [MuJoCo model](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/quetzalcoatlus_northropi/model.xml) gives each wing two movements at the shoulder. One raises or lowers the wing. The other tilts its leading edge. At every step the [air model](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/shared/aerodynamics.py) calculates lift and drag on each wing from its motion relative to air of density 1.225 kg/m³. Opening the XML by itself leaves those forces out.
+
+Each wing acts as one rigid panel. The calculation leaves out membrane flex, wakes and the drag of the body. The comparison shows what the chosen forces do to this model. Fossils alone cannot tell us how the living animal flew.
+
+## Add another glider
+
+Start with the body, wing areas and shoulder controls in the *Quetzalcoatlus* example. Give each wing a site where the air forces act. Align the site's local +X axis with the forward direction and +Z with the upper surface normal. Keep MuJoCo's built-in fluid forces off when using the shared air model.
+
+Repeat the same start with the new wing settings, with neutral controls and with air density set to zero. Check forward distance, height loss and sideways drift. Try a smaller time step to see whether the result changes. Keep these measurements with the model so that a later change to the visual skin can be checked against the same trial.

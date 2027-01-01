@@ -5,6 +5,7 @@
     {"id": "tyrannosaurus_rex", "slug": "tyrannosaurus-rex", "profile": "tyrannosaurus_rex"},
     {"id": "velociraptor_mongoliensis", "slug": "velociraptor", "profile": "velociraptor_mongoliensis"},
     {"id": "stegosaurus_stenops", "slug": "stegosaurus", "profile": "stegosaurus"},
+    {"id": "quetzalcoatlus_northropi", "slug": "quetzalcoatlus", "profile": "quetzalcoatlus_northropi"},
     {"id": "nanaimoteuthis_haggarti", "slug": "nanaimoteuthis", "profile": "nanaimoteuthis_haggarti"},
     {"id": "keuppia_levante", "slug": "keuppia", "profile": "keuppia_levante"}
   ]

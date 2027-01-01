@@ -24,6 +24,7 @@ interface AnimalHeaderProps {
   caption: string;
   source: string;
   sourceLabel?: string;
+  repositoryNote?: string;
   compact?: boolean;
 }
 
@@ -44,6 +45,7 @@ export function AnimalHeader({
   caption,
   source,
   sourceLabel = 'Model source',
+  repositoryNote,
   compact = false,
 }: AnimalHeaderProps) {
   const motion = useTurntableMotion();
@@ -119,6 +121,7 @@ export function AnimalHeader({
       </AnimalTabs>
       <a className={styles.repository} href={huggingFaceRepository(speciesId)}>
         Hugging Face<span className="sr-only"> repository for {scientificName} (anatomical PPO)</span>
+        {repositoryNote && ` (${repositoryNote})`}
         <svg
           aria-hidden="true"
           width="15"

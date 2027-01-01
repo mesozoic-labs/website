@@ -21,7 +21,7 @@ const robot = walkers.find(({about}) => about.kind === 'robot').measured;
 const animals = walkers
   .filter(({about}) => about.kind === 'animal')
   .map(animal => ({...animal, place: read(`places/${animal.about.place}/place.json`)}))
-  .filter(({place}) => place.ground.water <= 0);
+  .filter(({place, about}) => place.ground.water <= 0 && !about.flightHeight);
 
 const MINUTES = 8,
   WIDE = 16 / 9,

@@ -1,0 +1,56 @@
+.plot {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: var(--museum-panel);
+  font-variant-numeric: tabular-nums;
+}
+
+.plot svg { display: block; width: 100%; max-width: 36rem; margin: 0 auto 1rem; overflow: visible; }
+@media (max-width: 27rem) {
+  .plot svg { font-size: 26px; }
+}
+.plot label { display: block; cursor: pointer; }
+.plot label strong { float: right; }
+.plot input {
+  display: block;
+  width: 100%;
+  margin: 0;
+  height: var(--ml-target);
+  accent-color: var(--museum-ink);
+  cursor: pointer;
+}
+
+.readings { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
+.readings strong { display: block; }
+.readings strong::before {
+  content: '';
+  display: inline-block;
+  width: 2rem;
+  margin-right: .5rem;
+  vertical-align: middle;
+  border-top: 3px solid currentColor;
+}
+.readings div + div strong::before { border-top-style: dashed; }
+
+.wings { background: var(--museum-panel); margin: 1rem 0 1.5rem; }
+.wings fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+  padding: 0 1rem .25rem;
+  margin: 0;
+  border: 0;
+}
+.wings legend { padding: .875rem 0 0; font-weight: 600; }
+.wings label {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: var(--ml-target);
+  cursor: pointer;
+}
+.wings input { width: 1rem; height: 1rem; accent-color: var(--museum-ink); margin: 0; }
+.wings figcaption { padding: .875rem 1rem; font-variant-numeric: tabular-nums; }
+.overhead { position: relative; }
+.overhead img { width: 100%; height: auto; display: block; }
+.overhead svg { position: absolute; inset: 0; width: 100%; height: 100%; }

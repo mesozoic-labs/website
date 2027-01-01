@@ -126,6 +126,22 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
   assert.match(moved.output, /doesn't include f{40}[^]*git pull/);
   assert.equal(JSON.parse(here('labs-data.json')).commit, git('rev-parse', 'HEAD'));
 
+  // The first pin with a flight model must take over even if the snapshot is identical.
+  const glide = 'src/data/studies/quetzalcoatlus_northropi/validation.json';
+  const trial = 'examples/quetzalcoatlus_northropi/validation.json';
+  write(root, {[glide]: 'first glide'});
+  write(labs, {[trial]: 'first glide'});
+  git('add', trial);
+  git('commit', '--quiet', '--message', 'Add flight trial');
+  assert.equal((await run('--from', labs)).code, 0);
+  assert.equal(JSON.parse(here('labs-data.json')).commit, git('rev-parse', 'HEAD'));
+  write(root, {[glide]: 'uncommitted edit'});
+  assert.equal((await run('--check', '--from', labs)).code, 1);
+  write(labs, {[trial]: 'second glide'});
+  git('commit', '--quiet', '--all', '--message', 'Update flight trial');
+  assert.equal((await run('--from', labs)).code, 0);
+  assert.equal(here(glide), 'second glide');
+
   // A catalog that names a missing video must change nothing here.
   write(root, {'src/data/species.generated.json': catalog()});
   write(labs, {'media/species.generated.json': catalog('new', 'missing')});

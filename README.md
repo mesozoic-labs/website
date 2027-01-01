@@ -60,11 +60,13 @@ Miniflare `5.20261217.1` pins `ws` to `8.23.1`. The npm override applies only to
 | Walk videos | `static/videos/*_reference_walk.mp4`, `static/img/posters/` | The `render_review` scripts of mesozoic-labs |
 | Rotating views and cards | `static/videos/turntables/`, `static/img/animals/` | `render_turntables.py` in mesozoic-labs |
 | Pictures of the front page and of shared links | `static/img/front/`, `static/img/share/` | Rendered from the robot's CAD files, its simulation model and the animals of mesozoic-skins, [see below](#replace-a-picture-on-the-front-page) and [SOURCES.md](static/img/front/SOURCES.md) |
-| Octopus trials | `src/data/studies/` | `examples/` in mesozoic-labs |
+| Octopus trials and Quetzalcoatlus glide | `src/data/studies/` | `examples/` in mesozoic-labs |
 | Footfall and anatomy figures | `docs/models/*/img/` | mesozoic-labs, as listed in `scripts/pull-labs-data.mjs` |
 | Text, page layout and other figures | `docs/`, `blog/`, `src/`, `static/img/` | Written here |
 
 Don't edit the generated files by hand. [SOURCES.md](static/img/animals/SOURCES.md) records how each picture was made.
+
+The [flight guide](docs/flight-models.mdx) starts with a snapshot made by running `python -m examples.quetzalcoatlus_northropi.validate` in mesozoic-labs. The current pin predates that example. The [data update](#refresh-the-data-from-mesozoic-labs) automatically adopts its `validation.json` on the first pull from a commit containing the example. From then on, the same checks as for the octopus trials apply.
 
 ### Hugging Face links
 

@@ -23,6 +23,7 @@ test('the menu and footer open the current animal when it has a scene', () => {
     ['animals/tyrannosaurus_rex', 'tyrannosaurus-rex/'],
     ['animals/stegosaurus', 'stegosaurus/'],
     ['animals/keuppia_levante', 'keuppia/'],
+    ['animals/quetzalcoatlus_northropi', 'quetzalcoatlus/'],
   ]) {
     const links = [...built(path + '.html').matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>Playground<\/a>/g)];
     assert.deepEqual(

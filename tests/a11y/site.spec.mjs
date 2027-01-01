@@ -103,6 +103,7 @@ async function audit(page) {
 for (const path of [
   ...pages,
   '/animals?habitat=marine&sort=za',
+  '/animals?habitat=aerial',
   '/animals/triceratops?version=75-cm',
   '/animals/triceratops_horridus?version=anatomical',
   '/animals/compsognathus_longipes?version=robot',
@@ -117,6 +118,64 @@ for (const path of [
     await expectNoOverflow(page);
   });
 }
+
+test('the flight chart compares both descents at the same time from the keyboard', async ({page}) => {
+  await visit(page, '/docs/flight-models');
+  const slider = page.getByRole('slider', {name: /Elapsed time/});
+  await expect(slider).toHaveAttribute('aria-valuetext', /4.00 seconds.*93.6 m high.*21.5 m high/);
+  await slider.press('Home');
+  await expect(slider).toHaveAttribute('aria-valuetext', /0.00 seconds.*100.0 m high.*100.0 m high/);
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveAttribute('aria-valuetext', /0.25 seconds.*99.8 m high.*99.7 m high/);
+  await expectNoOverflow(page);
+});
+
+test('the wing diagram overlays the measured forces on the skin', async ({page}) => {
+  await visit(page, '/docs/models/quetzalcoatlus_northropi/anatomical');
+  const view = page.locator('figure').filter({has: page.getByRole('group', {name: 'Air forces per wing'})});
+  const option = name => view.getByRole('radio', {name, exact: true});
+  await expect(option('1 panel')).toBeChecked();
+  await expect(view.locator('circle')).toHaveCount(2);
+  await option('1 panel').press('ArrowLeft');
+  await expect(option('Skin only')).toBeChecked();
+  await expect(view.locator('circle')).toHaveCount(0);
+  await option('4 strips').check();
+  await expect(view.locator('circle')).toHaveCount(8);
+  await option('4 strips').press('ArrowRight');
+  await expect(option('8 strips')).toBeChecked();
+  await expect(view.locator('circle')).toHaveCount(16);
+  await expect(view.locator('figcaption')).toContainText('6.381 m');
+  await expectNoOverflow(page);
+});
+
+test('choose the aerial study and open both scripted flight recordings', async ({page}) => {
+  await visit(page, '/animals');
+  await page.getByRole('link', {name: 'Aerial', exact: true}).press('Enter');
+  await expect(page.getByRole('article')).toHaveCount(1);
+  await expect(page.getByRole('status').filter({hasText: '1 aerial animal'})).toBeAttached();
+  await page.getByRole('link', {name: /^Quetzalcoatlus/}).press('Enter');
+  await expect(page).toHaveURL('/animals/quetzalcoatlus_northropi');
+  await expectProfileOverview(page);
+  await expect(page.locator('#scene-description')).toContainText('Quetzalcoatlus gliding');
+  await page.getByRole('tab', {name: /^Movement tests/}).click();
+  const panel = page.getByRole('tabpanel');
+  await expectClosedRecordings(panel);
+  for (const [name, recording] of [
+    ['Gliding', 'reference_glide'],
+    ['Correcting a bank', 'bank_recovery'],
+  ]) {
+    const study = panel.getByRole('article', {name, exact: true});
+    await expect(study.getByText('Scripted study')).toBeVisible();
+    await study.locator('summary').press('Enter');
+    await expect(panel.locator('details[open]')).toHaveCount(1);
+    await expect(study.locator('video[controls]')).toHaveAttribute(
+      'src',
+      '/videos/quetzalcoatlus_northropi_anatomical_' + recording + '.mp4',
+    );
+    await expectNoOverflow(page);
+  }
+  await audit(page);
+});
 
 test('skip link bypasses navigation and preferences', async ({page}) => {
   await visit(page, '/?utm_source=x'); // Shared links often carry such a mark.
@@ -645,7 +704,7 @@ test('slow animal navigation announces loading until the profile arrives', async
 
 test('choose Tyrannosaurus, read its behaviors and open its walking replay', async ({page}) => {
   await visit(page, '/');
-  await page.getByRole('link', {name: /^All 10 animals/}).press('Enter');
+  await page.getByRole('link', {name: /^All 11 animals/}).press('Enter');
   await expect(page).toHaveURL('/animals');
   await page.getByRole('link', {name: /^Tyrannosaurus/}).press('Enter');
   await expect(page).toHaveURL('/animals/tyrannosaurus_rex');
@@ -1097,8 +1156,8 @@ test('the scene filter survives sorting, a profile visit and Back', async ({page
   const filter = page.getByRole('checkbox', {name: /3D scenes/});
   await filter.check();
   const cards = page.getByRole('article');
-  await expect(cards).toHaveCount(6);
-  await expect(cards.getByRole('link', {name: /^View in 3D/})).toHaveCount(6);
+  await expect(cards).toHaveCount(7);
+  await expect(cards.getByRole('link', {name: /^View in 3D/})).toHaveCount(7);
   await page.getByRole('link', {name: 'Marine', exact: true}).click();
   await page.getByRole('combobox').selectOption('za');
   await expect(cards).toHaveCount(2);
@@ -1134,7 +1193,7 @@ test('scene actions stay clear of the animal artwork', async ({page}) => {
   await visit(page, '/animals?scenes=1');
   await page.evaluate(() => document.fonts.ready);
   const cards = page.getByRole('article');
-  await expect(cards).toHaveCount(6);
+  await expect(cards).toHaveCount(7);
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({width, height: 844});
     const covered = await cards.evaluateAll(items =>

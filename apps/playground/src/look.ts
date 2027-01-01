@@ -80,7 +80,7 @@ export function makeLook(canvas: HTMLElement, camera: PerspectiveCamera, wake: (
   let about: About | null = null,
     measured: Measured | null = null,
     home: Sight = {yaw: 0, pitch: 0, far: 10, up: 1, ahead: 0};
-  /** How high the ground is, for the camera has to stay above it. Under water it may also look up from below. */
+  /** The camera stays above the ground, even when looking up at a swimmer or glider. */
   let floor = 0,
     ground: Place['ground'] | undefined;
   const goal = {yaw: 0, pitch: 0, zoom: 1},
@@ -166,7 +166,7 @@ export function makeLook(canvas: HTMLElement, camera: PerspectiveCamera, wake: (
   const limits = () => ({near: about ? home.far / about.nearest : 4, far: 0.55});
   function turn(yaw: number, pitch = 0) {
     goal.yaw += yaw;
-    goal.pitch = clamp(goal.pitch + pitch, (floor < 0 ? -38 : -1) - home.pitch, 62 - home.pitch);
+    goal.pitch = clamp(goal.pitch + pitch, (floor < 0 || about?.flightHeight ? -38 : -1) - home.pitch, 62 - home.pitch);
     change();
   }
   /** Looks from above, and the next time from the side again. For people who can't drag. */

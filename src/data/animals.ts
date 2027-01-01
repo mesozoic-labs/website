@@ -8,7 +8,7 @@ export interface Animal {
   image: string;
   models: Species[];
   /** Habitat of the animal, independent of the medium used for its experiment. */
-  habitat: 'marine' | 'terrestrial' | null;
+  habitat: 'aerial' | 'marine' | 'terrestrial' | null;
 }
 
 const speciesNotes: Record<string, Pick<Animal, 'habitat' | 'summary'>> = {
@@ -86,6 +86,17 @@ export const NANAIMOTEUTHIS: Animal = {
   models: [],
 };
 
+export const QUETZALCOATLUS: Animal = {
+  slug: 'quetzalcoatlus_northropi',
+  name: 'Quetzalcoatlus',
+  scientificName: 'Quetzalcoatlus northropi',
+  habitat: 'aerial',
+  summary:
+    'A giant pterosaur glides with its wings spread 10 m across. Compare its descent with a fall under gravity alone.',
+  image: '/img/animals/quetzalcoatlus_northropi-anatomical.webp',
+  models: [],
+};
+
 export const TRICERATOPS: Animal = {
   slug: 'triceratops',
   name: 'Triceratops',
@@ -96,7 +107,7 @@ export const TRICERATOPS: Animal = {
   habitat: 'terrestrial',
 };
 
-const standalone: Animal[] = [KEUPPIA, NANAIMOTEUTHIS, TRICERATOPS, STEGOSAURUS];
+const standalone: Animal[] = [KEUPPIA, NANAIMOTEUTHIS, QUETZALCOATLUS, TRICERATOPS, STEGOSAURUS];
 
 const byProfileSlug = new Map(standalone.map(animal => [animal.slug, animal]));
 for (const model of ALL_MODELS) {

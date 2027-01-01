@@ -16,6 +16,7 @@ function specimen(route, files) {
   }
   if (route === 'animals/stegosaurus') return 'stegosaurus_stenops-anatomical.webp';
   if (route === 'docs/aquatic-models') return 'nanaimoteuthis_haggarti-anatomical.webp';
+  if (route === 'docs/flight-models') return 'quetzalcoatlus_northropi-anatomical.webp';
   if (route.startsWith('blog')) return 'tyrannosaurus_rex-anatomical.webp';
   if (route.startsWith('docs')) return 'brachiosaurus_altithorax-anatomical.webp';
   return 'velociraptor_mongoliensis-anatomical.webp';

@@ -1,0 +1,296 @@
+{
+  "mujoco_version": "3.10.0",
+  "simulation_seconds": 4.0,
+  "timestep_seconds": 0.002,
+  "initial_speed_m_s": 24.0,
+  "glide": {
+    "density_kg_m3": 1.225,
+    "incidence_rad": 0.08,
+    "forward_m": 95.149516,
+    "drop_m": 6.391837,
+    "max_lateral_m": 0.0,
+    "samples": [
+      {
+        "time_s": 0.0,
+        "forward_m": 0.0,
+        "altitude_m": 100.0
+      },
+      {
+        "time_s": 0.25,
+        "forward_m": 5.985169,
+        "altitude_m": 99.821244
+      },
+      {
+        "time_s": 0.5,
+        "forward_m": 11.950652,
+        "altitude_m": 99.492138
+      },
+      {
+        "time_s": 0.75,
+        "forward_m": 17.906566,
+        "altitude_m": 99.096812
+      },
+      {
+        "time_s": 1.0,
+        "forward_m": 23.858263,
+        "altitude_m": 98.670665
+      },
+      {
+        "time_s": 1.25,
+        "forward_m": 29.808349,
+        "altitude_m": 98.232812
+      },
+      {
+        "time_s": 1.5,
+        "forward_m": 35.757781,
+        "altitude_m": 97.793262
+      },
+      {
+        "time_s": 1.75,
+        "forward_m": 41.706619,
+        "altitude_m": 97.356899
+      },
+      {
+        "time_s": 2.0,
+        "forward_m": 47.654495,
+        "altitude_m": 96.925734
+      },
+      {
+        "time_s": 2.25,
+        "forward_m": 53.600878,
+        "altitude_m": 96.500181
+      },
+      {
+        "time_s": 2.5,
+        "forward_m": 59.545225,
+        "altitude_m": 96.079798
+      },
+      {
+        "time_s": 2.75,
+        "forward_m": 65.487056,
+        "altitude_m": 95.663705
+      },
+      {
+        "time_s": 3.0,
+        "forward_m": 71.425996,
+        "altitude_m": 95.250814
+      },
+      {
+        "time_s": 3.25,
+        "forward_m": 77.361787,
+        "altitude_m": 94.839965
+      },
+      {
+        "time_s": 3.5,
+        "forward_m": 83.294295,
+        "altitude_m": 94.42999
+      },
+      {
+        "time_s": 3.75,
+        "forward_m": 89.223505,
+        "altitude_m": 94.019753
+      },
+      {
+        "time_s": 4.0,
+        "forward_m": 95.149516,
+        "altitude_m": 93.608163
+      }
+    ]
+  },
+  "neutral": {
+    "density_kg_m3": 1.225,
+    "incidence_rad": 0.0,
+    "forward_m": 99.653646,
+    "drop_m": 16.298467,
+    "max_lateral_m": 0.0,
+    "samples": [
+      {
+        "time_s": 0.0,
+        "forward_m": 0.0,
+        "altitude_m": 100.0
+      },
+      {
+        "time_s": 0.25,
+        "forward_m": 5.9858,
+        "altitude_m": 99.744632
+      },
+      {
+        "time_s": 0.5,
+        "forward_m": 11.958496,
+        "altitude_m": 99.155851
+      },
+      {
+        "time_s": 0.75,
+        "forward_m": 17.942206,
+        "altitude_m": 98.39941
+      },
+      {
+        "time_s": 1.0,
+        "forward_m": 23.953407,
+        "altitude_m": 97.558473
+      },
+      {
+        "time_s": 1.25,
+        "forward_m": 30.000972,
+        "altitude_m": 96.672317
+      },
+      {
+        "time_s": 1.5,
+        "forward_m": 36.089136,
+        "altitude_m": 95.755995
+      },
+      {
+        "time_s": 1.75,
+        "forward_m": 42.219934,
+        "altitude_m": 94.811207
+      },
+      {
+        "time_s": 2.0,
+        "forward_m": 48.394705,
+        "altitude_m": 93.832647
+      },
+      {
+        "time_s": 2.25,
+        "forward_m": 54.614897,
+        "altitude_m": 92.811715
+      },
+      {
+        "time_s": 2.5,
+        "forward_m": 60.882418,
+        "altitude_m": 91.738645
+      },
+      {
+        "time_s": 2.75,
+        "forward_m": 67.199745,
+        "altitude_m": 90.603631
+      },
+      {
+        "time_s": 3.0,
+        "forward_m": 73.569898,
+        "altitude_m": 89.39739
+      },
+      {
+        "time_s": 3.25,
+        "forward_m": 79.99637,
+        "altitude_m": 88.111385
+      },
+      {
+        "time_s": 3.5,
+        "forward_m": 86.483025,
+        "altitude_m": 86.737896
+      },
+      {
+        "time_s": 3.75,
+        "forward_m": 93.034006,
+        "altitude_m": 85.269999
+      },
+      {
+        "time_s": 4.0,
+        "forward_m": 99.653646,
+        "altitude_m": 83.701533
+      }
+    ]
+  },
+  "vacuum": {
+    "density_kg_m3": 0,
+    "incidence_rad": 0.08,
+    "forward_m": 96.0,
+    "drop_m": 78.51924,
+    "max_lateral_m": 0.0,
+    "samples": [
+      {
+        "time_s": 0.0,
+        "forward_m": 0.0,
+        "altitude_m": 100.0
+      },
+      {
+        "time_s": 0.25,
+        "forward_m": 6.0,
+        "altitude_m": 99.690985
+      },
+      {
+        "time_s": 0.5,
+        "forward_m": 12.0,
+        "altitude_m": 98.768845
+      },
+      {
+        "time_s": 0.75,
+        "forward_m": 18.0,
+        "altitude_m": 97.23358
+      },
+      {
+        "time_s": 1.0,
+        "forward_m": 24.0,
+        "altitude_m": 95.08519
+      },
+      {
+        "time_s": 1.25,
+        "forward_m": 30.0,
+        "altitude_m": 92.323675
+      },
+      {
+        "time_s": 1.5,
+        "forward_m": 36.0,
+        "altitude_m": 88.949035
+      },
+      {
+        "time_s": 1.75,
+        "forward_m": 42.0,
+        "altitude_m": 84.96127
+      },
+      {
+        "time_s": 2.0,
+        "forward_m": 48.0,
+        "altitude_m": 80.36038
+      },
+      {
+        "time_s": 2.25,
+        "forward_m": 54.0,
+        "altitude_m": 75.146365
+      },
+      {
+        "time_s": 2.5,
+        "forward_m": 60.0,
+        "altitude_m": 69.319225
+      },
+      {
+        "time_s": 2.75,
+        "forward_m": 66.0,
+        "altitude_m": 62.87896
+      },
+      {
+        "time_s": 3.0,
+        "forward_m": 72.0,
+        "altitude_m": 55.82557
+      },
+      {
+        "time_s": 3.25,
+        "forward_m": 78.0,
+        "altitude_m": 48.159055
+      },
+      {
+        "time_s": 3.5,
+        "forward_m": 84.0,
+        "altitude_m": 39.879415
+      },
+      {
+        "time_s": 3.75,
+        "forward_m": 90.0,
+        "altitude_m": 30.98665
+      },
+      {
+        "time_s": 4.0,
+        "forward_m": 96.0,
+        "altitude_m": 21.48076
+      }
+    ]
+  },
+  "checks": {
+    "forward_above_90_m": true,
+    "descends_less_than_10_m": true,
+    "saves_5_m_over_neutral": true,
+    "straight_within_1_cm": true,
+    "vacuum_matches_free_fall": true
+  },
+  "passed": true
+}

@@ -11,6 +11,7 @@ import styles from './index.module.css';
 
 const filters = [
   {habitat: 'all', label: 'All animals'},
+  {habitat: 'aerial', label: 'Aerial'},
   {habitat: 'marine', label: 'Marine'},
   {habitat: 'terrestrial', label: 'Terrestrial'},
 ];
@@ -39,7 +40,7 @@ export default function Animals(): React.JSX.Element {
   return (
     <Layout
       title="Animals"
-      description="Explore Mesozoic Labs’ marine and terrestrial animals, their anatomy, robot designs and movement in simulation."
+      description="Explore how Mesozoic animals glide, swim and walk through anatomical models, robot designs and movement tests."
     >
       <main className={styles.page}>
         <header className={styles.intro}>
@@ -94,7 +95,8 @@ export default function Animals(): React.JSX.Element {
         </div>
         <p className="sr-only" role="status">
           {animals.length} {scenes ? 'playable ' : ''}
-          {habitat === 'all' ? '' : habitat + ' '}animals, sorted by name {sort === 'az' ? 'A to Z' : 'Z to A'}.
+          {habitat === 'all' ? '' : habitat + ' '}
+          {animals.length === 1 ? 'animal' : 'animals'}, sorted by name {sort === 'az' ? 'A to Z' : 'Z to A'}.
         </p>
         <AnimalGrid animals={animals} motion={motion} />
       </main>

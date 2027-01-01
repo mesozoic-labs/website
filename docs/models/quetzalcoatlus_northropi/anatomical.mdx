@@ -1,0 +1,130 @@
+---
+sidebar_position: 1
+sidebar_label: Anatomical
+title: Quetzalcoatlus northropi (Anatomical)
+pagination_label: Quetzalcoatlus northropi (Anatomical)
+description: Explore the wing geometry, controls and measured glide of the experimental Quetzalcoatlus northropi model in MuJoCo.
+---
+
+import FlightRecording from '@site/src/components/GlideComparison/FlightRecording';
+import WingPanels from '@site/src/components/GlideComparison/WingPanels';
+
+# Quetzalcoatlus flight model
+
+A 10 m wingspan gives this giant pterosaur plenty of reach. How much control can it get from a slight change in the tilt of each wing? In the first test, both shoulders hold the same pitch target throughout a glide. In a second test a script continually adjusts the two wings to correct a bank.
+
+[Turn the model](/animals/quetzalcoatlus_northropi) to follow the arms to the wingtips, or [run the flight experiment](/docs/flight-models#run-the-experiment) from a source checkout. Both tests start in the air. Both replays use scripted controls. There is no published policy or certification for this study.
+
+## Anatomy
+
+The [type specimen](/docs/fossil-record/quetzalcoatlus_northropi) preserves a 544 mm left upper arm bone and other parts of one wing. The reconstruction puts the elbow about 540 mm from the shoulder. A long fourth finger runs along the outer part of each wing. The sculpt gives it about 47% of the reach from shoulder to tip. The shape of the head, the trailing edge of the membrane and the distribution of body mass remain uncertain.
+
+The [Blender skin](https://github.com/mesozoic-labs/mesozoic-skins/tree/main/quetzalcoatlus_northropi/sculpt) moves with three rigid bodies in [MuJoCo](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/quetzalcoatlus_northropi/model.xml). The torso carries the head, neck and legs together. Each wing has two hinges at the shoulder, one to raise the tip and one to tilt the leading edge. The elbow, wrist and finger hold a fixed pose during the glide.
+
+| Quantity | Value in the model | Basis |
+| --- | --- | --- |
+| Wingspan | 10 m | A choice within the published 10–11 m estimate |
+| Length and height | 6.20 m long and 1.22 m high | Measured on the skin with the wings spread and feet trailing |
+| Total mass | 200 kg | One of the masses tested by [Witton & Habib (2010)](https://doi.org/10.1371/journal.pone.0013982) |
+| Mass distribution | 160 kg in the torso and 20 kg per wing | Assumption for the simulation |
+| Visible wing area | About 8.02 m² | Outline of both wings viewed from above, from the shoulders to the tips |
+| Effective wing area | 7.2 m² | Two tapered panels, each 4.8 m long and 1.40 to 0.10 m wide |
+| Wing loading | 272.5 N/m² | Weight divided by effective area at 9.81 m/s² |
+
+## Where lift and drag act
+
+Switch between the skin and the force calculation. The outlines show the panels used for lift and drag. Each dot marks the point where the simulation applies the combined force on a panel. The skin stays the same in every view.
+
+<WingPanels />
+
+In the reference glide, each wing starts 0.20 m from the centerline. The force acts one quarter of the way back from the leading edge at the panel’s center of area along the span. The wide base of the wing puts that point closer to the shoulder than to the tip. Dividing the wing into narrower strips lets each part meet the air at its own speed as the wing rotates. Even with eight strips the wing still moves as one rigid body.
+
+At each 2 ms step, the [air model](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/shared/aerodynamics.py) calculates the velocity of each point relative to still air. It considers motion along the wing chord and perpendicular to the panel. Lift acts at right angles to that motion and drag opposes it. Both forces scale with the local speed squared, the area of the panel and the air density of 1.225 kg/m³.
+
+The chosen lift slope near zero angle of attack is 5 per radian. The model limits the normal coefficient to 1.2 and uses a profile drag coefficient of 0.04 and an induced drag factor of 0.03. These assumptions describe a shallow glide. The calculation omits body drag, wake interactions and membrane flex. Loading just the XML omits the air forces altogether.
+
+## Reference glide
+
+<FlightRecording study="glide" />
+
+The animal starts level, 100 m up, moving horizontally at 24 m/s. A script holds both elevation targets at zero and both pitch targets at 0.08 radians (4.6°). The actual angle between the wing and the airflow changes during the descent. Gravity and air forces determine the path.
+
+The model traveled 95.15 m forward and lost 6.39 m of height. The [flight guide](/docs/flight-models#compare-the-descents) compares its center of mass with a fall under gravity alone. The reference check requires over 90 m of forward travel, a drop between 0 and 10 m and a saving of more than 5 m of height over level wing targets. The two glides and the free fall must each stay within 1 cm of the centerline.
+
+The upward force of the air peaked at 1,980 N, just above the model’s weight of 1,962 N. Over four seconds it averaged 1,879 N. The shoulders stayed within 27% of their available travel. The highest fraction of a torque limit came at the start, when the pitch motors used 96 of their 120 N·m to tilt the wings. These motor limits are engineering choices. The strength of the animal’s muscles remains uncertain.
+
+## Changing the assumptions
+
+**A centimeter changes the result.** Moving just the torso’s center of mass 1 cm toward the bill increased the descent from 6.39 m to 19.81 m. Moving it 1 cm toward the feet instead produced a climb of 3.51 m. The bones cannot locate the living animal’s center of mass to this precision.
+
+The [sensitivity tests](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/quetzalcoatlus_northropi/audit.json) change one input at a time. In the mass tests all masses and inertias scale together. In the area tests only the factor multiplying the air forces changes. The wings keep their original shape and the script keeps its original settings.
+
+| Mass | Effective area | Forward travel in 4 s | Height change |
+| ---: | ---: | ---: | ---: |
+| 180 kg | 7.20 m² | 93.78 m | −4.37 m |
+| 200 kg | 7.20 m² | 95.15 m | −6.39 m |
+| 225 kg | 7.20 m² | 96.63 m | −8.88 m |
+| 250 kg | 7.20 m² | 97.89 m | −11.30 m |
+| 200 kg | 8.02 m² | 93.69 m | −4.19 m |
+| 200 kg | 9.55 m² | 91.08 m | −0.70 m |
+| 200 kg | 11.36 m² | 88.15 m | +2.67 m |
+
+The heaviest case missed the 10 m descent limit. Using the area of the visible wings saved 2.20 m of height. The two largest areas come from reconstructions with different spans and masses in [table 1 of Witton & Habib](https://doi.org/10.1371/journal.pone.0013982.t001). At 11.36 m² the model gained height while covering about 7 m less ground than the reference. Four seconds of climbing from a fast start cannot establish sustained flight.
+
+## Correcting a bank
+
+<FlightRecording study="bank" />
+
+Start the model tilted to one side. Even a small bank can carry it far off course. Every 50 ms, a [feedback controller](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/quetzalcoatlus_northropi/audit.py) reads the bank angle, roll rate and sideways speed. It lowers the pitch target of one wing and raises the other. All five starting angles from −5° to +5° completed four seconds with either controller.
+
+**Level wings can hide a change in heading.** From a 5° bank, feedback kept the center of mass within 22 cm of the original line, but the torso ended up pointing 23.22° away from that line. With fixed targets the heading changed by only 0.25°. The controller ignores heading and the air model omits drag along the wingspan. This test measures roll recovery and sideways drift.
+
+| Start or disturbance | Peak sideways drift with fixed targets | Peak sideways drift with feedback |
+| --- | ---: | ---: |
+| Level start | 0 m | 0 m |
+| 2.5° bank to either side | 2.53 m | 0.10 m |
+| 5° bank to either side | 5.05 m | 0.22 m |
+| Brief roll torque from level flight | 0.257 m | 0.005 m |
+
+With a 5° initial bank, feedback reduced the largest bank angle in the last second from 1.81° to 0.13°. The model gave up an extra 0.32 m of height to make the correction. In the last row, a torque of 250 N·m about the forward axis acted on the torso from 1.0 to 1.1 seconds.
+
+## Gymnasium task
+
+The experimental [GlideEnv](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/quetzalcoatlus_northropi/env.py) runs directly from source. It has no registered Gymnasium ID or notebook entry. At reset it samples a bank uniformly from −5° to +5°. A positive bank raises the left wing.
+
+| Input or output | Meaning |
+| --- | --- |
+| Observation, 18 values | Torso quaternion, four hinge angles, root linear and angular velocity, four hinge rates |
+| Hinge order | Left elevation, left pitch, right elevation, right pitch |
+| Actions, 2 values | Independent left and right pitch adjustments every 0.05 s. Commands of −1, 0 and +1 set targets of 0, 0.08 and 0.16 radians respectively |
+| Position in `info` | `forward_m`, `lateral_m` and `altitude_m`. The axes point forward, left and up |
+| Time limit | 80 decisions, or four seconds, with 25 physics steps per decision |
+
+The reward tracks a center-of-mass velocity of 24 m/s forward, zero sideways and 1.7 m/s down. It is `exp(−cost)`. The cost adds a quarter of the squared velocity error, `10 × (1 − cos(tilt))` for torso tilt, and 0.05 times the sum of squared actions. A torso tilt beyond 45°, forward speed below 15 m/s or altitude at or below zero ends the episode with zero reward. Reaching the time limit truncates the episode.
+
+## Reproduce the checks
+
+From the root of [mesozoic-labs](https://github.com/mesozoic-labs/mesozoic-labs), install the base dependencies and run both reports.
+
+```bash
+python -m pip install -c constraints.txt -e .
+python -m examples.quetzalcoatlus_northropi.validate
+python -m examples.quetzalcoatlus_northropi.audit
+```
+
+To try the feedback controller on one banked start, run the following in the same checkout. Replace `level_wings(obs)` with `[0.0, 0.0]` to keep both targets fixed.
+
+```python
+from examples.quetzalcoatlus_northropi.audit import level_wings
+from examples.quetzalcoatlus_northropi.env import GlideEnv
+
+with GlideEnv() as env:
+    obs, info = env.reset(seed=0, options={"bank_deg": 5})
+    while True:
+        obs, _, terminated, truncated, info = env.step(level_wings(obs))
+        if terminated or truncated:
+            print(info)
+            break
+```
+
+For a learning experiment, the optional [PPO training script](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/quetzalcoatlus_northropi/train.py) trains a policy locally and evaluates it on the same banked starts and roll disturbance. See the [anatomy and motion review](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/QUETZALCOATLUS_GLIDE.md) for the evidence and checks behind the reconstruction.

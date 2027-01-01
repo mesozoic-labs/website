@@ -1,4 +1,4 @@
-// Copy the species catalog, its training videos, the octopus trials and the model pages' figures from a checkout of
+// Copy the species catalog, its training videos, the animal trials and the model pages' figures from a checkout of
 // mesozoic-labs.
 //
 //   node scripts/pull-labs-data.mjs                 take the current commit of ../mesozoic-labs
@@ -77,6 +77,13 @@ function main() {
     const files = new Map([[CATALOG, catalog]]);
     for (const [here, there] of [...media(JSON.parse(catalog)), ...FILES]) files.set(here, read(there));
 
+    // The existing site pin predates the flight example. As soon as the example
+    // is present, its validation record is required like the two swimming trials.
+    const flight = 'examples/quetzalcoatlus_northropi';
+    if (git('ls-tree', '--name-only', commit, '--', flight).length) {
+      files.set('src/data/studies/quetzalcoatlus_northropi/validation.json', read(`${flight}/validation.json`));
+    }
+
     const changed = [...files].filter(([path, content]) => {
       const target = join(SITE, path);
       return !existsSync(target) || !readFileSync(target).equals(content);
@@ -101,7 +108,9 @@ function main() {
   // The files can be right while the recorded commit is wrong, or gone from mesozoic-labs.
   const fits = commit => {
     try {
-      return !compare(commit).list.length;
+      const previous = compare(commit);
+      // Adopt the new source even if the first glide snapshot already matches.
+      return previous.files.size === files.size && !previous.list.length;
     } catch {
       return false;
     }

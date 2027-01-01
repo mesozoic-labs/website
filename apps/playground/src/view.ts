@@ -1,4 +1,4 @@
-// The 3D view: one animal walks through its landscape, and the small robot walks along at its own pace.
+// The 3D view follows one animal. The small robot accompanies the walkers.
 import {Color, Fog, Matrix4, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer} from 'three';
 import {makeSky, setAir, turnAir, veil} from './air';
 import {makeAround, type Around} from './around';
@@ -10,6 +10,7 @@ import {makePrints} from './prints';
 import {Quality} from './quality';
 import {loadWalker, type Walker} from './walker';
 import {robot as robotEntry, type Entry} from './walkers';
+import {walks} from './words';
 
 export interface Told {
   /** An animal has come out of the mist. */
@@ -166,7 +167,8 @@ export function makeView(host: HTMLElement, tell: Told, still = false) {
       return;
     } // It is still here: somebody has changed their mind.
     const found = findPlace(entry.about.place),
-      swims = isSea(found.place);
+      swims = isSea(found.place),
+      alone = !walks(entry.about, swims);
     // The animal is the largest file. The other parts count when they are there.
     let animalShare = 0,
       others = 0;
@@ -192,10 +194,10 @@ export function makeView(host: HTMLElement, tell: Told, still = false) {
           halved: Math.min(screen.width, screen.height) < 500,
           stop,
         }),
-        part(robot || swims || !robotEntry ? Promise.resolve(robot) : loadWalker(robotEntry, renderer)),
+        part(robot || alone || !robotEntry ? Promise.resolve(robot) : loadWalker(robotEntry, renderer)),
         part(found.id === placeId ? Promise.resolve(null) : makeAround(renderer, found, prints)),
         prints.load(entry),
-        robotEntry && !swims && prints.load(robotEntry),
+        robotEntry && !alone && prints.load(robotEntry),
       ]);
     };
     try {
@@ -244,14 +246,14 @@ export function makeView(host: HTMLElement, tell: Told, still = false) {
       scene.add(next.root);
       const {size} = entry.measured;
       if (robot) {
-        robot.root.visible = !swims; // It is built for land.
-        lane.begin(size, robot.entry.measured.size, found.place, toSun(found.place.light));
+        robot.root.visible = !alone; // It is built for land.
+        if (!alone) lane.begin(size, robot.entry.measured.size, found.place, toSun(found.place.light));
       }
       const long = (size.front - size.back) * 0.95; // On land, the plants in the foreground throw shadows as well.
       light.cover(swims ? Math.max(0.2, long) : Math.max(2.2, long, Math.min(12, 0.65 * entry.about.view.far)));
       look.show(entry, found.place.ground);
       look.aim(0);
-      if (!swims) lane.enter(seen(), camera.position);
+      if (!alone) lane.enter(seen(), camera.position);
       place(0);
       await renderer.compileAsync(scene, camera);
       if (animal !== next) return; // Meanwhile the next one has taken its place, and says when it is ready.
@@ -260,7 +262,7 @@ export function makeView(host: HTMLElement, tell: Told, still = false) {
       wake();
       if (lost) return;
       tell.shown(entry);
-      stage(entry, swims);
+      stage(entry);
     } catch (reason) {
       if (stays()) {
         way.abort();
@@ -271,16 +273,13 @@ export function makeView(host: HTMLElement, tell: Told, still = false) {
   }
 
   /** Everything that belongs into the first view has to be free of words, whatever the shape of the window. */
-  function stage(
-    {
-      measured: {
-        reach: {back, front, low, high, side},
-      },
-    }: Entry,
-    swims: boolean,
-  ) {
+  function stage({
+    measured: {
+      reach: {back, front, low, high, side},
+    },
+  }: Entry) {
     const boxes = [{low: {x: back, y: low, z: -side}, high: {x: front, y: high, z: side}}];
-    if (robot && !swims) {
+    if (robot?.root.visible) {
       const {back, front, height, side} = robot.entry.measured.size;
       boxes.push({
         low: {x: lane.x + back, y: 0, z: lane.z - side},
