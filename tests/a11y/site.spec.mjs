@@ -270,6 +270,8 @@ test('the project menu opens the robot and contribution pages at the top', {tag:
   );
   await main.getByRole('link', {name: 'Project timeline'}).click();
   await expect(page).toHaveURL('/timeline');
+  // The URL changes before the router moves focus away from the persistent menu.
+  await expect(main).toBeFocused();
   await (await menuLink(page, 'Join in')).press('Enter');
   await expect(page).toHaveURL('/collaborate');
   await expect(main.getByRole('heading', {level: 1, name: 'Join in'})).toBeInViewport();
