@@ -208,6 +208,11 @@ progress::-moz-progress-bar { background: var(--orange); }
 @media (max-height: 44em) and (max-aspect-ratio: 5/6) {
   [data-dark] #view img { top: var(--ml-header-height); }
 }
+@media (max-height: 38em) and (max-aspect-ratio: 5/6) {
+  /* Even Tyrannosaurus rex fits on one line above the animal. */
+  h1 { max-width: none; font-size: 8.6vw; }
+  .title p { margin-top: 4px; line-height: 1.3; }
+}
 
 /* A phone held sideways: the words stand on the left and the animal walks on the right, as in src/look.ts. */
 @media (max-height: 30em) and (min-aspect-ratio: 8/5) {
