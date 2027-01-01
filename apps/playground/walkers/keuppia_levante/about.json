@@ -1,0 +1,18 @@
+{
+  "name": "Keuppia",
+  "species": "Keuppia levante",
+  "kind": "animal",
+  "order": 5,
+  "place": "shelf_sea",
+  "facts": "A small octopus, 32 cm long with its arms stretched out, about 170 g",
+  "known": "One flattened fossil shows its body and arms; whether it had fins isn’t known.",
+  "picture": "A small, warm brown octopus swims through clear, shallow water above pale sand, its arms trailing behind.",
+  "profile": "https://mesozoiclabs.com/animals/keuppia_levante",
+  "study": "Explore the Keuppia robot arm study",
+  "sources": "https://github.com/mesozoic-labs/mesozoic-skins/tree/main/keuppia_levante/sculpt",
+  "madeFrom": "mesozoic-skins 0.2.0",
+  "sinks": 0,
+  "view": {"yaw": 55, "pitch": 6, "far": 0.62, "up": 0.0, "ahead": -0.045},
+  "tall": {"yaw": 34, "pitch": 8, "far": 1.02, "up": 0.0, "ahead": -0.045},
+  "nearest": 0.16
+}

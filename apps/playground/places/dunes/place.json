@@ -1,0 +1,5 @@
+{
+  "air": {"low": "#dbcab6", "high": "#7f9cba", "glow": "#33251a", "clear": 14, "thick": 80, "top": 22},
+  "light": {"height": 24, "side": 118, "sun": 4.9, "color": "#ffe7c8", "sky": 0.72, "above": "#a9bbd0", "below": "#a0744f"},
+  "ground": {"tile": 4, "relief": 0.0139, "water": -10000, "low": -0.2, "high": 6.5, "dark": "#a27a5a", "light": "#cba684"}
+}

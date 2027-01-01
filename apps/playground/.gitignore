@@ -1,0 +1,7 @@
+node_modules
+dist/
+.wrangler/
+.cloudflare/
+__pycache__/
+.ruff_cache/
+.venv/

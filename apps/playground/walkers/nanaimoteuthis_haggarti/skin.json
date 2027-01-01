@@ -1,0 +1,14 @@
+{
+  "picture": 2944,
+  "quality": [80, 80, 70],
+  "pits": false,
+  "parts": {
+    "body": {"triangles": 26000, "roughness": [0.55, 0.4]},
+    "outside": {"triangles": 34000, "roughness": [0.55, 0.4]},
+    "inside": {"triangles": 16000, "roughness": [0.55, 0.4]},
+    "suckers": {"triangles": 40000, "roughness": 0.4, "finer": {"all": 0.6}, "plain": true},
+    "cirri": {"triangles": 24000, "roughness": 0.5, "plain": true},
+    "beak": {"triangles": 600, "roughness": 0.35},
+    "eyes": {"triangles": 1000, "apart": 256, "roughness": 0.25, "coat": [1, 0.04]}
+  }
+}

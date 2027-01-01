@@ -1,0 +1,18 @@
+{
+  "name": "Nanaimoteuthis",
+  "species": "Nanaimoteuthis haggarti",
+  "kind": "animal",
+  "order": 4,
+  "place": "open_sea",
+  "facts": "A finned octopus, here 8 m long with its arms stretched out",
+  "known": "Only lower jaws have been found. Estimates run from 7 to 19 m; the rest follows living relatives.",
+  "picture": "A very large, reddish purple octopus with two fins swims through the open sea, its arms and the skin between them trailing behind.",
+  "profile": "https://mesozoiclabs.com/animals/nanaimoteuthis_haggarti",
+  "study": "Explore the swimming study",
+  "sources": "https://github.com/mesozoic-labs/mesozoic-skins/tree/main/nanaimoteuthis_haggarti/sculpt",
+  "madeFrom": "mesozoic-skins 0.1.0",
+  "sinks": 0,
+  "view": {"yaw": 55, "pitch": 1, "far": 15, "up": 0, "ahead": -1.75},
+  "tall": {"yaw": 30, "pitch": 4, "far": 24, "up": -0.2, "ahead": -1.65},
+  "nearest": 3.2
+}
