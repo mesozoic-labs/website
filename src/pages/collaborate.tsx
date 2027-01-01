@@ -8,7 +8,7 @@ export default function Collaborate() {
   useBrokenLinks().collectAnchor('contact');
   return (
     <Layout
-      title="Collaborate with Mesozoic Labs"
+      title="Join In"
       description="Contact the lab about fossil interpretation, museum education and simulated locomotion."
     >
       <SharePreview page="collaborate" />
