@@ -62,6 +62,10 @@ Only when you accept analytics, Google Analytics sets these cookies:
 Your choice itself is not stored in a cookie: the site keeps it in your browser's local storage, under the key
 `mesozoic_cookie_consent`.
 
+The website and Playground also use local storage to remember your Light or Dark setting under `theme`.
+Selecting System clears the saved setting. When you follow a link between the two sites, your browser
+carries the setting in a temporary URL fragment. This works without analytics cookies.
+
 ### Managing Cookies
 
 You can change your cookie preferences at any time by either:

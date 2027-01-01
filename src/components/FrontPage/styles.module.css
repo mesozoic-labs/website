@@ -1,5 +1,5 @@
 /* The front page. Every section is one picture that fills the window, with few words on its left. In narrow windows the
-   picture stands below its words. It looks the same in the light and the dark theme.
+   picture stands below its words. Shade the pictures behind the words in dark mode.
 
    The build changes the order of rules. Where two rules set the same thing, the one that has to win needs more names. */
 
@@ -19,7 +19,7 @@
   --side: var(--museum-side);
   position: relative;
   isolation: isolate;
-  color: #0b0c0d;
+  color: var(--ml-text);
   overflow-wrap: break-word;
 }
 .page :is(h1, h2) { color: inherit; line-height: 1; text-wrap: balance; }
@@ -37,7 +37,7 @@
 .link { text-decoration-thickness: 1px; }
 .link:hover { text-decoration-thickness: 2px; }
 .page :is(.button, .link):focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; box-shadow: none; }
-.page .night .button:focus-visible { outline-color: #fff; }
+.page .night .button:focus-visible, :global([data-theme='dark']) .page .button:focus-visible { outline-color: #fff; }
 
 /* ---------- the first screen ---------- */
 .hero {
@@ -56,6 +56,11 @@
   inset: 0;
   background: linear-gradient(transparent calc(100% - 8.125rem), #0b0c0d99), var(--mist);
   pointer-events: none;
+}
+:global([data-theme='dark']) .hero { background: #101b24; }
+:global([data-theme='dark']) .hero::before {
+  --mist: linear-gradient(#08121cde, #08121c9e 4.5rem, transparent 13rem),
+    radial-gradient(ellipse 70% 85% at 0 0, #08131eee, #08131ec7 63%, #07131c24);
 }
 .hero .say { padding: calc(4.5rem + clamp(8px, 4.2vh, 64px)) var(--side) 0; }
 .hero h1 { max-width: 9.5em; margin: 0; font-size: min(14vw, clamp(2.625rem, min(6.4vw, 11.4vh), 7rem)); } /* 14vw: the longest word fits, also with large text. */
@@ -92,6 +97,11 @@
 .shot h2 { margin: auto 0 0; font-size: min(14vw, clamp(2.125rem, 4.5vw, 4.75rem)); }
 .shot p { max-width: 27em; margin: clamp(16px, 1.8vw, 28px) 0 0; font-size: clamp(1.125rem, 1.45vw, 1.4375rem); line-height: 1.45; }
 .shot .caption { max-width: 38em; margin: auto 0 0; padding-top: clamp(24px, 2.6vw, 40px); color: #34383a; }
+:global([data-theme='dark']) .shot:not(.night) { background: var(--ml-surface); }
+:global([data-theme='dark']) .shot:not(.night) .caption { color: var(--ml-muted); }
+:global([data-theme='dark']) .shot:not(.night) .picture {
+  mask-image: linear-gradient(90deg, transparent, #0001 38%, #000d 64%);
+}
 .shot dl { display: flex; flex-wrap: wrap; gap: 22px clamp(18px, 3vw, 56px); margin: clamp(28px, 3.4vw, 56px) 0 0; }
 .shot dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; flex: 1 1 0; min-width: min-content; max-width: 11em; }
 .shot dd { margin: 0; font-size: min(10vw, clamp(1.625rem, 2.3vw, 2.625rem)); font-stretch: 118%; font-weight: 640; letter-spacing: -.022em; line-height: 1; white-space: nowrap; }
@@ -123,6 +133,9 @@
 /* Upright and narrow windows: the first screen has a tall picture, and the words stand above the animal. */
 @media (max-aspect-ratio: 5/4), (max-width: 38em) {
   .hero::before { --mist: linear-gradient(#e6ebedc0, #e6ebed80 180px, #e6ebed00 60%); }
+  :global([data-theme='dark']) .page .hero::before {
+    --mist: linear-gradient(#08131ef5, #08131ebe 42%, #07131c24 68%);
+  }
   .hero img { object-position: 25% 80%; }
   .hero h1 { font-size: min(14vw, clamp(2.25rem, min(11.2vw, 7.6vh), 6rem)); }
   .hero p { max-width: 30em; }
@@ -137,6 +150,8 @@
   .hero picture { grid-area: 2 / 1; position: relative; z-index: -2; }
   .page .hero img { object-position: 50% 80%; }
   .page .hero::before { grid-area: 2 / 1; background: linear-gradient(#cdd6db, transparent 30% 76%, #0b0c0d); }
+  :global([data-theme='dark']) .page .hero { background: #101b24; }
+  :global([data-theme='dark']) .page .hero::before { background: linear-gradient(#101b24, transparent 30% 76%, #0b0c0d); }
   .page .hero .caption { grid-area: 3 / 1; background: #0b0c0d; padding: .5rem var(--side) 1rem; margin: 0; }
 }
 
@@ -166,6 +181,11 @@
     mask-image: linear-gradient(transparent, #000 14%);
   }
   .page .shot .picture > * { inset: 0; width: 100%; object-fit: cover; -webkit-mask-image: none; mask-image: none; }
+  :global([data-theme='dark']) .page .shot:not(.night) .picture {
+    /* The picture starts behind the caption. Keep the overlap fully dark. */
+    --start: calc(-100% * var(--up, 0));
+    mask-image: linear-gradient(transparent var(--start), #000d calc(var(--start) + 15%) 83%, transparent);
+  }
   .page .night .picture > * { object-position: 90% 50%; }
   .page .shot.head .picture { -webkit-mask-image: linear-gradient(transparent, #000 14% 80%, transparent); mask-image: linear-gradient(transparent, #000 14% 80%, transparent); }
   .scale { --up: -.2; }
@@ -181,13 +201,5 @@
   background: none;
   box-shadow: none;
 }
-/* Keep high contrast on the photograph. The mobile dialog uses the visitor's theme. */
-:global(html.front .navbar__inner) {
-  --ifm-navbar-link-color: #0b0c0d;
-  --ifm-navbar-link-hover-color: #0b0c0d;
-  --museum-green: #0b0c0d;
-  --museum-paper: #fff;
-}
-:global(html.front .navbar__items--right > :not(.navbar__item)) { display: none; }
 
 @media (forced-colors: active) { .button { border: 2px solid; } }

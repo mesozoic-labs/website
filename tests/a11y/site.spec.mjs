@@ -163,6 +163,42 @@ test('arrow buttons turn an animal by mouse', {tag: '@safari'}, async ({page}) =
   }
 });
 
+test('the home color mode control follows system changes and remembers an override', async ({page}) => {
+  await page.setViewportSize({width: 1280, height: 800});
+  await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
+  await visit(page, '/');
+  const html = page.locator('html');
+  const toggle = page.getByRole('button', {name: /Switch between dark and light mode/});
+  await expect(toggle).toHaveAttribute('title', 'system mode');
+  await expect(toggle).toHaveCSS('width', '44px');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await toggle.press('Enter');
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await visit(page, '/animals');
+  await expect(toggle).toHaveAttribute('title', 'light mode');
+  await toggle.click();
+  await page.emulateMedia({colorScheme: 'light'});
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('title', 'system mode');
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await page.emulateMedia({colorScheme: 'dark'});
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+});
+
+test('a Playground color mode keeps the destination section and page URL', async ({page}) => {
+  await page.emulateMedia({colorScheme: 'light', reducedMotion: 'reduce'});
+  await visit(page, '/#ml-theme=dark#robot');
+  await expect(page).toHaveURL('/#robot');
+  await expect(page.locator('html')).toHaveAttribute('data-theme-choice', 'dark');
+  await expect(page.locator('#robot')).toBeInViewport();
+  await visit(page, '/animals');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await visit(page, '/#ml-theme=system');
+  await expect(page).toHaveURL('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
 test('mobile logo contrasts with the profile, home picture and menu', {tag: '@safari'}, async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
@@ -194,12 +230,15 @@ test('mobile logo contrasts with the profile, home picture and menu', {tag: '@sa
   await checkLogo(header, true);
   await header.getByRole('link', {name: 'Mesozoic Labs'}).click();
   await expect(page.locator('html')).toHaveClass(/\bfront\b/);
-  await checkLogo(header, false);
+  await checkLogo(header, true);
   await header.getByRole('button', {name: 'Toggle navigation bar'}).click();
   await checkLogo(menu, true);
   await menu.getByRole('button', {name: /Switch between dark and light mode/}).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await checkLogo(menu, false);
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await checkLogo(header, false);
 });
 
 test('footer groups the main destinations and keeps the privacy shortcut reachable', async ({page, viewport}) => {
