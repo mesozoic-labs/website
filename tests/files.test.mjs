@@ -7,11 +7,27 @@ import sharp from 'sharp';
 import {address, description, facts, robotLine, title} from '../src/words.ts';
 
 /** Says which file is missing or can't be read, and not only that one is. */
-const read = path => { try { return JSON.parse(readFileSync(path, 'utf8')); } catch (reason) { throw new Error(existsSync(path) ? `${path}: ${reason.message}` : `${path} is missing. README.md says what makes it.`); } };
-const size = path => statSync(path).size, folders = name => readdirSync(name).filter(id => statSync(`${name}/${id}`).isDirectory());
+const read = path => {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch (reason) {
+    throw new Error(
+      existsSync(path) ? `${path}: ${reason.message}` : `${path} is missing. README.md says what makes it.`,
+      {cause: reason},
+    );
+  }
+};
+const size = path => statSync(path).size,
+  folders = name => readdirSync(name).filter(id => statSync(`${name}/${id}`).isDirectory());
 const places = Object.fromEntries(folders('places').map(id => [id, read(`places/${id}/place.json`)]));
-const walkers = folders('walkers').map(id => ({id, folder: `walkers/${id}`, about: read(`walkers/${id}/about.json`), measured: read(`walkers/${id}/measured.json`)}));
-const animals = walkers.filter(({about}) => about.kind === 'animal'), robots = walkers.filter(({about}) => about.kind === 'robot');
+const walkers = folders('walkers').map(id => ({
+  id,
+  folder: `walkers/${id}`,
+  about: read(`walkers/${id}/about.json`),
+  measured: read(`walkers/${id}/measured.json`),
+}));
+const animals = walkers.filter(({about}) => about.kind === 'animal'),
+  robots = walkers.filter(({about}) => about.kind === 'robot');
 const swims = ({about}) => places[about.place].ground.water > 0;
 
 /** What stands at the beginning of a glb file: its parts, without their numbers. */
@@ -23,42 +39,91 @@ function parts(path) {
 /** How large the files of a place are together. */
 const weight = id => readdirSync(`places/${id}`).reduce((sum, name) => sum + size(`places/${id}/${name}`), 0);
 
-for (const {id, folder, about, measured} of walkers) test(`${id}: its folder is complete`, () => {
-  const animal = about.kind === 'animal';
-  assert.ok(animal || about.kind === 'robot', `about.json: "kind" has to be "animal" or "robot", not "${about.kind}"`);
-  assert.ok(existsSync(`${folder}/model.glb`), `model.glb is missing: node tools/${animal ? 'walker.mjs' : 'robot.py'}`);
-  for (const key of ['name', 'place', 'facts', 'madeFrom', 'view', 'tall', ...animal ? ['species', 'picture'] : []]) assert.ok(about[key], `about.json says nothing about "${key}"`);
-  for (const key of ['order', 'sinks', 'nearest']) assert.equal(typeof about[key], 'number', `about.json says nothing about "${key}"`);
-  assert.ok(places[about.place], `there is no folder places/${about.place}`);
-  assert.match(about.sources, /^https:\/\/github\.com\/mesozoic-labs\//);
-  for (const view of [about.view, about.tall]) for (const key of ['yaw', 'pitch', 'far', 'up', 'ahead']) assert.equal(typeof view[key], 'number', key);
-  const {animations, skins, extensionsRequired = []} = parts(`${folder}/model.glb`);
-  assert.equal(animations?.length, 1, 'model.glb needs exactly one movement, which is walked on the spot');
-  assert.ok(skins?.length, 'model.glb needs bones');
-  assert.ok(extensionsRequired.includes('EXT_meshopt_compression'), 'model.glb is not packed');
-  const large = size(`${folder}/model.glb`) / 1e6, most = animal ? 4 : .5;
-  assert.ok(large < most, `model.glb is too large for a phone: ${large.toFixed(2)} MB, not below ${most}.${animal ? ' Fewer "triangles" or smaller pictures in skin.json make it smaller' : ''}`);
-  assert.ok(measured.walk.length > 0 && measured.walk.seconds > 0 && measured.bodies.length && (!animal || measured.reach && measured.head), 'measured.json is not complete');
-  if (!swims({about})) for (const name of ['soles.json', 'soles.png']) assert.ok(existsSync(`${folder}/${name}`), `${name} is missing: node tools/soles.mjs ${id}`);
-  if (!swims({about})) assert.deepEqual(read(`${folder}/soles.json`).made, {model: crc32(readFileSync(`${folder}/model.glb`)), sinks: about.sinks}, `the footprints belong to another model.glb, or to other "sinks": node tools/soles.mjs ${id}`);
-});
+for (const {id, folder, about, measured} of walkers)
+  test(`${id}: its folder is complete`, () => {
+    const animal = about.kind === 'animal';
+    assert.ok(
+      animal || about.kind === 'robot',
+      `about.json: "kind" has to be "animal" or "robot", not "${about.kind}"`,
+    );
+    assert.ok(
+      existsSync(`${folder}/model.glb`),
+      `model.glb is missing: node tools/${animal ? 'walker.mjs' : 'robot.py'}`,
+    );
+    for (const key of ['name', 'place', 'facts', 'madeFrom', 'view', 'tall', ...(animal ? ['species', 'picture'] : [])])
+      assert.ok(about[key], `about.json says nothing about "${key}"`);
+    for (const key of ['order', 'sinks', 'nearest'])
+      assert.equal(typeof about[key], 'number', `about.json says nothing about "${key}"`);
+    assert.ok(places[about.place], `there is no folder places/${about.place}`);
+    assert.match(about.sources, /^https:\/\/github\.com\/mesozoic-labs\//);
+    for (const view of [about.view, about.tall])
+      for (const key of ['yaw', 'pitch', 'far', 'up', 'ahead']) assert.equal(typeof view[key], 'number', key);
+    const {animations, skins, extensionsRequired = []} = parts(`${folder}/model.glb`);
+    assert.equal(animations?.length, 1, 'model.glb needs exactly one movement, which is walked on the spot');
+    assert.ok(skins?.length, 'model.glb needs bones');
+    assert.ok(extensionsRequired.includes('EXT_meshopt_compression'), 'model.glb is not packed');
+    const large = size(`${folder}/model.glb`) / 1e6,
+      most = animal ? 4 : 0.5;
+    assert.ok(
+      large < most,
+      `model.glb is too large for a phone: ${large.toFixed(2)} MB, not below ${most}.${animal ? ' Fewer "triangles" or smaller pictures in skin.json make it smaller' : ''}`,
+    );
+    assert.ok(
+      measured.walk.length > 0 &&
+        measured.walk.seconds > 0 &&
+        measured.bodies.length &&
+        (!animal || (measured.reach && measured.head)),
+      'measured.json is not complete',
+    );
+    if (!swims({about}))
+      for (const name of ['soles.json', 'soles.png'])
+        assert.ok(existsSync(`${folder}/${name}`), `${name} is missing: node tools/soles.mjs ${id}`);
+    if (!swims({about}))
+      assert.deepEqual(
+        read(`${folder}/soles.json`).made,
+        {model: crc32(readFileSync(`${folder}/model.glb`)), sinks: about.sinks},
+        `the footprints belong to another model.glb, or to other "sinks": node tools/soles.mjs ${id}`,
+      );
+  });
 
-for (const animal of animals) test(`${animal.id}: its first pictures are there`, async () => {
-  for (const [name, width, height] of [['wide.webp', 2880, 900], ['middle.webp', 1440, 1080], ['tall.webp', 868, 1400], ['share.jpg', 1200, 630]]) {
-    assert.ok(existsSync(`${animal.folder}/${name}`), `${name} is missing: npm run pictures -- ${animal.id}`);
-    const picture = await sharp(`${animal.folder}/${name}`).metadata();
-    assert.deepEqual([picture.width, picture.height], [width, height], name);
-    assert.ok(size(`${animal.folder}/${name}`) < 3e5, `${name} is too large for a phone: ${(size(`${animal.folder}/${name}`) / 1e3).toFixed(0)} kB, not below 300`);
-  }
-});
+for (const animal of animals)
+  test(`${animal.id}: its first pictures are there`, async () => {
+    for (const [name, width, height] of [
+      ['wide.webp', 2880, 900],
+      ['middle.webp', 1440, 1080],
+      ['tall.webp', 868, 1400],
+      ['share.jpg', 1200, 630],
+    ]) {
+      assert.ok(existsSync(`${animal.folder}/${name}`), `${name} is missing: npm run pictures -- ${animal.id}`);
+      const picture = await sharp(`${animal.folder}/${name}`).metadata();
+      assert.deepEqual([picture.width, picture.height], [width, height], name);
+      assert.ok(
+        size(`${animal.folder}/${name}`) < 3e5,
+        `${name} is too large for a phone: ${(size(`${animal.folder}/${name}`) / 1e3).toFixed(0)} kB, not below 300`,
+      );
+    }
+  });
 
-for (const [id, {light, ground, flecks}] of Object.entries(places)) test(`${id}: this place is complete`, () => {
-  const needed = ['land.webp', 'soil.webp', ...existsSync(`places/${id}/plants.bin`) ? ['leaves.webp'] : [], ...ground.leaves ? ['patches.webp', 'strewn.webp', 'order.webp'] : [], ...light.net ? ['net.webp'] : []];
-  for (const name of needed) assert.ok(existsSync(`places/${id}/${name}`), `${name} is missing`);
-  assert.equal(Boolean(flecks), ground.water > 0, 'flecks float in the sea, and only there');
-  assert.ok(Number.isInteger(Number((160 / ground.tile).toFixed(6))), 'the land repeats after 160 m, so its tile has to fit in without a rest');
-  assert.ok(ground.water > 0 ? ground.high < 0 : ground.low < 0 && ground.high > 0, 'animals walk at height 0 and swim above the ground');
-});
+for (const [id, {light, ground, flecks}] of Object.entries(places))
+  test(`${id}: this place is complete`, () => {
+    const needed = [
+      'land.webp',
+      'soil.webp',
+      ...(existsSync(`places/${id}/plants.bin`) ? ['leaves.webp'] : []),
+      ...(ground.leaves ? ['patches.webp', 'strewn.webp', 'order.webp'] : []),
+      ...(light.net ? ['net.webp'] : []),
+    ];
+    for (const name of needed) assert.ok(existsSync(`places/${id}/${name}`), `${name} is missing`);
+    assert.equal(Boolean(flecks), ground.water > 0, 'flecks float in the sea, and only there');
+    assert.ok(
+      Number.isInteger(Number((160 / ground.tile).toFixed(6))),
+      'the land repeats after 160 m, so its tile has to fit in without a rest',
+    );
+    assert.ok(
+      ground.water > 0 ? ground.high < 0 : ground.low < 0 && ground.high > 0,
+      'animals walk at height 0 and swim above the ground',
+    );
+  });
 
 test('the first visit stays small', () => {
   const robot = robots.reduce((sum, {folder}) => sum + size(`${folder}/model.glb`), 0);
@@ -69,7 +134,13 @@ test('the first visit stays small', () => {
 });
 
 test('the published profiles point to the collection, including the shorter Triceratops address', () => {
-  for (const id of ['keuppia_levante', 'nanaimoteuthis_haggarti', 'triceratops_horridus', 'tyrannosaurus_rex', 'velociraptor_mongoliensis']) {
+  for (const id of [
+    'keuppia_levante',
+    'nanaimoteuthis_haggarti',
+    'triceratops_horridus',
+    'tyrannosaurus_rex',
+    'velociraptor_mongoliensis',
+  ]) {
     const slug = id === 'triceratops_horridus' ? 'triceratops' : id;
     assert.equal(animals.find(animal => animal.id === id)?.about.profile, `https://mesozoiclabs.com/animals/${slug}`);
   }
@@ -77,21 +148,39 @@ test('the published profiles point to the collection, including the shorter Tric
 
 test('the sizes in the facts are those of the models', () => {
   const compare = ({id, about}, word, measured, least, most) => {
-    const [, number, unit] = new RegExp(`([\\d.]+) (c?m) ${word}`).exec(about.facts) ?? assert.fail(`${id}: the facts need a size like "7 m ${word}"`), said = number * (unit === 'cm' ? .01 : 1);
-    assert.ok(said / measured > least && said / measured < most, `${id}: ${said} m said, ${measured.toFixed(2)} m measured`);
+    const [, number, unit] =
+        new RegExp(`([\\d.]+) (c?m) ${word}`).exec(about.facts) ??
+        assert.fail(`${id}: the facts need a size like "7 m ${word}"`),
+      said = number * (unit === 'cm' ? 0.01 : 1);
+    assert.ok(
+      said / measured > least && said / measured < most,
+      `${id}: ${said} m said, ${measured.toFixed(2)} m measured`,
+    );
   };
   // The horns of a Triceratops reach farther than its beak, from where its length counts.
-  for (const animal of animals.filter(animal => !swims(animal))) compare(animal, 'long', animal.measured.size.front - animal.measured.size.back, .94, 1.02);
-  for (const robot of robots) compare(robot, 'tall', robot.measured.size.height, .98, 1.02);
+  for (const animal of animals.filter(animal => !swims(animal)))
+    compare(animal, 'long', animal.measured.size.front - animal.measured.size.back, 0.94, 1.02);
+  for (const robot of robots) compare(robot, 'tall', robot.measured.size.height, 0.98, 1.02);
 });
 
 test('the words say what is shown', () => {
   assert.equal(robots.length, 1, 'one robot walks along');
-  assert.match(robotLine(robots[0].about, false), /Proposed robot, \d+\scm tall · Scripted walk in simulation\./, 'nobody may think that the robot has been built');
-  assert.equal(new Set(animals.map(({about}) => address(about))).size, animals.length, 'every animal needs an address of its own');
+  assert.match(
+    robotLine(robots[0].about, false),
+    /Proposed robot, \d+\scm tall · Scripted walk in simulation\./,
+    'nobody may think that the robot has been built',
+  );
+  assert.equal(
+    new Set(animals.map(({about}) => address(about))).size,
+    animals.length,
+    'every animal needs an address of its own',
+  );
   for (const animal of animals) {
     const who = {...animal, swims: swims(animal)};
-    assert.match(facts(who), swims(animal) ? /, shown swimming at \d+\.\d\skm\/h\./ : /, shown walking at \d+\.\d\skm\/h\./);
+    assert.match(
+      facts(who),
+      swims(animal) ? /, shown swimming at \d+\.\d\skm\/h\./ : /, shown walking at \d+\.\d\skm\/h\./,
+    );
     assert.ok(title(animal.about).length <= 70 && description(who).length <= 200, animal.id);
   }
 });

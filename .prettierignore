@@ -1,0 +1,15 @@
+dist/
+coverage/
+playwright-report/
+test-results/
+.venv/
+.wrangler/
+places/
+walkers/
+
+# Synced from the website by tools/design.mjs.
+src/colorMode.js
+src/headScript.ts
+src/consent.ts
+src/mesozoic.css
+src/mesozoic-labs.svg

@@ -2,3 +2,5 @@ node_modules
 dist/
 .wrangler/
 __pycache__/
+.ruff_cache/
+.venv/

@@ -67,7 +67,9 @@ class Canvas:
             sigma = reach * size * self.scale
             near = ndimage.gaussian_filter(cover, sigma) + 1e-4
             mean = ndimage.gaussian_filter(np.where(cover > 0, z, 0), sigma) / near
-            shade *= 1 - (1 - deep) * 0.75 * np.clip((mean - z) / (reach * size * 1.1), 0, 1) * np.clip(near * 1.6, 0, 1)
+            shade *= 1 - (1 - deep) * 0.75 * np.clip((mean - z) / (reach * size * 1.1), 0, 1) * np.clip(
+                near * 1.6, 0, 1
+            )
         rgb = rgb.reshape(h, w, 3) * shade[..., None]
 
         def small(a):
@@ -89,14 +91,31 @@ def lobed(s):
     return FULL(s) * (0.62 + 0.38 * np.abs(np.sin(2.6 * np.pi * np.clip(s, 0, 1) ** 1.05 + 0.5)) ** 0.7)
 
 
-def leaves(canvas, rng, base, way, up, long, wide, colors, shape=OVATE, fold=0.35, droop=0.18, light=(0.25, 0.75, 0.6), tone=None):
+def leaves(
+    canvas,
+    rng,
+    base,
+    way,
+    up,
+    long,
+    wide,
+    colors,
+    shape=OVATE,
+    fold=0.35,
+    droop=0.18,
+    light=(0.25, 0.75, 0.6),
+    tone=None,
+):
     """Leaves that begin at base, point along way and show their upper side to up, painted in a color of their own each."""
     n = len(base)
     way = unit(way)
     side = unit(np.cross(up, way))
     up = np.cross(way, side)
     long, wide = np.broadcast_to(long, n).astype(float), np.broadcast_to(wide, n).astype(float)
-    rows, columns = int(np.ceil(long.max() * canvas.scale * 1.25)) + 2, int(np.ceil(wide.max() * canvas.scale * 1.35)) + 2
+    rows, columns = (
+        int(np.ceil(long.max() * canvas.scale * 1.25)) + 2,
+        int(np.ceil(wide.max() * canvas.scale * 1.35)) + 2,
+    )
     s, t = np.linspace(0, 1, rows)[:, None], np.linspace(-1, 1, columns)[None, :]
     half = shape(s)
     across, bent = half * t, fold * np.abs(half * t)
@@ -104,7 +123,7 @@ def leaves(canvas, rng, base, way, up, long, wide, colors, shape=OVATE, fold=0.3
     dark, bright = (np.array(c) for c in colors)
     veins = 0.5 + 0.5 * np.cos(2 * np.pi * (7.5 * s - 2.6 * np.abs(t) * half))
     rib = np.exp(-((half * t * wide.mean() / 0.0016 / max(1, wide.mean() / 0.05)) ** 2))
-    pattern = 0.10 * veins ** 3 * (np.abs(t) < 0.9) + 0.16 * rib - 0.10 * (np.abs(t) > 0.93) + 0.06 * (s - 0.5)
+    pattern = 0.10 * veins**3 * (np.abs(t) < 0.9) + 0.16 * rib - 0.10 * (np.abs(t) > 0.93) + 0.06 * (s - 0.5)
     lamp = unit(np.array(light, float))
     for k in range(n):
         p = base[k] + way[k] * (long[k] * s)[..., None] + side[k] * (0.5 * wide[k] * across)[..., None]
@@ -119,14 +138,21 @@ def leaves(canvas, rng, base, way, up, long, wide, colors, shape=OVATE, fold=0.3
 
 def stem(canvas, path, thick, colors, tone=0.45):
     """A thin round stem through the points of path."""
-    path, count = np.asarray(path, float), 1 + int(canvas.scale * 1.4 * np.linalg.norm(np.diff(path, axis=0), axis=1).sum())
+    path, count = (
+        np.asarray(path, float),
+        1 + int(canvas.scale * 1.4 * np.linalg.norm(np.diff(path, axis=0), axis=1).sum()),
+    )
     t, at = np.linspace(0, 1, count), np.linspace(0, 1, len(path))
     middle = np.column_stack([np.interp(t, at, path[:, k]) for k in range(3)])
     way = unit(np.gradient(middle, axis=0))
     side = unit(np.cross(way, (0, 0, 1.0)))
     r = np.interp(t, np.linspace(0, 1, len(np.atleast_1d(thick))), np.atleast_1d(thick)) / 2
     a = np.linspace(-1, 1, 3 + int(2 * r.max() * canvas.scale * 1.4))
-    p = middle[:, None] + side[:, None] * (r[:, None] * a)[..., None] + np.array([0, 0, 1.0]) * (r[:, None] * np.sqrt(1 - a**2))[..., None]
+    p = (
+        middle[:, None]
+        + side[:, None] * (r[:, None] * a)[..., None]
+        + np.array([0, 0, 1.0]) * (r[:, None] * np.sqrt(1 - a**2))[..., None]
+    )
     dark, bright = (np.array(c) for c in colors)
     canvas.put(p, np.broadcast_to(dark + (bright - dark) * (tone + 0.35 * a)[None, :, None].clip(0, 1), p.shape))
 
@@ -138,7 +164,7 @@ def twig(rng, width, height, wide, count, long, slim, colors, shape=OVATE, twigs
     wood = (np.array(BARK[0]) * 0.8, np.array(BARK[1]) * 0.7)
     x = np.linspace(0, 0.80 * wide, 9)
     main = np.column_stack([x, 0.05 * high * np.sin(2.2 * x / wide * 2 + rng.uniform(0, 6)) * x / wide, 0 * x])
-    stem(canvas, main, np.linspace(0.020, 0.006, 5) * wide ** 0.5, wood)
+    stem(canvas, main, np.linspace(0.020, 0.006, 5) * wide**0.5, wood)
     base, way = [], []
     for k in range(twigs + 1):
         if k < twigs:
@@ -151,14 +177,18 @@ def twig(rng, width, height, wide, count, long, slim, colors, shape=OVATE, twigs
             start, reach, out = main[-1], 0.17 * wide, np.array([1.0, rng.normal(0, 0.2), 0.0])
         t = np.linspace(0, 1, 7)[:, None]
         path = start + out * reach * t + np.array([0.15, -0.10, 0.0]) * reach * t**2
-        stem(canvas, path, np.linspace(0.010, 0.004, 4) * wide ** 0.5, wood)
+        stem(canvas, path, np.linspace(0.010, 0.004, 4) * wide**0.5, wood)
         n = max(2, int(round(count * (reach if k < twigs else 1.2 * reach) / (0.44 * high * twigs))))
         s = (np.arange(n) + rng.uniform(0.2, 0.8, n)) / n
         at = np.column_stack([np.interp(s, t[:, 0], path[:, c]) for c in range(3)])
         along, hand = unit(np.gradient(path, axis=0))[3], np.where(np.arange(n) % 2, 1.0, -1.0)
         turn = hand * rng.uniform(0.35, 1.25, n)
         flat = np.array([-along[1], along[0], 0.0])
-        way.append(np.cos(turn)[:, None] * along + np.sin(turn)[:, None] * flat + np.column_stack([0 * s, 0 * s - 0.18, rng.normal(0, 0.45, n)]))
+        way.append(
+            np.cos(turn)[:, None] * along
+            + np.sin(turn)[:, None] * flat
+            + np.column_stack([0 * s, 0 * s - 0.18, rng.normal(0, 0.45, n)])
+        )
         base.append(at + np.column_stack([rng.normal(0, 0.012 * wide, (n, 2)), rng.normal(0, 0.05 * wide, n)]))
     base, way = np.vstack(base), np.vstack(way)
     n = len(base)
@@ -166,7 +196,13 @@ def twig(rng, width, height, wide, count, long, slim, colors, shape=OVATE, twigs
     size = rng.uniform(0.72, 1.22, n)
     # Nothing may be cut off at the edge of the picture.
     tip = base + unit(way) * (long * size)[:, None]
-    room = np.minimum.reduce([(wide * 0.985 - base[:, 0]) / np.maximum(tip[:, 0] - base[:, 0], 1e-4), (0.485 * high - base[:, 1]) / np.maximum(tip[:, 1] - base[:, 1], 1e-4), (-0.485 * high - base[:, 1]) / np.minimum(tip[:, 1] - base[:, 1], -1e-4)])
+    room = np.minimum.reduce(
+        [
+            (wide * 0.985 - base[:, 0]) / np.maximum(tip[:, 0] - base[:, 0], 1e-4),
+            (0.485 * high - base[:, 1]) / np.maximum(tip[:, 1] - base[:, 1], 1e-4),
+            (-0.485 * high - base[:, 1]) / np.minimum(tip[:, 1] - base[:, 1], -1e-4),
+        ]
+    )
     keep = room > 0.55
     size = size * np.minimum(1, room)
     leaves(canvas, rng, base[keep], way[keep], up[keep], (long * size)[keep], (slim * long * size)[keep], colors, shape)
@@ -177,18 +213,43 @@ def frond(rng, width, height, wide, colors, pairs=26, lobes=6, slim=0.026):
     """A fern's frond from its foot at the left to its tip at the right."""
     canvas, high = Canvas(width, height, wide), wide * height / width
     reach = 0.985 * wide
-    stem(canvas, [(0, 0, 0.002), (reach * 0.5, 0, 0.002), (reach, 0, 0.002)], np.array([0.0085, 0.006, 0.0018]) * wide / 0.7, ((0.05, 0.055, 0.018), (0.16, 0.16, 0.06)))
+    stem(
+        canvas,
+        [(0, 0, 0.002), (reach * 0.5, 0, 0.002), (reach, 0, 0.002)],
+        np.array([0.0085, 0.006, 0.0018]) * wide / 0.7,
+        ((0.05, 0.055, 0.018), (0.16, 0.16, 0.06)),
+    )
     s = np.linspace(0.13, 0.985, pairs)
     for sign in (1, -1):
-        long = 0.485 * high * (np.sin(np.pi * s.clip(0.08) ** 0.62) ** 0.8) * rng.uniform(0.93, 1.05, pairs) + 0.012 * reach
+        long = (
+            0.485 * high * (np.sin(np.pi * s.clip(0.08) ** 0.62) ** 0.8) * rng.uniform(0.93, 1.05, pairs)
+            + 0.012 * reach
+        )
         long = np.minimum(long, 0.47 * high)
         base = np.column_stack([s * reach, 0 * s, 0 * s])
         lean = 0.30 + 0.35 * s + rng.normal(0, 0.03, pairs)
         way = np.column_stack([np.sin(lean), sign * np.cos(lean), rng.normal(-0.05, 0.05, pairs)])
         up = np.column_stack([rng.normal(0, 0.12, pairs), rng.normal(0, 0.12, pairs), np.ones(pairs)])
         tone = np.clip(0.16 + 0.30 * s + rng.normal(0, 0.13, pairs), 0, 1)
-        teeth = lambda t, lobes=lobes: (np.clip(1.05 - t, 0, 1) ** 0.75 * step(t, -0.02, 0.05)) * (0.74 + 0.30 * np.abs(np.sin(lobes * np.pi * t)) ** 0.7)  # noqa: E731
-        leaves(canvas, rng, base, way, up, long, slim * reach * (0.70 + 0.45 * np.sin(np.pi * s)), colors, teeth, 0.65, 0.05, (0.62, 0.30, 0.70), tone)
+        teeth = lambda t, lobes=lobes: (  # noqa: E731
+            (np.clip(1.05 - t, 0, 1) ** 0.75 * step(t, -0.02, 0.05))
+            * (0.74 + 0.30 * np.abs(np.sin(lobes * np.pi * t)) ** 0.7)
+        )
+        leaves(
+            canvas,
+            rng,
+            base,
+            way,
+            up,
+            long,
+            slim * reach * (0.70 + 0.45 * np.sin(np.pi * s)),
+            colors,
+            teeth,
+            0.65,
+            0.05,
+            (0.62, 0.30, 0.70),
+            tone,
+        )
     return canvas.picture(0.40, 0.022 * wide)
 
 
@@ -196,7 +257,13 @@ def feather(rng, width, height, wide, colors, sprays=13):
     """One side of a dawn redwood's branch: the branch lies along the lower edge, and flat sprays of needles grow from it."""
     high = wide * height / width
     canvas = Canvas(width, height, wide, 0, 0)
-    stem(canvas, [(0, 0.004 * wide, 0), (wide * 0.6, 0.004 * wide, 0), (wide * 0.97, 0.003 * wide, 0)], np.array([0.034, 0.018, 0.005]) * wide / 3.6, RED_BARK, 0.35)
+    stem(
+        canvas,
+        [(0, 0.004 * wide, 0), (wide * 0.6, 0.004 * wide, 0), (wide * 0.97, 0.003 * wide, 0)],
+        np.array([0.034, 0.018, 0.005]) * wide / 3.6,
+        RED_BARK,
+        0.35,
+    )
     at = np.linspace(0.04, 0.90, sprays) + rng.normal(0, 0.012, sprays)
     for k, s in enumerate(at):
         # The nearer to the tip, the shorter they are and the more they point along the branch. The last one is its tip.
@@ -208,7 +275,11 @@ def feather(rng, width, height, wide, colors, sprays=13):
         long = min(long, 0.95 * high / out[1], (0.97 - s) * wide / out[0])
         needles = int(26 * long / 0.55)
         t = np.linspace(0.05, 0.99, needles)
-        spine = np.array([s * wide, 0, 0.02 * (k % 3)]) + out * long * t[:, None] + np.array([0.05, -0.06, 0]) * long * t[:, None] ** 2
+        spine = (
+            np.array([s * wide, 0, 0.02 * (k % 3)])
+            + out * long * t[:, None]
+            + np.array([0.05, -0.06, 0]) * long * t[:, None] ** 2
+        )
         stem(canvas, spine[:: max(1, needles // 6)], np.array([0.017, 0.006]), GREENS["deep"], 0.12)
         side = np.array([-out[1], out[0], 0.0])
         reach = 0.075 * (np.sin(np.pi * np.clip(t, 0, 1) ** 0.50) ** 1.1 + 0.08) * rng.uniform(0.8, 1.15)
@@ -216,7 +287,21 @@ def feather(rng, width, height, wide, colors, sprays=13):
         for sign in (1, -1):
             way = sign * side * 1.0 + out * 0.62 + rng.normal(0, 0.06, (needles, 3))
             up = np.tile((rng.normal(0, 0.15), 0.25, 1.0), (needles, 1))
-            leaves(canvas, rng, spine - 0.10 * reach[:, None] * unit(way), way, up, reach, 0.021, colors, LANCE, 0.2, 0.05, (0.2, 0.7, 0.65), tone)
+            leaves(
+                canvas,
+                rng,
+                spine - 0.10 * reach[:, None] * unit(way),
+                way,
+                up,
+                reach,
+                0.021,
+                colors,
+                LANCE,
+                0.2,
+                0.05,
+                (0.2, 0.7, 0.65),
+                tone,
+            )
     return canvas.picture(0.55, 0.03 * wide)
 
 
@@ -225,7 +310,21 @@ def kite(rng, size, long, slim, colors, shape=OVATE, tone=0.5):
     wide = long / np.sqrt(2) * 1.03
     canvas = Canvas(size, size, wide, -0.011 * long, -0.011 * long)
     base, way = np.array([[0.0, 0.0, 0.0]]), np.array([[1.0, 1.0, 0.0]])
-    leaves(canvas, rng, base, way, np.array([[0.0, 0.0, 1.0]]), long, slim * long, colors, shape, 0.10, 0.0, (0.1, 0.35, 0.93), np.array([tone]))
+    leaves(
+        canvas,
+        rng,
+        base,
+        way,
+        np.array([[0.0, 0.0, 1.0]]),
+        long,
+        slim * long,
+        colors,
+        shape,
+        0.10,
+        0.0,
+        (0.1, 0.35, 0.93),
+        np.array([tone]),
+    )
     return canvas.picture(1.0)
 
 
@@ -261,13 +360,19 @@ def pictures():
     for k in range(4):
         made[f"twig {k}"] = twig(rng(10 + k), 400, 288, 1.75, 92, 0.21, 0.56, GREENS["broad" if k % 2 else "light"])
     for k in range(4):
-        made[f"bough {k}"] = twig(rng(20 + k), 416, 304, 3.2, 330, 0.21, 0.58, GREENS["broad" if k % 2 else "light"], twigs=12)
+        made[f"bough {k}"] = twig(
+            rng(20 + k), 416, 304, 3.2, 330, 0.21, 0.58, GREENS["broad" if k % 2 else "light"], twigs=12
+        )
     for k in range(3):
         made[f"feather {k}"] = feather(rng(40 + k), 608, 112, 3.5, GREENS["needles"], 18 + 2 * k)
     for k in range(3):
-        made[f"sprig {k}"] = twig(rng(50 + k), 224, 176, 0.52, 24, 0.105, 0.50, GREENS["broad" if k % 2 else "light"], twigs=3)
+        made[f"sprig {k}"] = twig(
+            rng(50 + k), 224, 176, 0.52, 24, 0.105, 0.50, GREENS["broad" if k % 2 else "light"], twigs=3
+        )
     for k in range(2):
-        made[f"bush {k}"] = twig(rng(60 + k), 256, 208, 1.10, 105, 0.105, 0.52, GREENS["broad" if k % 2 else "light"], twigs=7)
+        made[f"bush {k}"] = twig(
+            rng(60 + k), 256, 208, 1.10, 105, 0.105, 0.52, GREENS["broad" if k % 2 else "light"], twigs=7
+        )
     made["frond 0"] = frond(rng(70), 512, 240, 0.80, GREENS["fern"])
     made["frond 1"] = frond(rng(71), 512, 176, 0.80, GREENS["fern"], 30, 4, 0.023)
     for k, (long, slim, green, shape) in enumerate((
@@ -294,7 +399,9 @@ if __name__ == "__main__":
         if x + w > width:
             x, y, row = 0, y + row, 0
         sheet[y : y + h, x : x + w] = color * cover[..., None] + 0.18 * (1 - cover[..., None])
-        print(f"{name:12} {w} x {h}, {cover.mean():.0%} covered, mean color {(color * cover[..., None]).sum((0, 1)) / cover.sum()}")
+        print(
+            f"{name:12} {w} x {h}, {cover.mean():.0%} covered, mean color {(color * cover[..., None]).sum((0, 1)) / cover.sum()}"
+        )
         x, row = x + w, max(row, h)
     print(f"{time.time() - start:.1f} s, {y + row} rows")
     shown = np.clip(sheet[: y + row], 0, 1)

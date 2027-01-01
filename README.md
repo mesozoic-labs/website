@@ -6,20 +6,36 @@ Watch the animals of [Mesozoic Labs](https://mesozoiclabs.com) move through thei
 
 ## Run it
 
-You need Node 24 (22.19 or later also works).
+Use Node 24.11 or later on the Node 24 LTS line. Node 22.19 or later on the Node 22 LTS line also works.
 
 ```sh
 npm ci
 npm start                          # shows the address, and reloads as you edit
 ```
 
-Before you open a pull request, run what the [checks](.github/workflows/checks.yml) run:
+Run `npm run check` for ESLint, Prettier, strict TypeScript and unit tests. Use `npm run lint` for ESLint, `npm run typecheck` for the compiler alone and `npm run format` to apply Prettier to JavaScript and TypeScript. ESLint uses Babel to parse TypeScript 7 syntax. The TypeScript compiler checks types, undeclared names and unused declarations. Edit the shared files in the website and sync them here.
+
+For the [browser checks](.github/workflows/checks.yml), run
 
 ```sh
 npm run build                      # types, files and words, then the finished site in dist/
-npx playwright install chromium    # once
+npx playwright install chromium webkit    # once
 npm run test:browser
 ```
+
+The [consent test](#cookies-and-analytics) needs a separate build with a test measurement ID.
+
+### Python tools
+
+The Python helpers in `tools/` use Ruff for linting and formatting. In a Python virtual environment, run
+
+```sh
+python -m pip install -r requirements-lint.txt
+ruff check tools
+ruff format --check tools
+```
+
+Use `ruff format tools` to apply formatting. These checks run in CI without loading the 3D or simulation libraries. Running the site only needs Node.
 
 ## Shared design
 

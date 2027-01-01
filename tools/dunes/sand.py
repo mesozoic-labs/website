@@ -48,7 +48,10 @@ def rows(x, z, count, bend, high, long, size=SIZE):
     """Dunes one behind the other. high says how tall they are at every place, long how far they climb, and bend how their crests wind."""
     phase = (count[0] * x + count[1] * z) / size + bend
     gap = size / len(x)
-    ahead = [(np.roll(bend, -1, axis) - np.roll(bend, 1, axis)) / (2 * gap) + n / size for axis, n in ((1, count[0]), (0, count[1]))]
+    ahead = [
+        (np.roll(bend, -1, axis) - np.roll(bend, 1, axis)) / (2 * gap) + n / size
+        for axis, n in ((1, count[0]), (0, count[1]))
+    ]
     along = np.hypot(*ahead)  # How much of a dune one metre is, for they are bent.
     past = ((phase + 0.5) % 1.0 - 0.5) / along  # How far the nearest crest is, in metres. Below 0 it is still ahead.
     before = ((phase % 1.0) - 1.0) / along
@@ -71,7 +74,11 @@ def heights(points=POINTS):
 def rippled(points=2048):
     """The height of the sand on the tile: ripples that climb slowly with the wind and fall quickly."""
     x, z = grid(points, WIDE)
-    phase = (RIPPLES[0] * x + RIPPLES[1] * z) / WIDE + 0.17 * noise(points, 10, 11, 3.0) + 0.34 * noise(points, 2.6, 12, 3.0)
+    phase = (
+        (RIPPLES[0] * x + RIPPLES[1] * z) / WIDE
+        + 0.17 * noise(points, 10, 11, 3.0)
+        + 0.34 * noise(points, 2.6, 12, 3.0)
+    )
     part = phase % 1.0
     saw = np.where(part < 0.72, part / 0.72, (1 - part) / 0.28) ** 1.35
     strong = np.clip(0.80 + 0.16 * noise(points, 8, 13, 3.0), 0.35, 1.1)
@@ -82,10 +89,19 @@ if __name__ == "__main__":
     FOLDER.mkdir(parents=True, exist_ok=True)
     land, sand = heights(), rippled()
     low, high = np.floor(land.min() * 10) / 10, np.ceil(land.max() * 10) / 10
-    steps = np.round((land - low) / (high - low) * 4079).astype(int) * 16  # One byte is too coarse for slopes this soft: red holds whole steps, green sixteenths of them.
-    Image.fromarray(np.dstack([steps >> 8, steps & 255, 0 * steps]).astype(np.uint8)).save(FOLDER / "land.webp", lossless=True, method=6, exact=True)
-    Image.fromarray(np.round((sand - sand.min()) / np.ptp(sand) * 255).astype(np.uint8)).convert("RGB").save(FOLDER / "soil.webp", quality=72, method=6)
+    steps = (
+        np.round((land - low) / (high - low) * 4079).astype(int) * 16
+    )  # One byte is too coarse for slopes this soft: red holds whole steps, green sixteenths of them.
+    Image.fromarray(np.dstack([steps >> 8, steps & 255, 0 * steps]).astype(np.uint8)).save(
+        FOLDER / "land.webp", lossless=True, method=6, exact=True
+    )
+    Image.fromarray(np.round((sand - sand.min()) / np.ptp(sand) * 255).astype(np.uint8)).convert("RGB").save(
+        FOLDER / "soil.webp", quality=72, method=6
+    )
     slope = np.hypot(*np.gradient(land, SIZE / POINTS))
-    print(json.dumps({"tile": WIDE, "relief": round(float(np.ptp(sand)), 4), "low": float(low), "high": float(high)}), f"steepest {np.degrees(np.arctan(slope.max())):.0f} degrees")
+    print(
+        json.dumps({"tile": WIDE, "relief": round(float(np.ptp(sand)), 4), "low": float(low), "high": float(high)}),
+        f"steepest {np.degrees(np.arctan(slope.max())):.0f} degrees",
+    )
     for name in ("land.webp", "soil.webp"):
         print(name, (FOLDER / name).stat().st_size)

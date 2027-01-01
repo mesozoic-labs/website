@@ -19,13 +19,24 @@ export interface Around {
 
 export async function makeAround(renderer: WebGLRenderer, entry: PlaceEntry, prints: Prints): Promise<Around> {
   if (isSea(entry.place)) return makeSea(renderer, entry, prints);
-  const [ground, plants] = await Promise.all([makeGround(renderer, entry, prints), entry.file('plants.bin') ? makePlants(renderer, entry) : null]);
+  const [ground, plants] = await Promise.all([
+    makeGround(renderer, entry, prints),
+    entry.file('plants.bin') ? makePlants(renderer, entry) : null,
+  ]);
   let come = 0;
   return {
-    group: new Group().add(ground.group, ...plants ? [plants.group] : []),
-    at(metres, balls) { come = metres; ground.at(metres, balls); },
-    seen(camera, spot, seconds) { plants?.at(come, camera, spot, seconds); },
+    group: new Group().add(ground.group, ...(plants ? [plants.group] : [])),
+    at(metres, balls) {
+      come = metres;
+      ground.at(metres, balls);
+    },
+    seen(camera, spot, seconds) {
+      plants?.at(come, camera, spot, seconds);
+    },
     reflect: ground.reflect,
-    dispose() { ground.dispose(); plants?.dispose(); },
+    dispose() {
+      ground.dispose();
+      plants?.dispose();
+    },
   };
 }

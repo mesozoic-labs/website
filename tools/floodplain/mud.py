@@ -8,7 +8,6 @@ order.webp   which of them come first: where leaves lie on 30 % of the places, t
 """
 
 import json
-from pathlib import Path
 
 import numpy as np
 from PIL import Image
@@ -76,12 +75,19 @@ def lump(rng, r, high):
 
 def bare(rng):
     """The height of the bare mud: soft waves, dents, crumbs, cracks, marks of rain drops and grain, in metres."""
-    high = 0.0036 * hills(1.5, 31, 2.2) + 0.0023 * hills(0.30, 32, 2.6) + 0.0006 * hills(0.09, 34, 2.4) + 0.0002 * hills(0.04, 33, 1.8)
+    high = (
+        0.0036 * hills(1.5, 31, 2.2)
+        + 0.0023 * hills(0.30, 32, 2.6)
+        + 0.0006 * hills(0.09, 34, 2.4)
+        + 0.0002 * hills(0.04, 33, 1.8)
+    )
     for x, z, r in zip(*rng.uniform(0, WIDE, (2, 150)), rng.uniform(0.015, 0.06, 150)):
         g, dx, dz = window(x, z, 1.3 * r)
         high[g] += lump(rng, r, -0.10 * r)(dx, dz)
     crumbs, where = np.zeros_like(high), step(hills(0.5, 36, 1.6), 0.7, 2.4)
-    for x, z, r, u in zip(*rng.uniform(0, WIDE, (2, 16000)), 0.0025 + 0.012 * rng.random(16000) ** 4, rng.random(16000)):
+    for x, z, r, u in zip(
+        *rng.uniform(0, WIDE, (2, 16000)), 0.0025 + 0.012 * rng.random(16000) ** 4, rng.random(16000)
+    ):
         if u < where[int(z / WIDE * POINTS), int(x / WIDE * POINTS)]:
             g, dx, dz = window(x, z, 1.3 * r)
             crumbs[g] = np.maximum(crumbs[g], lump(rng, r, rng.uniform(0.35, 0.65) * r)(dx, dz))
@@ -152,7 +158,9 @@ def leaf(rng, blotches):
         cover = np.clip((half - np.abs(v)) / gap + 0.5, 0, 1) * (u > 0) * (u < 1)
         along = np.clip((0.0009 / long - np.abs(v)) / gap + 0.5, 0, 1) * (u > -stalk) * (u < 0.1)
         across = np.abs(v) / (0.5 * wide / long)
-        high = base + long * (fold * 0.5 * (across**1.4) * wide / long + curl * (u - 0.45) ** 2 * 2 + twist * v * (u - 0.4))
+        high = base + long * (
+            fold * 0.5 * (across**1.4) * wide / long + curl * (u - 0.45) ** 2 * 2 + twist * v * (u - 0.4)
+        )
         high = np.maximum(high, 0.0012) + 0.0003 * rough
         rib = np.exp(-((v / (0.7 * gap + 0.008)) ** 2))
         veins = 0.07 * np.cos(2 * np.pi * (u * 8 - across * 2.4)) * (1 - rib)
@@ -190,7 +198,11 @@ def twig(rng):
             nearer = off - thick / 2 < away
             away = np.where(nearer, off - thick / 2, away)
             round_ = np.where(nearer, np.sqrt((thick**2 / 4 - off**2).clip(0)) + 0.6 * thick, round_)
-        return np.clip(0.5 - away / gap, 0, 1), round_ + 0.001, tone * np.broadcast_to((0.105, 0.078, 0.055), (*dx.shape, 3))
+        return (
+            np.clip(0.5 - away / gap, 0, 1),
+            round_ + 0.001,
+            tone * np.broadcast_to((0.105, 0.078, 0.055), (*dx.shape, 3)),
+        )
 
     return 0.62 * long, make
 
@@ -200,7 +212,9 @@ def fallen(rng):
     out, blotches = Fallen(), hills(0.03, 41, 2.0)
     middles = hills(0.55, 42, 1.4)  # They lie in loose heaps.
     count = LEAVES + TWIGS
-    kinds = np.r_[np.zeros(count // 2, int), rng.permutation(np.r_[np.zeros(LEAVES - count // 2, int), np.ones(TWIGS, int)])]
+    kinds = np.r_[
+        np.zeros(count // 2, int), rng.permutation(np.r_[np.zeros(LEAVES - count // 2, int), np.ones(TWIGS, int)])
+    ]
     for k in range(count):
         for _ in range(4):
             x, z = rng.uniform(0, WIDE, 2)
@@ -217,8 +231,11 @@ def fallen(rng):
 
 
 if __name__ == "__main__":
+
     def save(name, picture, **how):
-        Image.fromarray(np.round(np.clip(picture, 0, 1) * 255).astype(np.uint8)).convert("RGB").save(FOLDER / name, method=6, **how)
+        Image.fromarray(np.round(np.clip(picture, 0, 1) * 255).astype(np.uint8)).convert("RGB").save(
+            FOLDER / name, method=6, **how
+        )
         print(name, (FOLDER / name).stat().st_size)
 
     high = bare(np.random.default_rng(4))
@@ -226,5 +243,9 @@ if __name__ == "__main__":
     print(f"the mud reaches from {low:.4f} to {top:.4f} m")
     save("soil.webp", (high - high.mean()) / RELIEF + 0.5, quality=90)
     color, order = fallen(np.random.default_rng(5))
-    save("strewn.webp", np.where(color <= 0.0031308, color * 12.92, 1.055 * color.clip(0) ** (1 / 2.4) - 0.055), quality=80)
+    save(
+        "strewn.webp",
+        np.where(color <= 0.0031308, color * 12.92, 1.055 * color.clip(0) ** (1 / 2.4) - 0.055),
+        quality=80,
+    )
     save("order.webp", np.floor(order * 64) / 64, lossless=True)

@@ -74,7 +74,10 @@ def lime(points, wide):
 
 
 #: For each floor: how large its tile is in metres, which has to fit into 160 m without a rest, and the hills of the land as pairs of how many there are across 160 m and how high they are.
-FLOORS = {"open_sea": (mud, 8.0, ((5, 0.40), (16, 0.22), (40, 0.07))), "shelf_sea": (lime, 1.6, ((9, 0.05), (34, 0.03)))}
+FLOORS = {
+    "open_sea": (mud, 8.0, ((5, 0.40), (16, 0.22), (40, 0.07))),
+    "shelf_sea": (lime, 1.6, ((9, 0.05), (34, 0.03))),
+}
 
 
 def main(name, points=1024, land_points=512):
@@ -84,12 +87,18 @@ def main(name, points=1024, land_points=512):
 
     land = sum(high * noise(land_points, many * 0.6, many * 1.6, 1.0, 20 + k) for k, (many, high) in enumerate(hills))
     span = np.abs(land).max()
-    Image.fromarray(np.round((land / span * 0.5 + 0.5) * 255).astype(np.uint8)).convert("RGB").save(folder / "land.webp", quality=92, method=6)
+    Image.fromarray(np.round((land / span * 0.5 + 0.5) * 255).astype(np.uint8)).convert("RGB").save(
+        folder / "land.webp", quality=92, method=6
+    )
 
     high = make(points, wide)
-    Image.fromarray(np.round((high - high.min()) / np.ptp(high) * 255).astype(np.uint8)).convert("RGB").save(folder / "soil.webp", quality=88, method=6)
+    Image.fromarray(np.round((high - high.min()) / np.ptp(high) * 255).astype(np.uint8)).convert("RGB").save(
+        folder / "soil.webp", quality=88, method=6
+    )
 
-    print(json.dumps({"tile": wide, "relief": round(float(np.ptp(high)), 4), "hills up and down": round(float(span), 3)}))
+    print(
+        json.dumps({"tile": wide, "relief": round(float(np.ptp(high)), 4), "hills up and down": round(float(span), 3)})
+    )
     for file in ("land.webp", "soil.webp"):
         print(file, (folder / file).stat().st_size)
 
