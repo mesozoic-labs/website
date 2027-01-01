@@ -3,7 +3,7 @@ import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import type {Plugin} from 'vite';
 import type {Place} from '../src/places.ts';
 import type {About, Measured} from '../src/walkers.ts';
-import {address, description, facts, robotLine, title} from '../src/words.ts';
+import {address, description, facts, profileLabel, robotLine, title} from '../src/words.ts';
 
 /** Where the playground is published. Shared links and search engines need the full address. */
 const SITE = 'https://play.mesozoiclabs.com/';
@@ -38,7 +38,7 @@ function fill(html: string, animal: Animal, home: string) {
   const page = animals[0].id === id ? SITE : `${SITE}${address}/`, folder = `${home}${address}/`;
   const words: Record<string, string> = {
     id, home, name: about.name, title: title(about), description: description(animal), facts: facts(animal), sources: about.sources, robot: robotLine(robot, swims),
-    profile: about.profile ?? '', hideProfile: about.profile ? '' : 'hidden',
+    profile: about.profile ?? '', profileLabel: profileLabel(about), profileText: about.study ?? 'Animal profile', hideRobot: swims ? 'hidden' : '', hideProfile: about.profile ? '' : 'hidden',
     dark: place.dark ? 'data-dark' : '', color: place.air.high,
   };
   const parts: Record<string, string> = {

@@ -26,6 +26,8 @@ export interface About {
   picture: string;
   /** The animal's profile on mesozoiclabs.com, if published. */
   profile?: string;
+  /** A particular study to explore on the profile, e.g. the Keuppia arm. */
+  study?: string;
   /** The guide that says where everything about it comes from. */
   sources: string;
   /** The release that the 3D file was made from. */

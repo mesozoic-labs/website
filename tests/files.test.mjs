@@ -87,7 +87,7 @@ test('the sizes in the facts are those of the models', () => {
 
 test('the words say what is shown', () => {
   assert.equal(robots.length, 1, 'one robot walks along');
-  assert.match(robotLine(robots[0].about, false), /: \d+\scm tall, so far only in simulation\./, 'nobody may think that the robot has been built');
+  assert.match(robotLine(robots[0].about, false), /Proposed robot, \d+\scm tall · Scripted walk in simulation\./, 'nobody may think that the robot has been built');
   assert.equal(new Set(animals.map(({about}) => address(about))).size, animals.length, 'every animal needs an address of its own');
   for (const animal of animals) {
     const who = {...animal, swims: swims(animal)};

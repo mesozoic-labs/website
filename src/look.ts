@@ -3,6 +3,7 @@ import {Vector3, type PerspectiveCamera} from 'three';
 import type {Box} from './lane';
 import type {About, Measured, Sight} from './walkers';
 
+export const TURN_STEP = 15;
 const DEGREE = Math.PI / 180, clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 /** A window this wide against its height gets the wide view, and an upright one the tall one. In between, both mix. The tall view is as wide as the first picture, which has this shape. */
 const WIDE = 1.55, UPRIGHT = 5 / 6, TALL = .62;
@@ -125,7 +126,7 @@ export function makeLook(canvas: HTMLElement, camera: PerspectiveCamera, wake: (
   }, {signal});
   for (const type of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(type, event => { fingers.delete(event.pointerId); if (fingers.size === 2) gap = spread(); }, {signal});
   const keys: Record<string, () => void> = {
-    ArrowLeft: () => turn(-15), ArrowRight: () => turn(15), ArrowUp: () => turn(0, 8), ArrowDown: () => turn(0, -8),
+    ArrowLeft: () => turn(-TURN_STEP), ArrowRight: () => turn(TURN_STEP), ArrowUp: () => turn(0, 8), ArrowDown: () => turn(0, -8),
     '+': () => zoom(1.2), '=': () => zoom(1.2), '-': () => zoom(1 / 1.2), Home: () => reset(),
   };
   canvas.addEventListener('keydown', event => {

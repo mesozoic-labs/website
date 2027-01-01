@@ -31,6 +31,8 @@ export function makeView(host: HTMLElement, tell: Told, still = false) {
   renderer.toneMapping = filmLook;
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'group'); canvas.setAttribute('aria-roledescription', '3D view');
+  canvas.setAttribute('aria-describedby', 'guide');
+  canvas.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown Plus - Home');
   host.append(canvas);
   const scene = new Scene(), camera = new PerspectiveCamera(30, 1, .1, 420), light = makeLight(renderer, scene), prints = makePrints(renderer);
   scene.fog = new Fog(new Color()); // Switches the air on for every material. Its own numbers are not used.
