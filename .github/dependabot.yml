@@ -7,13 +7,14 @@ updates:
       day: monday
     groups:
       # React DOM requires a matching version of React.
-      react-major:
+      react-pair:
         applies-to: version-updates
         patterns: ["react", "react-dom"]
-        update-types: [major]
       npm-routine:
         applies-to: version-updates
         patterns: ["*"]
+        # An open routine PR can otherwise mark the pair as handled before grouping.
+        exclude-patterns: ["react", "react-dom"]
         update-types: [minor, patch]
 
   - package-ecosystem: github-actions
