@@ -40,6 +40,8 @@ test(
     const page = await context.newPage();
     const button = name => page.getByRole('button', {name, exact: true});
     const accept = button('Accept cookies');
+    const decline = button('Decline cookies');
+    const preferences = button('Cookie preferences');
     const checkConsent = async choice => {
       const status = await page.evaluate(
         id => ({
@@ -96,9 +98,16 @@ test(
     await accept.click();
     await checkConsent('granted');
     assert.deepEqual(await configs(), [[id, 'mesozoiclabs.com']]);
+    assert.ok(await page.locator('header .ml-cookie-icon').isHidden());
     await button('Toggle navigation bar').click();
-    await button('Cookie preferences').click();
+    assert.equal(await preferences.innerText(), 'Cookie preferences');
+    assert.equal(await preferences.locator('svg').count(), 0);
+    assert.ok(await page.locator('#menu .ml-cookie-section').isVisible());
+    await preferences.click();
+    assert.ok(await page.locator('#menu').isHidden());
     assert.ok(await accept.isVisible());
+    assert.ok(await decline.evaluate(button => button === document.activeElement));
+    await checkConsent('granted');
     await button('Decline cookies').click();
     assert.ok(await accept.isHidden());
     await checkConsent('denied');
@@ -106,6 +115,19 @@ test(
 
     await page.reload();
     assert.ok(await accept.isHidden());
+    await checkConsent('denied');
+
+    // On wide screens the same action sits beside the color mode button.
+    await page.setViewportSize({width: 1280, height: 720});
+    await preferences.waitFor();
+    assert.equal(await preferences.getAttribute('title'), 'Cookie preferences');
+    assert.ok(await preferences.locator('svg').isVisible());
+    const bounds = await preferences.boundingBox();
+    assert.deepEqual([bounds.width, bounds.height], [44, 44]);
+    const mode = await page.locator('header .ml-mode').boundingBox();
+    assert.ok(Math.abs(mode.x - bounds.x - bounds.width - 8) < 0.5);
+    await preferences.press('Enter');
+    assert.ok(await decline.evaluate(button => button === document.activeElement));
     await checkConsent('denied');
     assert.deepEqual(await configs(), []);
     assert.deepEqual(external, [tag, tag]);

@@ -1,0 +1,39 @@
+name: Shared design
+
+# Check the two published branches separately from PRs that may change them together.
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: playground
+          persist-credentials: false
+          sparse-checkout: |
+            tools
+            src
+            public
+      - uses: actions/checkout@v7
+        with:
+          repository: mesozoic-labs/website
+          ref: main
+          path: website
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            static/img
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm run check:design
+        working-directory: playground

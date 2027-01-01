@@ -18,15 +18,14 @@ export function setupCookieBanner(menu: HTMLDialogElement) {
   }
 
   // Review the choice without changing it until the visitor answers.
-  const settings = document.querySelector<HTMLButtonElement>('header .cookie-settings')!;
-  menu.append(settings.cloneNode(true));
   for (const button of document.querySelectorAll<HTMLButtonElement>('.cookie-settings')) {
     button.addEventListener('click', () => {
       if (menu.open) menu.close();
       show(true);
       banner.scrollIntoView();
-      banner.querySelector('button')!.focus({preventScroll: true});
+      banner.querySelector('button')!.focus();
     });
-    button.hidden = false;
   }
+  document.querySelector<HTMLButtonElement>('header .ml-cookie-icon')!.hidden = false;
+  menu.querySelector<HTMLElement>('.ml-cookie-section')!.hidden = false;
 }

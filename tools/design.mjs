@@ -8,7 +8,9 @@ if (!['--check', '--write'].includes(mode))
 for (const [file, folder] of [
   ['src/css/mesozoic.css', 'src'],
   ['src/colorMode.js', 'src'],
+  ['src/data/navigation.json', 'src'],
   ['static/img/mesozoic-labs.svg', 'src'],
+  ['static/img/cookie.svg', 'src'],
   ['static/favicon.ico', 'public'],
   ['static/apple-touch-icon.png', 'public'],
   ['src/components/CookieConsent/headScript.ts', 'src'],

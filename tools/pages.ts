@@ -3,6 +3,7 @@ import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import {crc32} from 'node:zlib';
 import type {Plugin} from 'vite';
 import {consentHeadScript, measurementIdFor} from '../src/headScript.ts';
+import menu from '../src/navigation.json' with {type: 'json'};
 import type {Place} from '../src/places.ts';
 import type {About, Measured} from '../src/walkers.ts';
 import {address, description, facts, profileLabel, robotLine, title} from '../src/words.ts';
@@ -12,8 +13,9 @@ const SITE = 'https://play.mesozoiclabs.com/';
 const colorMode = readFileSync('src/colorMode.js', 'utf8');
 const measurementId = measurementIdFor(process.env);
 const analytics = measurementId ? `<script>${consentHeadScript(measurementId)}</script>` : '';
-/** Same SVG as website/static/img/mesozoic-labs.svg. Inline so it follows the color of the scene. */
+/** Shared website icons. Inline so they follow the color of the scene. */
 const wordmark = readFileSync('src/mesozoic-labs.svg', 'utf8').trim();
+const cookie = readFileSync('src/cookie.svg', 'utf8').trim();
 const favicon = `favicon.ico?v=${crc32(readFileSync('public/favicon.ico')).toString(16)}`;
 /** The pictures that show before the 3D view is there, and the one for shared links. `npm run pictures` makes them. */
 const PICTURES = ['wide.webp', 'middle.webp', 'tall.webp', 'share.jpg'];
@@ -51,6 +53,17 @@ type Animal = (typeof animals)[number];
 
 const escape = (text: string) => text.replace(/[&<>"]/g, sign => `&#${sign.charCodeAt(0)};`);
 
+// Build the shared menu into each page, including the version without JavaScript.
+const navigation = menu.items
+  .map(item => {
+    const label = escape(item.label);
+    if (item.playground) return `<a class="here" aria-current="page">${label}</a>`;
+    if (!item.path) throw new Error(`Missing navigation path for ${item.label}`);
+    const shortcut = item.mobileShortcut ? ' class="nav-animals"' : '';
+    return `<a${shortcut} href="${escape(new URL(item.path, menu.website).href)}">${label}</a>`;
+  })
+  .join('\n');
+
 /** Long names have a short form for narrow windows. */
 const nameOf = ({name, short}: About) =>
   short ? `<span class="long">${escape(name)}</span><span class="short">${escape(short)}</span>` : escape(name);
@@ -61,6 +74,8 @@ function fill(html: string, animal: Animal, home: string) {
   const page = animals[0].id === id ? SITE : `${SITE}${address}/`,
     folder = `${home}${address}/`;
   const words: Record<string, string> = {
+    website: menu.website,
+    preferences: menu.preferences,
     id,
     home,
     name: about.name,
@@ -78,7 +93,9 @@ function fill(html: string, animal: Animal, home: string) {
     color: place.air.high,
   };
   const parts: Record<string, string> = {
+    navigation,
     wordmark,
+    cookie,
     colorMode: `<script>${colorMode}</script>` + analytics,
     links: [
       `<link rel="icon" href="${home}${favicon}">`,
