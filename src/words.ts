@@ -11,7 +11,7 @@ export const facts = ({about: {facts, known}, measured: {walk}, swims}: Who) =>
     /(\d) /g,
     '$1\u00a0',
   ); // No line break between a number and its unit.
-export const title = ({name}: About) => `${name} in 3D | Mesozoic Labs Playground`;
+export const title = ({name}: About) => `3D ${name} | Mesozoic Labs Playground`;
 export const description = ({about: {name}, swims}: Who) =>
   swims
     ? `Watch a ${name} swim through its sea in 3D. Turn the view and come closer.`

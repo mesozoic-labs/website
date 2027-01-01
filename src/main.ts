@@ -103,6 +103,7 @@ function start(first: Entry) {
         if (id !== who) document.querySelector('#view picture')?.remove();
         else document.querySelector<HTMLImageElement>('#view img')?.setAttribute('alt', '');
         document.title = title(about);
+        find<HTMLMetaElement>('meta[property="og:title"]').content = document.title;
         view.canvas.setAttribute('aria-label', about.picture);
         view.canvas.classList.remove('waits');
         tools.hidden = false;

@@ -47,7 +47,7 @@ Miniflare `5.20261217.1` pins `ws` to `8.23.1`. The npm override applies only to
 
 ## Shared design
 
-The [website](https://github.com/mesozoic-labs/website) owns the wordmark, the color mode script, the analytics consent scripts (`headScript.ts` and `consent.ts`) and shared styles for type, spacing, colors, navigation, focus and turn controls. Their local copies keep the viewer independent of another server. Edit the originals there. To refresh or compare them, run `npm run sync:design` or `npm run check:design` here with the website checked out in `../website`. Append `-- /path/to/website` for another location.
+The [website](https://github.com/mesozoic-labs/website) owns the wordmark, favicon, Apple touch icon, color mode script, analytics consent scripts (`headScript.ts` and `consent.ts`) and shared styles for type, spacing, colors, navigation, focus and turn controls. Their local copies keep the viewer independent of another server. Edit the originals there. To refresh or compare them, run `npm run sync:design` or `npm run check:design` here with the website checked out in `../website`. Append `-- /path/to/website` for another location.
 
 Both sites follow the system by default. Selecting Light or Dark saves `theme` in local storage. Selecting System clears it. The inline script passes the choice in a temporary URL fragment when visitors follow links between the two sites and restores any section anchor on arrival.
 

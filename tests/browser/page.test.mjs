@@ -23,6 +23,16 @@ after(async () => {
 });
 const title = page => page.locator('h1').textContent();
 async function checkProfile(page, animal) {
+  const expected = `3D ${animal.name} | Mesozoic Labs Playground`;
+  assert.equal(await page.title(), expected);
+  assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'), expected);
+  const icon = page.locator('link[rel="icon"]'),
+    touch = page.locator('link[rel="apple-touch-icon"]');
+  const favicon = new URL(await icon.evaluate(link => link.href));
+  assert.equal(favicon.pathname, '/favicon.ico');
+  assert.ok(favicon.searchParams.get('v'));
+  assert.equal(await touch.evaluate(link => link.href), server.address + 'apple-touch-icon.png');
+  assert.equal(await touch.getAttribute('sizes'), '180x180');
   const link = page.getByRole('link', {name: animal.study ?? `Animal profile for ${animal.name}`, exact: true});
   assert.equal(await link.count(), animal.profile ? 1 : 0);
   if (animal.profile) assert.equal(await link.getAttribute('href'), animal.profile);
@@ -129,11 +139,12 @@ test('the camera buttons and keyboard take the same 15 degree steps', async () =
 test('every animal has its own address, and the way back works', async () => {
   const {page, wrong, close} = await open(browser, server.address);
   await shows(page, first.id);
+  await checkProfile(page, first);
   await page.click(`.animals a[data-id=${second.id}]`);
   await shows(page, second.id);
   assert.equal(await title(page), second.name);
   assert.equal(new URL(page.url()).pathname, `/${address(second)}/`);
-  assert.match(await page.title(), new RegExp(second.name));
+  await checkProfile(page, second);
   assert.deepEqual(
     await page.$$eval('.animals a', links => links.map(({href}) => new URL(href).pathname)),
     animals.map(animal => `/${address(animal)}/`),
