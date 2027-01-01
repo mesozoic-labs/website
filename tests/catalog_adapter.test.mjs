@@ -28,7 +28,7 @@ function adapt(edit = () => {}) {
 const catalogTables = data => load('components/SpeciesCatalog/index.tsx',
   {react, 'react/jsx-runtime': jsx, '@site/src/data/species': data});
 
-function animalPage(data, slug) {
+function animalPage(data, slug, previews = []) {
   const styles = {default: new Proxy({}, {get: (_, name) => name})};
   const tag = name => ({default: ({to, children}) => createElement(name, {href: to}, children)});
   const shared = {
@@ -39,9 +39,12 @@ function animalPage(data, slug) {
     './movement.module.css': styles,
   };
   const nothing = {default: () => null};
+  const previewData = load('data/replayPreviews.ts');
+  previewData.replayPreviews.splice(0, previewData.replayPreviews.length, ...previews);
   const Page = load('components/AnimalPage/index.tsx', {
     ...shared,
     '@docusaurus/router': {useLocation: () => ({search: ''})},
+    '@docusaurus/useBrokenLinks': {default: () => ({collectAnchor() {}})},
     '@docusaurus/useIsBrowser': {default: () => false},
     '@theme/Layout': tag('div'),
     '@site/src/components/SharePreview': nothing,
@@ -49,7 +52,12 @@ function animalPage(data, slug) {
     '@site/src/data/animals': load('data/animals.ts', {'./species': data}),
     '@site/src/data/siteRepository': load('data/siteRepository.ts'),
     '@site/src/data/species': data,
-    './AnimalHeader': {AnimalHeader: () => null},
+    '@site/src/data/replayPreviews': previewData,
+    './BehaviorStatus': load('components/AnimalPage/BehaviorStatus.tsx', shared),
+    './AnimalTabs': {BehaviorsActive: react.createContext(false)},
+    './PublishedReplay': {PublishedReplay: () => assert.fail('Static profiles must not request published media')},
+    './AnimalHeader': {AnimalHeader: ({children, behaviors}) => createElement('div', null, children, behaviors)},
+    './ReplayChoice': load('components/AnimalPage/ReplayChoice.tsx', {...shared, './replays.module.css': styles}),
     './BrachiosaurusEvidence': nothing,
     './interpretation': load('components/AnimalPage/interpretation.ts'),
     './MovementStudy': load('components/AnimalPage/MovementStudy.tsx', {
@@ -145,6 +153,11 @@ test('an animal page names stages and results by the catalog’s own identity', 
   });
   const html = animalPage(data, 'tyrannosaurus_rex');
   const name = 'Tyrannosaurus rex (Anatomical)';
+  for (const behavior of ['Standing', 'Regaining balance']) {
+    const context = '<span class="sr-only"> for ' + behavior + ' · ' + name + '</span>';
+    assert.ok(html.includes('Watch replay' + context));
+    assert.ok(html.includes('Training settings' + context));
+  }
   assert.ok(html.includes(`aria-label="${name} simulation, stage recover: Recover (silent video)"`));
   assert.ok(html.includes(`aria-label="${name} simulation, stage 1: Hold (silent video)"`));
   assert.ok(html.includes('PPO simulation · current model · verified recording'));
@@ -159,4 +172,81 @@ test('an animal page names stages and results by the catalog’s own identity', 
   assert.match(PAGE, /key=\{stage\.id\}/);
   assert.doesNotMatch(PAGE, /stage\.number/);
   assert.doesNotMatch(ADAPTER, /maxAverageForwardVelocity/);
+});
+
+test('the Behaviors tab separates certified, provisional and unsuccessful results by stage', () => {
+  function render(records) {
+    const data = adapt((_, find) => { find('tyrannosaurus_rex').historical_results = records; });
+    const html = animalPage(data, 'tyrannosaurus_rex');
+    assert.equal((html.match(/>Ready<\/span>/g) ?? []).length,
+      (html.match(/data-status="(certified|replicated)"/g) ?? []).length);
+    return [...html.matchAll(/<article[^>]*><div><p class="label">([^<]+)<\/p>.*?data-status="([^"]+)"/g)]
+      .map(match => [match[1], match[2]]);
+  }
+  const current = structuredClone(RESULTS[1]);
+  Object.assign(current.provenance, {model_revision_status: 'current', verification_status: 'verified'});
+  const statuses = records => Object.fromEntries(render(records));
+  assert.equal(statuses([]).Hold, 'missing');
+  assert.equal(statuses([current]).Hold, 'provisional');
+  assert.equal(statuses([current]).Locomote, 'uncertified');
+  assert.equal(statuses([current]).Recover, 'missing');
+  assert.equal(statuses([current, current]).Hold, 'provisional', 'never pool seeds across bundles');
+
+  const complete = structuredClone(current);
+  Object.assign(complete.deliverables.find(row => row.id === 'hold'), {
+    replication_count: 2, certification_status: 'replicated', replicated: true, provisional: false,
+  });
+  Object.assign(complete.deliverables.find(row => row.id === 'locomote'), {
+    certification_status: 'certified', certified: true, panel_passed: true, provisional: false,
+  });
+  complete.stages.find(row => row.id === 'locomote').stage_passed = true;
+  assert.equal(statuses([current, complete]).Hold, 'replicated');
+  assert.equal(statuses([current, complete]).Locomote, 'certified');
+  complete.provenance.verification_status = 'unverified';
+  assert.equal(statuses([complete]).Hold, 'unverified');
+  complete.provenance.model_revision_status = 'historical';
+  assert.equal(statuses([complete]).Hold, 'historical');
+  const retired = structuredClone(RESULTS[0]);
+  retired.provenance = current.provenance;
+  assert.equal(statuses([retired]).Locomote, 'historical');
+});
+
+test('preview recordings are opt-in, marked before playback and independent of certification', () => {
+  const data = adapt((_, find) => { find('tyrannosaurus_rex').historical_results = []; });
+  const preview = {species: 'tyrannosaurus_rex', embodiment: 'anatomical', stage: 'locomote',
+    path: '/videos/preview-trial.mp4', description: 'The animal takes three steps.'};
+  const html = animalPage(data, preview.species, [preview]);
+  const choice = [...html.matchAll(/<details\b[^>]*>(.*?)<\/details>/g)].find(([row]) => row.includes(preview.path));
+  assert.match(choice[1], /<summary>.*?Preview · Not ready yet.*?<\/summary>/);
+  assert.ok(choice[1].includes(preview.description));
+  assert.match(choice[1], /Plant revision unknown/);
+  assert.match(html, /data-status="missing">Preview<\/span>/);
+  assert.ok(choice[1].includes('src="' + preview.path + '"'));
+  assert.ok(html.includes('tyrannosaurus_rex_anatomical_reference_walk.mp4'));
+  assert.doesNotMatch(html, /data-status="(certified|replicated)"/);
+  for (const variant of [{species: 'other'}, {embodiment: 'robot'}, {stage: 'missing'}]) {
+    assert.ok(!animalPage(data, preview.species, [{...preview, ...variant}]).includes(preview.path));
+  }
+});
+
+test('replay plant labels use the recording and keep visual changes separate from policy compatibility', () => {
+  const data = adapt();
+  const current = data.requireModel('tyrannosaurus_rex', 'anatomical').model.plantContract;
+  const recorded = {
+    physics_revision: current.physics.revision,
+    policy_interface_revision: current.policyInterface.revision,
+    visual_revision: current.visual.revision - 1,
+  };
+  const replay = plant => {
+    const preview = {species: 'tyrannosaurus_rex', embodiment: 'anatomical', stage: 'locomote', plant,
+      path: '/videos/preview-trial.mp4', description: 'A trial.'};
+    const html = animalPage(data, preview.species, [preview]);
+    return [...html.matchAll(/<details\b[^>]*>(.*?)<\/details>/g)].find(([row]) => row.includes(preview.path))[1];
+  };
+  assert.doesNotMatch(replay(recorded), /Older plant/);
+  assert.match(replay({...recorded, policy_interface_revision: recorded.policy_interface_revision - 1}), /Older plant/);
+  const partial = replay({physics_revision: recorded.physics_revision - 1});
+  assert.match(partial, /Older plant/);
+  assert.doesNotMatch(partial, /Policy interface r|Visual r/);
+  assert.doesNotMatch(replay(undefined), /Physics r|Policy interface r|Visual r/);
 });

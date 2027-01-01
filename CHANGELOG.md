@@ -12,6 +12,9 @@ The [README](README.md#versions) explains how to make a new version.
 
 ### Added
 
+- Published replays appear under the matching behavior. Switch between the clean recording and its dashboard, check the recorded plant, or open that behavior on Hugging Face.
+- Each animal has a Hugging Face link above Overview and Behaviors. The link stays the same across the animal’s model views.
+- Choose a featured animal on the home page or explore the full [animal collection](https://mesozoiclabs.com/animals). Each profile opens on Overview. The Behaviors tab shows a Ready or Preview label for each movement, with its recordings underneath. Compare the current plant with the revisions recorded for each replay.
 - The playground has a site of its own at [play.mesozoiclabs.com](https://play.mesozoiclabs.com). Five animals walk or swim through a 3D landscape there. On land, our small robot walks beside them.
 
 ### Changed
@@ -19,9 +22,17 @@ The [README](README.md#versions) explains how to make a new version.
 - The menu, browser tab and blog now show our *Triceratops* logo with its orange eye.
 - The whole site has a new look, with large pictures, one font, black, white and gray.
 - The front page is about the *Triceratops* robot that we're building. It shows the design of its hind leg, what comes next and where help is needed.
-- The menu is shorter: Robot, Playground, Join in and GitHub. The other pages are linked at the bottom of every page.
+- The menu opens with Animals and includes Docs. The footer groups links under Explore, Resources and Community, with privacy, licenses and attribution in a separate row.
 - The *Keuppia* has a corrected body, with new pictures and new measurements.
 - The *Stegosaurus* has a corrected body, with new pictures and new measurements. A new picture shows the bones inside it, with most of the replicas in another color.
+
+### Fixed
+
+- Back and reload restore the animal tab you were reading. Browser shortcuts still work when the tabs have focus.
+- Screen readers can distinguish the model and behavior for each replay. Published recordings can include text about the movement and dashboard readings.
+- The header and home page adapt to enlarged text. Selected tabs and replay views remain distinct in high contrast.
+- The Triceratops and lettering stay visible on dark mobile headers and menus. The orange eye keeps its color.
+- Screen readers can identify the progress bar as “Loading page” during slow navigation.
 
 ### Removed
 

@@ -71,7 +71,7 @@ h1, h2, h3, h4, h5, h6 {
   text-wrap: balance;
 }
 
-/* The menu shows its words in every window. Where they don't fit beside the name, they get a row of their own. */
+/* The full menu stays on one line above the Docusaurus mobile breakpoint. */
 .navbar {
   height: auto;
   padding: 0 var(--museum-side);
@@ -82,42 +82,50 @@ h1, h2, h3, h4, h5, h6 {
   min-height: 4.5rem;
   gap: 0 2rem;
 }
-.navbar__items { flex: 1 0 auto; }
-.navbar__items--right { flex-grow: 0; gap: 0 clamp(18px, 2.4vw, 36px); }
+/* Keep Infima's flexible left column so the logo can shrink beside enlarged links. */
+.navbar__items--right { gap: 0 clamp(18px, 2.4vw, 36px); }
 .navbar__brand { margin: 0; padding-block: .25rem; }
 .navbar__brand .navbar__logo {
+  color: var(--ifm-navbar-link-color);
   flex-shrink: 1;
+  min-width: 0;
   width: 12rem;
   height: auto;
   margin-right: 0;
 }
-.navbar__logo img { width: 100%; height: auto; vertical-align: middle; }
-/* The front page always has a light sky. Elsewhere, follow the site's theme. */
-html[data-theme='dark']:not(.front) .navbar__logo img { content: url('/img/mesozoic-labs.svg#dark'); }
 html[data-theme='dark'] .avatar__photo[src='/img/logo.svg'] { content: url('/img/logo.svg#dark'); }
-.navbar .navbar__item { display: block; min-width: 44px; padding: .625rem 0; } /* The build puts Docusaurus' styles for narrow windows behind these, so this needs both names. */
+.navbar .navbar__item { min-width: 44px; padding: .625rem 0; }
 .navbar__link { font-weight: 560; }
 .navbar__link:hover { text-decoration: underline; text-underline-offset: .2em; }
+.navbar .navbar__link--active { text-decoration: underline; text-underline-offset: .35em; text-decoration-thickness: 2px; }
 .navbar-sidebar { background-color: var(--museum-paper); }
 .navbar-sidebar .menu__link { min-height: 44px; }
 .navbar-sidebar__brand { height: 4rem; }
 
 /* It stays in sight while the page scrolls, but only in wide windows. */
-@media (max-width: 62.3125em) {
+@media (max-width: 996px) {
   :root { --ifm-navbar-height: 0rem; }
   .navbar { position: static; }
+  .navbar__inner { gap: 0 1rem; }
+  .navbar__toggle {
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    min-height: 44px;
+    margin-inline: -.5rem .25rem;
+    color: var(--ifm-navbar-link-color);
+  }
+  /* Keep the collection one tap away, including on the home page. */
+  .navbar .navbar__item.nav-animals { display: block; }
   .main-wrapper { --ifm-spacing-horizontal: var(--museum-side); }
 }
 html.plugin-docs { --museum-side: 20px; } /* In line with the side menu. */
 @media (max-width: 38em) { .navbar__brand .navbar__logo { width: 8.5rem; } }
-@media (max-width: 32em) { .navbar .navbar__link[href^='https://github.com'] { display: none; } } /* The footer has it too. */
 @media (max-width: 27em) {
-  .navbar__inner { gap: 0 12px; }
-  .navbar .navbar__items--right { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-start; gap: 0 12px; }
-  .navbar .navbar__link { padding-block: .6875rem; font-size: clamp(.875rem, 3.9vw, .9375rem); }
+  .navbar__inner { gap: 0 .75rem; }
+  .navbar .navbar__link { padding-block: .6875rem; font-size: .9375rem; }
 }
-/* Only the documentation and the blog have a side menu to open. */
-html:not(.plugin-docs, .plugin-blog) .navbar__toggle { display: none; }
 
 .menu__link > span {
   display: block;
@@ -125,7 +133,6 @@ html:not(.plugin-docs, .plugin-blog) .navbar__toggle { display: none; }
   -webkit-line-clamp: unset;
   line-clamp: unset;
 }
-.navbar__link--active,
 .menu__link--active,
 aside nav a[aria-current='page'],
 .table-of-contents__link--active {
@@ -179,21 +186,6 @@ aside nav a[aria-current='page'],
   .mobile-navigation { --ifm-navbar-sidebar-width: calc(100vw - 2rem); }
 }
 
-.footer {
-  --ifm-footer-background-color: #000;
-  --ifm-footer-color: #a3a9ac;
-  --ifm-footer-link-color: #d5d8da;
-  --ifm-footer-link-hover-color: #fff;
-  --museum-green: #fff; /* the ring around the link that has the focus */
-  --museum-paper: #000;
-  padding: 1.375rem var(--museum-side);
-}
-.footer .container { max-width: none; padding: 0; }
-.footer .text--center { text-align: start !important; }
-.footer__links { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-bottom: 0; }
-.footer__link-separator { display: none; }
-.footer__link-item { max-width: 100%; margin-inline: -.375rem; padding: .625rem .375rem; font-size: .9375rem; } /* Short words are wide enough for a thumb too. */
-.footer__copyright { margin-top: .75rem; font-size: .875rem; }
 /* Links to other sites open in a new tab. Screen readers say so, and here the sign would only be clutter. */
 :is(.navbar__link, .footer__link-item) svg { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
 

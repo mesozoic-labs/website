@@ -1,0 +1,140 @@
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(1rem, 3vw, 2rem);
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--museum-rule);
+}
+
+.tabs button {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 48px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  padding: 0 .125rem;
+  color: var(--museum-muted);
+  font: inherit;
+  font-weight: 610;
+  cursor: pointer;
+}
+
+.tabs button[aria-selected='true'] {
+  border-color: var(--museum-ink);
+  color: var(--museum-ink);
+}
+
+.tabs button[aria-selected='false']:hover {
+  color: var(--museum-ink);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.choice {
+  background: var(--museum-panel);
+  padding: 0 1rem;
+  border-radius: .25rem;
+  margin: .75rem 0;
+}
+.choice summary {
+  display: flex;
+  align-items: center;
+  gap: .875rem;
+  padding: .875rem 0;
+  color: var(--museum-ink);
+  cursor: pointer;
+  list-style: none;
+}
+.choice summary::-webkit-details-marker { display: none; }
+.choice summary:hover strong { text-decoration: underline; text-underline-offset: .2em; }
+.choice summary > span:first-of-type {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .125rem .875rem;
+  align-items: baseline;
+}
+.choice svg { flex: none; }
+.choice strong { font-size: 1rem; }
+.choice small { color: var(--museum-muted); font-size: .875rem; }
+.choice[open] { padding-bottom: 1rem; }
+.toggle {
+  flex: none;
+  width: .75rem;
+  height: .75rem;
+  margin: 0 .5rem 0 auto;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.choice[open] .toggle { transform: rotate(225deg); }
+.choice > figure { max-width: 56rem; margin: 0 auto .75rem; }
+.choice a { text-decoration: underline; }
+
+@media (scripting: none) {
+  .tabs { display: none; }
+  .panel[hidden] { display: block !important; }
+}
+
+.choice .warning {
+  font-weight: 650;
+  color: var(--museum-ink);
+}
+
+@media (max-width: 640px) {
+  .choice summary { gap: .625rem; }
+  .choice { padding-inline: .75rem; }
+  .choice svg { width: 1.75rem; }
+}
+
+.plant {
+  color: var(--museum-muted);
+  font-size: .9375rem;
+  margin: 0 0 1.125rem;
+}
+
+.plant strong { color: var(--museum-ink); margin-right: .625rem; }
+.choice .version { flex-basis: 100%; }
+.version b { color: var(--museum-ink); }
+
+.pending, .hub { font-size: .875rem; }
+.pending { margin-right: 1rem; color: var(--museum-muted); }
+.hub { display: inline-block; min-height: 24px; }
+
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+  margin-bottom: .75rem;
+}
+
+.views button {
+  border: 1px solid var(--museum-muted);
+  border-radius: .25rem;
+  background: transparent;
+  color: var(--museum-ink);
+  min-height: 40px;
+  padding: .375rem .875rem;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 610;
+  cursor: pointer;
+}
+
+.views button[aria-pressed='true'] {
+  border-color: var(--museum-ink);
+  background: var(--museum-ink);
+  color: var(--museum-paper);
+}
+
+.views button:hover { text-decoration: underline; text-underline-offset: .2em; }
+
+/* Forced colors can make transparent borders solid and remove the pressed fill. */
+@media (forced-colors: active) {
+  .tabs button[aria-selected='false'] { border-bottom: 0; padding-bottom: 3px; }
+  .views button[aria-pressed='true'] {
+    border: 3px double ButtonText;
+    padding: calc(.375rem - 2px) calc(.875rem - 2px);
+  }
+}

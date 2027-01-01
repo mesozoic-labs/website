@@ -1,8 +1,13 @@
+import type {RecordedPlant} from '@site/src/data/species';
+
 /** Museum labels for the models' distinguishing anatomy and movement experiments. */
 export interface StudyLabel {
   title: string;
   description: string;
-  referenceRecording?: {path: string; caption: string; controllerPath: string};
+  referenceRecording?: {
+    path: string; poster?: string; caption: string; controllerPath: string;
+    plant?: RecordedPlant;
+  };
 }
 
 export interface Interpretation {
@@ -58,6 +63,7 @@ export const INTERPRETATIONS: Record<string, Interpretation> = {
         description: 'Watch one foot swing while the other supports the body. The force readings come from contact with the simulated floor.',
         referenceRecording: {
           path: '/videos/allosaurus_fragilis_anatomical_reference_walk.mp4',
+          plant: {physics_revision: 2}, // docs/models/allosaurus_fragilis/anatomical.mdx, walk-description
           caption: 'Reference controller · Level ground · Real-time playback',
           controllerPath: 'environments/allosaurus_fragilis/scripts/reference_walk.py',
         },
@@ -77,7 +83,8 @@ export const INTERPRETATIONS: Record<string, Interpretation> = {
         description: 'Watch the hindfoot land, followed by the forefoot on the same side. The bars show when each foot carries weight.',
         referenceRecording: {
           path: '/videos/brachiosaurus_altithorax_anatomical_reference_walk.mp4',
-          caption: 'Scripted reference walk · Physics revision 6 · Measured speed 0.34 m/s',
+          plant: {physics_revision: 6}, // docs/models/brachiosaurus_altithorax/anatomical.mdx, walk-description
+          caption: 'Scripted reference walk · Measured speed 0.34 m/s',
           controllerPath: 'environments/brachiosaurus_altithorax/scripts/reference_walk.py',
         },
       },
@@ -96,6 +103,7 @@ export const INTERPRETATIONS: Record<string, Interpretation> = {
         description: 'Watch the two long toes land as the sickle claw stays raised. The two views show the same walk. The force readings under them track the transfer of weight through 38 alternating touchdowns in the final 12 seconds.',
         referenceRecording: {
           path: '/videos/velociraptor_mongoliensis_anatomical_reference_walk.mp4',
+          plant: {physics_revision: 7}, // Website film and matching catalog in 0a014ee
           caption: 'Scripted reference walk · Level ground · Mean speed 0.231 m/s in the final 12 seconds',
           controllerPath: 'environments/velociraptor_mongoliensis/scripts/reference_walk.py',
         },
@@ -116,6 +124,7 @@ export const INTERPRETATIONS: Record<string, Interpretation> = {
         description: 'The two views show the same walk. The force readings under the feet track the transfer of weight through 29 alternating touchdowns in the final 12 seconds.',
         referenceRecording: {
           path: '/videos/tyrannosaurus_rex_anatomical_reference_walk.mp4',
+          plant: {physics_revision: 13}, // Website film commit 5cd9fa6
           caption: 'Scripted reference walk · Level ground · Mean speed 0.585 m/s in the final 12 seconds',
           controllerPath: 'environments/tyrannosaurus_rex/scripts/reference_walk.py',
         },
@@ -135,6 +144,7 @@ export const INTERPRETATIONS: Record<string, Interpretation> = {
         description: 'Once walking steadily, the model touches down in a repeating sequence of left hindfoot, left forefoot, right hindfoot and right forefoot. The replay shows when each foot presses on the floor. This sequence comes from the scripted controller.',
         referenceRecording: {
           path: '/videos/dibothrosuchus_elaphros_anatomical_reference_walk.mp4',
+          plant: {physics_revision: 4}, // Film eaa7bda and DIBOTHROSUCHUS_ANATOMICAL_REFERENCE.md, r4 walk
           caption: 'Scripted stand to walk · Level ground · Measured foot contacts',
           controllerPath: 'environments/dibothrosuchus_elaphros/scripts/reference_walk.py',
         },
@@ -179,6 +189,18 @@ export const INTERPRETATIONS: Record<string, Interpretation> = {
         locomote: {title: 'Follow one command', description: 'Each trial gives the robot one command: walk forward at up to 0.275 m/s, holding a heading close to the one it starts on, or, in about one trial in seven, stand still. A trial ends as soon as anything but a sole touches the floor.'},
       },
     },
-    studies: {},
+    studies: {
+      locomote: {
+        title: 'Walking on four feet',
+        description: 'The adult starts from a stand and walks across level ground. The readouts show how much weight each foot carries.',
+        referenceRecording: {
+          path: '/videos/triceratops_horridus_anatomical_reference_walk.mp4',
+          plant: {physics_revision: 2}, // Website film commits 9c7fcbb and aa17928
+          poster: '/img/animals/triceratops-adult-profile.webp',
+          caption: 'Adult anatomical model · Scripted reference walk · Real-time playback',
+          controllerPath: 'examples/triceratops_horridus/reference_walk.py',
+        },
+      },
+    },
   },
 };

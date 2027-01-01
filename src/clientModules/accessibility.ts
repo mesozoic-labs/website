@@ -1,4 +1,14 @@
 import type {ClientModule} from '@docusaurus/types';
+import nprogress from 'nprogress';
+
+// NProgress appends its template directly to the body, outside the page
+// landmarks. Give the indicator its own region and use a class for its selector.
+nprogress.configure({
+  barSelector: '.bar',
+  template: `<div role="region" aria-label="Page navigation">
+    <div class="bar" role="progressbar" aria-label="Loading page"><div class="peg"></div></div>
+  </div>`,
+});
 
 // Infima gives wide tables their own horizontal scrollbar. Only add a tab
 // stop when there is actually something to scroll, including after zoom.

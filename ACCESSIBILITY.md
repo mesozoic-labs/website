@@ -21,7 +21,7 @@ To focus on one flow, use a test title or route, for example `npm run test:a11y 
 
 ## Continuous integration
 
-Site pull requests run ten interactions in each viewport, and two of them also in WebKit. After building with the placeholder ID above, reproduce that selection with
+Site pull requests run the interaction tests in each viewport. They cover footer links, enlarged browser text, animal tab history and shortcuts, forced colors, replay names and episode descriptions. The logo, front page transition and rotation controls also run in WebKit. After building with the placeholder ID above, reproduce that selection with
 
 ```sh
 CI=true npm run test:a11y -- --forbid-only --grep-invert @scan

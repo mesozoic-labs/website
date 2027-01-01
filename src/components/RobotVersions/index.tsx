@@ -1,4 +1,5 @@
 import React from 'react';
+import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
 import {useLocation} from '@docusaurus/router';
 import useBaseUrl from '@docusaurus/useBaseUrl';
@@ -39,7 +40,7 @@ export default function RobotVersions({speciesPath, versions}: RobotVersionsProp
   return (
     <section className={styles.robots} aria-labelledby="robot-heading">
       <div className={styles.heading}>
-        <h2 id="robot-heading">Robot versions</h2>
+        <Heading id="robot-heading" as="h2">Robot versions</Heading>
         <p>These designs are studied in simulation.</p>
       </div>
       <nav aria-label="Choose a robot version" className={styles.versions}>

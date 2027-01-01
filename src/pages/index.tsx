@@ -2,6 +2,7 @@ import Link from '@docusaurus/Link';
 import {HtmlClassNameProvider} from '@docusaurus/theme-common';
 import Layout from '@theme/Layout';
 import {button, Caption, Hero, link, Numbers, page, Shot, Ways} from '@site/src/components/FrontPage';
+import {FeaturedAnimals} from '@site/src/components/AnimalPage/AnimalGrid';
 import SharePreview from '@site/src/components/SharePreview';
 import {BUILD_GUIDE, HELP_WANTED, PLAYGROUND} from '@site/src/data/links';
 
@@ -20,8 +21,13 @@ export default function Home() {
           >
             <h1>We’re building a Triceratops</h1>
             <p>A walking robot, 60 cm tall and open source.</p>
-            <Ways><Link className={button} to="/#join">Help build it</Link></Ways>
+            <Ways>
+              <Link className={button} to="/animals">Explore animals</Link>
+              <Link className={link} to="/#join">Help build it</Link>
+            </Ways>
           </Hero>
+
+          <FeaturedAnimals />
 
           <Shot id="scale" title="Small next to the original" picture="scale"
             alt="The small robot, dark with metal legs, stands in front of a living Triceratops, which is many times larger.">

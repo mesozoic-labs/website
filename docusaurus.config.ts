@@ -2,7 +2,7 @@ import {themes as prismThemes, type PrismTheme} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import {consentHeadScript, measurementIdFor} from './src/components/CookieConsent/headScript';
-import {DISCUSSIONS, GITHUB, PLAYGROUND, ROBOT_LICENSES} from './src/data/links';
+import {DISCUSSIONS, GITHUB, PLAYGROUND} from './src/data/links';
 import {SITE_REPOSITORY} from './src/data/siteRepository';
 
 // Google Analytics measurement ID, or null for a build without analytics:
@@ -102,35 +102,43 @@ const config: Config = {
     // Appears when someone shares a link to a page without a picture of its own.
     image: 'img/share/home.jpg',
     navbar: {
-      logo: {
-        alt: 'Mesozoic Labs',
-        src: 'img/mesozoic-labs.svg',
-        width: 192,
-        height: 60,
-      },
       items: [
+        {to: '/animals', label: 'Animals', position: 'right', className: 'nav-animals'},
         {href: '/#robot', label: 'Robot', position: 'right'},
-        // It has the same menu as this site, so it opens in the same tab. A `label` would announce a new one.
+        // Keep the playground in this tab. A `label` would announce a new one.
         {href: PLAYGROUND, html: 'Playground', target: '_self', position: 'right'},
+        {to: '/docs', label: 'Docs', position: 'right'},
         {href: '/#join', label: 'Join in', position: 'right'},
-        {href: GITHUB, label: 'GitHub', position: 'right'},
       ],
     },
     footer: {
       links: [
-        {label: 'Robot', href: '/#robot'},
-        {label: 'Docs', to: '/docs'},
-        {label: 'Animals', to: '/animals'},
-        {label: 'Timeline', to: '/timeline'},
-        {label: 'Blog', to: '/blog'},
-        {label: 'GitHub', href: GITHUB},
-        {label: 'Discussions', href: DISCUSSIONS},
-        {label: 'Contact', to: '/collaborate#contact'},
-        {label: 'Robot licenses', href: ROBOT_LICENSES},
-        {label: 'Privacy and cookies', to: '/docs/privacy#cookie-settings'},
-        {label: 'Finding Theta', href: 'https://findingtheta.com'},
+        {
+          title: 'Explore',
+          items: [
+            {label: 'Animals', to: '/animals'},
+            {label: 'Robot', to: '/#robot'},
+            {label: 'Playground', to: PLAYGROUND, target: '_self'},
+          ],
+        },
+        {
+          title: 'Resources',
+          items: [
+            {label: 'Docs', to: '/docs'},
+            {label: 'Timeline', to: '/timeline'},
+            {label: 'GitHub', href: GITHUB},
+          ],
+        },
+        {
+          title: 'Community',
+          items: [
+            {label: 'Blog', to: '/blog'},
+            {label: 'Discussions', href: DISCUSSIONS},
+            {label: 'Contact', to: '/collaborate#contact'},
+          ],
+        },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} Mesozoic Labs. Built with Docusaurus.`,
+      copyright: `© ${new Date().getFullYear()} Mesozoic Labs.`,
     },
     prism: {
       theme: codeTheme(prismThemes.github, {

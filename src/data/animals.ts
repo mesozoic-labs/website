@@ -50,6 +50,11 @@ export function animalModelImage(model: Species): string {
   return '/img/animals/' + model.species + '-' + model.embodiment + '.webp';
 }
 
+/** Match the anatomical PPO publisher in environments/shared/hub.py. All behaviors share one repository. */
+export function huggingFaceRepository(speciesId: string): string {
+  return `https://huggingface.co/mesozoic-labs/${speciesId.replaceAll('_', '-')}-anatomical-ppo`;
+}
+
 export const STEGOSAURUS: Animal = {
   slug: 'stegosaurus',
   name: 'Stegosaurus',
@@ -80,18 +85,20 @@ export const NANAIMOTEUTHIS: Animal = {
   models: [],
 };
 
+export const TRICERATOPS: Animal = {
+  slug: 'triceratops',
+  name: 'Triceratops',
+  scientificName: 'Triceratops horridus',
+  summary: 'An adult anatomical reference and two robot designs share a four-legged stance beneath the frill.',
+  image: '/img/animals/triceratops-anatomical.webp',
+  models: [],
+  habitat: 'terrestrial',
+};
+
 const standalone: Animal[] = [
   KEUPPIA,
   NANAIMOTEUTHIS,
-  {
-    slug: 'triceratops',
-    name: 'Triceratops',
-    scientificName: 'Triceratops horridus',
-    summary: 'An adult anatomical reference and two robot designs share a four-legged stance beneath the frill.',
-    image: '/img/animals/triceratops-anatomical.webp',
-    models: [],
-    habitat: 'terrestrial',
-  },
+  TRICERATOPS,
   STEGOSAURUS,
 ];
 

@@ -38,6 +38,13 @@ export interface PlantContract {
   visual: PlantLayerContract;
 }
 
+/** Recorded fields from plant_identity.json. Older films sometimes identify only the physics. */
+export interface RecordedPlant {
+  physics_revision: number;
+  policy_interface_revision?: number;
+  visual_revision?: number;
+}
+
 export interface SpeciesStage {
   /** Semantic stage id from the stage manifest (hold/recover/...). */
   id: string;
@@ -120,6 +127,7 @@ export interface ResultDeliverable {
   recipe: string | null;
   gateKind: string | null;
   certified: boolean;
+  certificationStatus: string;
   modelHash: string;
   /** Runs certifying this node in the published bundle: this run plus its replicates (plan §4.5, D-B16). */
   replicationCount: number;
@@ -421,6 +429,7 @@ function adaptDeliverable(deliverable: RawResultDeliverable): ResultDeliverable 
     recipe: deliverable.recipe,
     gateKind: deliverable.gate_kind,
     certified: deliverable.certified,
+    certificationStatus: deliverable.certification_status,
     modelHash: deliverable.model_hash,
     replicationCount: deliverable.replication_count,
     certificationSeeds: deliverable.certification_seeds,

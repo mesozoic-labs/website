@@ -27,6 +27,7 @@ npm run test:a11y    # needs two browsers, see ACCESSIBILITY.md
 | What | Where it is here | Where it comes from |
 |---|---|---|
 | Model facts, stages and pass criteria | `src/data/species.generated.json` | The species catalog of mesozoic-labs |
+| Published clean and dashboard replays | [Public replay reader](src/components/AnimalPage/replays.ts) | The approved release on Cloudflare R2 and Hugging Face |
 | Training videos and their first frames | `static/videos/*_ppo_*.mp4`, `static/img/posters/` | mesozoic-labs |
 | Walk videos | `static/videos/*_reference_walk.mp4`, `static/img/posters/` | The `render_review` scripts of mesozoic-labs |
 | Rotating views and cards | `static/videos/turntables/`, `static/img/animals/` | `render_turntables.py` in mesozoic-labs |
@@ -36,6 +37,55 @@ npm run test:a11y    # needs two browsers, see ACCESSIBILITY.md
 | Text, page layout and other figures | `docs/`, `blog/`, `src/`, `static/img/` | Written here |
 
 Don't edit the generated files by hand. [SOURCES.md](static/img/animals/SOURCES.md) records how each picture was made.
+
+### Hugging Face links
+
+Each animal header links to one species repository across both tabs and all model views. [`huggingFaceRepository`](src/data/animals.ts) follows the [Labs publisher](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/hub.py) naming convention for anatomical PPO. Use the full species ID even for a short page address. For example, `/animals/triceratops` uses `triceratops_horridus` and links to `mesozoic-labs/triceratops-horridus-anatomical-ppo`.
+
+Links appear even for planned or private repositories, including standalone studies. Visitors gain access when the corresponding repository becomes public. The site never checks Hugging Face for availability and needs no token.
+
+### Published replays
+
+The manual publishing workflow selects one episode for each behavior and publishes both views to R2 and Hugging Face. Opening **Behaviors** requests the public `latest.json` for each anatomical PPO deliverable (`hold`, `recover`, `locomote`, `follow_direction`). For example, the Tyrannosaurus walk uses
+
+```text
+https://media.mesozoiclabs.com/replays/tyrannosaurus_rex/anatomical/ppo/locomote/latest.json
+https://huggingface.co/mesozoic-labs/tyrannosaurus-rex-anatomical-ppo/tree/main/locomote
+```
+
+The reader checks the `mesozoic-replay/v1` identity and the release folder shared by `clean.mp4`, `dashboard.mp4` and `poster.webp`. Each replay shows the recorded plant, or **Plant revision unknown** for earlier releases without it. Opening the replay loads the player with **Clean** selected. **Dashboard** shows that episode with readings. Existing previews, historical recordings and scripted demonstrations remain separate choices, including when a release is missing or invalid. Only verified catalog results determine **Ready**.
+
+Allow browser reads from `https://mesozoiclabs.com`, `https://www.mesozoiclabs.com` and any specific preview origin you use in the R2 CORS policy. Allow GET, HEAD and the Range request header. Bypass edge caching of `/latest.json`, including missing responses. The browser can reuse the pointer for 60 seconds. After publishing, reopen **Behaviors** after that interval to see a replacement without a site build. Keep release files immutable. All publishing credentials stay outside this website.
+
+#### Describe a silent recording
+
+Describe what the animal does and how the episode ends. Include the important dashboard readings and their units. The player shows the movement description in both views, adds the readings in Dashboard, and connects this text to the video for screen readers.
+
+The reader accepts optional plain text fields `description` and `dashboard_summary` in `latest.json`. The current publisher omits them. For a release without this text, copy its full 64-character `release` value into [replayDescriptions.ts](src/data/replayDescriptions.ts) as the key. Set `description` and `dashboardSummary` on that entry and review the text against both videos before merging. This updates the site without replacing any media.
+
+Each nonempty field from the manifest takes precedence over the corresponding site entry. A replacement recording has its own release ID and never inherits the previous episode’s text. If a description is missing, the player says so.
+
+### Show a work-in-progress replay
+
+Each animal opens on **Overview**. **Behaviors** lists the model’s movements and any recordings under each one. Back and reload restore the tab for that visit and leave all recordings closed. **Ready** means a verified result meets the current model’s certification requirements for that behavior. The other behaviors show **Preview** with a short reason. Scripted trials always show **Preview**.
+
+The plant is the simulated body and its controls. Each training model shows its current physics, policy interface and visual revisions. Each replay shows only the revisions documented for the recording. An older physics or policy interface revision gets an **Older plant** label. A visual change alone does not affect compatibility.
+
+To share a trial before a model is ready, include a public, silent MP4 in `static/videos/` with a unique name starting with `preview-`. Add one entry to the `replayPreviews` array in [src/data/replayPreviews.ts](src/data/replayPreviews.ts) in the same pull request. For example, a walking trial might use
+
+```ts
+{
+  species: 'tyrannosaurus_rex',
+  embodiment: 'anatomical',
+  stage: 'locomote',
+  path: '/videos/preview-rex-walk.mp4',
+  description: 'The model takes three steps before losing its balance.',
+},
+```
+
+Use the species, embodiment and stage ID from the [catalog](src/data/species.generated.json). Describe what actually happens in the clip. If available, copy the recorded `physics_revision`, `policy_interface_revision` and `visual_revision` into an optional `plant` object from that stage’s `plant_identity.json`. Leave it out if you cannot confirm the recording’s version. The site will say **Plant revision unknown**. The build checks the identifiers, revision numbers and file. Review **Preview · Not ready yet** on the branch before merging. To replace a preview, update its entry. To retire it, remove the entry and its unused file.
+
+Previews are public, including on the branch. This website-only option leaves the model data and release channels unchanged. The certification label comes from verified results for the current model and tests. A result below the required seed count remains provisional. “No certification on record” means the catalog contains no matching certification evidence.
 
 ### Refresh the data from mesozoic-labs
 
