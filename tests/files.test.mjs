@@ -7,7 +7,7 @@ import sharp from 'sharp';
 import {address, description, facts, robotLine, title} from '../src/words.ts';
 
 /** Says which file is missing or can't be read, and not only that one is. */
-const read = path => { try { return JSON.parse(readFileSync(path, 'utf8')); } catch (reason) { throw new Error(existsSync(path) ? `${path}: ${reason.message}` : `${path} is missing. README.md says what makes it.`); } };
+const read = path => { try { return JSON.parse(readFileSync(path, 'utf8')); } catch (reason) { throw new Error(existsSync(path) ? `${path}: ${reason.message}` : `${path} is missing. README.md says what makes it.`, {cause: reason}); } };
 const size = path => statSync(path).size, folders = name => readdirSync(name).filter(id => statSync(`${name}/${id}`).isDirectory());
 const places = Object.fromEntries(folders('places').map(id => [id, read(`places/${id}/place.json`)]));
 const walkers = folders('walkers').map(id => ({id, folder: `walkers/${id}`, about: read(`walkers/${id}/about.json`), measured: read(`walkers/${id}/measured.json`)}));

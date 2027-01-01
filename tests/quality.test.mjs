@@ -6,9 +6,9 @@ import {Quality} from '../src/quality.ts';
 /** A device that needs `fixed` seconds for each picture and `points` more for all points at a sharpness of 1. It shows a picture only at each tick of its screen. */
 function visit({screen, fixed, points, tick = 1 / 60, halt = 0, minutes = 1}) {
   const quality = new Quality(screen);
-  let seconds = 0, count = 0, needed = 0, last = 0;
+  let seconds = 0, count = 0, last = 0;
   while (seconds < minutes * 60) {
-    needed = fixed + points * quality.ratio ** 2 * (quality.plain ? .75 : 1);
+    let needed = fixed + points * quality.ratio ** 2 * (quality.plain ? .75 : 1);
     if (halt && ++count % 50 === 0) needed += halt;
     const took = tick * Math.ceil(needed / tick - 1e-6);
     seconds += took;

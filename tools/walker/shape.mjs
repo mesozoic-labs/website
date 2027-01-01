@@ -53,7 +53,7 @@ export function thinned(skin, triangles, held) {
 /** Several skins as one. */
 export function joined(skins) {
   const out = {binds: new Map(skins.flatMap(({binds}) => [...binds]))};
-  for (const [name, size] of Object.entries(CARRIED)) if (skins[0][name]) {
+  for (const name of Object.keys(CARRIED)) if (skins[0][name]) {
     out[name] = new skins[0][name].constructor(skins.reduce((sum, skin) => sum + skin[name].length, 0));
     skins.reduce((at, skin) => { out[name].set(skin[name], at); return at + skin[name].length; }, 0);
   }

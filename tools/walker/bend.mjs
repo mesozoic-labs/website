@@ -62,7 +62,10 @@ export function ease(skin, spots, held, poses, reach) {
         sum += shares[b];
       }
       now.fill(0, here, here + long);
-      for (let b = k * wide; b < (k + 1) * wide; b++) if (shares[b] /= sum || 1) for (let c = 0, r = b * long; c < long; c++) now[here + c] += shares[b] * rigid[r + c];
+      for (let b = k * wide; b < (k + 1) * wide; b++) {
+        shares[b] /= sum || 1;
+        if (shares[b]) for (let c = 0, r = b * long; c < long; c++) now[here + c] += shares[b] * rigid[r + c];
+      }
       if (round === FOUR) [...used.keys()].sort((a, b) => shares[k * wide + b] - shares[k * wide + a]).forEach((b, place) => { stays[k * wide + b] = place < 4 ? 1 : 0; });
     }
   }
