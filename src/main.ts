@@ -30,7 +30,7 @@ const stage = find('.stage');
 const menu = find<HTMLDialogElement>('#menu');
 find('#menu form').prepend(find('header .brand').cloneNode(true));
 find('#menu nav').append(find('header .links').cloneNode(true));
-find('#menu .links a').autofocus = true;
+find('#menu .links a[href]').autofocus = true;
 const mobile = matchMedia('(max-width: 996px)');
 const setSkyColor = setupTheme(menu, mobile);
 setupCookieBanner(menu);

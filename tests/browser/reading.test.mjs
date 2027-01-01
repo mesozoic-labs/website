@@ -7,6 +7,7 @@ import {address} from '../../src/words.ts';
 import {launch, open, serve} from './open.mjs';
 
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+const navigation = JSON.parse(readFileSync('src/navigation.json', 'utf8'));
 /** The pages of all animals, however many there are. */
 const animals = readdirSync('walkers')
   .map(id => JSON.parse(readFileSync(`walkers/${id}/about.json`, 'utf8')))
@@ -95,14 +96,11 @@ test('the site menu keeps its links in order on land, under water and in the mob
       logo = header.getByRole('link', {name: 'Mesozoic Labs'});
     const items = area =>
       area.locator('.links a:visible').evaluateAll(links => links.map(a => [a.textContent, a.getAttribute('href')]));
-    const expected = [
-      ['Animals', 'https://mesozoiclabs.com/animals'],
-      ['Robot', 'https://mesozoiclabs.com/#robot'],
-      ['Playground', null],
-      ['Docs', 'https://mesozoiclabs.com/docs'],
-      ['Join in', 'https://mesozoiclabs.com/#join'],
-    ];
-    assert.equal(await logo.getAttribute('href'), 'https://mesozoiclabs.com/');
+    const expected = navigation.items.map(item => [
+      item.label,
+      item.playground ? null : navigation.website + item.path,
+    ]);
+    assert.equal(await logo.getAttribute('href'), navigation.website + '/');
     assert.equal(
       await logo
         .locator('svg g')
@@ -111,15 +109,22 @@ test('the site menu keeps its links in order on land, under water and in the mob
       path ? 'rgb(255, 255, 255)' : 'rgb(11, 12, 13)',
     );
     assert.deepEqual(await items(header), expected);
-    assert.equal(await header.locator('[aria-current=page]').textContent(), 'Playground');
+    assert.equal(
+      await header.locator('[aria-current=page]').textContent(),
+      navigation.items.find(item => item.playground).label,
+    );
     await page.setViewportSize({width: 390, height: 844});
-    assert.deepEqual(await items(header), [expected[0]]);
+    assert.deepEqual(await items(header), [expected[navigation.items.findIndex(item => item.mobileShortcut)]]);
     const toggle = header.getByRole('button', {name: 'Toggle navigation bar'}),
       menu = page.getByRole('dialog', {name: 'Navigation'});
     await toggle.press('Enter');
     assert.deepEqual(await items(menu), expected);
     assert.ok(
-      await menu.getByRole('link', {name: 'Animals', exact: true}).evaluate(link => link === document.activeElement),
+      await menu
+        .locator('.links')
+        .getByRole('link')
+        .first()
+        .evaluate(link => link === document.activeElement),
     );
     await page.keyboard.press('Escape');
     assert.ok(await menu.isHidden());
@@ -253,10 +258,7 @@ test('the keyboard reaches everything in the order of the page', async () => {
   }
   for (const name of [
     'Mesozoic Labs',
-    'Animals',
-    'Robot',
-    'Docs',
-    'Join in',
+    ...navigation.items.filter(item => !item.playground).map(item => item.label),
     'Sources',
     'Meet the robot',
     'Turn left',

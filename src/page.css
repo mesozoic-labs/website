@@ -48,16 +48,18 @@ p { margin: 0; text-wrap: pretty; }
   color: var(--ml-text);
   background: var(--ml-panel);
   font-size: .9375rem;
+  line-height: 1.65;
 }
 [data-ask-cookies] .cookies { display: flex; }
 .cookies p { flex: 1 1 34rem; }
 .cookies strong { display: block; }
+.cookies a { text-underline-offset: .17em; }
 .cookies div { display: flex; flex-wrap: wrap; gap: .75rem; }
 .cookies button {
   min-height: var(--ml-target);
   padding: .5rem 1rem;
   border: 1px solid var(--ml-text);
-  border-radius: var(--ml-radius);
+  border-radius: .2rem;
   background: var(--ml-surface);
   color: var(--ml-text);
   font: inherit;
@@ -122,16 +124,14 @@ header .links { display: flex; flex-wrap: wrap; gap: 0 var(--ml-nav-gap); margin
 .brand svg { width: 100%; height: auto; filter: none; }
 .links a:hover { text-decoration: underline 1px; text-underline-offset: .2em; }
 .links .here { text-decoration: underline 2px; text-underline-offset: var(--ml-active-offset); }
-:is(header, #menu) button { flex: none; width: var(--ml-target); height: var(--ml-target); border: none; padding: 0; background: none; color: inherit; cursor: pointer; }
-:is(header, #menu) button svg { width: var(--ml-icon); height: var(--ml-icon); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+:is(header, #menu) button:not(.cookie-settings) { flex: none; width: var(--ml-target); height: var(--ml-target); border: none; padding: 0; background: none; color: inherit; cursor: pointer; }
+:is(header, #menu) button:not(.cookie-settings) svg { width: var(--ml-icon); height: var(--ml-icon); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 header .open-menu { display: none; }
 .ml-mode svg > * { display: none; }
 [data-theme-choice='system'] .ml-mode .system,
 [data-theme-choice='light'] .ml-mode .light,
 [data-theme-choice='dark'] .ml-mode .dark { display: inline; }
 :is(header, #menu) .ml-mode button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
-:is(header, #menu) .cookie-settings { width: auto; height: auto; min-height: var(--ml-target); font: inherit; font-size: var(--ml-control-size); }
-.cookie-settings:hover { text-decoration: underline; text-underline-offset: .2em; }
 #menu { margin: 0; padding: 0; border: none; width: min(20rem, 100vw - 2rem); height: 100%; max-height: 100%; color: var(--ml-text); background: var(--ml-surface); font-size: 1rem; overscroll-behavior: contain; }
 #menu::backdrop { background: #0009; }
 #menu form { display: flex; align-items: center; gap: var(--ml-gap); min-height: 4rem; box-shadow: 0 1px var(--ml-line); }
@@ -140,7 +140,6 @@ header .open-menu { display: none; }
 #menu form, #menu .links { padding-inline: max(16px, env(safe-area-inset-left)); }
 #menu .links a { padding: 0 .75rem; border-radius: var(--ml-radius); }
 #menu .links a:is(:hover, .here) { background: var(--ml-panel); }
-#menu .cookie-settings { margin-inline: max(16px, env(safe-area-inset-left)); padding: 0 .75rem; font-size: 1rem; }
 
 /* Keep all links available until the drawer works. Animals stays one tap away. */
 @media (max-width: 996px) {
@@ -161,9 +160,9 @@ header .open-menu { display: none; }
   header .links { padding-left: var(--ml-gap); }
   header:not([data-ready]) nav { flex-wrap: wrap; }
   header:not([data-ready]) .links { margin-left: 0; }
-  header .ml-mode, header .cookie-settings { display: none; }
+  header .ml-mode { display: none; }
   header[data-ready] .open-menu { display: grid; place-items: center; margin-inline: -.5rem .25rem; }
-  header[data-ready] .links a:not(:first-child) { display: none; }
+  header[data-ready] .links a:not(.nav-animals) { display: none; }
 }
 @media (max-width: 27em) {
   header .links { font-size: .9375rem; }
