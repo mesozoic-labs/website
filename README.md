@@ -39,6 +39,8 @@ npm run test:a11y    # needs two browsers, see ACCESSIBILITY.md
 
 GitHub manages **Dependabot alerts** and **Dependabot security updates** separately under the repository's security settings. When enabled, security fixes can arrive before the next weekly check.
 
+Miniflare `5.20261217.1` pins `ws` to `8.23.1`. The npm override applies only to that Miniflare version. When upgrading Cloudflare's tools, check `npm ls ws` and remove the override once the upstream dependency includes the fix.
+
 ## Where the data comes from
 
 | What | Where it is here | Where it comes from |
