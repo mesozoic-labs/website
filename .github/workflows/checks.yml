@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [page, reading]
+        part: [page, reading, consent]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -31,5 +31,13 @@ jobs:
       - run: npm ci
       # Checks the types and the files first. Cloudflare runs the same command, so there it keeps broken files from being published.
       - run: npm run build
-      - run: npx playwright install --with-deps --only-shell chromium
+        env:
+          GA_MEASUREMENT_ID: ${{ matrix.part == 'consent' && 'G-A11YTEST' || '' }}
+      - if: matrix.part != 'consent'
+        run: npx playwright install --with-deps --only-shell chromium
+      - if: matrix.part == 'consent'
+        run: |
+          # A normal local build skips the consent test. This job must exercise it.
+          grep -q G-A11YTEST dist/index.html
+          npx playwright install --with-deps webkit
       - run: node --test tests/browser/${{ matrix.part }}.test.mjs

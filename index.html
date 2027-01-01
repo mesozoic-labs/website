@@ -12,6 +12,18 @@
 <link rel="stylesheet" href="/src/page.css">
 </head>
 <body>
+<section class="cookies" aria-labelledby="cookie-preferences">
+  <p>
+    <strong id="cookie-preferences">Cookie preferences</strong>
+    May we use analytics cookies on the website and Playground?
+    <a href="https://mesozoiclabs.com/docs/privacy">Privacy policy</a>
+  </p>
+  <div>
+    <button type="button" value="denied" aria-label="Decline cookies" autocomplete="off" disabled>Decline</button>
+    <button type="button" value="granted" aria-label="Accept cookies" autocomplete="off" disabled>Accept</button>
+  </div>
+</section>
+<div class="stage">
 <section id="view" aria-label="3D view"><!--{{picture}}--></section>
 <header>
   <nav aria-label="Main">
@@ -26,6 +38,7 @@
       <a href="https://mesozoiclabs.com/docs">Docs</a>
       <a href="https://mesozoiclabs.com/#join">Join in</a>
     </div>
+    <button type="button" class="cookie-settings" hidden>Cookie preferences</button>
     <div class="ml-mode" hidden>
       <button type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -67,6 +80,7 @@
   </div>
   <progress max="1" value="0" aria-label="Loading the 3D view" hidden></progress>
 </main>
+</div>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
