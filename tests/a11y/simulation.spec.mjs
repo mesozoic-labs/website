@@ -69,8 +69,10 @@ for (const [name, species] of [
     await expect(preview.locator('#standing-trial')).toHaveCount(slug === 'triceratops' ? 1 : 0);
     await start(page, name + ' walking on level ground', walk);
     await expect(walk).toHaveAttribute('src', src);
-    await preview.getByRole('link', {name: /Model notes and tests/}).click();
-    await expect(page).toHaveURL('/docs/models/' + species + '/anatomical');
+    await preview.getByRole('link', {name: 'Run this walk'}).click();
+    await expect(page).toHaveURL('/docs/models/' + species + '/anatomical#run-the-simulation');
+    await expect(page.locator('#run-the-simulation')).toBeInViewport();
+    await expect(page.locator('main')).toContainText('python -m examples.' + species);
     await expect(walk).toHaveCount(1);
     await expect(preview.locator('video[autoplay]')).toHaveCount(0);
     await start(page, name + ' walking on level ground', walk, true);

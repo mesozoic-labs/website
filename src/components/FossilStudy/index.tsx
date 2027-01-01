@@ -59,42 +59,39 @@ export function FossilStudy({animal}: {animal: Pilot}) {
         </figcaption>
       </figure>
       <div className={styles.story}>
+        <p className={styles.eyebrow}>{trike ? 'Museum mount · Hatcher' : 'Tail armor · Wyoming'}</p>
+        <h2>{trike ? 'How do you balance nearly six tonnes?' : 'How do you walk with a spiked tail?'}</h2>
+        <Link className={styles.action} data-fossil-walk={animal} to={'/animals/' + animal + '/simulations#simulation'}>
+          Watch the simulated walk →
+        </Link>
         {trike ? (
           <>
-            <p className={styles.eyebrow}>Museum mount · Hatcher</p>
-            <h2>Why enlarge a skull by 15%?</h2>
             <p>
-              The Smithsonian’s first Triceratops combined bones from several animals. The skull was too small for the
-              body.
+              We used the distance between Hatcher’s joints to model the legs of a 5,936 kg Triceratops. In our scripted
+              walk, three feet support the body as the fourth lifts. That pattern inspired our 60 cm robot design.
             </p>
             <p>
-              When the museum{' '}
+              Hatcher combines bones from several animals. When the Smithsonian{' '}
               <a href="https://3d-api.si.edu/content/document/d8c623be-4ebc-11ea-b77f-2e728ce88125/articles/new-article-uTRGn3tMSDKh-0.html">
                 rebuilt Hatcher
               </a>
-              , it enlarged the skull to fit. The scan shows the new mount made from casts.
+              , it enlarged the skull by 15% to fit the body. Our model uses the original skull length.
             </p>
-            <p>Our reconstruction uses the skull’s original length. Compare how much of the head the frill takes up.</p>
           </>
         ) : (
           <>
-            <p className={styles.eyebrow}>Tail armor · Wyoming</p>
-            <h2>Did Sophie have 18 or 19 plates?</h2>
             <p>
-              Researchers found 18 plates and four spikes with Sophie, the Stegosaurus in London.{' '}
-              <a href="https://doi.org/10.1371/journal.pone.0138352">One team</a> inferred a missing plate near the base
-              of the tail. <a href="https://doi.org/10.5281/zenodo.4460690">Another study</a> put a plate found two
-              meters away in that gap.
+              We modeled the long tail and short front legs of Sophie, the Stegosaurus in London. In our scripted walk,
+              the hips shift before a hind foot lifts. Watch the tail move as the model takes a 46 cm stride.
             </p>
             <p>
-              Turn this spike from a different Stegosaurus in the Smithsonian collection. Compare its thick base with
-              the thin plates on our 19-plate model.
+              This spike comes from a different Stegosaurus. Sophie had four spikes and 18 known plates. Our model
+              follows the <a href="https://doi.org/10.1371/journal.pone.0138352">study that inferred a 19th plate</a>{' '}
+              near the tail. <a href="https://doi.org/10.5281/zenodo.4460690">Another study</a> filled that gap with one
+              of the 18.
             </p>
           </>
         )}
-        <Link className={styles.action} to={'/animals/' + animal}>
-          See the reconstruction →
-        </Link>
       </div>
     </section>
   );

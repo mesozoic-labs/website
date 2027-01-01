@@ -67,7 +67,11 @@ const config: Config = {
       : []),
   ],
 
-  clientModules: ['./src/clientModules/accessibility.ts', './src/clientModules/frontPage.ts'],
+  clientModules: [
+    './src/clientModules/accessibility.ts',
+    './src/clientModules/frontPage.ts',
+    './src/clientModules/journey.ts',
+  ],
 
   plugins: [
     require.resolve('./plugins/animal-pages.cjs'),

@@ -199,6 +199,23 @@ Cloudflare builds of `main` use the shared default measurement ID. Set the same 
 
 Keep **Page changes based on browser history events** enabled in GA4 under **Admin > Data streams > the site > Enhanced measurement > Page views > Show advanced settings**. This counts navigation on both sites without extra page-view events.
 
+### Measuring the fossil-to-project journey
+
+The site uses GA4's existing `page_view` for visits to a fossil record, a simulation or `/robot`. After consent the [journey module](src/clientModules/journey.ts) also sends three events. No new cookie or visitor ID is needed.
+
+| Event | When it fires | Event parameters |
+| --- | --- | --- |
+| `fossil_walk_click` | The reader chooses **Watch the simulated walk** on a featured fossil page. Tab and footer visits are still counted by page views. | `animal` |
+| `simulation_play` | A featured recording actually starts playing on a profile, simulation page or model guide. Counted once per clip per page visit, even after pauses, buffering or fragment jumps. | `animal`, `clip` |
+| `project_github_click` | A visitor follows a link to either engineering repository, including files and guides. This excludes website media credits, skins and the organization page. | `repository` |
+
+In GA4 **Admin → Custom definitions**, register the event-scoped dimensions `animal` (triceratops, stegosaurus), `clip` (walk, balance, dashboard) and `repository` (mesozoic-labs, triceratops-robot) to break down the events. Event totals work without those dimensions. Use **Realtime** to confirm collection after deployment. Keep automated checks on the test ID. Previews intentionally send nothing.
+
+1. In **Explore**, segment sessions by **Landing page** equal to `/animals/triceratops/fossils` or `/animals/stegosaurus/fossils`. To isolate organic traffic, filter **Session default channel group** to **Organic Search**. Include **Session source** = `google` for Google alone.
+2. For each animal, compare sessions reaching its `/simulations` path, playing its clip, visiting `/robot` or clicking a project link against all sessions in the same landing segment. Use **Sessions** and a session segment per outcome. Count each outcome independently because visitors can play on the profile or go straight to GitHub. Avoid summing custom clicks and Enhanced measurement's outbound `click`.
+3. For the ordered journey, use a closed **Funnel exploration** with indirectly following steps, allowing other actions in between. Start with the fossil `page_view`, then the matching simulations `page_view`, `simulation_play`, the `/robot` page view and `project_github_click`. Use **Page path** for page steps. This funnel counts users. A click does not prove a visit, star or contribution on GitHub.
+4. For returning visitors, break down **Total users** by **New / returning** on simulation and robot pages. This shows return visits to the site. To check return to a particular page, use a cohort with that path in both inclusion and return criteria. All reports reflect consenting traffic only.
+
 ## Versions
 
 Every merge into `main` goes live, with or without a new version number. [CHANGELOG.md](CHANGELOG.md) says what the numbers mean and what changed in each version. When you change something that a visitor would notice, add a line under **Unreleased** there.

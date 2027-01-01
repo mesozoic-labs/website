@@ -21,7 +21,7 @@ cookies let us see a visit across both sites, including which animal pages you o
 
 We collect the following information after you accept.
 
-- **Usage data** includes pages visited, time spent on pages and navigation paths.
+- **Usage data** includes pages visited, time spent on pages and navigation paths. We also count clicks from fossil records to simulated walks, which featured recordings start playing and clicks to our simulation and robot repositories on GitHub. We use these events to see how visitors discover the project and whether they return.
 - **Technical data** includes browser type, operating system, device type and screen resolution.
 - **Location data** includes approximate country and city based on your IP address. Google Analytics 4 does not log or store individual IP addresses.
 

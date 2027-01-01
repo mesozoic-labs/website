@@ -37,6 +37,17 @@ The model also completed quarter turns in both directions on a 5 m radius. With 
 
 </details>
 
+## Run the simulation
+
+From the root of the [Mesozoic Labs repository](https://github.com/mesozoic-labs/mesozoic-labs), run the [scripted controller](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/triceratops_horridus/reference_walk.py) on level ground. The viewer needs a display. On macOS, use `mjpython` for the second command.
+
+```bash
+python -m pip install mujoco==3.10.0 numpy
+python -m examples.triceratops_horridus.reference_walk --course flat
+```
+
+To try a different experiment, [train the adult to stand](#training-the-adult) or [train the 60 cm robot](/docs/models/triceratops_horridus/robot#training).
+
 ## Anatomy
 
 The adult measures **6.80 m** from beak to tail tip, or 7.14 m including the brow horns. The hips stand 2.06 m above the floor and the shoulders 1.27 m. At rest the forefeet carry about half the weight.

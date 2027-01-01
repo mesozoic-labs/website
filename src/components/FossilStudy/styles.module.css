@@ -85,6 +85,7 @@
   font-weight: 630;
   border-radius: .25rem;
 }
+.story .action + p { margin-top: 1.25rem; }
 .evidence { width: fit-content; margin-top: .375rem; font-size: .9375rem; }
 .stage {
   position: relative;

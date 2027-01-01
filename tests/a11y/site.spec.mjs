@@ -1029,13 +1029,17 @@ test('Triceratops simulations distinguish the two training models', async ({page
   await expectClosedRecordings(studies);
   await expectNoOverflow(page);
   for (const model of ['anatomical', 'robot']) {
-    const name = new RegExp('Triceratops horridus .*' + model, 'i');
-    const notes = studies.locator('a[href="/docs/models/triceratops_horridus/' + model + '"]');
-    await expect(notes).toBeVisible();
-    await expect(notes).toHaveAccessibleName(name);
-    await expect(
-      studies.getByRole('link', {name: new RegExp('Training settings for Walking .*' + model, 'i')}),
-    ).toBeVisible();
+    const adult = model === 'anatomical';
+    const guide = studies.getByRole('link', {name: adult ? 'Train the adult model' : 'Train the robot model'});
+    const anchor = adult ? '#training-the-adult' : '#training';
+    const url = '/docs/models/triceratops_horridus/' + model + anchor;
+    await expect(guide).toHaveAttribute('href', url);
+    await guide.click();
+    await expect(page).toHaveURL(url);
+    await expect(page.locator(anchor)).toBeInViewport();
+    await expect(page.locator('main a[href$="/configs/triceratops_horridus/' + model + '"]')).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(path);
   }
   for (const [label, model] of [
     ['Adult', 'Anatomical'],
@@ -1201,7 +1205,7 @@ test('the Triceratops simulations page links to robot tests and design', async (
   await visit(page, '/animals/triceratops/simulations');
   await page.getByRole('link', {name: 'Robot tests', exact: true}).click();
   await expect(page.locator('#robot-movements')).toBeInViewport();
-  await page.getByRole('link', {name: 'Robot Design', exact: true}).click();
+  await page.getByRole('link', {name: 'Robot design', exact: true}).click();
   await expect(page.locator('#robot-heading')).toBeInViewport();
   await expect(page).toHaveURL('/animals/triceratops/simulations#robot-heading');
 });

@@ -4,6 +4,7 @@ import {pauseOtherRecordings} from '../AnimalPage/MovementStudy';
 import styles from './styles.module.css';
 
 type Props = {
+  clip: 'walk' | 'balance' | 'dashboard';
   src: string;
   poster: string;
   label: string;
@@ -14,7 +15,7 @@ type Props = {
 
 // Keep native playback for visitors without JS. Once hydrated the entire
 // still starts playback in the initiating gesture, including on mobile Safari.
-export function Player({src, poster, label, duration, descriptionId, renderModel}: Props) {
+export function Player({clip, src, poster, label, duration, descriptionId, renderModel}: Props) {
   const timeId = useId();
   const hydrated = useIsBrowser();
   const ref = useRef<HTMLVideoElement>(null);
@@ -114,6 +115,7 @@ export function Player({src, poster, label, duration, descriptionId, renderModel
       >
         <video
           ref={ref}
+          data-clip={clip}
           {...videoProps}
           poster={renderModel && covered ? undefined : poster}
           controls={!covered}

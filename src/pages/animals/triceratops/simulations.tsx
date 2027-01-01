@@ -51,18 +51,20 @@ export default function TriceratopsSimulations() {
         source={anatomicalStudy}
         sourceLabel="Anatomy and walking tests"
       />
-      <nav aria-label="Training models" className={styles.triceratops}>
-        <Link to="#movements">Adult tests</Link>
-        <Link to="#robot-movements">Robot tests</Link>
+      <div className={styles.sectionHead}>
+        <h2>What can the trained models do?</h2>
         <Link to="#scale-comparison">Compare sizes</Link>
-        <Link to="#robot-heading">Robot Design</Link>
-      </nav>
-      <BehaviorsActive.Provider value={true}>
-        <ModelBehaviors model={adult} heading="Adult anatomical model" />
-        <Link to="/animals/triceratops_horridus?version=anatomical#movements">Adult model details</Link>
-        <ModelBehaviors model={robot} heading="Robot simulation · 60 cm tall" id="robot-movements" />
-        <Link to="/animals/triceratops_horridus?version=robot#movements">Robot model details</Link>
-      </BehaviorsActive.Provider>
+      </div>
+      <p className={styles.measureText}>
+        We train the adult and the robot separately using reinforcement learning. Ready means a controller passed
+        certification in simulation. A scripted walk can show how the body moves without passing a training test.
+      </p>
+      <div className={styles.results}>
+        <BehaviorsActive.Provider value={true}>
+          <ModelBehaviors summary model={adult} heading="Adult tests" />
+          <ModelBehaviors summary model={robot} heading="Robot tests · 60 cm" id="robot-movements" />
+        </BehaviorsActive.Provider>
+      </div>
       <TriceratopsScale />
       <RobotVersions speciesPath="/animals/triceratops/simulations" versions={triceratopsVersions} />
       <ModelRepository speciesId={adult.species} scientificName={TRICERATOPS.scientificName} />

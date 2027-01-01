@@ -19,7 +19,7 @@
   font-size: clamp(1.625rem, 3vw, 2.25rem);
   text-wrap: balance;
 }
-.heading a, .source {
+.heading a, .source, .links a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -29,7 +29,27 @@
   text-underline-offset: .2em;
 }
 .heading a { font-size: .9375rem; }
-.source { font-size: .875rem; }
+.source, .links a { font-size: .875rem; }
+.heading nav, .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(.875rem, 2cqw, 1.5rem);
+}
+.links { margin-top: .25rem; }
+.links a:last-child { color: var(--museum-muted); font-weight: 500; }
+.intro .heading { margin-bottom: .5rem; }
+.intro p {
+  margin: 0 0 1.25rem;
+  max-width: 84ch;
+  color: var(--museum-muted);
+  line-height: 1.55;
+}
+.intro p a { font-weight: var(--ml-action-weight); }
+@container (max-width: 26rem) {
+  .heading nav a { font-size: .875rem; }
+  .heading nav { column-gap: .875rem; }
+  .intro p { font-size: .9375rem; margin-bottom: 1rem; }
+}
 
 .pair, .single .clip {
   display: grid;

@@ -142,11 +142,17 @@ test('the collection and fossil index lead to matching profiles and records in b
   const robot = mainContent(robotRoute);
   assert.ok(robot.includes('href="/animals/triceratops/fossils"'));
   assert.ok(robot.includes('href="/animals/triceratops_horridus?version=anatomical"'));
-  assert.ok(simulations.includes('href="/docs/models/triceratops_horridus/anatomical"'));
-  assert.ok(simulations.includes('href="/docs/models/triceratops_horridus/robot"'));
-  assert.ok(
-    mainContent('/animals/stegosaurus/simulations').includes('href="/docs/models/stegosaurus_stenops/anatomical"'),
-  );
+  assert.ok(simulations.includes('href="/docs/models/triceratops_horridus/anatomical#training-the-adult"'));
+  assert.ok(simulations.includes('href="/docs/models/triceratops_horridus/robot#training"'));
+  for (const species of ['triceratops_horridus', 'stegosaurus_stenops']) {
+    const slug = species.split('_')[0];
+    const base = '/animals/' + slug;
+    const result = mainContent(base + '/simulations');
+    assert.ok(mainContent(base + '/fossils').includes(`href="${base}/simulations#simulation"`));
+    assert.ok(result.includes(`href="/docs/models/${species}/anatomical#run-the-simulation"`));
+    assert.ok(result.includes('href="/robot"'));
+    assert.ok(result.includes(`href="https://github.com/mesozoic-labs/mesozoic-labs/tree/main/examples/${species}"`));
+  }
 });
 
 test('the media shipped with each study include source credits and license notices', () => {

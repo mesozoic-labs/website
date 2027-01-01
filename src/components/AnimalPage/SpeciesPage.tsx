@@ -46,14 +46,7 @@ export function SpeciesPage({slug, description, simulations = false, children}: 
     <Layout title={title} description={description}>
       <main className={styles.page}>
         <SpeciesHeading animal={animal} active={simulations ? 'simulations' : 'profile'} />
-        {simulations ? (
-          <SimulationPreview
-            animal={slug}
-            heading={slug === 'triceratops' ? 'Walking and balance' : 'A scripted walk'}
-          />
-        ) : (
-          <LifeStudy animal={slug} />
-        )}
+        {simulations ? <SimulationPreview animal={slug} results /> : <LifeStudy animal={slug} />}
         {children}
       </main>
     </Layout>

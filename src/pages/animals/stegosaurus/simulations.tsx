@@ -31,9 +31,10 @@ export default function StegosaurusSimulations() {
           ]}
         />
         <p className={styles.measureText} id="walk-description">
-          The right hind foot touches down first, then the right front. The left pair repeats the sequence. In the last
-          56 seconds of a separate one-minute trial, three feet carried weight in 92.95% of samples. All four carried
-          weight in the rest.
+          The right hind foot touches down first, then the right front. The left pair repeats the sequence. The figures
+          above cover the last 56 seconds of a separate one-minute trial. All four feet carried weight in the remaining
+          7.05% of samples.{' '}
+          <Link to="/docs/models/stegosaurus_stenops/anatomical#measuring-balance">Check the balance measurements</Link>
         </p>
         <ModelFigure
           name="Stegosaurus"
