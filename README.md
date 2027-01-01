@@ -41,6 +41,8 @@ npm run test:a11y    # needs two browsers, see ACCESSIBILITY.md
 
 ## Dependency updates
 
+The website uses [two TypeScript packages](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-60). The `@typescript/native` alias provides TypeScript 7 for `tsc`. The `typescript` alias provides the TypeScript 6 API for ESLint and the test loader. Keep both until those tools support the new API.
+
 [Dependabot](.github/dependabot.yml) checks npm packages and GitHub Actions on Mondays. React and React DOM have their own group because their versions must match. For other packages, Dependabot groups minor and patch updates by ecosystem and opens individual pull requests for major upgrades. Review the changes and wait for CI and the Cloudflare preview before merging.
 
 GitHub manages **Dependabot alerts** and **Dependabot security updates** separately under the repository's security settings. When enabled, security fixes can arrive before the next weekly check.

@@ -1,7 +1,9 @@
 {
   "extends": "@docusaurus/tsconfig",
   "compilerOptions": {
-    "baseUrl": ".",
+    "baseUrl": null,
+    "paths": {"@site/*": ["./*"]},
+    "types": ["node", "react", "@docusaurus/module-type-aliases"],
     "jsx": "react-jsx",
     "module": "ESNext",
     "moduleResolution": "bundler",

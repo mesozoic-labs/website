@@ -11,7 +11,13 @@ export function readSource(path) {
 export function load(path, modules = {}, context = vm.createContext({})) {
   const {outputText} = ts.transpileModule(readSource(path), {
     fileName: path,
-    compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX},
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2020,
+      jsx: ts.JsxEmit.ReactJSX,
+      // The test modules already supply default exports. Don't wrap them a second time.
+      esModuleInterop: false,
+    },
   });
   const exports = {};
   const run = vm.runInContext(`(function (exports, require) {${outputText}\n})`, context, {filename: path});
