@@ -22,7 +22,7 @@ import styles from './styles.module.css';
 
 const REPO = 'https://github.com/mesozoic-labs/mesozoic-labs';
 
-export function ModelBehaviors({model, heading = 'Training behaviors', id = 'movements'}: {
+export function ModelBehaviors({model, heading = 'Training goals and replays', id = 'movements'}: {
   model: Species; heading?: string; id?: string;
 }) {
   const study = INTERPRETATIONS[model.species];
@@ -36,7 +36,8 @@ export function ModelBehaviors({model, heading = 'Training behaviors', id = 'mov
     <section aria-labelledby={id}>
       {id === 'movements' && (
         <p className={styles.explanation}>
-          Ready means this model passed the certification tests in simulation. Preview means the behavior is still under study.
+          Trained behaviors come from reinforcement learning. Scripted references follow preset instructions.
+          Ready means the model passed certification in simulation. Preview means the behavior is still under study.
         </p>
       )}
       <div className={styles.sectionHead}>
@@ -128,7 +129,7 @@ function BehaviorReplays({model, stage, label, context}: {
         </ReplayChoice>
       )}
       {video && caption && (
-        <ReplayChoice title="Watch replay" context={context} subtitle={caption} current={current} recorded={archivedPlant} fromCommit>
+        <ReplayChoice title="Watch replay" context={context} subtitle={'Trained behavior · ' + caption} current={current} recorded={archivedPlant} fromCommit>
           <p id={id}>{trainingVideoDescription(video.path) ?? stage.description}</p>
           <StudyRecording descriptionId={id} recording={{
             src: video.path,
@@ -181,12 +182,12 @@ function SpeciesSpread({animal}: {animal: Animal}) {
           speciesId={model.species}
           classification={study?.classification ?? model.gait}
           collection={hasVersions ? 'Anatomy & robotics' : isRobot ? 'Robot studies' : 'Anatomical studies'}
-          modelLabel={isRobot ? 'Robot model' : 'Anatomical model'}
+          modelLabel={isRobot ? 'Robot simulation' : 'Anatomical model'}
           title={details?.title ?? model.specialty}
           description={details?.anatomy ?? animal.summary}
           image={animalModelImage(model)}
           alt={details?.alt ?? model.name}
-          caption={`MuJoCo · ${isRobot ? 'Robot' : 'Anatomical model'} in its reference pose`}
+          caption={`MuJoCo · ${isRobot ? 'Simulated robot' : 'Anatomical model'} in its reference pose`}
           source={REPO + '/blob/main/' + model.model.path}
         >
           <dl className={styles.specs}>

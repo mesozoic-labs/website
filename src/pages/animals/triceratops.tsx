@@ -24,13 +24,13 @@ export default function TriceratopsPage() {
           behaviors={
             <>
               <ModelBehaviors model={adult} heading="Adult anatomical model" />
-              <ModelBehaviors model={robot} heading="60 cm robot model" id="robot-movements" />
+              <ModelBehaviors model={robot} heading="Robot simulation · 60 cm tall" id="robot-movements" />
             </>
           }
           speciesId={adult.species}
           classification="Late Cretaceous · Ceratopsian"
           collection="Anatomy & robotics"
-          modelLabel="Anatomical reference"
+          modelLabel="Anatomical model"
           title="Start with the animal"
           description="The adult model stands on flexed forelimbs, with its shoulders lower than its hips and its head held low. Rotate it to compare the smaller, outward-facing forefeet with the broader four-toed hindfeet."
           image="/img/animals/triceratops-anatomical.webp"

@@ -35,7 +35,7 @@ export default function NanaimoteuthisPage() {
           classification="Late Cretaceous · Marine finned octopus"
           collection="Marine animals"
           collectionTo="/animals?habitat=marine"
-          modelLabel="Anatomical reconstruction · Open-water simulation"
+          modelLabel="Anatomical model · Open-water simulation"
           title="Steering with two fins"
           description="The paired fins flap and twist as eight arms trail behind the head, wrapped in their web. Only lower jaws of this animal have been found, so the body follows living finned octopuses. The 8 m length is a choice within the published estimate."
           image={NANAIMOTEUTHIS.image}

@@ -160,8 +160,8 @@ test('an animal page names stages and results by the catalog’s own identity', 
   }
   assert.ok(html.includes(`aria-label="${name} simulation, stage recover: Recover (silent video)"`));
   assert.ok(html.includes(`aria-label="${name} simulation, stage 1: Hold (silent video)"`));
-  assert.ok(html.includes('PPO simulation · current model · verified recording'));
-  assert.ok(html.includes('PPO simulation · historical model · unverified recording'));
+  assert.ok(html.includes('Trained behavior · PPO simulation · current model · verified recording'));
+  assert.ok(html.includes('Trained behavior · PPO simulation · historical model · unverified recording'));
   assert.ok(html.includes('<p class="label">Recover</p>'));
   assert.ok(html.includes('PPO · 2026-03-15 · current model · verified</p>'));
   assert.ok(html.includes('<strong>0.90 (provisional, 1 of 2 seeds)</strong> Seeds clean at all six headings LCB95'));
@@ -223,6 +223,10 @@ test('preview recordings are opt-in, marked before playback and independent of c
   assert.match(html, /data-status="missing">Preview<\/span>/);
   assert.ok(choice[1].includes('src="' + preview.path + '"'));
   assert.ok(html.includes('tyrannosaurus_rex_anatomical_reference_walk.mp4'));
+  const reference = [...html.matchAll(/<details\b[^>]*>(.*?)<\/details>/g)].find(([row]) => row.includes('tyrannosaurus_rex_anatomical_reference_walk.mp4'));
+  assert.match(reference[1], /Scripted reference/);
+  assert.doesNotMatch(reference[1], /Trained behavior/);
+  assert.doesNotMatch(choice[1], /Trained behavior/);
   assert.doesNotMatch(html, /data-status="(certified|replicated)"/);
   for (const variant of [{species: 'other'}, {embodiment: 'robot'}, {stage: 'missing'}]) {
     assert.ok(!animalPage(data, preview.species, [{...preview, ...variant}]).includes(preview.path));

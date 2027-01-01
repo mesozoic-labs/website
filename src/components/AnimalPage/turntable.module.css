@@ -1,10 +1,14 @@
 .control {
-  padding: .25rem .65rem;
   border: 1px solid var(--museum-muted);
-  border-radius: .15rem;
   background: var(--museum-paper);
   color: var(--museum-green);
-  font: .875rem/1.5 var(--ifm-font-family-base);
+}
+
+.toggle {
+  min-height: var(--ml-target);
+  padding: .25rem .65rem;
+  border-radius: var(--ml-radius);
+  font: var(--ml-action-weight) var(--ml-control-size)/1.5 var(--ifm-font-family-base);
   cursor: pointer;
 }
 
@@ -36,32 +40,28 @@
   display: flex;
   justify-content: space-between;
   align-self: end;
-  padding: .5rem;
+  padding: var(--ml-gap);
   pointer-events: none;
 }
 
 .arrows button {
-  width: 2.25rem;
-  height: 2.25rem;
-  padding: 0;
-  font-size: 1.25rem;
-  line-height: 1;
-  border-radius: 50%;
   pointer-events: auto;
-  touch-action: manipulation;
 }
 
 /* The films bring a tinted background of their own. Blending gives them the plain wall behind them instead. */
 .surface {
   isolation: isolate;
   background: var(--museum-turntable);
+}
+
+.surface[data-interactive] {
   cursor: grab;
   touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.surface:active {
+.surface[data-interactive]:active {
   cursor: grabbing;
 }
 

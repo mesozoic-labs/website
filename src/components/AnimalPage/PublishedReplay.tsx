@@ -35,7 +35,7 @@ export function PublishedReplay({model, stage, context, fallback}: {
   const src = release[view];
   const folder = huggingFaceRepository(model.species) + '/tree/main/' + stage.id;
   return (
-    <ReplayChoice title="Watch replay" context={context} subtitle="Published PPO · Clean and dashboard"
+    <ReplayChoice title="Watch replay" context={context} subtitle="Trained behavior · Published PPO · Clean and dashboard"
       current={model.model.plantContract} recorded={release.plant}>
       {() => (
         <>

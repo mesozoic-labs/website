@@ -592,7 +592,7 @@ test('switching to the robot neither requests nor reuses anatomical releases', a
   await behaviors.click();
   await expect(published).toBeVisible();
   await expect.poll(() => requests.length).toBe(4);
-  const robot = page.getByRole('link', {name: 'Robot model', exact: true});
+  const robot = page.getByRole('link', {name: 'Robot simulation', exact: true});
   await robot.press('Enter');
   await expect(robot).toHaveAttribute('aria-current', 'true');
   await expectProfileOverview(page);
@@ -711,7 +711,7 @@ test('the Triceratops profile distinguishes the two training models', async ({pa
     const overview = page.getByRole('tabpanel', {name: /^Overview/});
     await overview.getByRole('link', {name: label + ' behaviors'}).click();
     const versions = page.getByRole('navigation', {name: 'Choose a model'});
-    await expect(versions.getByRole('link', {name: model + ' model'})).toHaveAttribute('aria-current', 'true');
+    await expect(versions.getByRole('link', {name: model === 'Robot' ? 'Robot simulation' : 'Anatomical model'})).toHaveAttribute('aria-current', 'true');
     await expect(hub).toHaveAttribute('href', repository);
     await expect(studies.locator('#movements')).toBeInViewport();
     await expectClosedRecordings(studies);

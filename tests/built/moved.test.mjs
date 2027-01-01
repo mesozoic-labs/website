@@ -7,9 +7,10 @@ import {load} from '../load-typescript.mjs';
 const {PLAYGROUND} = load('data/links.ts');
 const built = file => readFileSync(new URL('../../build/' + file, import.meta.url), 'utf8');
 
-test('the menu and the front page lead to the playground', () => {
+test('the menu opens the Playground and the size comparison opens the Triceratops scene', () => {
   const page = built('index.html');
-  for (const words of ['Playground', 'Open the playground']) assert.match(page, new RegExp(`<a\\b[^>]*href="${PLAYGROUND}"[^>]*>${words}</a>`), words);
+  assert.match(page, new RegExp(`<a\\b[^>]*href="${PLAYGROUND}"[^>]*>Playground</a>`));
+  assert.match(page, new RegExp(`<a\\b[^>]*href="${PLAYGROUND}triceratops/"[^>]*>View in 3D</a>`));
 });
 
 test('the menu and footer open the current animal when it has a scene', () => {

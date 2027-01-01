@@ -4,7 +4,7 @@ import {huggingFaceRepository, type Animal} from '@site/src/data/animals';
 import type {Species} from '@site/src/data/species';
 import {AnimalTabs} from './AnimalTabs';
 import {PlaygroundLink} from './PlaygroundLink';
-import {RotationButton, Turntable, useTurntableMotion} from './Turntable';
+import {RotationHelp, Turntable, useTurntableMotion} from './Turntable';
 import styles from './styles.module.css';
 
 interface AnimalHeaderProps {
@@ -55,7 +55,7 @@ export function AnimalHeader({
         </div>
         <div className={styles.profileAction}>
           <p className={styles.classification}>{classification}</p>
-          <PlaygroundLink animal={animal} />
+          <PlaygroundLink animal={animal} describe />
         </div>
       </div>
       {model && animal.models.length > 1 && (
@@ -64,7 +64,7 @@ export function AnimalHeader({
             <Link key={option.embodiment}
               to={'/animals/' + animal.slug + '?version=' + option.embodiment}
               aria-current={option.embodiment === model.embodiment ? 'true' : undefined}>
-              {option.embodiment === 'robot' ? 'Robot' : 'Anatomical'} model
+              {option.embodiment === 'robot' ? 'Robot simulation' : 'Anatomical model'}
             </Link>
           ))}
         </nav>
@@ -91,8 +91,7 @@ export function AnimalHeader({
           </div>
           <figcaption className={styles.caption}>
             <span className={styles.captionControls}>
-              {caption} · Rotate with the arrow buttons, left and right arrow keys, or by dragging
-              <RotationButton motion={motion} />
+              {caption}<RotationHelp motion={motion} />
             </span>
             <a href={source}>{sourceLabel}</a>
           </figcaption>

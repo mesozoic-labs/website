@@ -1,13 +1,20 @@
 .link {
   display: inline-flex;
   align-items: center;
-  gap: .4rem;
-  min-height: 44px;
+  gap: var(--ml-gap);
+  min-height: var(--ml-target);
   color: var(--museum-ink);
   font-size: .9375rem;
-  font-weight: 610;
+  font-weight: var(--ml-action-weight);
   text-decoration: underline;
   text-underline-offset: .2em;
 }
 
 .link:hover { text-decoration-thickness: 2px; }
+
+.description {
+  color: var(--museum-muted);
+  font-size: .875rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}

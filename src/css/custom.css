@@ -1,23 +1,25 @@
+@import './mesozoic.css';
+
 /* Colors and fonts of the whole site. */
 :root {
-  --museum-paper: #fff;
+  --museum-paper: var(--ml-paper);
   --museum-panel: #f2f3f3;
   --museum-turntable: #e9eaea; /* The wall behind the animals. The films blend into it: no channel may be lighter than in #f2f3eb. */
-  --museum-ink: #0b0c0d;
+  --museum-ink: var(--ml-ink);
   --museum-muted: #4c5154;
   --museum-rule: #d3d6d8;
   --museum-green: var(--museum-ink); /* Links and buttons. They were green once. */
-  --museum-orange: #ff7a1a; /* The one main button of a page, with dark words on it. */
-  --museum-side: max(5vw, 20px); /* The free space left and right of the menu, the footer and the pages. */
-  --ifm-font-family-base: 'Mona Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --museum-orange: var(--ml-accent); /* The one main button of a page, with dark words on it. */
+  --museum-side: var(--ml-side); /* The free space left and right of the menu, the footer and the pages. */
+  --ifm-font-family-base: var(--ml-font);
   --ifm-font-family-monospace: ui-monospace, 'SFMono-Regular', Consolas, monospace;
-  --ifm-heading-font-weight: 640;
+  --ifm-heading-font-weight: var(--ml-heading-weight);
   --ifm-heading-line-height: 1.15;
   --ifm-h1-font-size: clamp(2.125rem, 4.5vw, 3.5rem);
   --ifm-h2-font-size: clamp(1.5rem, 2.6vw, 2rem);
   --ifm-h3-font-size: clamp(1.1875rem, 1.6vw, 1.375rem);
   --ifm-code-font-size: 95%;
-  --ifm-navbar-height: 4.5rem;
+  --ifm-navbar-height: var(--ml-header-height);
 }
 
 :root, [data-theme='light'] {
@@ -41,10 +43,10 @@
 }
 
 html[data-theme='dark'] {
-  --museum-paper: #0b0c0d;
+  --museum-paper: var(--ml-ink);
   --museum-panel: #191b1d;
   --museum-turntable: #2e2f30; /* No channel may be darker than in #222e27, the background of the dark films. */
-  --museum-ink: #f4f5f5;
+  --museum-ink: var(--ml-light);
   --museum-muted: #b4b9bc;
   --museum-rule: #3a3f42;
   --ifm-color-primary: var(--museum-green);
@@ -66,8 +68,8 @@ html[data-theme='dark'] {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-stretch: 118%;
-  letter-spacing: -.022em;
+  font-stretch: var(--ml-heading-width);
+  letter-spacing: var(--ml-heading-spacing);
   text-wrap: balance;
 }
 
@@ -79,27 +81,27 @@ h1, h2, h3, h4, h5, h6 {
 .navbar__inner {
   align-items: center;
   align-content: center;
-  min-height: 4.5rem;
+  min-height: var(--ml-header-height);
   gap: 0 2rem;
 }
 /* Keep Infima's flexible left column so the logo can shrink beside enlarged links. */
-.navbar__items--right { gap: 0 clamp(18px, 2.4vw, 36px); }
+.navbar__items--right { gap: 0 var(--ml-nav-gap); }
 .navbar__brand { margin: 0; padding-block: .25rem; }
 .navbar__brand .navbar__logo {
   color: var(--ifm-navbar-link-color);
   flex-shrink: 1;
   min-width: 0;
-  width: 12rem;
+  width: var(--ml-logo-width);
   height: auto;
   margin-right: 0;
 }
 html[data-theme='dark'] .avatar__photo[src='/img/logo.svg'] { content: url('/img/logo.svg#dark'); }
-.navbar .navbar__item { min-width: 44px; padding: .625rem 0; }
-.navbar__link { font-weight: 560; }
+.navbar .navbar__item { min-width: var(--ml-target); padding: .625rem 0; }
+.navbar__link { font-weight: var(--ml-nav-weight); }
 .navbar__link:hover { text-decoration: underline; text-underline-offset: .2em; }
-.navbar .navbar__link--active { text-decoration: underline; text-underline-offset: .35em; text-decoration-thickness: 2px; }
+.navbar .navbar__link--active { text-decoration: underline; text-underline-offset: var(--ml-active-offset); text-decoration-thickness: 2px; }
 .navbar-sidebar { background-color: var(--museum-paper); }
-.navbar-sidebar .menu__link { min-height: 44px; }
+.navbar-sidebar .menu__link { min-height: var(--ml-target); }
 .navbar-sidebar__brand { height: 4rem; }
 
 /* It stays in sight while the page scrolls, but only in wide windows. */
@@ -111,8 +113,8 @@ html[data-theme='dark'] .avatar__photo[src='/img/logo.svg'] { content: url('/img
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 44px;
-    min-height: 44px;
+    width: var(--ml-target);
+    min-height: var(--ml-target);
     margin-inline: -.5rem .25rem;
     color: var(--ifm-navbar-link-color);
   }
@@ -121,7 +123,6 @@ html[data-theme='dark'] .avatar__photo[src='/img/logo.svg'] { content: url('/img
   .main-wrapper { --ifm-spacing-horizontal: var(--museum-side); }
 }
 html.plugin-docs { --museum-side: 20px; } /* In line with the side menu. */
-@media (max-width: 38em) { .navbar__brand .navbar__logo { width: 8.5rem; } }
 @media (max-width: 27em) {
   .navbar__inner { gap: 0 .75rem; }
   .navbar .navbar__link { padding-block: .6875rem; font-size: .9375rem; }
@@ -176,8 +177,8 @@ aside nav a[aria-current='page'],
 .navbar-sidebar__close {
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: var(--ml-target);
+  height: var(--ml-target);
 }
 .navbar-sidebar__close svg { color: var(--museum-ink); }
 .navbar-sidebar__back:focus-visible { outline-offset: -4px; }
@@ -236,9 +237,9 @@ main[tabindex], .footer a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--museum-green);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 3px var(--museum-paper);
+  outline: var(--ml-focus) solid var(--museum-green);
+  outline-offset: var(--ml-focus);
+  box-shadow: 0 0 0 var(--ml-focus) var(--museum-paper);
 }
 
 main:focus-visible { outline-offset: -3px; }
