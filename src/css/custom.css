@@ -74,7 +74,7 @@ h1, h2, h3, h4, h5, h6 {
 /* The full menu stays on one line above the Docusaurus mobile breakpoint. */
 .navbar {
   height: auto;
-  padding: 0 var(--museum-side);
+  padding: 0 var(--ml-side);
 }
 .navbar__inner {
   align-items: center;
@@ -189,6 +189,8 @@ aside nav a[aria-current='page'],
 .navbar-sidebar__item:first-child { padding-inline: max(16px, env(safe-area-inset-left)); }
 .navbar-sidebar__item:first-child .menu__link { color: var(--ml-text); font-weight: var(--ml-nav-weight); }
 .navbar-sidebar__item:first-child .menu__list-item { margin-top: 0; }
+/* The primary panel already provides the shared horizontal inset. */
+.navbar-sidebar__item .ml-cookie-section { margin: var(--ml-gap) 0 0; }
 
 /* Links to other sites open in a new tab. Screen readers say so, and here the sign would only be clutter. */
 :is(.navbar__link, .footer__link-item) svg { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }

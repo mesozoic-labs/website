@@ -8,6 +8,10 @@ Profiles and collection cards link to the scenes listed in [src/data/links.ts](s
 
 ## Shared design
 
+Edit [navigation.json](src/data/navigation.json) to change the main menu on both sites. The order is shared. Use a site-relative `path` for website pages. The `playground` item opens the current animal's scene when possible and `mobileShortcut` keeps Animals visible on phones. The website keeps its Docs submenu. Playground renders the same items into its own HTML at build time.
+
+Run `npm run sync:design` in the adjacent Playground checkout and include the updated copy there. Its daily [shared design check](https://github.com/mesozoic-labs/playground/actions/workflows/shared-design.yml) reports differences between the two main branches.
+
 The [favicon](static/favicon.ico) and [Apple touch icon](static/apple-touch-icon.png) are shared with Playground. The touch icon is a 180 × 180 PNG rendered from [the Triceratops mark](static/img/logo.svg) on white. Both sites version the favicon link from the file contents so a new icon gets a new URL.
 
 [mesozoic.css](src/css/mesozoic.css), the [color mode script](src/colorMode.js), the [consent scripts](src/components/CookieConsent) (`headScript.ts` and `consent.ts`) and the [wordmark](static/img/mesozoic-labs.svg) are the originals for both sites. Use the shared colors, type, header dimensions, focus ring and turn controls on both. Keep scene lighting in the respective stylesheets. With the two checkouts side by side, run `npm run sync:design` and `npm run check:design` in Playground after changing any of these files. Include the updated files in the Playground change.

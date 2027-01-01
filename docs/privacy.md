@@ -66,7 +66,10 @@ carries the setting in a temporary URL fragment. This works without analytics co
 
 ### Managing Cookies
 
-Choose **Cookie preferences** in the Playground menu or use **Reset Cookie Preferences** at the bottom of this page.
+On either site, select the cookie icon beside the theme button. On mobile, open the menu and choose
+**Cookie preferences**. If you see the Docs menu, choose **Back to main menu** first.
+You can review the options without changing your choice. To forget your choice,
+use **Reset Cookie Preferences** at the bottom of this page.
 Resetting forgets your choice and reloads this page so you can decide again. Declining or resetting stops analytics
 on both sites and deletes the shared Google Analytics cookies. You can also clear cookies for `mesozoiclabs.com`
 in your browser and refresh the page.

@@ -57,6 +57,46 @@ html .ml-mode {
 }
 .ml-mode button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
 
+/* The two controls are closer together than the navigation links. */
+button.ml-cookie-icon, button.ml-cookie-row {
+  min-height: var(--ml-target);
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+button.ml-cookie-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--ml-target);
+  height: var(--ml-target);
+  padding: 0;
+  margin-inline-end: calc(var(--ml-gap) - var(--ml-nav-gap));
+  border-radius: 50%;
+}
+.ml-cookie-icon svg { width: var(--ml-icon); height: var(--ml-icon); }
+.ml-cookie-icon:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+@media (max-width: 996px) {
+  button.ml-cookie-icon { display: none; }
+}
+.ml-cookie-section {
+  margin-inline: max(16px, env(safe-area-inset-left));
+  border-top: 1px solid var(--ml-line);
+  padding-top: var(--ml-gap);
+}
+button.ml-cookie-row {
+  width: 100%;
+  text-align: start;
+  padding: .5rem .75rem;
+  font-size: 1rem;
+  font-weight: var(--ml-nav-weight);
+  line-height: 1.5;
+  border-radius: var(--ml-radius);
+}
+.ml-cookie-row:hover { background: var(--ml-panel); }
+
 @media (max-width: 38em) {
   :root { --ml-logo-width: 8.5rem; }
 }

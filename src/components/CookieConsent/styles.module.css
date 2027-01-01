@@ -14,13 +14,14 @@ html[data-ask-cookies]:has(.cookieBanner) { --ask: 4.625rem; }
 @media (max-width: 37.15em) { html[data-ask-cookies]:has(.cookieBanner) { --ask: 9.6875rem; } } /* The words need two lines. */
 
 .bannerContent {
-  padding: .75rem var(--museum-side);
+  padding: .75rem var(--ml-side);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: .75rem 1.5rem;
   font-size: .9375rem;
+  line-height: 1.65;
 }
 
 .bannerContent p {
