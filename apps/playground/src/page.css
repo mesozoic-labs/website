@@ -188,7 +188,7 @@ h1 { width: fit-content; max-width: 9.5em; margin: 0; font-size: min(10.6vw, cla
 [data-who=stegosaurus_stenops] .bar { position: relative; }
 [data-who=stegosaurus_stenops] .bar::before { content: ''; position: absolute; inset: -2rem 0 0; z-index: -1; background: linear-gradient(transparent, #0b0c0d70 3.5rem, transparent); }
 .robot { grid-column: 1; justify-self: start; max-width: 54em; font-size: .9375rem; line-height: 1.45; text-wrap: balance; }
-.robot a { font-weight: var(--ml-heading-weight); white-space: nowrap; }
+.robot a { display: inline-flex; align-items: center; min-height: 32px; font-weight: var(--ml-heading-weight); white-space: nowrap; }
 /* Balance whole links across lines. Space the links apart, keeping words within a name together. */
 .animals { grid-column: 1; grid-row: 2; text-wrap: balance; word-spacing: clamp(14px, 1.6vw, 28px); }
 .animals a { display: inline-flex; align-items: center; min-width: var(--ml-target); min-height: var(--ml-target); font-size: 1.125rem; font-stretch: 112%; font-weight: var(--ml-action-weight); letter-spacing: -.01em; word-spacing: normal; color: #d9dcde; text-decoration: none; }

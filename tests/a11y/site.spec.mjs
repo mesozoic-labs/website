@@ -40,7 +40,7 @@ async function visit(page, path) {
 
 async function expectProfileOverview(page) {
   const tabs = page.getByRole('main').getByRole('tab');
-  await expect(tabs).toHaveText([/^Overview/, /^Behaviors/]);
+  await expect(tabs).toHaveText([/^Overview/, /^Movement tests/]);
   await expect(page.getByRole('tab', {name: /^Replays/, includeHidden: true})).toHaveCount(0);
   await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('tabpanel')).toHaveAccessibleName(/^Overview/);
@@ -127,9 +127,9 @@ test('skip link bypasses navigation and preferences', async ({page}) => {
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
   await page.keyboard.press('Tab');
-  const explore = page.getByRole('link', {name: 'Explore animals'});
+  const explore = page.getByRole('link', {name: 'Explore in 3D'});
   await expect(explore).toBeFocused();
-  await expect(explore).toHaveAttribute('href', '/animals');
+  await expect(explore).toHaveAttribute('href', 'https://mesozoiclabs.com/play/triceratops/');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', {name: 'Help build it'})).toBeFocused();
   // Two links lead to the same section. The second one brings the focus there too.
@@ -523,7 +523,7 @@ test('Google alone counts the pages, and a reset stops it in every open tab', as
   await expect.poll(() => page.evaluate(() => document.cookie)).toContain('_ga=test');
   // Most visitors accepted on an earlier page.
   await visit(page, '/');
-  await page.getByRole('link', {name: 'Write to us'}).click();
+  await page.getByRole('link', {name: 'Contact the team'}).click();
   await expect(page).not.toHaveURL('/');
 
   const policy = await context.newPage();
@@ -613,7 +613,7 @@ test('slow animal navigation announces loading until the profile arrives', async
 
 test('choose Tyrannosaurus, read its behaviors and open its walking replay', async ({page}) => {
   await visit(page, '/');
-  await page.getByRole('link', {name: 'Explore animals', exact: true}).press('Enter');
+  await page.getByRole('link', {name: /^All 10 animals/}).press('Enter');
   await expect(page).toHaveURL('/animals');
   await page.getByRole('link', {name: /^Tyrannosaurus/}).press('Enter');
   await expect(page).toHaveURL('/animals/tyrannosaurus_rex');
@@ -621,13 +621,13 @@ test('choose Tyrannosaurus, read its behaviors and open its walking replay', asy
   const scene = page.getByRole('link', {name: /^View in 3D .*Tyrannosaurus rex in the Playground$/});
   await expect(scene).toHaveAttribute('href', 'https://mesozoiclabs.com/play/tyrannosaurus-rex/');
   const overview = page.getByRole('tab', {name: /^Overview/});
-  const behaviors = page.getByRole('tab', {name: /^Behaviors/});
+  const behaviors = page.getByRole('tab', {name: /^Movement tests/});
   const player = page.locator('main video[controls]:visible');
   await expect(page.locator('#movements')).toBeHidden();
   await expect(player).toHaveCount(0);
   await overview.press('ArrowRight');
   await expect(behaviors).toBeFocused();
-  const studies = page.getByRole('tabpanel', {name: /^Behaviors/});
+  const studies = page.getByRole('tabpanel', {name: /^Movement tests/});
   await expect(scene).toBeVisible();
   await expect(studies.locator('#movements')).toBeVisible();
   const cards = studies.getByRole('article');
@@ -708,9 +708,9 @@ test('published walking replay pairs both views without replacing the archive or
   const labels = page.locator('main [data-status]');
   const certification = await labels.allTextContents();
   expect(requests).toEqual([]);
-  const behaviors = page.getByRole('tab', {name: /^Behaviors/});
+  const behaviors = page.getByRole('tab', {name: /^Movement tests/});
   await behaviors.press('Enter');
-  const panel = page.getByRole('tabpanel', {name: /^Behaviors/});
+  const panel = page.getByRole('tabpanel', {name: /^Movement tests/});
   const walking = panel.getByRole('article', {name: 'Walking', exact: true});
   const published = walking.locator('details').filter({hasText: 'Published PPO · Clean and dashboard'});
   const summary = published.locator('summary');
@@ -792,7 +792,7 @@ test('standing badge and recording follow the same release on each Behaviors vis
     return route.fulfill({headers: cors, json: manifest});
   });
   await visit(page, '/animals/' + species);
-  const behaviors = page.getByRole('tab', {name: /^Behaviors/});
+  const behaviors = page.getByRole('tab', {name: /^Movement tests/});
   const standing = page.getByRole('article', {name: 'Standing', exact: true});
   const badge = standing.locator('[data-status]');
   const summary = standing.locator('summary').filter({hasText: 'Published PPO'});
@@ -826,7 +826,7 @@ test('switching to the robot neither requests nor reuses anatomical releases', a
     return route.fulfill({headers: cors, json: replay(species, 'hold', 'c'.repeat(64))});
   });
   await visit(page, '/animals/' + species);
-  const behaviors = page.getByRole('tab', {name: /^Behaviors/});
+  const behaviors = page.getByRole('tab', {name: /^Movement tests/});
   const published = page.locator('summary').filter({hasText: 'Published PPO'});
   await behaviors.click();
   await expect(published).toBeVisible();
@@ -843,8 +843,8 @@ test('switching to the robot neither requests nor reuses anatomical releases', a
 
 test('Brachiosaurus shows current and recorded plant revisions before playback', async ({page}) => {
   await visit(page, '/animals/brachiosaurus_altithorax');
-  await page.getByRole('tab', {name: /^Behaviors/}).click();
-  const panel = page.getByRole('tabpanel', {name: /^Behaviors/});
+  await page.getByRole('tab', {name: /^Movement tests/}).click();
+  const panel = page.getByRole('tabpanel', {name: /^Movement tests/});
   const {model} = models.find(
     entry => entry.species === 'brachiosaurus_altithorax' && entry.embodiment === 'anatomical',
   );
@@ -884,10 +884,10 @@ test('profile tabs wrap by keyboard and keep behaviors without recordings availa
   await visit(page, '/animals/compsognathus_longipes');
   await expectProfileOverview(page);
   const overview = page.getByRole('tab', {name: /^Overview/});
-  const behaviors = page.getByRole('tab', {name: /^Behaviors/});
+  const behaviors = page.getByRole('tab', {name: /^Movement tests/});
   await overview.press('End');
   await expect(behaviors).toBeFocused();
-  const panel = page.getByRole('tabpanel', {name: /^Behaviors/});
+  const panel = page.getByRole('tabpanel', {name: /^Movement tests/});
   const model = models.find(entry => entry.species === 'compsognathus_longipes' && entry.embodiment === 'anatomical');
   const cards = panel.getByRole('article');
   await expect(cards).toHaveCount(model.stages.length);
@@ -911,8 +911,8 @@ test('legacy study links open the written behavior at its original anchor', asyn
     ['nanaimoteuthis_haggarti', 'replay'],
   ]) {
     await visit(page, '/animals/' + animal + '#' + anchor);
-    await expect(page.getByRole('tab', {name: /^Behaviors/})).toHaveAttribute('aria-selected', 'true');
-    const study = page.getByRole('tabpanel', {name: /^Behaviors/});
+    await expect(page.getByRole('tab', {name: /^Movement tests/})).toHaveAttribute('aria-selected', 'true');
+    const study = page.getByRole('tabpanel', {name: /^Movement tests/});
     await expect(study.locator('#' + anchor)).toBeInViewport();
     await expectClosedRecordings(study);
     if (anchor !== 'movements') await expect(study.getByText('Scripted study', {exact: true})).toBeVisible();
@@ -923,8 +923,8 @@ test('marine animals and Stegosaurus offer their scripted study and replay toget
   for (const slug of ['keuppia_levante', 'nanaimoteuthis_haggarti', 'stegosaurus']) {
     await visit(page, '/animals/' + slug);
     await expectProfileOverview(page);
-    await page.getByRole('tab', {name: /^Behaviors/}).click();
-    const panel = page.getByRole('tabpanel', {name: /^Behaviors/});
+    await page.getByRole('tab', {name: /^Movement tests/}).click();
+    const panel = page.getByRole('tabpanel', {name: /^Movement tests/});
     await expect(panel.getByText('Preview', {exact: true})).toBeVisible();
     await expect(panel.getByText('Scripted study', {exact: true})).toBeVisible();
     await expectClosedRecordings(panel);
@@ -943,9 +943,9 @@ test('the Triceratops profile distinguishes the two training models', async ({pa
   const repository = 'https://huggingface.co/mesozoic-labs/triceratops-horridus-anatomical-ppo';
   await expect(hub).toBeVisible();
   await expect(hub).toHaveAttribute('href', repository);
-  await page.getByRole('tab', {name: /^Behaviors/}).click();
+  await page.getByRole('tab', {name: /^Movement tests/}).click();
   await expect(hub).toBeVisible();
-  const studies = page.getByRole('tabpanel', {name: /^Behaviors/});
+  const studies = page.getByRole('tabpanel', {name: /^Movement tests/});
   const variants = models.filter(model => model.species === 'triceratops_horridus');
   await expect(studies.getByRole('article')).toHaveCount(variants.flatMap(model => model.stages).length);
   await expectClosedRecordings(studies);
@@ -959,13 +959,11 @@ test('the Triceratops profile distinguishes the two training models', async ({pa
       studies.getByRole('link', {name: new RegExp('Training settings for Walking .*' + model, 'i')}),
     ).toBeVisible();
   }
-  await page.getByRole('tab', {name: /^Overview/}).click();
   for (const [label, model] of [
     ['Adult', 'Anatomical'],
     ['Robot', 'Robot'],
   ]) {
-    const overview = page.getByRole('tabpanel', {name: /^Overview/});
-    await overview.getByRole('link', {name: label + ' behaviors'}).click();
+    await studies.getByRole('link', {name: label + ' model details'}).click();
     const versions = page.getByRole('navigation', {name: 'Choose a model'});
     await expect(
       versions.getByRole('link', {name: model === 'Robot' ? 'Robot simulation' : 'Anatomical model'}),
@@ -976,7 +974,7 @@ test('the Triceratops profile distinguishes the two training models', async ({pa
     await expect(page).toHaveURL('/animals/triceratops_horridus?version=' + model.toLowerCase() + '#movements');
     await page.goBack();
     await expect(page).toHaveURL('/animals/triceratops');
-    await expectProfileOverview(page);
+    await expect(studies).toBeVisible();
   }
 });
 
@@ -990,8 +988,8 @@ test('the adult Triceratops walk belongs to the adult replays only', async ({pag
     await expectProfileOverview(page);
     const walk = page.locator('video[src$="triceratops_horridus_anatomical_reference_walk.mp4"]');
     await expect(walk).toBeHidden();
-    await page.getByRole('tab', {name: /^Behaviors/}).click();
-    const panel = page.getByRole('tabpanel', {name: /^Behaviors/});
+    await page.getByRole('tab', {name: /^Movement tests/}).click();
+    const panel = page.getByRole('tabpanel', {name: /^Movement tests/});
     await expectClosedRecordings(panel);
     if (path.endsWith('=robot')) {
       await expect(walk).toHaveCount(0);
@@ -1006,7 +1004,7 @@ test('the adult Triceratops walk belongs to the adult replays only', async ({pag
 test('Back and reload restore Behaviors only for that visit and leave recordings closed', async ({page}) => {
   const path = '/animals/tyrannosaurus_rex';
   await visit(page, path);
-  const panel = page.getByRole('tabpanel', {name: /^Behaviors/});
+  const panel = page.getByRole('tabpanel', {name: /^Movement tests/});
   const entries = await page.evaluate(() => history.length);
   await page.getByRole('tab', {name: /^Overview/}).press('End');
   await expect(panel).toBeVisible();
@@ -1035,7 +1033,7 @@ test('switching away from a study anchor preserves the model and keyboard shortc
   const model = page.getByRole('navigation', {name: 'Choose a model'}).getByRole('link', {name: 'Anatomical model'});
   await expect(model).toHaveAttribute('aria-current', 'true');
   await expect(page.locator('#movements')).toBeFocused();
-  await page.getByRole('tab', {name: /^Behaviors/}).press('Home');
+  await page.getByRole('tab', {name: /^Movement tests/}).press('Home');
   const overview = page.getByRole('tab', {name: /^Overview/});
   await expect(overview).toBeFocused();
   await expect(page).toHaveURL(path);
@@ -1058,6 +1056,74 @@ test('switching away from a study anchor preserves the model and keyboard shortc
   expect(allowed).toBe(true);
   await expectProfileOverview(page);
   await overview.press('ArrowRight');
-  await expect(page.getByRole('tab', {name: /^Behaviors/})).toBeFocused();
+  await expect(page.getByRole('tab', {name: /^Movement tests/})).toBeFocused();
   await expect(page).toHaveURL(path);
+});
+
+test('the scene filter survives sorting, a profile visit and Back', async ({page}) => {
+  await visit(page, '/animals');
+  const filter = page.getByRole('checkbox', {name: /3D scenes/});
+  await filter.check();
+  const cards = page.getByRole('article');
+  await expect(cards).toHaveCount(6);
+  await expect(cards.getByRole('link', {name: /^View in 3D/})).toHaveCount(6);
+  await page.getByRole('link', {name: 'Marine', exact: true}).click();
+  await page.getByRole('combobox').selectOption('za');
+  await expect(cards).toHaveCount(2);
+  await cards.getByRole('link', {name: /^Keuppia/}).click();
+  await expect(page).toHaveURL('/animals/keuppia_levante');
+  await page.goBack();
+  await expect(filter).toBeChecked();
+  await expect(page.getByRole('combobox')).toHaveValue('za');
+  await expect(cards).toHaveCount(2);
+});
+
+test('the timeline connects the project menu, recent releases and hardware plans', async ({page}) => {
+  await visit(page, '/');
+  await (await menuLink(page, 'Timeline')).click();
+  await expect(page).toHaveURL('/timeline');
+  await page.getByRole('link', {name: 'Six animals in the Playground'}).click();
+  await expect(page.locator('#playground-stegosaurus')).toBeInViewport();
+  await page.getByRole('link', {name: 'Hardware plans'}).click();
+  await expect(page.locator('#planned')).toBeInViewport();
+});
+
+test('the design shortcut leaves movement tests and reaches the design', async ({page}) => {
+  await visit(page, '/animals/triceratops');
+  await page.getByRole('tab', {name: 'Movement tests'}).click();
+  await page.getByRole('link', {name: 'Robot tests', exact: true}).click();
+  await expect(page.locator('#robot-movements')).toBeInViewport();
+  await page.getByRole('link', {name: 'Robot Design', exact: true}).click();
+  await expect(page.locator('#robot-heading')).toBeInViewport();
+  await expectProfileOverview(page);
+});
+
+test('scene actions stay clear of the animal artwork', async ({page}) => {
+  await visit(page, '/animals?scenes=1');
+  await page.evaluate(() => document.fonts.ready);
+  const cards = page.getByRole('article');
+  await expect(cards).toHaveCount(6);
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({width, height: 844});
+    const covered = await cards.evaluateAll(items =>
+      items
+        .filter(card => {
+          const image = card.querySelector('img, video').getBoundingClientRect();
+          const scene = card.querySelector('a[href*="/play/"]').getBoundingClientRect();
+          return scene.top < image.bottom || scene.right > card.getBoundingClientRect().right + 1;
+        })
+        .map(card => card.querySelector('h2').textContent),
+    );
+    expect(covered, width + 'px').toEqual([]);
+    await expectNoOverflow(page);
+  }
+});
+
+test('the docs introduction leads to setup and a first simulation', async ({page}) => {
+  await visit(page, '/docs');
+  await page.getByRole('link', {name: 'Install the tools'}).click();
+  await expect(page).toHaveURL('/docs/getting-started/installation');
+  await page.goBack();
+  await page.getByRole('link', {name: 'Run your first simulation'}).click();
+  await expect(page).toHaveURL('/docs/getting-started/quick-start');
 });

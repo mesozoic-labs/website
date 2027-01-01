@@ -1,5 +1,6 @@
 import {createContext, useEffect, useId, useRef, useState, type ReactNode} from 'react';
 import useIsomorphicLayoutEffect from '@docusaurus/useIsomorphicLayoutEffect';
+import Link from '@docusaurus/Link';
 import {useLocation} from '@docusaurus/router';
 import styles from './replays.module.css';
 
@@ -9,7 +10,17 @@ type Tab = (typeof tabs)[number];
 // The static page contains both panels for legacy links and visitors without scripts.
 export const BehaviorsActive = createContext(false);
 
-export function AnimalTabs({animal, behaviors, children}: {animal: string; behaviors: ReactNode; children: ReactNode}) {
+export function AnimalTabs({
+  animal,
+  behaviors,
+  children,
+  robotDesign,
+}: {
+  robotDesign?: boolean;
+  animal: string;
+  behaviors: ReactNode;
+  children: ReactNode;
+}) {
   const id = useId();
   const [active, select] = useState<Tab>('Overview');
   const studies = useRef<HTMLDivElement>(null);
@@ -47,49 +58,56 @@ export function AnimalTabs({animal, behaviors, children}: {animal: string; behav
 
   return (
     <>
-      <div
-        className={styles.tabs}
-        role="tablist"
-        aria-label={animal}
-        onKeyDown={event => {
-          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-          const index = tabs.indexOf(active);
-          let next: number;
-          switch (event.key) {
-            case 'ArrowRight':
-              next = (index + 1) % tabs.length;
-              break;
-            case 'ArrowLeft':
-              next = (index + tabs.length - 1) % tabs.length;
-              break;
-            case 'Home':
-              next = 0;
-              break;
-            case 'End':
-              next = tabs.length - 1;
-              break;
-            default:
-              return;
-          }
-          event.preventDefault();
-          choose(tabs[next]);
-          event.currentTarget.querySelectorAll('button')[next].focus();
-        }}
-      >
-        {tabs.map(tab => (
-          <button
-            key={tab}
-            type="button"
-            role="tab"
-            id={id + tab + '-tab'}
-            aria-controls={id + tab}
-            aria-selected={active === tab}
-            tabIndex={active === tab ? 0 : -1}
-            onClick={() => choose(tab)}
-          >
-            {tab}
-          </button>
-        ))}
+      <div className={styles.sections}>
+        <div
+          className={styles.tabs}
+          role="tablist"
+          aria-label={animal}
+          onKeyDown={event => {
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            const index = tabs.indexOf(active);
+            let next: number;
+            switch (event.key) {
+              case 'ArrowRight':
+                next = (index + 1) % tabs.length;
+                break;
+              case 'ArrowLeft':
+                next = (index + tabs.length - 1) % tabs.length;
+                break;
+              case 'Home':
+                next = 0;
+                break;
+              case 'End':
+                next = tabs.length - 1;
+                break;
+              default:
+                return;
+            }
+            event.preventDefault();
+            choose(tabs[next]);
+            event.currentTarget.querySelectorAll('button')[next].focus();
+          }}
+        >
+          {tabs.map(tab => (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              id={id + tab + '-tab'}
+              aria-controls={id + tab}
+              aria-selected={active === tab}
+              tabIndex={active === tab ? 0 : -1}
+              onClick={() => choose(tab)}
+            >
+              {tab === 'Behaviors' ? 'Movement tests' : tab}
+            </button>
+          ))}
+        </div>
+        {robotDesign && (
+          <Link aria-label="Robot Design" to="#robot-heading" onClick={() => choose('Overview')}>
+            <span className={styles.robotPrefix}>Robot&nbsp;</span>Design
+          </Link>
+        )}
       </div>
       <div role="tabpanel" id={id + 'Overview'} aria-labelledby={id + 'Overview-tab'} hidden={active !== 'Overview'}>
         {children}

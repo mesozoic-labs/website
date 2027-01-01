@@ -56,3 +56,21 @@ test('species records identify the fossil record in the tab and keep the taxon a
     checkPage(`docs/fossil-record/${file}`, `Fossil Record · ${name}`, name);
   }
 });
+
+test('every sitemap page advertises its own social card on both platforms', async () => {
+  const sitemap = readFileSync(new URL('sitemap.xml', build), 'utf8');
+  const cards = new Set();
+  for (const [, url] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const route = new URL(url).pathname.slice(1) || 'index';
+    const html = readFileSync(new URL(route + '.html', build), 'utf8');
+    const [card] = html.matchAll(/property="og:image" content="([^"]+)"/g);
+    assert.ok(card, route);
+    assert.equal(card[1], html.match(/name="twitter:image" content="([^"]+)"/)?.[1], route);
+    const path = new URL(card[1]).pathname;
+    assert.ok(!cards.has(path), path);
+    cards.add(path);
+    const {width, height} = await sharp(readFileSync(new URL(path.slice(1), build))).metadata();
+    assert.deepEqual([width, height], [1200, 630], route);
+  }
+  assert.ok(cards.size > 0);
+});

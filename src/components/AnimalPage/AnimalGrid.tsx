@@ -42,8 +42,8 @@ function AnimalCard({animal, motion}: {animal: Animal; motion?: Motion}) {
       )}
       {motion && (
         <>
-          <p>{animal.summary}</p>
           <PlaygroundLink animal={animal} />
+          <p>{animal.summary}</p>
         </>
       )}
     </article>

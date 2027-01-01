@@ -1,5 +1,4 @@
 import Link from '@docusaurus/Link';
-import useBaseUrl from '@docusaurus/useBaseUrl';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import Layout from '@theme/Layout';
 import SharePreview from '@site/src/components/SharePreview';
@@ -34,6 +33,17 @@ const recorded: Milestone[] = [
       'Mesozoic Labs introduced an open-source project to explore how dinosaur-inspired bodies move. Articulated models in MuJoCo gave the lab a place to train and test controllers.',
     href: '/blog/welcome',
     linkText: 'Read the launch announcement',
+  },
+  {
+    id: 'simulation-release',
+    when: '27 Sep 2026',
+    dateTime: '2026-09-27',
+    category: 'Open-source software',
+    title: 'A snapshot of the simulation project',
+    description:
+      'Release 0.3.8 brings together the early animal models, training tools and website. Its public change history traces the work back to the first landing page.',
+    href: 'https://github.com/mesozoic-labs/mesozoic-labs/releases/tag/0.3.8',
+    linkText: 'Read the release notes',
   },
   {
     id: 'standing-study',
@@ -78,6 +88,28 @@ const recorded: Milestone[] = [
       'The 8 m Nanaimoteuthis model swam 2.41 m in 12 seconds with equal fin strokes and turned about 21° when one fin pitched less. On a simulated tabletop, Keuppia moved its arm tip 107 mm with a tendon pull.',
     href: '/docs/aquatic-models',
     linkText: 'Explore the two trials and replays',
+  },
+  {
+    id: 'website-release',
+    when: '26 Dec 2026',
+    dateTime: '2026-12-26',
+    category: 'Animal models',
+    title: 'New reconstructions and the first website release',
+    description:
+      'The first numbered website release updated the bodies and measurements of Velociraptor, Triceratops and Nanaimoteuthis. Visitors could explore two interactive models in the browser.',
+    href: 'https://github.com/mesozoic-labs/website/blob/main/CHANGELOG.md',
+    linkText: 'Read the website changelog',
+  },
+  {
+    id: 'playground-stegosaurus',
+    when: '1 Jan 2027',
+    dateTime: '2027-01-01',
+    category: 'Open-source software',
+    title: 'Six animals in the Playground',
+    description:
+      'Stegosaurus joined the interactive collection on a dry riverbed. The website and Playground now share a repository so contributors can work on the animal profiles and their 3D scenes together.',
+    href: '/animals/stegosaurus',
+    linkText: 'Explore Stegosaurus',
   },
 ];
 
@@ -132,13 +164,14 @@ function TimelineEntry({milestone}: {milestone: Milestone}) {
 }
 
 export default function Timeline() {
+  const latest = recorded[recorded.length - 1];
   const {collectAnchor} = useBrokenLinks();
   collectAnchor('recorded');
   collectAnchor('planned');
   return (
     <Layout
       title="Project timeline"
-      description="Follow Mesozoic Labs from its first simulations to the planned Triceratops bench tests and walking hardware."
+      description="Follow the open-source project from its first balance studies to marine models, the 3D Playground and plans for a walking robot."
     >
       <SharePreview page="timeline" />
       <main className={styles.page}>
@@ -146,23 +179,21 @@ export default function Timeline() {
           <div>
             <h1>Project timeline</h1>
             <p>
-              The lab has tested its 60 cm Triceratops in simulation. Before it builds a leg, the next step is to
-              measure two motors on a table.
+              From the first balance tests to swimming octopuses and a walking robot, follow the models, software and
+              hardware behind Mesozoic Labs.
             </p>
             <nav className={styles.jump} aria-label="Timeline sections">
               <a href="#recorded">Recorded milestones</a>
               <a href="#planned">Hardware plans</a>
             </nav>
           </div>
-          <figure>
-            <img
-              src={useBaseUrl('/img/triceratops-gait.jpg')}
-              width={960}
-              height={596}
-              alt="The open-frame Triceratops robot taking a step on a checkerboard floor in simulation"
-            />
-            <figcaption>The 60 cm design during a simulated gait trial.</figcaption>
-          </figure>
+          <aside className={styles.latest} aria-label="Latest milestone">
+            <p className={styles.category}>Latest · {latest.when}</p>
+            <h2>
+              <a href={'#' + latest.id}>{latest.title}</a>
+            </h2>
+            <Link to="https://github.com/mesozoic-labs/website">Explore the source code</Link>
+          </aside>
         </header>
         <section aria-labelledby="recorded">
           <h2 id="recorded" tabIndex={-1}>
@@ -170,7 +201,7 @@ export default function Timeline() {
           </h2>
           {/* Keep the list semantics in Safari when the timeline replaces list markers. */}
           <ol className={styles.entries} role="list">
-            {recorded.map(milestone => (
+            {[...recorded].reverse().map(milestone => (
               <TimelineEntry key={milestone.id} milestone={milestone} />
             ))}
           </ol>

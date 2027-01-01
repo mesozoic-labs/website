@@ -7,7 +7,7 @@ tags: [research, reinforcement-learning, simulation, robotics, dinosaurs]
 image: ./social-card.png
 ---
 
-Standing still sounds like the easiest thing a legged animal, or a legged robot, can learn. In our MuJoCo simulations it was the hardest thing to *verify*. Over eleven weeks, from late July to mid-October 2026, most of our work went into a trustworthy stance for each dinosaur-inspired body, and almost every round taught us something about the bodies, the measurements or the rewards. Here are those lessons, with the figures that made each case.
+A T. rex passed our balance test by leaning on one leg. Here’s how eleven weeks of simulations changed what we count as standing.
 
 <!-- truncate -->
 

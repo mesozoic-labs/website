@@ -56,20 +56,6 @@ export function AnimalHeader({
           <span aria-hidden="true"> / </span>
           {collectionTo ? <Link to={collectionTo}>{collection}</Link> : collection}
         </div>
-        <a className={styles.repository} href={huggingFaceRepository(speciesId)}>
-          Hugging Face<span className="sr-only"> repository for {scientificName} (anatomical PPO)</span>
-          <svg
-            aria-hidden="true"
-            width="15"
-            height="15"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          >
-            <path d="M3 13 13 3M4 3h9v9" />
-          </svg>
-        </a>
       </div>
       <div className={styles.titleRow}>
         <div>
@@ -96,14 +82,12 @@ export function AnimalHeader({
           ))}
         </nav>
       )}
-      <AnimalTabs key={model?.embodiment} animal={name} behaviors={behaviors}>
-        {animal.slug === 'triceratops' && (
-          <nav aria-label="Triceratops studies" className={styles.triceratops}>
-            <Link to="/animals/triceratops_horridus?version=anatomical#movements">Adult behaviors</Link>
-            <Link to="/animals/triceratops_horridus?version=robot#movements">Robot behaviors</Link>
-            <Link to="#robot-heading">Robot designs</Link>
-          </nav>
-        )}
+      <AnimalTabs
+        key={model?.embodiment}
+        animal={name}
+        behaviors={behaviors}
+        robotDesign={animal.slug === 'triceratops'}
+      >
         <figure className={compact ? styles.compactSpecimen : styles.specimen}>
           <div className={styles.plate}>
             <Turntable
@@ -133,6 +117,20 @@ export function AnimalHeader({
         </figure>
         {children}
       </AnimalTabs>
+      <a className={styles.repository} href={huggingFaceRepository(speciesId)}>
+        Hugging Face<span className="sr-only"> repository for {scientificName} (anatomical PPO)</span>
+        <svg
+          aria-hidden="true"
+          width="15"
+          height="15"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        >
+          <path d="M3 13 13 3M4 3h9v9" />
+        </svg>
+      </a>
     </>
   );
 }

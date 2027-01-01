@@ -8,19 +8,40 @@
 }
 
 .catalog li {
+  container-type: inline-size;
   min-width: 0;
   margin: 0;
 }
 
-/* Keep the 3D links level when summaries wrap to different heights. */
-.catalog article {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+/* Keep the scene action clear of the rotating model at every angle. */
+.catalog article > a + p { margin-top: .375rem; }
+.catalog article:has(> p) > a {
+  display: inline-flex;
+  background: var(--museum-panel);
+  padding-inline: .625rem;
+  border-radius: var(--ml-radius);
+  font-size: .875rem;
 }
 
-.catalog article > p { flex-grow: 1; }
-.catalog article > p + a { align-self: flex-start; }
+/* Use the name row when both links fit. Narrow cards keep document order. */
+@container (min-width: 21rem) {
+  .catalog article:has(> p) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .catalog article:has(> p) > div:first-child {
+    grid-area: 1 / 1 / 3;
+    grid-template-rows: subgrid;
+  }
+  .catalog article:has(> p) > a {
+    grid-area: 2 / 1;
+    justify-self: end;
+    align-self: center;
+    position: relative;
+  }
+  .catalog article:has(> p) > p { grid-row: 3; }
+  .catalog article:has(> p) > div:has(+ a) .label { margin-right: 8rem; overflow-wrap: anywhere; }
+}
 
 .entry {
   display: block;
@@ -106,4 +127,14 @@
 
 @media (max-width: 40em) {
   .catalog { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+}
+
+/* Keep the three featured profiles together on a phone. */
+@media (max-width: 40em) {
+  .featured .catalog { gap: .75rem; }
+  .featured .entry { display: grid; grid-template-columns: 28% 1fr; gap: .75rem; align-items: center; }
+  .featured .label { padding: .375rem 0; align-items: center; overflow-wrap: anywhere; }
+  .featured h3 { font-size: 1.0625rem; }
+  .featured i { font-size: .875rem; }
+  .featured .specimen { aspect-ratio: 1.35; }
 }

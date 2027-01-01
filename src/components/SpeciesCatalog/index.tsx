@@ -191,37 +191,40 @@ export function SpeciesStages({species}: {species: Species}): React.JSX.Element 
           ))}
         </tbody>
       </table>
-      <h3>Stage pass criteria</h3>
-      <ul>
-        {species.stages.map(stage => (
-          <li key={stage.id}>
-            <strong>{stageHeading(stage)}:</strong> {stage.passCriteria}
-          </li>
-        ))}
-      </ul>
-      <h3>Backend-specific task-success semantics</h3>
-      <ul>
-        {species.successMetrics.map(metric => (
-          <li key={metric.backends.join('-')}>
-            <strong>
-              {metric.backends.map(backendLabel).join(' / ')} — {metric.label}:
-            </strong>{' '}
-            {metric.definition}
-          </li>
-        ))}
-      </ul>
-      <h3>Per-deliverable success semantics</h3>
-      <ul>
-        {species.deliverableMetrics.map(metric => (
-          <li key={`${metric.stageId}-${metric.backends.join('-')}`}>
-            <strong>
-              {metric.deliverable} ({headings.get(metric.stageId) ?? metric.stageId}) ·{' '}
-              {metric.backends.map(backendLabel).join(' / ')} — {metric.label}:
-            </strong>{' '}
-            {metric.definition}
-          </li>
-        ))}
-      </ul>
+      <details>
+        <summary>Stage pass criteria and success metrics</summary>
+        <h3>Stage pass criteria</h3>
+        <ul>
+          {species.stages.map(stage => (
+            <li key={stage.id}>
+              <strong>{stageHeading(stage)}:</strong> {stage.passCriteria}
+            </li>
+          ))}
+        </ul>
+        <h3>Backend-specific task-success semantics</h3>
+        <ul>
+          {species.successMetrics.map(metric => (
+            <li key={metric.backends.join('-')}>
+              <strong>
+                {metric.backends.map(backendLabel).join(' / ')} — {metric.label}:
+              </strong>{' '}
+              {metric.definition}
+            </li>
+          ))}
+        </ul>
+        <h3>Per-deliverable success semantics</h3>
+        <ul>
+          {species.deliverableMetrics.map(metric => (
+            <li key={`${metric.stageId}-${metric.backends.join('-')}`}>
+              <strong>
+                {metric.deliverable} ({headings.get(metric.stageId) ?? metric.stageId}) ·{' '}
+                {metric.backends.map(backendLabel).join(' / ')} — {metric.label}:
+              </strong>{' '}
+              {metric.definition}
+            </li>
+          ))}
+        </ul>
+      </details>
     </>
   );
 }

@@ -279,7 +279,7 @@ test('the keyboard reaches everything in the order of the page', async () => {
     'Mesozoic Labs',
     ...navigation.items.filter(item => !item.playground).map(item => item.label),
     'Sources',
-    'Meet the robot',
+    'See the build plan',
     'Turn left',
     'Zoom in',
     'Pause animation',

@@ -71,6 +71,7 @@ const config: Config = {
 
   plugins: [
     require.resolve('./plugins/animal-pages.cjs'),
+    require.resolve('./plugins/share-cards.cjs'),
     // Run just after the classic theme's preference script, before any page content.
     () => ({
       name: 'playground-color-mode',
@@ -111,8 +112,6 @@ const config: Config = {
   ],
 
   themeConfig: {
-    // Appears when someone shares a link to a page without a picture of its own.
-    image: 'img/share/home.jpg',
     navbar: {
       items: [
         ...navigation.items.map(item => {

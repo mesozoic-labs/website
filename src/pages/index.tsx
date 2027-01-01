@@ -20,10 +20,10 @@ export default function Home() {
             caption="The hind legs are our design so far. The body and tail are stand-ins. Enlarged to the animal’s size, not built yet."
           >
             <h1>We’re building a Triceratops</h1>
-            <p>A walking robot, 60 cm tall and open source.</p>
+            <p>A 60 cm open-source robot, now in simulation.</p>
             <Ways>
-              <Link className={button} to="/animals">
-                Explore animals
+              <Link className={button} to={playgroundFor('triceratops')} target="_self">
+                Explore in 3D
               </Link>
               <Link className={link} to="/#join">
                 Help build it
@@ -81,6 +81,9 @@ export default function Home() {
               demo could follow in 2028.
             </p>
             <Ways>
+              <Link className={link} to="/timeline">
+                Project timeline
+              </Link>
               <Link className={link} to={BUILD_GUIDE}>
                 Read the build guide<span className="sr-only"> (opens in new tab)</span>
               </Link>
@@ -102,10 +105,10 @@ export default function Home() {
             <p>We are an open-source project. You don’t need a robot to help, and most tasks cost nothing.</p>
             <Ways>
               <Link className={button} to={HELP_WANTED}>
-                See where help is needed<span className="sr-only"> (opens in new tab)</span>
+                Find tasks on GitHub<span className="sr-only"> (opens in new tab)</span>
               </Link>
               <Link className={link} to="/collaborate#contact">
-                Write to us
+                Contact the team
               </Link>
             </Ways>
             <Caption>Design of the head, still without its skin.</Caption>

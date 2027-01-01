@@ -1,8 +1,15 @@
-.tabs {
+.sections, .tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 0 clamp(1rem, 3vw, 2rem);
-  margin-bottom: 1.5rem;
+  align-items: center;
+}
+.sections > a { display: inline-flex; min-height: 48px; align-items: center; font-weight: 610; }
+@media (max-width: 440px) {
+  .sections, .tabs { column-gap: .75rem; font-size: .875rem; }
+}
+.sections {
+  margin-bottom: 1rem;
   border-bottom: 1px solid var(--museum-rule);
 }
 
@@ -73,7 +80,7 @@
 .choice a { text-decoration: underline; }
 
 @media (scripting: none) {
-  .tabs { display: none; }
+  .sections, .tabs { display: none; }
   .panel[hidden] { display: block !important; }
 }
 
@@ -135,4 +142,7 @@
     border: 3px double ButtonText;
     padding: calc(.375rem - 2px) calc(.875rem - 2px);
   }
+}
+@media (max-width: 355px) {
+  .robotPrefix { display: none; }
 }

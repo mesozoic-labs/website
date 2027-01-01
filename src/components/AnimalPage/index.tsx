@@ -237,7 +237,10 @@ function SpeciesSpread({animal}: {animal: Animal}) {
   const hasVersions = animal.models.length > 1;
 
   return (
-    <Layout title={animal.name} description={animal.summary}>
+    <Layout
+      title={hasVersions ? `${animal.name} · ${isRobot ? 'Robot' : 'Anatomical'} movement tests` : animal.name}
+      description={animal.summary}
+    >
       {animal.slug === 'brachiosaurus_altithorax' && <SharePreview page="brachiosaurus" />}
       <main className={styles.page}>
         <AnimalHeader

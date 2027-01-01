@@ -44,7 +44,10 @@ export function RotationHelp({motion, plural = false}: {motion: Motion; plural?:
     <>
       {!plural && ' · '}
       {motion.available ? (
-        `Drag to turn. Use the buttons or left and right arrow keys for ${STEP}° steps.`
+        <>
+          Drag to turn.
+          <span className={styles.steps}> Use the buttons or left and right arrow keys for {STEP}° steps.</span>
+        </>
       ) : (
         <span role="status">Rotation unavailable. Showing {plural ? 'still images' : 'a still image'}.</span>
       )}

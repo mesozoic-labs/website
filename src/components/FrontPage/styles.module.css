@@ -164,13 +164,13 @@
 }
 @media (max-width: 47.9em), (max-width: 56.25em) and (max-aspect-ratio: 3/2) {
   .page .shot { display: flex; flex-direction: column; min-height: 0; }
-  .page .shot .say { z-index: 1; max-width: none; padding-bottom: 12px; }
+  .page .shot .say { z-index: 1; max-width: none; padding-block: 2rem .5rem; }
   .page .shot h2 { max-width: none; margin-top: 0; font-size: min(14vw, clamp(2.125rem, 7vw, 3.75rem)); }
   .page .shot p { max-width: 27em; }
-  .page .shot .caption { margin-top: 0; }
+  .page .shot .caption { margin-top: 0; padding-top: 1rem; }
   .page .leg dl { max-width: none; margin-top: 0; }
   .page .shot .picture {
-    --box: min(100vw, 92vh);
+    --box: min(100vw, 65svh, 32rem);
     position: relative;
     inset: auto;
     align-self: flex-end;
