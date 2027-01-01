@@ -1,60 +1,38 @@
 import Link from '@docusaurus/Link';
-import Layout from '@theme/Layout';
-import SharePreview from '@site/src/components/SharePreview';
-import {ModelBehaviors} from '@site/src/components/AnimalPage';
-import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
-import RobotVersions from '@site/src/components/RobotVersions';
-import TriceratopsScale from '@site/src/components/TriceratopsScale';
-import {requireModel} from '@site/src/data/species';
-import {TRICERATOPS} from '@site/src/data/animals';
-import {anatomicalStudy, triceratopsVersions} from '@site/src/data/triceratops';
+import {Measurements, SpeciesPage} from '@site/src/components/AnimalPage/SpeciesPage';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
-
-const adult = requireModel('triceratops_horridus', 'anatomical');
-const robot = requireModel('triceratops_horridus', 'robot');
 
 export default function TriceratopsPage() {
   return (
-    <Layout
-      title="Triceratops"
-      description="Compare the adult Triceratops anatomical model, the 60 cm robot design and the earlier 75 cm concept through their simulation studies."
+    <SpeciesPage
+      slug="triceratops"
+      description="Inspect a life-size Triceratops reconstruction in 3D, watch it take a step and see how fossil skin, horns and bones guide its appearance."
     >
-      <SharePreview page="triceratops" />
-      <main className={styles.page}>
-        <AnimalHeader
-          compact
-          animal={TRICERATOPS}
-          behaviors={
-            <>
-              <nav aria-label="Training models" className={styles.triceratops}>
-                <Link to="#movements">Adult tests</Link>
-                <Link to="#robot-movements">Robot tests</Link>
-              </nav>
-              <ModelBehaviors model={adult} heading="Adult anatomical model" />
-              <Link to="/animals/triceratops_horridus?version=anatomical#movements">Adult model details</Link>
-              <ModelBehaviors model={robot} heading="Robot simulation · 60 cm tall" id="robot-movements" />
-              <Link to="/animals/triceratops_horridus?version=robot#movements">Robot model details</Link>
-            </>
-          }
-          speciesId={adult.species}
-          classification="Late Cretaceous · Ceratopsian"
-          collection="Anatomy & robotics"
-          modelLabel="Anatomical model"
-          title="Start with the animal"
-          description="The adult model stands on flexed forelimbs, with its shoulders lower than its hips and its head held low. Rotate it to compare the smaller, outward-facing forefeet with the broader four-toed hindfeet."
-          image="/img/animals/triceratops-anatomical.webp"
-          alt="Anatomical Triceratops with a broad frill, three horns and four weight-bearing limbs"
-          caption="MuJoCo · Adult standing pose"
-          source={anatomicalStudy}
-          sourceLabel="Anatomy and walking tests"
-        >
-          <p>
-            <Link to="/docs/models/triceratops_horridus/anatomical">Train the adult anatomical model</Link>
-          </p>
-          <TriceratopsScale />
-          <RobotVersions speciesPath="/animals/triceratops" versions={triceratopsVersions} />
-        </AnimalHeader>
-      </main>
-    </Layout>
+      <div className={styles.sectionHead}>
+        <h2>How big was this Triceratops?</h2>
+        <Link to="/animals/triceratops/fossils#size">Sources and measurements</Link>
+      </div>
+      <Measurements
+        values={[
+          ['Beak to tail', '6.8 m'],
+          ['Skull length', '1.89 m'],
+          ['Shoulder height', '1.27 m'],
+          ['Hip height', '2.06 m'],
+        ]}
+      />
+      <p className={styles.measureText}>
+        These dimensions describe our reconstruction of an adult. The shoulders sit almost 80 cm below the hips. Look at
+        the forelegs in the 3D view. Even if the animal straightened both elbows, its shoulders would still be lower
+        than its hips. <Link to="/animals/triceratops/fossils#stance">How the bones constrain the pose</Link>
+      </p>
+      <div className={styles.sectionHead}>
+        <h2>From the animal to the robot</h2>
+        <Link to="/animals/triceratops/simulations#scale-comparison">Compare their sizes →</Link>
+      </div>
+      <p className={styles.measureText}>
+        Our smaller robot stands 60 cm tall at the frill. The lab uses both bodies to study how a four-legged animal can
+        stay upright as weight shifts from one foot to the next.
+      </p>
+    </SpeciesPage>
   );
 }

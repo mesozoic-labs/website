@@ -3,3 +3,27 @@
 
 # The Playground Worker serves /play/* on this host.
 /play /play/ 301
+
+# Fossil articles now live with their animal profiles.
+/docs/fossil-record /animals/fossil-record 301
+/docs/fossil-record/ /animals/fossil-record 301
+/docs/fossil-record/allosaurus_fragilis /animals/allosaurus_fragilis/fossils 301
+/docs/fossil-record/allosaurus_fragilis/ /animals/allosaurus_fragilis/fossils 301
+/docs/fossil-record/brachiosaurus_altithorax /animals/brachiosaurus_altithorax/fossils 301
+/docs/fossil-record/brachiosaurus_altithorax/ /animals/brachiosaurus_altithorax/fossils 301
+/docs/fossil-record/compsognathus_longipes /animals/compsognathus_longipes/fossils 301
+/docs/fossil-record/compsognathus_longipes/ /animals/compsognathus_longipes/fossils 301
+/docs/fossil-record/dibothrosuchus_elaphros /animals/dibothrosuchus_elaphros/fossils 301
+/docs/fossil-record/dibothrosuchus_elaphros/ /animals/dibothrosuchus_elaphros/fossils 301
+/docs/fossil-record/keuppia_levante /animals/keuppia_levante/fossils 301
+/docs/fossil-record/keuppia_levante/ /animals/keuppia_levante/fossils 301
+/docs/fossil-record/nanaimoteuthis_haggarti /animals/nanaimoteuthis_haggarti/fossils 301
+/docs/fossil-record/nanaimoteuthis_haggarti/ /animals/nanaimoteuthis_haggarti/fossils 301
+/docs/fossil-record/stegosaurus_stenops /animals/stegosaurus/fossils 301
+/docs/fossil-record/stegosaurus_stenops/ /animals/stegosaurus/fossils 301
+/docs/fossil-record/triceratops_horridus /animals/triceratops/fossils 301
+/docs/fossil-record/triceratops_horridus/ /animals/triceratops/fossils 301
+/docs/fossil-record/tyrannosaurus_rex /animals/tyrannosaurus_rex/fossils 301
+/docs/fossil-record/tyrannosaurus_rex/ /animals/tyrannosaurus_rex/fossils 301
+/docs/fossil-record/velociraptor_mongoliensis /animals/velociraptor_mongoliensis/fossils 301
+/docs/fossil-record/velociraptor_mongoliensis/ /animals/velociraptor_mongoliensis/fossils 301

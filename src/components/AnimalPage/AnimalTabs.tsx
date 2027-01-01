@@ -14,9 +14,9 @@ export function AnimalTabs({
   animal,
   behaviors,
   children,
-  robotDesign,
+  record,
 }: {
-  robotDesign?: boolean;
+  record?: string;
   animal: string;
   behaviors: ReactNode;
   children: ReactNode;
@@ -103,11 +103,7 @@ export function AnimalTabs({
             </button>
           ))}
         </div>
-        {robotDesign && (
-          <Link aria-label="Robot Design" to="#robot-heading" onClick={() => choose('Overview')}>
-            <span className={styles.robotPrefix}>Robot&nbsp;</span>Design
-          </Link>
-        )}
+        {record && <Link to={record}>Fossil record</Link>}
       </div>
       <div role="tabpanel" id={id + 'Overview'} aria-labelledby={id + 'Overview-tab'} hidden={active !== 'Overview'}>
         {children}

@@ -11,7 +11,6 @@ slug: /
 
 - [Install the tools](/docs/getting-started/installation)
 - [Run your first simulation](/docs/getting-started/quick-start)
-- [Check the fossil evidence](/docs/fossil-record)
 - [Train a model](/docs/training/ppo) or [choose a behavior recipe](/docs/training/recipes)
 - [Browse the code on GitHub](https://github.com/mesozoic-labs/mesozoic-labs)
 
@@ -19,7 +18,7 @@ slug: /
 
 These docs cover the simulation tools behind the [animal collection](/animals). We use articulated MuJoCo models to study how animals walk, swim and control their limbs. In water, a giant finned octopus steers with paired fins. On a dry tabletop, a smaller octopus robot curls one arm with three tendons. Both trials have replays and measurements in [Aquatic models](/docs/aquatic-models).
 
-The [fossil record](/docs/fossil-record) links each species to its specimens and published research, with notes on how the lab reconstructs the animal.
+How do we choose the size of a skull or the number of plates along a spine? Explore the [fossil record](/animals/fossil-record) to compare the specimens, the published measurements and the choices behind each model.
 
 ## Key Features
 

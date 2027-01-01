@@ -19,6 +19,8 @@ The [README](README.md#versions) explains how to make a new version.
 
 ### Changed
 
+- Triceratops and Stegosaurus now link each fossil record to a playable simulation, the code for the walk and the robot project. The Triceratops results compare adult and robot training side by side. With consent, we count walk links, featured video starts and clicks to the two engineering repositories.
+
 - Behavior badges update with the published replay when you reopen Behaviors. Ready requires a verified release for the current physics and controls, or a verified catalog result when no release is available.
 - One cookie choice now covers the website and Playground for up to 180 days. Both ask before loading analytics, and you can change your answer on either site.
 - The menu, browser tab and blog now show our *Triceratops* logo with its orange eye.

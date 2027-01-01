@@ -14,7 +14,7 @@ export const MODEL = requireModel('triceratops_horridus', 'robot');
 
 The 60 cm robot weighs 15.5 kg in simulation. As designed today, it comes to 20–21 kg, calculated. Each leg has three position servos, a passive spring ankle and a rounded capsule sole. The batteries sit beneath the computer and the IMU is on the midline. The head and tail rest on springs, with the jaw and eyelids parked at neutral. The simulated trunk includes 2.047 kg of estimated build mass.
 
-[Jump to training instructions](#training) · [Compare robot designs](/animals/triceratops#robot-heading)
+[Jump to training instructions](#training) · [Compare robot designs](/animals/triceratops/simulations#robot-heading)
 
 <details>
 <summary>Controller, walking pattern and test conditions</summary>
@@ -31,6 +31,8 @@ The policy uses 59 inputs and commands twelve leg drives at 50 Hz. Physics advan
 
 ## Training
 
+[Robot training settings](https://github.com/mesozoic-labs/mesozoic-labs/tree/main/configs/triceratops_horridus/robot) · [SB3 training notebook](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/notebooks/sb3_training.ipynb)
+
 In the SB3 notebook, select `SPECIES = "triceratops_horridus"`, `EMBODIMENT = "robot"` and `ALGORITHM = "ppo"`. Start with a fresh `BEHAVIOR = "hold"` on revision 2. Once it passes certification, start a new session with `BEHAVIOR = "locomote"` and set `TRUNK_FROM` to that hold's run ID. Checkpoints from the lighter revision and the separate hardware study are incompatible.
 
 ```bash
@@ -45,4 +47,4 @@ python -m environments.shared.train --species triceratops_horridus --embodiment 
 
 Two short [local PPO pilots](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/triceratops_horridus/ROBOT_PILOT.md) passed both gates with the earlier walk, which cruised at up to 0.15 m/s. Each cleared 38 of 40 hold resets across all six headings. The walkers cleared 18 and 17 of 20 cruises and all five stationary requests. The missed cruises had irregular front-foot timing. A fixed gait guide alone passed 17 cruises. These experiments used 8,192 hold steps and 16,384 locomote steps per seed. Full notebook certification and physical validation remain open.
 
-See the [model README](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/triceratops_horridus/README.md) for the derivation and training settings, and the [Triceratops page](/animals/triceratops) for the robot design and earlier studies. The physical build has a repository of its own, [triceratops-robot](https://github.com/mesozoic-labs/triceratops-robot).
+See the [model README](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/triceratops_horridus/README.md) for the derivation and training settings, and the [Triceratops simulations](/animals/triceratops/simulations#robot-heading) for the robot design and earlier studies. The physical build has a repository of its own, [triceratops-robot](https://github.com/mesozoic-labs/triceratops-robot).

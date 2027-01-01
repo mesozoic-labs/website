@@ -6,8 +6,11 @@ import catalog from '../../src/data/scenes.json' with {type: 'json'};
 
 const build = new URL('../../build/', import.meta.url);
 
-function mainContent(route) {
-  const html = readFileSync(new URL(route.slice(1) + '.html', build), 'utf8');
+function page(route) {
+  return readFileSync(new URL(route.slice(1) + '.html', build), 'utf8');
+}
+
+function mainContent(route, html = page(route)) {
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/);
   assert.ok(main, `Missing main content on ${route}`);
   return main[1];
@@ -30,22 +33,68 @@ test('collection cards and their profiles link to the same published playground 
   assert.deepEqual(links(mainContent('/animals/triceratops_horridus')), ['triceratops/']);
 });
 
-test('profiles distinguish a scene from the model studied on the page', () => {
+test('profiles distinguish a Playground scene from the reconstruction or model on the page', () => {
   for (const [slug, scene, study] of [
     ['keuppia_levante', 'Keuppia swimming', 'Robot simulation'],
     ['nanaimoteuthis_haggarti', 'Nanaimoteuthis swimming', 'Anatomical model'],
-    ['stegosaurus', 'Stegosaurus walking', 'Anatomical model'],
-    ['triceratops', 'Triceratops walking', 'Anatomical model'],
+    ['stegosaurus', 'Stegosaurus walking', 'Life reconstruction'],
+    ['triceratops', 'Triceratops walking', 'Life reconstruction'],
   ]) {
     const profile = mainContent('/animals/' + slug).replaceAll('<!-- -->', '');
     assert.ok(profile.includes('Animated reconstruction of ' + scene), slug);
-    const overview = profile.split('role="tabpanel"')[1];
+    const overview = study === 'Life reconstruction' ? profile : profile.split('role="tabpanel"')[1];
     assert.ok(overview.includes(study), slug);
   }
 });
 
-test('every collection card opens its species fossil record', () => {
-  const cards = [...mainContent('/animals').matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)];
+test('each featured animal links its three indexed pages and identifies the current page', () => {
+  const sitemap = readFileSync(new URL('sitemap.xml', build), 'utf8');
+  for (const [name, model] of [
+    ['Triceratops', 'triceratops-anatomical'],
+    ['Stegosaurus', 'stegosaurus_stenops-anatomical'],
+  ]) {
+    const slug = name.toLowerCase();
+    const route = '/animals/' + slug;
+    const destinations = [
+      [route, 'Animal profile'],
+      [route + '/fossils', 'Fossil record'],
+      [route + '/simulations', 'Simulations'],
+    ];
+    for (const [path] of destinations) {
+      const html = page(path);
+      const canonical = new URL(path, catalog.playground).href;
+      assert.ok(sitemap.includes(`<loc>${canonical}</loc>`), path);
+      assert.ok(html.includes(`rel="canonical" href="${canonical}"`), path);
+      const content = mainContent(path, html);
+      assert.doesNotMatch(content, /role="(?:tab|tablist|tabpanel)"/, path);
+      const nav = content.match(new RegExp(`<nav[^>]*aria-label="${name} pages"[^>]*>([\\s\\S]*?)</nav>`))?.[1];
+      assert.ok(nav, path);
+      const links = [...nav.matchAll(/<a\b([^>]*)>([^<]+)<\/a>/g)];
+      assert.deepEqual(
+        links.map(([, attrs, text]) => [
+          attrs.match(/href="([^"]+)"/)?.[1],
+          text,
+          attrs.match(/aria-current="([^"]+)"/)?.[1],
+        ]),
+        destinations.map(([to, text]) => [to, text, to === path ? 'page' : undefined]),
+        path,
+      );
+    }
+    const profile = mainContent(route);
+    assert.ok(profile.includes(`src="/img/fossils/${slug}.webp"`), route);
+    assert.doesNotMatch(profile, /\/videos\/turntables\//, route);
+    const simulations = mainContent(route + '/simulations');
+    assert.match(simulations, /Anatomical model/, route);
+    assert.ok(simulations.includes(`src="/videos/turntables/${model}.webp"`), route);
+  }
+});
+
+test('the collection and fossil index lead to matching profiles and records in both directions', () => {
+  const collection = mainContent('/animals');
+  const index = mainContent('/animals/fossil-record');
+  assert.ok(collection.includes('href="/animals/fossil-record"'));
+  assert.ok(index.includes('href="/animals"'));
+  const cards = [...collection.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)];
   assert.ok(cards.length > 0, 'Animal collection has no specimen cards');
   const names = cards.map(([, card]) => card.match(/<h2>([^<]+)<\/h2>/)[1]);
   assert.deepEqual(
@@ -61,10 +110,16 @@ test('every collection card opens its species fossil record', () => {
     assert.ok(!speciesRoutes.has(species), `Duplicate collection entry for ${species}`);
     speciesRoutes.set(species, route);
     const profile = mainContent(route);
-    const referenceRoute = '/docs/fossil-record/' + species.toLowerCase().replaceAll(' ', '_');
-    assert.ok(profile.includes(`href="${referenceRoute}"`), `Missing ${referenceRoute} link on ${route}`);
+    const referenceRoute = route + '/fossils';
+    assert.match(profile, new RegExp(`href="${referenceRoute}"[^>]*>Fossil record</a>`), route);
     const record = mainContent(referenceRoute);
-    assert.ok(record.includes(`<h1>${species}</h1>`), `Incorrect species heading on ${referenceRoute}`);
+    assert.match(record, new RegExp(`href="${route}"[^>]*>Animal profile</a>`), referenceRoute);
+    if (['/animals/triceratops', '/animals/stegosaurus'].includes(route)) {
+      assert.ok(record.includes(`aria-label="${species} fossil record"`), referenceRoute);
+      assert.ok(record.includes(`<i>${species}</i>`), referenceRoute);
+    } else {
+      assert.equal(record.match(/<h1\b[^>]*>([^<]+)<\/h1>/)?.[1], species, referenceRoute);
+    }
     assert.match(
       record,
       /<h2\b[^>]*id="reconstructing-the-model"/,
@@ -73,13 +128,62 @@ test('every collection card opens its species fossil record', () => {
     const references = record.match(/<h2\b[^>]*id="references"[^>]*>[\s\S]*?<\/h2>([\s\S]*?)<\/ul>/)?.[1];
     assert.match(references ?? '', /href="https?:\/\//, `Missing published source links on ${referenceRoute}`);
   }
+  assert.deepEqual(
+    [...index.matchAll(/href="(\/animals\/[a-z_]+)\/fossils"/g)].map(match => match[1]).sort(),
+    [...speciesRoutes.values()].sort(),
+    'The fossil index should list one record per species',
+  );
 
   const triceratops = speciesRoutes.get('Triceratops horridus');
   assert.equal(triceratops, '/animals/triceratops');
   const robotRoute = '/animals/triceratops_horridus';
-  assert.ok(mainContent(triceratops).includes(`href="${robotRoute}"`), 'Triceratops must link to its training robot');
+  const simulations = mainContent(triceratops + '/simulations');
+  assert.ok(simulations.includes(`href="${robotRoute}"`), 'Triceratops must link to its training robot');
   const robot = mainContent(robotRoute);
-  assert.ok(robot.includes('href="/docs/fossil-record/triceratops_horridus"'));
+  assert.ok(robot.includes('href="/animals/triceratops/fossils"'));
   assert.ok(robot.includes('href="/animals/triceratops_horridus?version=anatomical"'));
-  assert.ok(mainContent(triceratops).includes('href="/docs/models/triceratops_horridus/anatomical"'));
+  assert.ok(simulations.includes('href="/docs/models/triceratops_horridus/anatomical#training-the-adult"'));
+  assert.ok(simulations.includes('href="/docs/models/triceratops_horridus/robot#training"'));
+  for (const species of ['triceratops_horridus', 'stegosaurus_stenops']) {
+    const slug = species.split('_')[0];
+    const base = '/animals/' + slug;
+    const result = mainContent(base + '/simulations');
+    assert.ok(mainContent(base + '/fossils').includes(`href="${base}/simulations#simulation"`));
+    assert.ok(result.includes(`href="/docs/models/${species}/anatomical#run-the-simulation"`));
+    assert.ok(result.includes('href="/robot"'));
+    assert.ok(result.includes(`href="https://github.com/mesozoic-labs/mesozoic-labs/tree/main/examples/${species}"`));
+  }
+});
+
+test('the media shipped with each study include source credits and license notices', () => {
+  const credits = readFileSync(new URL('licenses/fossil-media.txt', build), 'utf8');
+  for (const [slug, specimen, accession, source] of [
+    ['triceratops', 'hatcher', 'USNM PAL 500000', 'triceratops_horridus'],
+    ['stegosaurus', 'spike', 'USNM V6531', 'stegosaurus_stenops'],
+  ]) {
+    const route = '/animals/' + slug;
+    const record = mainContent(route + '/fossils');
+    const profile = mainContent(route);
+    const model = '/models/fossils/' + specimen + '.glb';
+    assert.equal(readFileSync(new URL(model.slice(1), build)).toString('ascii', 0, 4), 'glTF');
+    for (const file of [
+      model,
+      '/img/fossils/' + specimen + '.webp',
+      '/img/fossils/' + slug + '.webp',
+      'walkers/' + source + '/model.glb',
+    ]) {
+      assert.ok(credits.includes(file), file);
+    }
+    assert.ok(record.includes(accession) && credits.includes(accession));
+    assert.ok(record.includes('https://creativecommons.org/publicdomain/zero/1.0/'));
+    assert.ok(profile.includes('mesozoic-skins/tree/0.2.0/' + source + '/sculpt'));
+    for (const html of [profile, record]) {
+      assert.ok(html.includes('href="/licenses/fossil-media.txt"'));
+      assert.ok(!html.includes('.glb"'), 'Only fetch the scan after opting in');
+    }
+  }
+  assert.ok(mainContent('/animals/triceratops/fossils').includes('TheUltimateGrass'));
+  assert.ok(mainContent('/animals/stegosaurus').includes('https://creativecommons.org/licenses/by/4.0/'));
+  assert.ok(credits.includes('https://doi.org/10.1371/journal.pone.0138352.s001'));
+  assert.ok(credits.includes('Copyright (c) 2025 Michael Kudlaty'));
 });

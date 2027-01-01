@@ -1,7 +1,8 @@
 import type {ReactNode} from 'react';
 import Link from '@docusaurus/Link';
-import {huggingFaceRepository, type Animal} from '@site/src/data/animals';
+import {fossilPath, huggingFaceRepository, type Animal} from '@site/src/data/animals';
 import type {Species} from '@site/src/data/species';
+import {SimulationPreview} from '../SimulationPreview';
 import {AnimalTabs} from './AnimalTabs';
 import {PlaygroundLink} from './PlaygroundLink';
 import {RotationHelp, Turntable, useTurntableMotion} from './Turntable';
@@ -36,17 +37,8 @@ export function AnimalHeader({
   classification,
   collection,
   collectionTo,
-  modelLabel,
-  title,
-  description,
-  image,
-  alt,
-  caption,
-  source,
-  sourceLabel = 'Model source',
-  compact = false,
+  ...figure
 }: AnimalHeaderProps) {
-  const motion = useTurntableMotion();
   const {name, scientificName} = animal;
   return (
     <>
@@ -82,55 +74,72 @@ export function AnimalHeader({
           ))}
         </nav>
       )}
-      <AnimalTabs
-        key={model?.embodiment}
-        animal={name}
-        behaviors={behaviors}
-        robotDesign={animal.slug === 'triceratops'}
-      >
-        <figure className={compact ? styles.compactSpecimen : styles.specimen}>
-          <div className={styles.plate}>
-            <Turntable
-              key={image}
-              name={name}
-              className={styles.specimenImage}
-              image={image}
-              alt={alt}
-              motion={motion}
-            />
-            <div className={styles.plateText}>
-              <p className={styles.meta}>{modelLabel}</p>
-              <h2>{title}</h2>
-              <p>{description}</p>
-              <div className={styles.more}>
-                <Link to={'/docs/fossil-record/' + speciesId}>Fossil record and references</Link>
-              </div>
-            </div>
-          </div>
-          <figcaption className={styles.caption}>
-            <span className={styles.captionControls}>
-              {caption}
-              <RotationHelp motion={motion} />
-            </span>
-            <a href={source}>{sourceLabel}</a>
-          </figcaption>
-        </figure>
+      {model?.species === 'triceratops_horridus' && model.embodiment === 'anatomical' && (
+        <SimulationPreview animal="triceratops" heading="Movement &amp; simulation" />
+      )}
+      <AnimalTabs key={model?.embodiment} animal={name} record={fossilPath(animal)} behaviors={behaviors}>
+        <ModelFigure name={name} {...figure} />
         {children}
       </AnimalTabs>
-      <a className={styles.repository} href={huggingFaceRepository(speciesId)}>
-        Hugging Face<span className="sr-only"> repository for {scientificName} (anatomical PPO)</span>
-        <svg
-          aria-hidden="true"
-          width="15"
-          height="15"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-        >
-          <path d="M3 13 13 3M4 3h9v9" />
-        </svg>
-      </a>
+      <ModelRepository speciesId={speciesId} scientificName={scientificName} />
     </>
+  );
+}
+
+export function ModelRepository({speciesId, scientificName}: {speciesId: string; scientificName: string}) {
+  return (
+    <a className={styles.repository} href={huggingFaceRepository(speciesId)}>
+      Hugging Face<span className="sr-only"> repository for {scientificName} (anatomical PPO)</span>
+      <svg
+        aria-hidden="true"
+        width="15"
+        height="15"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      >
+        <path d="M3 13 13 3M4 3h9v9" />
+      </svg>
+    </a>
+  );
+}
+
+type FigureProps = Pick<
+  AnimalHeaderProps,
+  'modelLabel' | 'title' | 'description' | 'image' | 'alt' | 'caption' | 'source' | 'sourceLabel' | 'compact'
+> & {name: string};
+
+export function ModelFigure({
+  name,
+  modelLabel,
+  title,
+  description,
+  image,
+  alt,
+  caption,
+  source,
+  sourceLabel = 'Model source',
+  compact,
+}: FigureProps) {
+  const motion = useTurntableMotion();
+  return (
+    <figure className={compact ? styles.compactSpecimen : styles.specimen}>
+      <div className={styles.plate}>
+        <Turntable key={image} name={name} className={styles.specimenImage} image={image} alt={alt} motion={motion} />
+        <div className={styles.plateText}>
+          <p className={styles.meta}>{modelLabel}</p>
+          <h2>{title}</h2>
+          <p>{description}</p>
+        </div>
+      </div>
+      <figcaption className={styles.caption}>
+        <span className={styles.captionControls}>
+          {caption}
+          <RotationHelp motion={motion} />
+        </span>
+        <a href={source}>{sourceLabel}</a>
+      </figcaption>
+    </figure>
   );
 }

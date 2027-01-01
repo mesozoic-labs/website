@@ -30,7 +30,8 @@
     "nprogress": "^0.2.0",
     "prism-react-renderer": "^2.3.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "~3.10.2",
@@ -39,6 +40,7 @@
     "@eslint/js": "10.0.1",
     "@playwright/test": "^1.66.1",
     "@types/nprogress": "^0.2.3",
+    "@types/three": "^0.188.0",
     "@typescript/native": "npm:typescript@~7.1.2",
     "axe-core": "^4.14.1",
     "cf": "1.4.0",

@@ -2,6 +2,7 @@ import React from 'react';
 import Link from '@docusaurus/Link';
 import {useHistory, useLocation} from '@docusaurus/router';
 import useIsBrowser from '@docusaurus/useIsBrowser';
+import {CollectionNav} from '@site/src/components/FossilIndex/CollectionNav';
 import Layout from '@theme/Layout';
 import {AnimalGrid} from '@site/src/components/AnimalPage/AnimalGrid';
 import {RotationButton, RotationHelp, useTurntableMotion} from '@site/src/components/AnimalPage/Turntable';
@@ -53,6 +54,7 @@ export default function Animals(): React.JSX.Element {
             </p>
           )}
         </header>
+        <CollectionNav active="animals" />
         <div className={styles.controls}>
           <nav className={styles.habitats} aria-label="Filter animals by habitat">
             <span>Habitat</span>

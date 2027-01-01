@@ -129,3 +129,12 @@ for (const animal of ANIMALS) {
 export const ANIMAL_COLLECTION = [...byScientificName.values()].sort(
   (a, b) => a.name.localeCompare(b.name, 'en') || a.scientificName.localeCompare(b.scientificName, 'en'),
 );
+
+export function fossilPath({slug}: Pick<Animal, 'slug'>): string {
+  const profile = slug === 'triceratops_horridus' ? TRICERATOPS.slug : slug;
+  return `/animals/${profile}/fossils`;
+}
+
+export function simulationPath({slug}: Pick<Animal, 'slug'>): string | undefined {
+  return slug === 'triceratops' || slug === 'stegosaurus' ? '/animals/' + slug + '/simulations' : undefined;
+}

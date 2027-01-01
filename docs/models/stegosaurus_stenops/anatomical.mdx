@@ -1,0 +1,75 @@
+---
+sidebar_position: 1
+sidebar_label: Scripted walk
+title: Stegosaurus stenops (Anatomical)
+pagination_label: Stegosaurus stenops (Scripted walk)
+description: Watch Stegosaurus shift its weight during a scripted MuJoCo walk, check the measured foot loads and run the balance tests from source.
+---
+
+import {SimulationPreview} from '@site/src/components/SimulationPreview';
+
+# Stegosaurus stenops (Anatomical)
+
+How does a **1,560 kg** animal lift a hind foot when the back legs support nearly two-thirds of its weight? In this MuJoCo study a script shifts the trunk sideways toward the foot that stays down. The body moves freely, supported only by its feet.
+
+## Reference walk {#reference-walk}
+
+<SimulationPreview animal="stegosaurus" />
+
+Follow one foot from landing to landing. Each stride covers **0.46 m in 1.85 seconds**. The right hind foot lands first, followed by the right front, left hind and left front. The script fixes the sequence and timing. This model has no reinforcement learning task or trained policy.
+
+[Animal profile](/animals/stegosaurus) · [Fossil record](/animals/stegosaurus/fossils) · [Source model and walking tests](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/stegosaurus_stenops/README.md)
+
+## Measuring balance
+
+The video shows ten seconds. In a separate 60-second validation run, the team measured the last 56 seconds. Over **121 landings**, the model covered 13.92 m at 0.249 m/s.
+
+| What the lab measured | Result |
+| --- | --- |
+| Weight on the hind feet | 65.8% at rest, 68.2% on average while walking |
+| Feet carrying weight | Three in 92.95% of samples, four in the rest |
+| Time each foot stays down | 76.8–78.4% of a stride |
+| Trunk movement | 19.7 cm side to side, 6.7 mm up and down |
+
+The margin for balance gets very small. During the measured walk, the point directly below the center of mass came within **1.6 mm** of the edge of the area between the supporting feet. On the first right hind step, before the measurement window began, it went up to 8 mm outside that area.
+
+<details>
+<summary>How the lab counts landings and checks support</summary>
+
+MuJoCo advances the model 500 times a second. The lab samples it 100 times a second and counts a foot as loaded above 1% of body weight. A new landing requires the foot to have cleared the ground by more than 5 mm. This avoids counting a brief transfer of weight as another step.
+
+To measure the area of support, the lab includes every contact point carrying more than 1 newton. Even a lightly loaded foot can extend this area. [Validation code](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/stegosaurus_stenops/validate.py) · [Recorded measurements](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/stegosaurus_stenops/validation.json)
+
+</details>
+
+## How the model moves
+
+The [walking controller](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/stegosaurus_stenops/walk.py) chooses where to plant each foot, calculates the joint angles and sends torque commands to four motors per leg. Springs and damping control eight unpowered joints in the neck and tail. The simulation omits individual muscles and collisions between body parts.
+
+The [Playground animation](https://mesozoiclabs.com/play/stegosaurus/) uses a longer 1.15 m stride at about 0.58 m/s. Foreleg reach and possible stegosaur tracks inform that estimate. No known trackway can be confidently assigned to *Stegosaurus*. The scripted walk tests a slower gait on level ground.
+
+<details>
+<summary>From Sophie’s skeleton to the simulation</summary>
+
+The model measures 5.70 m from beak to tail tip. In its standing pose the hip joints sit 1.48 m above the ground, the shoulder joints 0.84 m and the highest plate 2.38 m. The mass follows [Brassey, Maidment & Barrett (2015)](https://doi.org/10.1098/rsbl.2014.0984).
+
+Mesozoic Labs used the photographs and [surface scan of NHMUK PV R36730](https://doi.org/10.1371/journal.pone.0138352.s001) from [Maidment, Brassey & Barrett (2015)](https://doi.org/10.1371/journal.pone.0138352), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The team changed the pose, estimated soft tissue around the bones and drew outlines for the body, plates and soles. Plate 14 uses a scaled outline from [Gilmore (1914), plate 14](https://doi.org/10.5962/bhl.title.63658). The [proportions review](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/STEGOSAURUS_PROPORTIONS_2026_12.md) documents these choices.
+
+</details>
+
+## Run the simulation
+
+From the root of the [Mesozoic Labs repository](https://github.com/mesozoic-labs/mesozoic-labs), install the project and run the 60-second checks. This command prints measurements as JSON and needs no display.
+
+```bash
+python -m pip install -c constraints.txt -e .
+python -m examples.stegosaurus_stenops.validate --walk-seconds 60
+```
+
+With a desktop display, open the walk in MuJoCo. Add `--stand` to inspect the resting pose. Press Escape to close the viewer.
+
+```bash
+python -m examples.stegosaurus_stenops
+```
+
+To train a policy, start with the [adult Triceratops balance task](/docs/models/triceratops_horridus/anatomical#training-the-adult).

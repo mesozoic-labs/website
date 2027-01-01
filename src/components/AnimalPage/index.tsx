@@ -16,7 +16,7 @@ import {StudyRecording} from './MovementStudy';
 import {PublishedReplay, usePublishedReplay} from './PublishedReplay';
 import type {Replay} from './replays';
 import {CurrentPlant, ReplayChoice} from './ReplayChoice';
-import {INTERPRETATIONS, studyLabel, type StudyLabel} from './interpretation';
+import {adultWalk, standingTrial, INTERPRETATIONS, studyLabel, type StudyLabel} from './interpretation';
 import styles from './styles.module.css';
 
 const REPO = 'https://github.com/mesozoic-labs/mesozoic-labs';
@@ -25,39 +25,60 @@ export function ModelBehaviors({
   model,
   heading = 'Training goals and replays',
   id = 'movements',
+  summary = false,
 }: {
   model: Species;
   heading?: string;
   id?: string;
+  summary?: boolean;
 }) {
   useBrokenLinks().collectAnchor(id);
   const result = model.featuredResult;
   const headline = result && headlineFor(result);
   const docsPath = '/docs/models/' + model.species + '/' + model.embodiment;
+  const robot = model.embodiment === 'robot';
   const runId = id === 'movements' ? 'run' : id + '-run';
 
   return (
     <section aria-labelledby={id}>
-      {id === 'movements' && (
+      {!summary && id === 'movements' && (
         <p className={styles.explanation}>
           Trained behaviors come from reinforcement learning. Scripted references follow preset instructions. Ready
           means the model passed certification in simulation. Preview means the behavior is still under study.
         </p>
       )}
-      <div className={styles.sectionHead}>
-        <h2 id={id} tabIndex={-1}>
+      {summary ? (
+        <h3 id={id} tabIndex={-1}>
           {heading}
-        </h2>
-        <Link to={docsPath}>
-          Open model notes<span className="sr-only"> for {model.name}</span>
-        </Link>
-      </div>
-      <CurrentPlant plant={model.model.plantContract} />
+        </h3>
+      ) : (
+        <>
+          <div className={styles.sectionHead}>
+            <h2 id={id} tabIndex={-1}>
+              {heading}
+            </h2>
+            <Link to={docsPath}>
+              Open model notes<span className="sr-only"> for {model.name}</span>
+            </Link>
+          </div>
+          <CurrentPlant plant={model.model.plantContract} />
+        </>
+      )}
       <div className={styles.behaviors}>
         {model.stages.map(stage => (
-          <Behavior key={stage.id} model={model} stage={stage} id={id} />
+          <Behavior key={stage.id} model={model} stage={stage} id={id} summary={summary} />
         ))}
       </div>
+      {summary && (
+        <div className={styles.trainingLinks}>
+          <Link to={docsPath + (robot ? '#training' : '#training-the-adult')}>
+            {robot ? 'Train the robot model' : 'Train the adult model'}
+          </Link>
+          <Link to={'/animals/' + model.species + '?version=' + model.embodiment + '#movements'}>
+            {robot ? 'Robot' : 'Adult'} model details
+          </Link>
+        </div>
+      )}
       {result && headline && (
         <section className={styles.result} aria-labelledby={runId}>
           <div>
@@ -86,7 +107,7 @@ const movements: Record<string, string> = {
   follow_direction: 'Following directions',
 };
 
-function Behavior({model, stage, id}: {model: Species; stage: SpeciesStage; id: string}) {
+function Behavior({model, stage, id, summary}: {model: Species; stage: SpeciesStage; id: string; summary: boolean}) {
   const release = usePublishedReplay(model, stage);
   const study = INTERPRETATIONS[model.species];
   const label = studyLabel(study, model.embodiment, stage.id);
@@ -99,16 +120,29 @@ function Behavior({model, stage, id}: {model: Species; stage: SpeciesStage; id: 
   const title = movements[stage.id] ?? label?.title ?? stage.title;
   const context = title + ' · ' + model.name;
   const titleId = id + '-' + stage.id;
+  const status = <BehaviorStatus model={model} stage={stage} release={release} />;
+  const replays = (
+    <BehaviorReplays model={model} stage={stage} label={label} context={context} release={release} summary={summary} />
+  );
+  if (summary) {
+    return (
+      <article className={styles.test} aria-labelledby={titleId}>
+        <h4 id={titleId}>{title}</h4>
+        {status}
+        {replays}
+      </article>
+    );
+  }
   return (
     <article className={styles.behavior} aria-labelledby={titleId}>
       <div>
         <p className={styles.label}>{stage.title}</p>
         <h3 id={titleId}>{title}</h3>
-        <BehaviorStatus model={model} stage={stage} release={release} />
+        {status}
       </div>
       <div>
         <p>{/[.!?]$/.test(description) ? description : description + '.'}</p>
-        <BehaviorReplays model={model} stage={stage} label={label} context={context} release={release} />
+        {replays}
         <a href={REPO + '/blob/main/' + stage.configPath} className={styles.settings}>
           Training settings<span className="sr-only"> for {context}</span>
         </a>
@@ -123,7 +157,9 @@ function BehaviorReplays({
   label,
   context,
   release,
+  summary,
 }: {
+  summary: boolean;
   release: Replay | null | undefined;
   model: Species;
   stage: SpeciesStage;
@@ -132,6 +168,11 @@ function BehaviorReplays({
 }) {
   const current = model.model.plantContract;
   const preview = previewFor(model, stage.id);
+  // Both adult Triceratops studies already show these episodes above the results.
+  // Keep new releases available here without repeating the featured recordings.
+  const featuredWalk = label?.referenceRecording === adultWalk;
+  const featuredHold =
+    model.species === 'triceratops_horridus' && model.embodiment === 'anatomical' && stage.id === 'hold';
   const reference = label?.referenceRecording;
   const video = stage.video;
   const caption =
@@ -150,8 +191,20 @@ function BehaviorReplays({
 
   return (
     <>
-      {release && <PublishedReplay model={model} stage={stage} context={context} release={release} />}
-      {release === null && empty}
+      {featuredWalk && (
+        <p>
+          <a href="#simulation">See the scripted walk</a>
+        </p>
+      )}
+      {featuredHold && (
+        <p>
+          <a href="#standing-trial">See the standing trial</a>
+        </p>
+      )}
+      {release && release.clean !== standingTrial + 'clean.mp4' && (
+        <PublishedReplay model={model} stage={stage} context={context} release={release} />
+      )}
+      {!summary && !featuredWalk && !featuredHold && release === null && empty}
       {preview && (
         <ReplayChoice
           title="Watch replay"
@@ -196,7 +249,7 @@ function BehaviorReplays({
           />
         </ReplayChoice>
       )}
-      {reference && (
+      {!featuredWalk && reference && (
         <ReplayChoice
           title="Watch replay"
           context={context}
