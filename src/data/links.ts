@@ -12,7 +12,7 @@ export function playgroundFor(slug: string): string | undefined {
 
 /** Keep the selected animal when leaving a profile through the main menu or footer. */
 export function playgroundFrom(pathname: string): string {
-  const slug = /^\/animals\/([^/]+)\/?$/.exec(pathname)?.[1];
+  const slug = /^\/animals\/([^/]+)(?:\/fossils)?\/?$/.exec(pathname)?.[1];
   return (slug && playgroundFor(slug)) || PLAYGROUND;
 }
 

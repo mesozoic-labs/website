@@ -1,0 +1,229 @@
+import {useEffect, useRef, useState, type ReactNode} from 'react';
+import Link from '@docusaurus/Link';
+import useIsBrowser from '@docusaurus/useIsBrowser';
+import useBrokenLinks from '@docusaurus/useBrokenLinks';
+import {ANIMAL_COLLECTION, fossilPath, STEGOSAURUS, TRICERATOPS} from '@site/src/data/animals';
+import {playgroundFor} from '@site/src/data/links';
+import {SpeciesNav} from '../AnimalPage/SpeciesNav';
+import {Credit, PhotoCredit} from './Credits';
+import {SpecimenViewer} from './SpecimenViewer';
+import styles from './styles.module.css';
+
+type Pilot = 'triceratops' | 'stegosaurus';
+
+export function FossilRecord({slug, children}: {slug: string; children: ReactNode}) {
+  const animal = ANIMAL_COLLECTION.find(entry => entry.slug === slug);
+  if (!animal) throw new Error('Missing animal for fossil record ' + slug);
+  return (
+    <div className={styles.record}>
+      <div className={styles.crumbs}>
+        <Link to="/animals">Animals</Link> / <Link to="/animals/fossil-record">All fossil records</Link>
+      </div>
+      <h1>{animal.scientificName}</h1>
+      <SpeciesNav animal={animal} record />
+      <div className={styles.article}>{children}</div>
+      <footer className={styles.next}>
+        <Link to={'/animals/' + slug}>Explore {animal.name} in simulation →</Link>
+        <Link to="/animals/fossil-record">All fossil records</Link>
+      </footer>
+    </div>
+  );
+}
+
+export function FossilStudy({animal}: {animal: Pilot}) {
+  const trike = animal === 'triceratops';
+  const specimen = trike ? 'hatcher' : 'spike';
+  return (
+    <section className={styles.split}>
+      <figure>
+        <SpecimenViewer
+          specimen={specimen}
+          label={trike ? 'Composite cast' : 'Fossil tail spike'}
+          alt={
+            trike
+              ? 'Hatcher, a Triceratops skeleton with a broad frill and long brow horns'
+              : 'A tapering Stegosaurus tail spike with a broad, curved base'
+          }
+        />
+        <figcaption>
+          <Credit specimen={specimen} />
+        </figcaption>
+      </figure>
+      <div className={styles.story}>
+        {trike ? (
+          <>
+            <p className={styles.eyebrow}>Museum mount · Hatcher</p>
+            <h2>Why enlarge a skull by 15%?</h2>
+            <p>
+              The Smithsonian’s first Triceratops combined bones from several animals. The skull was too small for the
+              body.
+            </p>
+            <p>
+              When the museum{' '}
+              <a href="https://3d-api.si.edu/content/document/d8c623be-4ebc-11ea-b77f-2e728ce88125/articles/new-article-uTRGn3tMSDKh-0.html">
+                rebuilt Hatcher
+              </a>
+              , it enlarged the skull to fit. The scan shows the new mount made from casts.
+            </p>
+            <p>Our reconstruction uses the skull’s original length. Compare how much of the head the frill takes up.</p>
+          </>
+        ) : (
+          <>
+            <p className={styles.eyebrow}>Tail armor · Wyoming</p>
+            <h2>Did Sophie have 18 or 19 plates?</h2>
+            <p>
+              Researchers found 18 plates and four spikes with Sophie, the Stegosaurus in London.{' '}
+              <a href="https://doi.org/10.1371/journal.pone.0138352">One team</a> inferred a missing plate near the base
+              of the tail. <a href="https://doi.org/10.5281/zenodo.4460690">Another study</a> put a plate found two
+              meters away in that gap.
+            </p>
+            <p>
+              Turn this spike from a different Stegosaurus in the Smithsonian collection. Compare its thick base with
+              the thin plates on our 19-plate model.
+            </p>
+          </>
+        )}
+        <Link className={styles.action} to={'/animals/' + animal}>
+          See the reconstruction →
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+export function LifeStudy({animal}: {animal: Pilot}) {
+  const trike = animal === 'triceratops';
+  const profile = trike ? TRICERATOPS : STEGOSAURUS;
+  return (
+    <section className={styles.split}>
+      <figure>
+        <SpecimenViewer
+          specimen={animal}
+          label="Life reconstruction"
+          alt={
+            trike
+              ? 'A Triceratops with a low head, a broad frill and pebbled skin'
+              : 'A Stegosaurus with tall plates along its back and paired spikes at its tail tip'
+          }
+        />
+        <figcaption>
+          <Credit specimen={animal} />
+        </figcaption>
+      </figure>
+      <div className={styles.story}>
+        <p className={styles.eyebrow}>Life reconstruction · {trike ? '6.8' : '5.7'} m long</p>
+        <h2>{trike ? 'How did Triceratops move?' : 'How did Stegosaurus walk?'}</h2>
+        {trike ? (
+          <>
+            <p>
+              Our model carries its heavy head low. Look at the bend in the elbows and the difference in height between
+              the shoulders and hips.
+            </p>
+            <p>
+              In the Playground, follow one front foot through a step. The walk is scripted. In the movement tests
+              below, a trained controller has to keep the model balanced.
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              Watch how the short front legs keep pace with the longer hind legs. The feet touch down one at a time,
+              with the tail stretched out behind.
+            </p>
+            <p>
+              We used Sophie’s bones to set the proportions and fossil tracks to guide the stride. The walk is scripted.
+              The color of the hide is an artistic choice.
+            </p>
+          </>
+        )}
+        <a className={styles.action} href={playgroundFor(animal)} aria-describedby="scene-description">
+          Watch it walk →
+        </a>
+        <span className="sr-only" id="scene-description">
+          Animated reconstruction of {profile.name} walking in the Playground
+        </span>
+        <Link className={styles.evidence} to={fossilPath(profile) + (trike ? '#scales' : '')}>
+          {trike ? 'Examine the fossil skin' : 'Why did we give it 19 plates?'}
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+const photoAlt = 'Small polygonal scales surround much larger raised scales on a slab of fossil Triceratops skin.';
+
+export function SkinEvidence() {
+  useBrokenLinks().collectAnchor('scales');
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [zoom, setZoom] = useState(false);
+  const detail = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = detail.current;
+    if (!el || !zoom) return;
+    el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+    el.scrollTop = (el.scrollHeight - el.clientHeight) / 2;
+  }, [zoom]);
+  const browser = useIsBrowser();
+  const image = <img src="/img/fossils/skin.webp" width={1920} height={1440} loading="lazy" alt={photoAlt} />;
+  return (
+    <section className={styles.skin} id="scales">
+      <div className={styles.story}>
+        <p className={styles.eyebrow}>Fossil skin · Houston</p>
+        <h2>Can you spot two sizes of scales?</h2>
+        <p>Look near the middle of the photograph. Small, many-sided scales surround much larger ones.</p>
+        <p>
+          <a href="https://doi.org/10.1038/s42003-022-03749-3">Bell and colleagues (2022, figure 9k)</a> described that
+          pattern on the flank of a Triceratops nicknamed Lane. We used their measurements to model the hide. Its color
+          is unknown.
+        </p>
+        <p>The photographer didn’t give a specimen number, so we can’t identify this piece as Lane’s.</p>
+      </div>
+      <figure>
+        {browser ? (
+          <button
+            type="button"
+            className={styles.photo}
+            aria-label="Enlarge photo of Triceratops skin"
+            onClick={() => dialog.current?.showModal()}
+          >
+            {image}
+            <span>Enlarge photo ↗</span>
+          </button>
+        ) : (
+          image
+        )}
+        <figcaption>
+          <PhotoCredit />
+        </figcaption>
+      </figure>
+      <dialog
+        className={styles.dialog}
+        ref={dialog}
+        aria-label="Triceratops skin photograph"
+        onClose={() => setZoom(false)}
+      >
+        <div className={styles.bar}>
+          <button type="button" onClick={() => setZoom(!zoom)}>
+            {zoom ? 'Zoom out' : 'Zoom in'}
+          </button>
+          <button type="button" onClick={() => dialog.current?.close()}>
+            Close ×
+          </button>
+        </div>
+        <div
+          ref={detail}
+          className={styles.enlarged}
+          data-zoom={zoom}
+          tabIndex={0}
+          role="region"
+          aria-label="Skin detail"
+        >
+          {image}
+        </div>
+        <div className={styles.source}>
+          <PhotoCredit />
+        </div>
+      </dialog>
+    </section>
+  );
+}

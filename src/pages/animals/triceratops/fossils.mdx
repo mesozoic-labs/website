@@ -1,0 +1,45 @@
+---
+title: Triceratops fossils, skeleton and skin
+description: See how Triceratops horns changed with age, what fossil skin reveals about its scales and how museum specimens guide a life-size walking model.
+hide_table_of_contents: true
+---
+
+import {FossilRecord, FossilStudy, SkinEvidence} from '@site/src/components/FossilStudy';
+
+<FossilRecord slug="triceratops">
+
+<FossilStudy animal="triceratops" />
+
+## Can you tell a young Triceratops by its horns? {#horns}
+
+Look at the direction of the two horns above the eyes. In a [study of ten skulls](https://doi.org/10.1098/rspb.2006.3643), the smallest baby had little bumps. The horns curved back in juveniles, straightened as the animals grew and swept forward in adults. The triangular ornaments around the rim of the frill also flattened with age.
+
+For a look at how the head fits the body of one animal, compare Hatcher with [“Horridus” in Melbourne](https://collections.museumsvictoria.com.au/specimens/2491830). The museum has at least 267 bones from this one *Triceratops horridus* (P 256878). Grey replicas fill the gaps in the mount.
+
+<SkinEvidence />
+
+## Reconstructing the model {#reconstructing-the-model}
+
+### From a museum mount to a life-size adult {#size}
+
+The lab’s adult measures **6.80 m from beak to tail tip**. The trunk and limbs follow [the Smithsonian’s 3D scan of Hatcher](https://3d.si.edu/object/3d/triceratops-horridus-marsh-1889%3Ad8c623be-4ebc-11ea-b77f-2e728ce88125), where the thigh bone measures 1.16 m. The lab used the skull’s size before enlargement, about 1.89 m from beak to frill edge. The [proportions review](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/TRICERATOPS_ADULT_PROPORTIONS_2026_12.md) traces each measurement to its source.
+
+The short nose horn follows the bony core of YPM 1820, the specimen that defines the species. Six skulls guided the angle of the brow horns. Their length varies between animals, and the shape of the keratin sheath that extended past the bone remains uncertain. [Hatcher, Marsh & Lull (1907), p. 122](https://archive.org/details/ceratopsia00hatc/page/122/mode/1up) · [Scannella et al. (2014), figs. 1–2](https://pmc.ncbi.nlm.nih.gov/articles/PMC4104892/)
+
+### Why are the shoulders so low? {#stance}
+
+In the lab’s standing pose, the shoulder joint sits **1.27 m** above the floor and the hip joint **2.06 m**. Even straightening the foreleg completely would only raise the shoulder to 1.50 m. The bones constrain that height difference but leave room to vary the bend of the elbows and the positions of the head and tail.
+
+The walking simulation uses a mass of **5,936 kg**. [Dempsey et al. (2025)](https://doi.org/10.1111/brv.70026) give a range of 5.3–10 tonnes from volume estimates for the Smithsonian mount, listed in the study as USNM 4842. [Campione & Evans (2012), table 6](https://pmc.ncbi.nlm.nih.gov/articles/PMC3403949/) estimated 7,400 kg from the limb bones of a different animal, NSM PV 20379.
+
+The lab also tests smaller robots. Their design heights of 60 cm and 75 cm are measured at the frill. [Walking trials](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/triceratops_horridus/README.md)
+
+[Explore the anatomical model and robot designs](/animals/triceratops) · [Adult training model](/docs/models/triceratops_horridus/anatomical) · [Robot training model](/docs/models/triceratops_horridus/robot)
+
+## References {#references}
+
+- A growth series from a 38 cm baby skull to adults about 2 m long documents changes in horn direction and the shape of the frill margin. [Horner & Goodwin (2006), *Major cranial changes during Triceratops ontogeny*](https://doi.org/10.1098/rspb.2006.3643)
+- The authors placed more than 50 skulls in the rock sequence of Montana’s Hell Creek Formation. They found *T. horridus* lower in the sequence and *T. prorsus* in the upper third, giving the two species a geological context. [Scannella, Fowler, Goodwin & Horner (2014), *Evolutionary trends in Triceratops from the Hell Creek Formation, Montana*](https://doi.org/10.1073/pnas.1313334111)
+- The flank of a separate Houston specimen (HMNS PV.1506) preserves large, raised scales among smaller polygonal scales. The patch leaves the full extent of this pattern and the animal’s colour uncertain. [Bell et al. (2022), fig. 9k](https://pmc.ncbi.nlm.nih.gov/articles/PMC9374759/)
+
+</FossilRecord>

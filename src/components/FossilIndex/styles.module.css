@@ -1,0 +1,153 @@
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(1rem, 3vw, 2rem);
+  margin-block: 1rem 1.5rem;
+  border-bottom: 1px solid var(--museum-rule);
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-bottom: -1px;
+  border-bottom: 3px solid transparent;
+  color: var(--museum-muted);
+  font-size: clamp(.875rem, 2.5vw, 1rem);
+  font-weight: var(--ml-action-weight);
+}
+
+.nav a[aria-current='page'] {
+  border-color: currentColor;
+  text-decoration: none;
+  color: var(--museum-ink);
+}
+
+.page {
+  width: min(100% - 2 * var(--museum-side), 75rem);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 4.5vw, 3.25rem) 0 3rem;
+}
+
+.page h1, .page h2, .page figure, .page p, .records, .records li {
+  margin: 0;
+}
+
+.page p, .page figcaption {
+  margin-top: .625rem;
+  line-height: 1.55;
+  color: var(--museum-muted);
+}
+
+.features, .records {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem clamp(1.5rem, 3vw, 3rem);
+}
+
+.feature {
+  display: block;
+}
+
+.feature img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--museum-turntable);
+}
+
+.feature i {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  margin-block: 1rem .375rem;
+  font-weight: var(--ml-action-weight);
+}
+
+.feature i::before {
+  content: '';
+  width: 1.5rem;
+  height: 3px;
+  background: var(--museum-orange);
+}
+
+.feature h2, .record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: .875rem;
+}
+
+.feature h2 {
+  font-size: clamp(1.375rem, 2vw, 1.875rem);
+  line-height: 1.2;
+}
+
+.feature h2::after, .record::after {
+  content: '→' / '';
+  color: var(--museum-ink);
+}
+
+.page figcaption {
+  max-width: 65ch;
+  font-size: var(--ml-control-size);
+}
+
+.page section {
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.records {
+  margin-top: 1rem;
+  padding: 0;
+  list-style: none;
+  row-gap: 0;
+}
+
+.record {
+  height: 100%;
+  padding-block: 1rem;
+  border-top: 1px solid var(--museum-rule);
+}
+
+.record::after {
+  grid-area: 1 / 2 / 3;
+  align-self: center;
+  font-size: 1.375rem;
+}
+
+.record i {
+  font-size: 1.125rem;
+  font-weight: var(--ml-action-weight);
+}
+
+.record span {
+  color: var(--museum-muted);
+}
+
+.feature:hover, .record:hover {
+  text-decoration: none;
+}
+
+.feature:hover h2, .record:hover i, .training a {
+  text-decoration: underline;
+  text-underline-offset: .17em;
+}
+
+.training {
+  padding: clamp(1rem, 3vw, 2rem);
+  background: var(--museum-panel);
+}
+
+.training p { max-width: 68ch; }
+
+.training a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ml-target);
+  margin: .5rem 1.5rem 0 0;
+  font-weight: var(--ml-action-weight);
+}
+
+@media (max-width: 46em) {
+  .features, .records { grid-template-columns: 1fr; }
+}

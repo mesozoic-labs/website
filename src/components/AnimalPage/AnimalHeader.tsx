@@ -1,7 +1,9 @@
 import type {ReactNode} from 'react';
 import Link from '@docusaurus/Link';
-import {huggingFaceRepository, type Animal} from '@site/src/data/animals';
+import {fossilPath, huggingFaceRepository, type Animal} from '@site/src/data/animals';
 import type {Species} from '@site/src/data/species';
+import {LifeStudy} from '../FossilStudy';
+import {SpeciesNav} from './SpeciesNav';
 import {AnimalTabs} from './AnimalTabs';
 import {PlaygroundLink} from './PlaygroundLink';
 import {RotationHelp, Turntable, useTurntableMotion} from './Turntable';
@@ -47,6 +49,7 @@ export function AnimalHeader({
   compact = false,
 }: AnimalHeaderProps) {
   const motion = useTurntableMotion();
+  const pilot = animal.slug === 'triceratops' || animal.slug === 'stegosaurus' ? animal.slug : null;
   const {name, scientificName} = animal;
   return (
     <>
@@ -66,9 +69,16 @@ export function AnimalHeader({
         </div>
         <div className={styles.profileAction}>
           <p className={styles.classification}>{classification}</p>
-          <PlaygroundLink animal={animal} describe />
+          {!pilot && <PlaygroundLink animal={animal} describe />}
         </div>
       </div>
+      {pilot && (
+        <>
+          <SpeciesNav animal={animal} />
+          <LifeStudy animal={pilot} />
+          <h2>Simulation research</h2>
+        </>
+      )}
       {model && animal.models.length > 1 && (
         <nav className={styles.versions} aria-label="Choose a model">
           {animal.models.map(option => (
@@ -85,6 +95,7 @@ export function AnimalHeader({
       <AnimalTabs
         key={model?.embodiment}
         animal={name}
+        record={pilot ? undefined : fossilPath(animal)}
         behaviors={behaviors}
         robotDesign={animal.slug === 'triceratops'}
       >
@@ -102,9 +113,6 @@ export function AnimalHeader({
               <p className={styles.meta}>{modelLabel}</p>
               <h2>{title}</h2>
               <p>{description}</p>
-              <div className={styles.more}>
-                <Link to={'/docs/fossil-record/' + speciesId}>Fossil record and references</Link>
-              </div>
             </div>
           </div>
           <figcaption className={styles.caption}>

@@ -19,6 +19,8 @@ test('the menu and footer open the current animal when it has a scene', () => {
     ['animals', ''],
     ['animals/allosaurus_fragilis', ''],
     ['animals/triceratops', 'triceratops/'],
+    ['animals/triceratops/fossils', 'triceratops/'],
+    ['animals/stegosaurus/fossils', 'stegosaurus/'],
     ['animals/triceratops_horridus', 'triceratops/'],
     ['animals/tyrannosaurus_rex', 'tyrannosaurus-rex/'],
     ['animals/stegosaurus', 'stegosaurus/'],
@@ -33,19 +35,53 @@ test('the menu and footer open the current animal when it has a scene', () => {
   }
 });
 
-test('the website and Playground preserve old addresses without redirecting current scenes', () => {
-  const redirects = readFileSync(new URL('../../apps/playground/public/_redirects', import.meta.url), 'utf8');
-  const rules = [built('_redirects'), redirects].flatMap(file =>
+function redirectLookup(...files) {
+  const rules = files.flatMap(file =>
     file
       .split('\n')
       .filter(line => line && !line.startsWith('#'))
       .map(line => line.split(/\s+/)),
   );
-  const leads = address =>
+  return address =>
     rules.find(([from]) => (from.endsWith('*') ? address.startsWith(from.slice(0, -1)) : address === from))?.slice(1);
+}
+
+test('the website and Playground preserve old addresses without redirecting current scenes', () => {
+  const redirects = readFileSync(new URL('../../apps/playground/public/_redirects', import.meta.url), 'utf8');
+  const leads = redirectLookup(built('_redirects'), redirects);
   for (const address of ['/play/tyrannosaurus_rex', '/play/tyrannosaurus_rex/'])
     assert.deepEqual(leads(address), ['/play/tyrannosaurus-rex/', '301'], address);
   assert.deepEqual(leads('/play'), ['/play/', '301']);
   for (const address of ['/animals', '/play/', ...scenes.animals.map(({slug}) => `/play/${slug}/`)])
     assert.equal(leads(address), undefined, address);
+});
+
+test('published fossil addresses redirect directly to their canonical, indexed animal pages', () => {
+  // Keep these published slugs independent of the current collection so a removed species cannot silently lose its URL.
+  const moved = new Map([['/docs/fossil-record', '/animals/fossil-record']]);
+  for (const species of [
+    'allosaurus_fragilis',
+    'brachiosaurus_altithorax',
+    'compsognathus_longipes',
+    'dibothrosuchus_elaphros',
+    'keuppia_levante',
+    'nanaimoteuthis_haggarti',
+    'stegosaurus_stenops',
+    'triceratops_horridus',
+    'tyrannosaurus_rex',
+    'velociraptor_mongoliensis',
+  ]) {
+    const slug = {stegosaurus_stenops: 'stegosaurus', triceratops_horridus: 'triceratops'}[species] ?? species;
+    moved.set('/docs/fossil-record/' + species, `/animals/${slug}/fossils`);
+  }
+  const leads = redirectLookup(built('_redirects'));
+  const sitemap = built('sitemap.xml');
+  assert.ok(!sitemap.includes('/docs/fossil-record'));
+  for (const [from, to] of moved) {
+    for (const address of [from, from + '/']) assert.deepEqual(leads(address), [to, '301'], address);
+    assert.equal(leads(to), undefined, to);
+    const canonical = 'https://mesozoiclabs.com' + to;
+    assert.ok(sitemap.includes(`<loc>${canonical}</loc>`), to);
+    assert.ok(built(to.slice(1) + '.html').includes(`rel="canonical" href="${canonical}"`), to);
+  }
 });

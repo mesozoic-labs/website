@@ -17,7 +17,7 @@ export default function TriceratopsPage() {
   return (
     <Layout
       title="Triceratops"
-      description="Compare the adult Triceratops anatomical model, the 60 cm robot design and the earlier 75 cm concept through their simulation studies."
+      description="Inspect a Triceratops reconstruction in 3D, see what fossil skin tells us and compare a life-size walking simulation with two robot designs."
     >
       <SharePreview page="triceratops" />
       <main className={styles.page}>
@@ -40,7 +40,7 @@ export default function TriceratopsPage() {
           classification="Late Cretaceous · Ceratopsian"
           collection="Anatomy & robotics"
           modelLabel="Anatomical model"
-          title="Start with the animal"
+          title="How the forefeet carry weight"
           description="The adult model stands on flexed forelimbs, with its shoulders lower than its hips and its head held low. Rotate it to compare the smaller, outward-facing forefeet with the broader four-toed hindfeet."
           image="/img/animals/triceratops-anatomical.webp"
           alt="Anatomical Triceratops with a broad frill, three horns and four weight-bearing limbs"

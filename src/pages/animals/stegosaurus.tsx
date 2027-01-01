@@ -16,7 +16,10 @@ const walk = '/videos/stegosaurus_stenops_anatomical_reference_walk.mp4';
 
 export default function StegosaurusPage() {
   return (
-    <Layout title={STEGOSAURUS.name} description={STEGOSAURUS.summary}>
+    <Layout
+      title={STEGOSAURUS.name}
+      description="Inspect a Stegosaurus reconstruction in 3D, trace the plates back to Sophie and explore what a simulation can tell us about its walk."
+    >
       <main className={`${styles.page} ${pageStyles.profile}`}>
         <AnimalHeader
           animal={STEGOSAURUS}

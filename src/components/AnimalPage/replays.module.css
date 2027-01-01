@@ -8,6 +8,9 @@
 @media (max-width: 440px) {
   .sections, .tabs { column-gap: .75rem; font-size: .875rem; }
 }
+@media (max-width: 360px) {
+  .sections, .tabs { column-gap: .625rem; font-size: .8125rem; }
+}
 .sections {
   margin-bottom: 1rem;
   border-bottom: 1px solid var(--museum-rule);
@@ -80,7 +83,7 @@
 .choice a { text-decoration: underline; }
 
 @media (scripting: none) {
-  .sections, .tabs { display: none; }
+  .tabs { display: none; }
   .panel[hidden] { display: block !important; }
 }
 

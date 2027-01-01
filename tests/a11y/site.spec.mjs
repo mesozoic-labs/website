@@ -112,7 +112,7 @@ for (const path of [
     await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
     await expect(page.getByRole('main')).toHaveCount(1);
     await expect(page.getByRole('heading', {level: 1})).toHaveCount(1);
-    if (path.startsWith('/animals/')) await expectProfileOverview(page);
+    if (/^\/animals\/[^/?]+(?:\?|$)/.test(path) && path !== '/animals/fossil-record') await expectProfileOverview(page);
     await audit(page);
     await expectNoOverflow(page);
   });
@@ -1158,4 +1158,63 @@ test('the docs introduction leads to setup and a first simulation', async ({page
   await page.goBack();
   await page.getByRole('link', {name: 'Run your first simulation'}).click();
   await expect(page).toHaveURL('/docs/getting-started/quick-start');
+});
+
+test('fossil readers can follow the same animal into the lab and back', {tag: '@safari'}, async ({page}) => {
+  const models = [];
+  page.on('request', request => {
+    if (/\.(glb|wasm)$/.test(request.url())) models.push(request.url());
+  });
+  await visit(page, '/animals');
+  await page.getByRole('navigation', {name: 'Browse animals'}).getByText('Fossil record').click();
+  await expect(page).toHaveURL('/animals/fossil-record');
+  for (const species of ['triceratops', 'stegosaurus']) {
+    const profile = '/animals/' + species;
+    await page.locator('main a[href="' + profile + '/fossils"]').click();
+    await expect(page).toHaveURL(profile + '/fossils');
+    const tabs = page.getByRole('navigation', {name: / pages$/});
+    await expect(tabs.getByText('Fossil record')).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('button', {name: 'Inspect in 3D'})).toBeVisible();
+    await tabs.getByText('Animal profile').click();
+    await expect(page).toHaveURL(profile);
+    await expect(tabs.getByText('Animal profile')).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('link', {name: /Watch it walk/})).toHaveAttribute(
+      'href',
+      'https://mesozoiclabs.com/play/' + species + '/',
+    );
+    await expectProfileOverview(page);
+    await page.getByRole('tab', {name: 'Movement tests'}).click();
+    await tabs.getByText('Fossil record').click();
+    await expect(page).toHaveURL(profile + '/fossils');
+    await page.getByRole('link', {name: 'All fossil records'}).first().click();
+    await expect(page).toHaveURL('/animals/fossil-record');
+  }
+  expect(models).toEqual([]);
+});
+
+test('skin evidence enlarges with credit and returns focus to the article', {tag: '@safari'}, async ({page}) => {
+  await visit(page, '/animals/triceratops');
+  await page.getByText('Examine the fossil skin').click();
+  await expect(page.locator('#scales')).toBeInViewport();
+  const open = page.getByRole('button', {name: /Enlarge photo/});
+  await expect(open).toBeVisible();
+  await open.press('Enter');
+  const photo = page.getByRole('dialog', {name: 'Triceratops skin photograph'});
+  await expect(photo.getByText(/TheUltimateGrass/)).toBeVisible();
+  await photo.getByRole('button', {name: 'Zoom in'}).click();
+  await expect(photo.locator('img')).toHaveCSS('width', '1920px');
+  await expect.poll(() => photo.getByRole('region').evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  await expectNoOverflow(page);
+  await page.keyboard.press('Escape');
+  await expect(photo).not.toBeVisible();
+  await expect(open).toBeFocused();
+});
+
+test('readers can still see the specimen when 3D is unavailable', async ({page}) => {
+  await page.route('**/models/fossils/*.glb', route => route.abort());
+  await visit(page, '/animals/stegosaurus/fossils');
+  await page.getByRole('button', {name: 'Inspect in 3D'}).click();
+  await expect(page.getByText(/3D model couldn’t load/)).toBeVisible();
+  await expect(page.getByRole('img', {name: /Stegosaurus tail spike/})).toBeVisible();
+  await expect(page.getByRole('link', {name: /USNM V6531/})).toBeVisible();
 });

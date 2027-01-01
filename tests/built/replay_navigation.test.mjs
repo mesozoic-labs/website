@@ -4,11 +4,12 @@ import {readdirSync, readFileSync, statSync} from 'node:fs';
 import {test} from 'node:test';
 
 const build = new URL('../../build/', import.meta.url);
+const profiles = new URL('animals/', build);
+const profilePages = readdirSync(profiles).filter(name => name.endsWith('.html') && name !== 'fossil-record.html');
 
 test('each profile links to the species repository outside both panels, even before a release', () => {
-  const profiles = new URL('animals/', build);
   const aliases = {stegosaurus: 'stegosaurus_stenops', triceratops: 'triceratops_horridus'};
-  for (const file of readdirSync(profiles).filter(name => name.endsWith('.html'))) {
+  for (const file of profilePages) {
     const slug = file.slice(0, -5);
     const species = aliases[slug] ?? slug;
     const html = readFileSync(new URL(file, profiles), 'utf8');
@@ -34,9 +35,8 @@ function recordings(html) {
 }
 
 test('recordings on animal profiles are inside closed replay choices', () => {
-  const profiles = new URL('animals/', build);
   let count = 0;
-  for (const file of readdirSync(profiles).filter(name => name.endsWith('.html'))) {
+  for (const file of profilePages) {
     const html = readFileSync(new URL(file, profiles), 'utf8');
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
     assert.ok(main, file);

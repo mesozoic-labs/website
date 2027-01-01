@@ -1,0 +1,22 @@
+{
+  "/animals/fossil-record": {
+    "image": "hatcher",
+    "alt": "Hatcher, the Smithsonian’s composite Triceratops skeleton.",
+    "credit": "Hatcher · Smithsonian National Museum of Natural History · USNM PAL 500000 · CC0"
+  },
+  "/animals/triceratops/fossils": {
+    "image": "hatcher",
+    "alt": "Hatcher in profile, with the broad frill above the front legs.",
+    "credit": "Hatcher · Smithsonian National Museum of Natural History · USNM PAL 500000 · CC0"
+  },
+  "/animals/stegosaurus/fossils": {
+    "image": "spike",
+    "alt": "A Stegosaurus tail spike tapering from a thick, curved base to a point.",
+    "credit": "Tail spike · Smithsonian National Museum of Natural History · USNM V6531 · CC0"
+  },
+  "/animals/stegosaurus": {
+    "image": "stegosaurus",
+    "alt": "A reconstruction of Stegosaurus with staggered plates and four tail spikes.",
+    "credit": "Adapted from Maidment, Brassey & Barrett (2015), S1 · CC BY 4.0 · mesozoiclabs.com/animals/stegosaurus"
+  }
+}
