@@ -11,6 +11,17 @@ const pause = find<HTMLButtonElement>('[data-does=pause]'), links = [...document
 const byId = (id?: string | null) => animals.find(entry => entry.id === id);
 const NO_VIEW = 'This browser can’t show the 3D view, so here is a picture of it.';
 
+// The drawer shows the very same links. A native dialog handles Escape, focus and the page behind it.
+const menu = find<HTMLDialogElement>('#menu');
+find('#menu form').prepend(find('header .brand').cloneNode(true));
+find('#menu nav').append(find('header .links').cloneNode(true));
+find('header button').addEventListener('click', () => menu.showModal());
+if (typeof menu.showModal === 'function') find('header').setAttribute('data-ready', '');
+menu.addEventListener('click', event => {
+  if (event.target === menu && event.clientX > menu.getBoundingClientRect().right) menu.close();
+});
+matchMedia('(max-width: 996px)').addEventListener('change', event => { if (!event.matches) menu.close(); });
+
 // The address changes with the animal, but the links in the page start from where it was opened.
 document.head.prepend(Object.assign(document.createElement('base'), {href: location.href}));
 
@@ -33,6 +44,10 @@ function start(first: Entry) {
       if (find('h1').textContent !== about.name) {
         const {place} = findPlace(about.place), swims = isSea(place);
         find('h1').textContent = about.name; find('.facts').textContent = facts({about, measured, swims});
+        const profile = find<HTMLAnchorElement>('.profile');
+        profile.hidden = !about.profile;
+        profile.href = about.profile ?? '';
+        profile.setAttribute('aria-label', `Animal profile for ${about.name}`);
         find<HTMLAnchorElement>('.sources').href = about.sources; find('.robot span').textContent = robotLine(robot!.about, swims);
         document.documentElement.toggleAttribute('data-dark', Boolean(place.dark)); find<HTMLMetaElement>('[name=theme-color]').content = place.air.high;
         const shared = find<HTMLLinkElement>('[rel=canonical]'); shared.href = new URL(`/${address(about)}/`, shared.href).href; // Phones share this address.

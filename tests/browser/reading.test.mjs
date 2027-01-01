@@ -27,13 +27,13 @@ test('no window is too narrow and no letters are too large', async () => {
     const {page, close} = await read(server.address + path, {viewport: {width, height}}), where = `${path || 'first page'} at ${width} x ${height}, letters ${letters} %`;
     await (await page.context().newCDPSession(page)).send('Page.setFontSizes', {fontSizes: {standard: 16 * letters / 100}}); // As in the browser's settings.
     const {wide, hidden, over, small, rows} = await page.evaluate(() => {
-      const box = element => element.getBoundingClientRect(), shown = [...document.querySelectorAll('header a, main a, main button')].filter(element => box(element).width);
+      const box = element => element.getBoundingClientRect(), shown = [...document.querySelectorAll('header a, header button, main a, main button')].filter(element => box(element).width);
       const [title, bar] = [box(document.querySelector('.title')), box(document.querySelector('.bar'))], robot = document.querySelector('.robot');
       return {
         wide: document.documentElement.scrollWidth - innerWidth, over: Math.round(title.bottom - bar.top),
         rows: Math.round(box(robot).height / parseFloat(getComputedStyle(robot).lineHeight)),
         hidden: shown.filter(element => box(element).left < 0 || box(element).right > innerWidth + .5).map(element => element.textContent),
-        small: [...document.querySelectorAll('header a, .animals a, .tools button')].filter(element => box(element).width && (box(element).width < 44 || box(element).height < 44)).map(element => element.textContent || element.ariaLabel),
+        small: [...document.querySelectorAll('header a, header button, .animals a, .tools button')].filter(element => box(element).width && (box(element).width < 44 || box(element).height < 44)).map(element => element.textContent || element.ariaLabel),
       };
     });
     assert.ok(wide <= 0, `${where}: ${wide} pixels too wide`);
@@ -41,6 +41,32 @@ test('no window is too narrow and no letters are too large', async () => {
     assert.deepEqual(hidden, [], `${where}: cut off`);
     if (letters === 100) assert.ok(rows <= 4, `${where}: the robot's line is squeezed into ${rows} rows`);
     assert.deepEqual(small, [], `${where}: too small to hit`);
+    await close();
+  }
+});
+
+test('the site menu keeps its links in order on land, under water and in the mobile drawer', async () => {
+  for (const path of ['', 'nanaimoteuthis/']) {
+    const {page, close} = await read(server.address + path, {viewport: {width: 1280, height: 720}});
+    const header = page.locator('header'), logo = header.getByRole('link', {name: 'Mesozoic Labs'});
+    const items = area => area.locator('.links a:visible').evaluateAll(links => links.map(a => [a.textContent, a.getAttribute('href')]));
+    const expected = [
+      ['Animals', 'https://mesozoiclabs.com/animals'], ['Robot', 'https://mesozoiclabs.com/#robot'],
+      ['Playground', null], ['Docs', 'https://mesozoiclabs.com/docs'], ['Join in', 'https://mesozoiclabs.com/#join'],
+    ];
+    assert.equal(await logo.getAttribute('href'), 'https://mesozoiclabs.com/');
+    assert.equal(await logo.locator('svg g').first().evaluate(g => getComputedStyle(g).fill), path ? 'rgb(255, 255, 255)' : 'rgb(11, 12, 13)');
+    assert.deepEqual(await items(header), expected);
+    assert.equal(await header.locator('[aria-current=page]').textContent(), 'Playground');
+    await page.setViewportSize({width: 390, height: 844});
+    assert.deepEqual(await items(header), [expected[0]]);
+    const toggle = header.getByRole('button', {name: 'Toggle navigation bar'}), menu = page.getByRole('dialog', {name: 'Navigation'});
+    await toggle.press('Enter');
+    assert.deepEqual(await items(menu), expected);
+    assert.ok(await menu.getByRole('button', {name: 'Close navigation bar'}).evaluate(button => button === document.activeElement));
+    await page.keyboard.press('Escape');
+    assert.ok(await menu.isHidden());
+    assert.ok(await toggle.evaluate(button => button === document.activeElement));
     await close();
   }
 });
@@ -75,6 +101,6 @@ test('the keyboard reaches everything in the order of the page', async () => {
     if (!name || way.includes(name)) break;
     way.push(name);
   }
-  for (const name of ['Mesozoic Labs', 'Robot', 'Join in', 'Sources', 'Meet the robot', 'Turn left', 'Come closer', 'Pause']) assert.ok(way.includes(name), `${name} is missing in: ${way.join(', ')}`);
+  for (const name of ['Mesozoic Labs', 'Animals', 'Robot', 'Docs', 'Join in', 'Sources', 'Meet the robot', 'Turn left', 'Come closer', 'Pause']) assert.ok(way.includes(name), `${name} is missing in: ${way.join(', ')}`);
   await close();
 });

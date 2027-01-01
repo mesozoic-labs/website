@@ -7,6 +7,7 @@
   "facts": "A finned octopus, here 8 m long with its arms stretched out",
   "known": "Only lower jaws have been found. Estimates run from 7 to 19 m; the rest follows living relatives.",
   "picture": "A very large, reddish purple octopus with two fins swims through the open sea, its arms and the skin between them trailing behind.",
+  "profile": "https://mesozoiclabs.com/animals/nanaimoteuthis_haggarti",
   "sources": "https://github.com/mesozoic-labs/mesozoic-skins/tree/main/nanaimoteuthis_haggarti/sculpt",
   "madeFrom": "mesozoic-skins 0.1.0",
   "sinks": 0,

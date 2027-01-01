@@ -24,6 +24,8 @@ export interface About {
   known?: string;
   /** What one sees, for people who can't see it. */
   picture: string;
+  /** The animal's profile on mesozoiclabs.com, if published. */
+  profile?: string;
   /** The guide that says where everything about it comes from. */
   sources: string;
   /** The release that the 3D file was made from. */

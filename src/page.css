@@ -67,19 +67,45 @@ header, main { position: relative; z-index: 2; color: var(--words); pointer-even
 [data-scrolls=far] .bar { background: #0b0c0dcc; }
 
 /* ---------- the menu ---------- */
-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; align-content: center; gap: 0 2rem; min-height: 4.5rem; padding: 0 var(--side); }
-header nav { display: flex; gap: 0 clamp(18px, 2.4vw, 36px); }
-header a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; font-weight: 560; text-decoration: none; }
-header a:hover { text-decoration: underline 1px; text-underline-offset: .2em; }
-header .brand { font-size: 1.125rem; font-stretch: 118%; font-weight: 700; letter-spacing: -.01em; }
-header .here { text-decoration: underline 2px; text-underline-offset: .3em; }
+header { min-height: 4.5rem; padding: 0 var(--side); font-size: 1rem; }
+header nav { min-height: inherit; display: flex; align-items: center; gap: 0 2rem; }
+header .links { display: flex; flex-wrap: wrap; gap: 0 clamp(18px, 2.4vw, 36px); margin-left: auto; }
+.brand, .links a { display: flex; align-items: center; min-width: 44px; min-height: 44px; font-weight: 560; text-decoration: none; }
+.brand { width: 12rem; }
+.brand svg { width: 100%; height: auto; }
+.links a:hover { text-decoration: underline 1px; text-underline-offset: .2em; }
+.links .here { text-decoration: underline 2px; text-underline-offset: .35em; }
+:is(header, #menu) button { flex: none; width: 44px; height: 44px; border: none; padding: 0; background: none; color: inherit; cursor: pointer; }
+:is(header, #menu) button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+header button { display: none; }
+#menu { margin: 0; padding: 0 max(16px, env(safe-area-inset-left)); border: none; width: min(20rem, 100vw - 2rem); height: 100%; max-height: 100%; color: var(--ink); background: #fff; font-size: 1rem; overscroll-behavior: contain; }
+#menu::backdrop { background: #0b0c0d88; }
+#menu form { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; }
+#menu .links { padding: 1rem 0; }
+@media (prefers-color-scheme: dark) { #menu { color: #f4f5f5; background: var(--ink); } }
+/* Keep all links available until the drawer works. Animals stays one tap away. */
+@media (max-width: 996px) {
+  header nav { gap: 0; }
+  header:not([data-ready]) nav { flex-wrap: wrap; }
+  header:not([data-ready]) .links { margin-left: 0; }
+  header[data-ready] button { display: grid; place-items: center; margin-inline: -.5rem .25rem; }
+  header[data-ready] .links a:not(:first-child) { display: none; }
+}
+@media (max-width: 38em) { .brand { width: 8.5rem; } }
+@media (max-width: 27em) {
+  header .links { font-size: .9375rem; }
+}
 
 /* ---------- the animal's name ---------- */
 main { flex: 1; display: flex; flex-direction: column; }
 .title { padding: clamp(6px, 2.6vh, 40px) var(--side) 0; }
 h1 { width: fit-content; max-width: 9.5em; margin: 0; font-size: min(10.6vw, clamp(2.625rem, min(6vw, 10.4vh), 6.5rem)); font-stretch: 118%; font-weight: 640; line-height: 1; letter-spacing: -.022em; text-wrap: balance; }
 .title p { width: fit-content; max-width: 34em; margin-top: clamp(8px, 1vw, 16px); font-size: clamp(1.0625rem, 1.35vw, 1.375rem); line-height: 1.4; font-weight: 500; text-shadow: 0 0 5px var(--halo), 0 0 16px var(--halo), 0 0 28px var(--halo); }
+.profile { font-weight: 640; white-space: nowrap; margin-right: .5em; }
 .note { align-self: center; max-width: min(34em, 100% - 2 * var(--side)); margin: 24px var(--side) 0; padding: 12px 18px; border-radius: 8px; background: var(--ink); color: #fff; }
+/* In the still view, leave the picture clear even when the profile link wraps. */
+.note:has(+ .bar .tools[hidden]) { order: 1; margin: 0 var(--side) max(12px, env(safe-area-inset-bottom)); padding: 6px 12px; font-size: .875rem; }
+.note:not([hidden]) + .bar .tools[hidden] { display: none; }
 
 /* ---------- below: the robot, the other animals, the buttons ---------- */
 .bar { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 10px clamp(20px, 3vw, 48px); margin-top: auto; padding: 28px var(--side) max(16px, env(safe-area-inset-bottom)); color: #fff; text-shadow: 0 0 3px #0b0c0d80, 0 0 14px #0b0c0db3; }
@@ -117,7 +143,6 @@ progress::-moz-progress-bar { background: var(--orange); }
   header { min-height: 3.25rem; }
   .bar { padding-top: 8px; gap: 2px; }
 }
-@media (max-width: 32em) { header .github { display: none; } }
 @media (max-width: 23.4em) { .robot { font-size: .875rem; } }
 /* A phone held sideways: the words stand on the left and the animal walks on the right, as in src/look.ts. */
 @media (max-height: 30em) and (min-aspect-ratio: 8/5) {
@@ -125,6 +150,7 @@ progress::-moz-progress-bar { background: var(--orange); }
   #view img { object-position: min(0px, 74vw - 160vh) 50%; }
   #view > canvas { transition-duration: .15s; } /* Here the view makes more room for the words than the picture does. A slow change would show the animal twice. */
   header { min-height: 3rem; }
+  header .brand { width: 8.5rem; }
   .title { padding-top: 0; }
   .title p, .robot { max-width: 22em; }
   .title p { font-size: 1rem; }
@@ -133,11 +159,6 @@ progress::-moz-progress-bar { background: var(--orange); }
   .bar { gap: 2px 12px; padding-top: 8px; }
   .robot { grid-column: 1; }
   .tools { grid-area: 1 / 2 / 3; display: grid; grid-template-columns: repeat(3, auto); gap: 0; }
-}
-@media (max-width: 27em) { /* As on mesozoiclabs.com. */
-  header, header nav { gap: 0 12px; }
-  header .brand { font-size: clamp(.9375rem, 4.1vw, 1rem); }
-  header nav a { font-size: clamp(.875rem, 3.9vw, .9375rem); }
 }
 
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } }
