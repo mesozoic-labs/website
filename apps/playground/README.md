@@ -83,6 +83,34 @@ The animals are built in [mesozoic-skins](https://github.com/mesozoic-labs/mesoz
 
 For a finer version, change `skin.json`, or take the newer release and write its number into `"madeFrom"` in `about.json`. Then go on from step 3.
 
+### Reproduce the Stegosaurus export
+
+Use [mesozoic-skins 0.2.0](https://github.com/mesozoic-labs/mesozoic-skins/tree/0.2.0) with its Git LFS files. The published mesh and walk use the textures packed into `stegosaurus_stenops.blend`. To keep their coordinates aligned with the release, extract those maps for step 1 above. Run this in the root of mesozoic-skins using Python 3.13 with NumPy and `bpy==5.2.6`. Use a fresh build folder. The Playground only reads the relief depths from `skin.npz`.
+
+```python
+from pathlib import Path
+
+import bpy
+import numpy as np
+
+animal = 'stegosaurus_stenops'
+out = Path('build', animal)
+textures = out / 'textures'
+textures.mkdir(parents=True, exist_ok=True)
+bpy.ops.wm.open_mainfile(filepath=str(Path(animal, animal + '.blend').resolve()), use_scripts=False)
+depths = {}
+for image in bpy.data.images:
+    name = Path(image.name).name
+    (textures / name).write_bytes(image.packed_file.data)
+    if name.endswith('_relief.png'):
+        part = name.removesuffix('_relief.png')
+        # 0.2.0 sculpt/skin.py puts 0.02 mm per step in the 16-bit map.
+        depths[part + '_depth'] = 65535 * 0.02 / 1000
+np.savez(out / 'skin.npz', **depths)
+```
+
+Continue at step 3 with `ANIMAL` set to `stegosaurus_stenops`. The [model notice](walkers/stegosaurus_stenops/NOTICE) credits the original scan.
+
 ## Put in a newer robot
 
 The robot has a folder like the animals. [`tools/robot.py`](tools/robot.py) makes its files out of a recorded walk, the simulation model that walked, and a 3D file that shows the robot. It says at the top how to call it. Then write the new height into the robot's `about.json`, and run `node tools/soles.mjs triceratops_robot` and `npm run pictures`.
@@ -100,10 +128,11 @@ A place is a folder in `places/` with `place.json`, which holds its light, its a
 | Place | Scripts |
 |---|---|
 | `floodplain`: mud, puddles and forest | `tools/floodplain/` |
+| `dry_river`: the last pools of a sand river, and open trees on its banks | `tools/dry_river/` |
 | `dunes`: rippled sand | `tools/dunes/` |
 | `open_sea` and `shelf_sea` | `tools/sea/` |
 
-They need Python with numpy, scipy and Pillow. After you move the sun of the floodplain, run its `mud.py` and `plants.py` again, because the shade of leaves and trees is painted. A place without `plants.bin` has no plants, and one with `"water"` above 0 lies under water.
+They need Python with numpy, scipy and Pillow. After you move the sun of the floodplain, run its `mud.py` and `plants.py` again, because the shade of leaves and trees is painted. In the dry river, `soil.py` and `plants.py` depend on the sun. The plants of both places are built from the forms in `tools/plantkit/`. A place without `plants.bin` has no plants, and one with `"water"` above 0 lies under water.
 
 ## What is known, and what is a choice
 
@@ -131,4 +160,4 @@ For the consent test, run `GA_MEASUREMENT_ID=G-A11YTEST npm run build` and then 
 
 - **Animals:** the measurements and pictures by others that they rest on keep their own terms. Each guide in mesozoic-skins names them.
 - **Robot:** it comes from [triceratops-robot](https://github.com/mesozoic-labs/triceratops-robot), which has [its own licenses](https://github.com/mesozoic-labs/triceratops-robot/blob/main/LICENSE.md). Keep its [notice](walkers/triceratops_robot/NOTICE) with every copy.
-- **What the page uses:** three.js and the decoder of meshoptimizer come under the MIT License, and the font [Mona Sans](https://github.com/github/mona-sans) under the SIL Open Font License. The build writes their texts into `licenses.txt`.
+- **What the page uses:** three.js and the decoder of meshoptimizer come under the MIT License, and the font [Mona Sans](https://github.com/github/mona-sans) under the SIL Open Font License. The build includes these licenses and the walker notices in `licenses.txt`.

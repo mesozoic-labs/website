@@ -245,11 +245,11 @@ export function makeView(host: HTMLElement, tell: Told, still = false) {
       const {size} = entry.measured;
       if (robot) {
         robot.root.visible = !swims; // It is built for land.
-        lane.begin(size, robot.entry.measured.size, found.place.air, toSun(found.place.light));
+        lane.begin(size, robot.entry.measured.size, found.place, toSun(found.place.light));
       }
       const long = (size.front - size.back) * 0.95; // On land, the plants in the foreground throw shadows as well.
       light.cover(swims ? Math.max(0.2, long) : Math.max(2.2, long, Math.min(12, 0.65 * entry.about.view.far)));
-      look.show(entry, swims ? found.place.ground.high : 0);
+      look.show(entry, found.place.ground);
       look.aim(0);
       if (!swims) lane.enter(seen(), camera.position);
       place(0);

@@ -1,6 +1,7 @@
 // Looking around: dragging, pinching, the wheel, the keys and the buttons turn the view and bring it closer.
-import {Vector3, type PerspectiveCamera} from 'three';
+import {MathUtils, Vector3, type PerspectiveCamera} from 'three';
 import type {Box} from './lane';
+import type {Place} from './places';
 import type {About, Measured, Sight} from './walkers';
 
 export const TURN_STEP = 15;
@@ -80,7 +81,8 @@ export function makeLook(canvas: HTMLElement, camera: PerspectiveCamera, wake: (
     measured: Measured | null = null,
     home: Sight = {yaw: 0, pitch: 0, far: 10, up: 1, ahead: 0};
   /** How high the ground is, for the camera has to stay above it. Under water it may also look up from below. */
-  let floor = 0;
+  let floor = 0,
+    ground: Place['ground'] | undefined;
   const goal = {yaw: 0, pitch: 0, zoom: 1},
     eye = {...goal},
     middle = new Vector3(),
@@ -92,7 +94,15 @@ export function makeLook(canvas: HTMLElement, camera: PerspectiveCamera, wake: (
     const now = stand(sight, zoom, about!, measured!);
     spot.fromArray(now.spot);
     free = now.free;
-    camera.position.fromArray(now.eye).setY(Math.max(floor + 0.12 + 0.012 * now.distance, now.eye[1]));
+    let level = floor;
+    if (ground?.banks) {
+      // Lift gently on approaching either bank. Beyond it, keep even the line of sight to the feet above the highest possible rim as the river passes.
+      for (const [from, to] of ground.banks.between) {
+        const across = now.eye[2] / (from > 0 ? from : to);
+        level = Math.max(level, ground.high * across * MathUtils.smoothstep(across, 0.7, 1));
+      }
+    }
+    camera.position.fromArray(now.eye).setY(Math.max(level + 0.12 + 0.012 * now.distance, now.eye[1]));
     camera.lookAt(spot);
     camera.near = Math.max(0.02, now.distance * 0.02);
     camera.updateProjectionMatrix();
@@ -293,10 +303,11 @@ export function makeLook(canvas: HTMLElement, camera: PerspectiveCamera, wake: (
     get free() {
       return free;
     },
-    /** Looks at another animal from its best side. The ground lies at `level`. */
-    show(next: {about: About; measured: Measured}, level = 0) {
+    /** Looks at another animal from its best side. */
+    show(next: {about: About; measured: Measured}, terrain?: Place['ground']) {
       ({about, measured} = next);
-      floor = level;
+      ground = terrain;
+      floor = ground && ground.water > 0 ? ground.high : 0;
       stage = [];
       setHome();
       reset();

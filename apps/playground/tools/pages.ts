@@ -172,9 +172,15 @@ export function pages(): Plugin {
       this.emitFile({
         type: 'asset',
         fileName: 'licenses.txt',
-        source: OTHERS.map(
-          path => `${path.replace(/\/[^/]*$/, '')}\n\n${readFileSync(`node_modules/${path}`, 'utf8').trim()}\n`,
-        ).join(`\n${'-'.repeat(80)}\n\n`),
+        source: [
+          ...walkers
+            .map(({id}) => `walkers/${id}/NOTICE`)
+            .filter(path => existsSync(path))
+            .map(path => readFileSync(path, 'utf8')),
+          ...OTHERS.map(
+            path => `${path.replace(/\/[^/]*$/, '')}\n\n${readFileSync(`node_modules/${path}`, 'utf8').trim()}\n`,
+          ),
+        ].join(`\n${'-'.repeat(80)}\n\n`),
       });
       for (const animal of animals) {
         this.emitFile({

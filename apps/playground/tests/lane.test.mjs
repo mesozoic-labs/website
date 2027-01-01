@@ -60,16 +60,16 @@ const chance = seed => () => (seed = (seed * 48271) % 2147483647) / 2147483647;
 const seen = camera => new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements;
 
 /** Plays the walk as src/view.ts does, and gives every picture: where the robot and its first print are, and where the camera stands. */
-function* play({about, measured, place: {air, light}}, {shape, sideways = false, once, each = Infinity, does}) {
+function* play({about, measured, place}, {shape, sideways = false, once, each = Infinity, does}) {
   low = sideways;
   const camera = new PerspectiveCamera(30, shape, 0.1, 420),
     look = makeLook({addEventListener() {}}, camera, () => {}),
     lane = new Lane(),
     random = chance(7),
-    sun = toSun(light);
-  look.show({about, measured});
+    sun = toSun(place.light);
+  look.show({about, measured}, place.ground);
   look.aim(0);
-  lane.begin(measured.size, robot.size, air, sun);
+  lane.begin(measured.size, robot.size, place, sun);
   lane.enter(seen(camera), camera.position);
   once?.(look);
   let walked = 0,
@@ -85,21 +85,21 @@ function* play({about, measured, place: {air, light}}, {shape, sideways = false,
       walked += past * speed(measured);
       lane.go(past * (speed(robot) - speed(measured)), past, walked, lane.seen(picture.elements, eye));
     }
-    yield {x: lane.x, z: lane.z, first: lane.since - walked, past, picture, eye, air, sun};
+    yield {x: lane.x, z: lane.z, first: lane.since - walked, past, picture, eye, place, sun};
   }
 }
 
 const spot = new Vector3();
 /** Whether one sees this place: it lies in the picture, and the mist hides less than 97 % of it. This is worked out like in src/air.ts, not like in src/lane.ts. */
-function shows(x, y, z, {picture, eye, air}) {
+function shows(x, y, z, {picture, eye, place: {air}}) {
   const rise = (y - eye.y) / air.top,
-    far =
-      spot.set(x, y, z).distanceTo(eye) *
-      Math.exp(-eye.y / air.top) *
-      (Math.abs(rise) < 0.001 ? 1 : (1 - Math.exp(-rise)) / rise);
+    distance = spot.set(x, y, z).distanceTo(eye),
+    far = distance * Math.exp(-eye.y / air.top) * (Math.abs(rise) < 0.001 ? 1 : (1 - Math.exp(-rise)) / rise);
   const {x: u, y: v, z: w} = spot.applyMatrix4(picture),
     mist = Math.max(0, far - air.clear) / air.thick;
-  return Math.abs(u) < 1 && Math.abs(v) < 1 && Math.abs(w) < 1 && Math.exp(-(mist ** 2)) > 0.03;
+  const t = Math.max(0, Math.min(1, (distance - 90) / 28)),
+    clear = Math.min(1 - t * t * (3 - 2 * t), Math.exp(-(mist ** (air.curve ?? 2))));
+  return Math.abs(u) < 1 && Math.abs(v) < 1 && Math.abs(w) < 1 && clear > 0.03;
 }
 /** Points all over the box around the robot. */
 const {back, front, height, side} = robot.size,
@@ -112,7 +112,8 @@ const showsRobot = (x, now) =>
   body.some(
     ([ahead, up, right]) =>
       shows(x + ahead, up, now.z + right, now) ||
-      shows(x + ahead, -0.1 - up, now.z + right, now) ||
+      (now.place.ground.water > now.place.ground.low &&
+        shows(x + ahead, 2 * now.place.ground.water - up, now.z + right, now)) ||
       shows(x + ahead - (now.sun.x / now.sun.y) * up, 0, now.z + right - (now.sun.z / now.sun.y) * up, now),
   );
 /** Whether one sees any of the prints between two places on its lane. */
@@ -150,23 +151,18 @@ for (const animal of animals)
       if (name === 'the first view') assert.ok(inView > 0.5 * all, 'one does not see it most of the time');
     });
 
-for (const {
-  id,
-  about,
-  measured,
-  place: {air, light},
-} of animals)
+for (const {id, about, measured, place} of animals)
   test(`${id}: the whole robot is in the picture at first, in every window`, () => {
     for (const shape of [0.42, 0.46, 0.56, 0.62, 0.75, 1, 1.33, 1.55, 16 / 9, 2.16, 2.4]) {
       low = shape > 2; // A phone held sideways.
       const camera = new PerspectiveCamera(30, shape, 0.1, 420),
         look = makeLook({addEventListener() {}}, camera, () => {}),
         lane = new Lane();
-      look.show({about, measured});
+      look.show({about, measured}, place.ground);
       look.aim(0);
-      lane.begin(measured.size, robot.size, air, toSun(light));
+      lane.begin(measured.size, robot.size, place, toSun(place.light));
       lane.enter(seen(camera), camera.position);
-      const now = {picture: new Matrix4().fromArray(seen(camera)), eye: camera.position.clone(), air};
+      const now = {picture: new Matrix4().fromArray(seen(camera)), eye: camera.position.clone(), place};
       for (const [ahead, up, right] of body)
         assert.ok(shows(lane.x + ahead, up, lane.z + right, now), `cut off in a window ${shape} times as wide as high`);
     }

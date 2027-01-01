@@ -151,13 +151,14 @@ function start(first: Entry) {
       words() {
         const origin = stage.getBoundingClientRect().top; // Exclude the banner and account for scrolling.
         return [
-          ...document.querySelectorAll(
-            'header a, header .cookie-settings, .kind, h1, .title p, .robot, .animals a, .hint, .tools button',
-          ),
+          // On phones the whole bar is opaque, including the gap between the logo and Animals.
+          ...(mobile.matches ? [find('header nav')] : document.querySelectorAll('header a, header .cookie-settings')),
+          ...document.querySelectorAll('.kind, h1, .title p, .robot, .animals a, .hint, .tools button'),
         ].flatMap(words => {
           const range = document.createRange();
           range.selectNodeContents(words);
-          return [...range.getClientRects()].map(({left, top, right, bottom}) => ({
+          const areas = words.matches('header nav') ? [words.getBoundingClientRect()] : [...range.getClientRects()];
+          return areas.map(({left, top, right, bottom}) => ({
             left,
             top: top - origin,
             right,

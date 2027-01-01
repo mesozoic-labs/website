@@ -105,16 +105,21 @@ for (const animal of animals)
     }
   });
 
-for (const [id, {light, ground, flecks}] of Object.entries(places))
+for (const [id, {light, ground, flecks, plants}] of Object.entries(places))
   test(`${id}: this place is complete`, () => {
     const needed = [
       'land.webp',
       'soil.webp',
-      ...(existsSync(`places/${id}/plants.bin`) ? ['leaves.webp'] : []),
-      ...(ground.leaves ? ['patches.webp', 'strewn.webp', 'order.webp'] : []),
+      ...(plants || existsSync(`places/${id}/plants.bin`) ? ['plants.bin', 'leaves.webp', 'shade.webp'] : []),
+      ...(ground.leaves ? ['patches.webp'] : []),
+      ...(ground.leaves || ground.pebbles ? ['strewn.webp', 'order.webp'] : []),
+      ...(ground.mud || ground.pebbles || ground.banks ? ['covers.webp'] : []),
+      ...(ground.mud ? ['mud.webp'] : []),
       ...(light.net ? ['net.webp'] : []),
     ];
     for (const name of needed) assert.ok(existsSync(`places/${id}/${name}`), `${name} is missing`);
+    assert.ok(!(ground.leaves && ground.pebbles), 'pebbles and leaves share one texture slot');
+    if (id === 'dry_river') assert.ok(weight(id) < 1.8e6, 'the dry river landscape exceeds 1.8 MB');
     assert.equal(Boolean(flecks), ground.water > 0, 'flecks float in the sea, and only there');
     assert.ok(
       Number.isInteger(Number((160 / ground.tile).toFixed(6))),
@@ -125,6 +130,19 @@ for (const [id, {light, ground, flecks}] of Object.entries(places))
       'animals walk at height 0 and swim above the ground',
     );
   });
+
+test('the Stegosaurus tracks match the stride and speed on its profile', () => {
+  const {
+    folder,
+    about,
+    measured: {walk},
+  } = animals.find(({id}) => id === 'stegosaurus_stenops');
+  assert.equal(about.place, 'dry_river');
+  const {feet} = read(`${folder}/soles.json`);
+  assert.equal(feet.length, 4);
+  for (const {steps} of feet) assert.ok(Math.abs(walk.length / steps.length - 1.15) < 0.005);
+  assert.ok(Math.abs(walk.length / walk.seconds - 0.58) < 0.01);
+});
 
 test('the first visit stays small', () => {
   const robot = robots.reduce((sum, {folder}) => sum + size(`${folder}/model.glb`), 0);
@@ -147,15 +165,16 @@ test('each animal folder has one stable scene URL, independent of its display na
   }
 });
 
-test('the published profiles point to the collection, including the shorter Triceratops address', () => {
+test('the published profiles point to the collection, including the shorter Triceratops and Stegosaurus addresses', () => {
   for (const id of [
     'keuppia_levante',
     'nanaimoteuthis_haggarti',
+    'stegosaurus_stenops',
     'triceratops_horridus',
     'tyrannosaurus_rex',
     'velociraptor_mongoliensis',
   ]) {
-    const slug = id === 'triceratops_horridus' ? 'triceratops' : id;
+    const slug = {triceratops_horridus: 'triceratops', stegosaurus_stenops: 'stegosaurus'}[id] ?? id;
     assert.equal(sceneFor(id).profile, `https://mesozoiclabs.com/animals/${slug}`);
   }
 });

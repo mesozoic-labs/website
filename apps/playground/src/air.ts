@@ -21,9 +21,14 @@ export interface Air {
   clear: number;
   thick: number;
   top: number;
-  /** Only water needs these: its color when one looks down, how much faster red, green and blue light get lost in it than on average, and 1 for a haze that starts at once. Mist has 2: it hides little nearby and all at once farther away. */
+  /** In dry air the sky turns from `low` to `high` nearer to the horizon: at so many times the height. Without this it is 1. */
+  dry?: number;
+  /** Trees beyond the land, so that nobody sees where it ends: their color in the haze, that of the ground before them, and how high the highest one is, as a share of how far away it stands. */
+  far?: {trees: string; ground: string; high: number};
+  /** Only water needs these: its color looking down and how fast each color is lost. */
   deep?: string;
   lost?: [number, number, number];
+  /** Haze starts at once (1). Mist hides little nearby and all at once farther away (2). */
   curve?: number;
 }
 
@@ -34,11 +39,15 @@ export const shared = {
   airDeep: {value: new Color()},
   airGlow: {value: new Color()},
   airSun: {value: new Vector3()},
+  airTrees: {value: new Color()},
+  airGround: {value: new Color()},
+  airFarHigh: {value: 0},
   airClear: {value: 0},
   airThick: {value: 1},
   airTop: {value: 1},
   airLost: {value: new Vector3(1, 1, 1)},
   airCurve: {value: 2},
+  airDry: {value: 1},
   airVeil: {value: 0},
   net: {value: null as Texture | null},
   netBright: {value: 0},
@@ -46,11 +55,33 @@ export const shared = {
 };
 
 export const airGlsl = /* glsl */ `
-uniform vec3 airLow, airHigh, airDeep, airGlow, airSun, airLost;
-uniform float airClear, airThick, airTop, airCurve, airVeil;
+uniform vec3 airLow, airHigh, airDeep, airGlow, airTrees, airGround, airSun, airLost;
+uniform float airFarHigh, airClear, airThick, airTop, airCurve, airDry, airVeil;
 vec3 airColor(vec3 way) {
   float sun = max(dot(way, airSun), 0.);
-  return mix(mix(airLow, airDeep, smoothstep(0., .8, -way.y)), airHigh, smoothstep(.02, .62, way.y)) + airGlow * (.5 * pow(sun, 6.) + .5 * pow(sun, 48.));
+  vec3 low = airLow;
+  if (airFarHigh > 0. && way.y < airFarHigh) { // All land fades into the ground beyond it, and that into the trees that stand far behind.
+    // The nearer plain is sandy. A shallow dip in the tree line lets the pale ground show through between groups.
+    vec3 land = airGround;
+    if (way.y > -.08) {
+      float around = atan(way.z, way.x), groups = .5 + .28 * sin(11. * around + 1.) + .22 * sin(29. * around + 2.);
+      float edge = .002 * sin(7. * around) + .001 * sin(33. * around);
+      float high = (way.y - edge) / airFarHigh, shown = 1. - smoothstep(0., .14, high);
+      // Three broken rows of tapering conifers. The more distant rows show through the gaps as paler silhouettes.
+      if (high > 0.) for (float row = 0.; row < 3.; row++) {
+        float count = 330. + 230. * row, at = around / 6.2831853 * count, tree = floor(at);
+        float tall = fract(sin(mod(tree, count) * 12.9898 + count) * 43758.5453), wide = .22 + .23 * fract(tall * 131.);
+        float aside = abs(at - tree - mix(wide, 1. - wide, fract(tall * 57.))) / wide;
+        float spray = .88 + .08 * sin(17. * at + 7. * tall) + .04 * sin(47. * at);
+        float top = (.28 + .55 * tall) * smoothstep(.25, .75, groups + .45 * (tall - .4)) * max(0., 1. - aside * aside) * spray;
+        shown = max(shown, (.88 - .17 * row) * (1. - smoothstep(max(0., top - .06), top + .06, high)));
+      }
+      vec3 plain = mix(airLow, airGround, .69 + .31 * smoothstep(-.004, .078, -way.y + edge));
+      land = mix(mix(airLow, airTrees, shown), plain, smoothstep(0., .009, edge - way.y));
+    }
+    low = mix(airLow, land, 1. - airVeil);
+  }
+  return mix(mix(low, airDeep, smoothstep(0., .8, -way.y)), airHigh, smoothstep(.02, .62, way.y * airDry)) + airGlow * (.5 * pow(sun, 6.) + .5 * pow(sun, 48.));
 }
 /** How much of what lies at the end of this ray is hidden. The mist lies on the ground and gets thinner with height. */
 float airHides(vec3 ray) {
@@ -123,23 +154,25 @@ void main() { gl_FragColor = vec4(airColor(normalize(vAir)) + (grain(gl_FragCoor
   return sky;
 }
 
-const colors = [shared.airLow, shared.airHigh, shared.airDeep, shared.airGlow].map(({value}) => ({
-  value,
-  from: new Color(),
-  to: new Color(),
-}));
+const colors = [shared.airLow, shared.airHigh, shared.airDeep, shared.airGlow, shared.airTrees, shared.airGround].map(
+  ({value}) => ({value, from: new Color(), to: new Color()}),
+);
 /** The air of another place. Its colors follow with turnAir(). */
 export function setAir(air: Air, sun: Vector3) {
-  [air.low, air.high, air.deep ?? air.low, air.glow].forEach((text, k) => {
-    colors[k].from.copy(colors[k].value);
-    colors[k].to.setStyle(text).convertLinearToSRGB(); // The colors are written as they show, so they must not be converted.
-  });
+  [air.low, air.high, air.deep ?? air.low, air.glow, air.far?.trees ?? air.low, air.far?.ground ?? air.low].forEach(
+    (text, k) => {
+      colors[k].from.copy(colors[k].value);
+      colors[k].to.setStyle(text).convertLinearToSRGB(); // The colors are written as they show, so they must not be converted.
+    },
+  );
   shared.airSun.value.copy(sun).normalize();
   shared.airClear.value = air.clear;
   shared.airThick.value = air.thick;
   shared.airTop.value = air.top;
   shared.airLost.value.set(...(air.lost ?? [1, 1, 1]));
   shared.airCurve.value = air.curve ?? 2;
+  shared.airDry.value = air.dry ?? 1;
+  shared.airFarHigh.value = air.far?.high ?? 0;
 }
 
 /** Turns the colors of the last place, 0, into those of this one, 1. */

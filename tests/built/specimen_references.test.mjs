@@ -34,6 +34,7 @@ test('profiles distinguish a scene from the model studied on the page', () => {
   for (const [slug, scene, study] of [
     ['keuppia_levante', 'Keuppia swimming', 'Robot simulation'],
     ['nanaimoteuthis_haggarti', 'Nanaimoteuthis swimming', 'Anatomical model'],
+    ['stegosaurus', 'Stegosaurus walking', 'Anatomical model'],
     ['triceratops', 'Triceratops walking', 'Anatomical model'],
   ]) {
     const profile = mainContent('/animals/' + slug).replaceAll('<!-- -->', '');
