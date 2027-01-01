@@ -4,8 +4,11 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import {useColorMode} from '@docusaurus/theme-common';
 import styles from './turntable.module.css';
 
+const STEP = 15;
+
 export function useTurntableMotion() {
   const [enabled, setEnabled] = useState<boolean | null>(null);
+  const [count, setCount] = useState(0);
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -15,17 +18,32 @@ export function useTurntableMotion() {
     return () => preference.removeEventListener('change', applyPreference);
   }, []);
 
-  return {enabled, setEnabled};
+  return {enabled, setEnabled, available: count > 0, setCount};
 }
 
 type Motion = ReturnType<typeof useTurntableMotion>;
 
 export function RotationButton({motion, plural = false}: {motion: Motion; plural?: boolean}) {
+  if (motion.enabled === null || !motion.available) return null;
+  const label = `${motion.enabled ? 'Pause' : 'Play'} ${plural ? 'rotations' : 'rotation'}`;
+  return (
+    <button type="button" className={`${styles.control} ${styles.toggle}`} title={label}
+      onClick={() => motion.setEnabled(!motion.enabled)}>
+      {label}
+    </button>
+  );
+}
+
+export function RotationHelp({motion, plural = false}: {motion: Motion; plural?: boolean}) {
   if (motion.enabled === null) return null;
   return (
-    <button type="button" className={styles.control} onClick={() => motion.setEnabled(!motion.enabled)}>
-      {motion.enabled ? 'Pause' : 'Play'} {plural ? 'rotations' : 'rotation'}
-    </button>
+    <>
+      {!plural && ' · '}
+      {motion.available
+        ? `Drag to turn. Use the buttons or left and right arrow keys for ${STEP}° steps.`
+        : <span role="status">Rotation unavailable. Showing {plural ? 'still images' : 'a still image'}.</span>}
+      {!plural && <RotationButton motion={motion} />}
+    </>
   );
 }
 
@@ -48,7 +66,7 @@ type Gesture = {
   direction: 'pending' | 'horizontal' | 'vertical';
 };
 
-export function Turntable({name, image, alt, motion: {enabled, setEnabled}, className, catalogLink, children}: TurntableProps) {
+export function Turntable({name, image, alt, motion: {enabled, setEnabled, setCount}, className, catalogLink, children}: TurntableProps) {
   const {colorMode} = useColorMode();
   const original = useBaseUrl(image);
   const asset = useBaseUrl(image.replace('/img/animals/', '/videos/turntables/').replace(/\.webp$/, ''));
@@ -66,6 +84,14 @@ export function Turntable({name, image, alt, motion: {enabled, setEnabled}, clas
   const [rotation, setRotation] = useState('');
   const [failedSrc, setFailedSrc] = useState<string>();
   const failed = failedSrc === src;
+  const interactive = !failed && enabled !== null;
+
+  // One collection control serves all the cards. A broken clip only disables its own arrows.
+  useEffect(() => {
+    if (failed) return;
+    setCount(count => count + 1);
+    return () => setCount(count => count - 1);
+  }, [failed, setCount]);
 
   useEffect(() => {
     if (enabled) setRotation('');
@@ -125,7 +151,7 @@ export function Turntable({name, image, alt, motion: {enabled, setEnabled}, clas
   }
 
   function startPointer(event: React.PointerEvent<HTMLDivElement>) {
-    if (!event.isPrimary || event.button !== 0 || failed) return;
+    if (!event.isPrimary || event.button !== 0 || !interactive) return;
     suppressClick.current = false;
     gesture.current = {
       pointerId: event.pointerId, x: event.clientX, y: event.clientY,
@@ -162,23 +188,23 @@ export function Turntable({name, image, alt, motion: {enabled, setEnabled}, clas
   }
 
   function step(direction: 'left' | 'right') {
-    turnTo(currentAngle() + (direction === 'left' ? 1 : -1) / 24);
+    turnTo(currentAngle() + (direction === 'left' ? STEP : -STEP) / 360);
     reportRotation();
   }
 
   function pressKey(event: React.KeyboardEvent) {
-    if (failed || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!interactive || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
     step(event.key === 'ArrowLeft' ? 'left' : 'right');
   }
 
   const surface = (
-    <div ref={surfaceRef} className={failed ? undefined : styles.surface}
-      tabIndex={catalogLink || failed ? undefined : 0}
-      role={catalogLink || failed ? undefined : 'group'}
-      aria-label={catalogLink || failed ? undefined : `Rotate ${name} with the left and right arrow keys`}
-      aria-keyshortcuts={catalogLink || failed ? undefined : 'ArrowLeft ArrowRight'}
+    <div ref={surfaceRef} className={styles.surface} data-interactive={interactive || undefined}
+      tabIndex={catalogLink || !interactive ? undefined : 0}
+      role={catalogLink || !interactive ? undefined : 'group'}
+      aria-label={catalogLink || !interactive ? undefined : `Rotate ${name} with the left and right arrow keys`}
+      aria-keyshortcuts={catalogLink || !interactive ? undefined : 'ArrowLeft ArrowRight'}
       onKeyDown={catalogLink ? undefined : pressKey}
       onPointerDown={startPointer} onPointerMove={movePointer} onPointerUp={endPointer}
       onPointerCancel={endPointer} onLostPointerCapture={endPointer}
@@ -222,19 +248,22 @@ export function Turntable({name, image, alt, motion: {enabled, setEnabled}, clas
     <div className={styles.turntable}>
       {catalogLink ? (
         <Link to={catalogLink.to} className={catalogLink.className} draggable={false}
-          aria-keyshortcuts={failed ? undefined : 'ArrowLeft ArrowRight'} onKeyDown={pressKey}>
+          aria-keyshortcuts={interactive ? 'ArrowLeft ArrowRight' : undefined} onKeyDown={pressKey}>
           {surface}
           {children}
         </Link>
       ) : surface}
-      {!failed && enabled !== null && (
+      {interactive && (
         <div className={styles.arrows} onKeyDown={pressKey}>
           {(['left', 'right'] as const).map(direction => {
-            const label = `Turn ${name} ${direction}`;
+            const left = direction === 'left';
             return (
-              <button key={direction} type="button" className={styles.control} title={label}
-                aria-label={label} onClick={() => step(direction)}>
-                <span aria-hidden="true">{direction === 'left' ? '←' : '→'}</span>
+              <button key={direction} type="button" className={`ml-turn ${styles.control}`}
+                title={`Turn ${direction} ${STEP}° (${left ? '←' : '→'})`}
+                aria-label={`Turn ${name} ${direction}`} onClick={() => step(direction)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={left ? 'M4 5v5h5M4.6 10A8 8 0 1 1 5 15.5' : 'M20 5v5h-5M19.4 10A8 8 0 1 0 19 15.5'} />
+                </svg>
               </button>
             );
           })}

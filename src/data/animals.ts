@@ -34,11 +34,11 @@ const speciesNotes: Record<string, Pick<Animal, 'habitat' | 'summary'>> = {
   },
   compsognathus_longipes: {
     habitat: 'terrestrial',
-    summary: 'An anatomical model and a robot take on the same challenges of standing, recovering from pushes and walking.',
+    summary: 'An anatomical model and a simulated robot practice standing, recovering from pushes and walking.',
   },
   triceratops_horridus: {
     habitat: 'terrestrial',
-    summary: 'The full-size anatomical model and the 60 cm twelve-servo robot each train to stand and walk.',
+    summary: 'The full-size anatomical model and a simulated 60 cm robot with twelve servos each train to stand and walk.',
   },
 };
 
@@ -70,7 +70,7 @@ export const KEUPPIA: Animal = {
   name: 'Keuppia',
   scientificName: 'Keuppia levante',
   habitat: 'marine',
-  summary: 'Watch three tendons curl one arm of an octopus robot concept on a simulated tabletop. Stretched out, the octopus spans 31.6 cm.',
+  summary: 'Three tendons curl a simulated robot arm on a tabletop. In the Playground, Keuppia swims in a shallow sea.',
   image: '/img/animals/keuppia_levante-robot.webp',
   models: [],
 };
@@ -89,7 +89,7 @@ export const TRICERATOPS: Animal = {
   slug: 'triceratops',
   name: 'Triceratops',
   scientificName: 'Triceratops horridus',
-  summary: 'An adult anatomical reference and two robot designs share a four-legged stance beneath the frill.',
+  summary: 'An adult anatomical model and two robot designs share a four-legged stance beneath the frill.',
   image: '/img/animals/triceratops-anatomical.webp',
   models: [],
   habitat: 'terrestrial',

@@ -52,10 +52,9 @@
 }
 
 .controls .tools { gap: .75rem 1.25rem; }
-.tools button { min-height: 2.5rem; }
 
 .habitats span, .sort {
-  font-size: .875rem;
+  font-size: var(--ml-control-size);
   color: var(--museum-muted);
 }
 
@@ -63,16 +62,19 @@
 @media (max-width: 26em) { .habitats span { display: none; } }
 
 .sort select {
-  min-height: 2.5rem;
+  min-height: var(--ml-target);
   padding: .375rem .625rem;
   border: 1px solid var(--museum-muted);
-  border-radius: .2rem;
+  border-radius: var(--ml-radius);
   color: var(--museum-ink);
   background: var(--museum-paper);
   font: inherit;
 }
 
 .habitats a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ml-target);
   padding: .375rem .75rem;
   color: var(--museum-green);
 }
@@ -86,11 +88,11 @@
 }
 
 @media (max-width: 720px) {
-  .intro .tip { display: none; }
+  .intro .tip { justify-self: start; max-width: 54ch; font-size: var(--ml-control-size); }
   .controls .tools { flex: 1 0 auto; max-width: 100%; justify-content: space-between; }
   .habitats a { padding-inline: .5rem; }
   .intro {
     grid-template-columns: 1fr;
-    gap: .875rem;
+    gap: var(--ml-gap);
   }
 }

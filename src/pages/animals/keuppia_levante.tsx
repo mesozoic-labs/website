@@ -23,9 +23,9 @@ export default function KeuppiaPage() {
           classification="Late Cretaceous · Marine octopus"
           collection="Marine animals"
           collectionTo="/animals?habitat=marine"
-          modelLabel="Robot concept · Dry tabletop simulation"
-          title="Three tendons inside one arm"
-          description="This life-size octopus takes the lengths of its body and arms from a fossil. Stretched out straight, it would span 31.6 cm. Three lines run through guides inside the forward arm. Pulling one bends the arm toward that side. The other seven arms flex passively."
+          modelLabel="Robot simulation · Dry tabletop"
+          title="Three tendons inside one robot arm"
+          description="We based the lengths of the body and arms on a fossil. With its arms stretched out, the model spans 31.6 cm. Three lines run through guides inside the forward arm. Pulling one bends the arm toward that side. The other seven arms flex passively."
           image={KEUPPIA.image}
           alt="An octopus with a long, rounded body and a yellow eye. Eight tapered arms spread out around its head, one of them pointing straight ahead."
           caption="MuJoCo · Neutral arm pose"

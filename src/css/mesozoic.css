@@ -1,0 +1,48 @@
+/* Shared with Playground. Edit in website, then run npm run sync:design in playground. */
+:root {
+  --ml-ink: #0b0c0d;
+  --ml-paper: #fff;
+  --ml-light: #f4f5f5;
+  --ml-accent: #ff7a1a;
+  --ml-font: 'Mona Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ml-heading-weight: 640;
+  --ml-heading-width: 118%;
+  --ml-heading-spacing: -.022em;
+  --ml-side: max(5vw, 20px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --ml-header-height: 4.5rem;
+  --ml-logo-width: 12rem;
+  --ml-nav-gap: clamp(18px, 2.4vw, 36px);
+  --ml-nav-weight: 560;
+  --ml-active-offset: .35em;
+  --ml-gap: .5rem;
+  --ml-action-weight: 600;
+  --ml-control-size: .875rem;
+  --ml-radius: 4px;
+  --ml-target: 44px;
+  --ml-icon: 24px;
+  --ml-focus: 3px;
+}
+@media (max-width: 38em) {
+  :root { --ml-logo-width: 8.5rem; }
+}
+
+/* The turntables and camera use the same buttons on different backgrounds. */
+button.ml-turn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--ml-target);
+  height: var(--ml-target);
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ml-turn svg {
+  width: var(--ml-icon);
+  height: var(--ml-icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

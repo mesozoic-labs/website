@@ -25,11 +25,27 @@ test('collection cards and their profiles link to the same published playground 
     const slug = card.match(/href="\/animals\/([a-z_]+)"/)[1];
     const expected = scenes.has(slug) ? [scenes.get(slug) + '/'] : [];
     assert.deepEqual(links(card), expected, 'Collection card for ' + slug);
-    assert.deepEqual(links(mainContent('/animals/' + slug)), expected, 'Profile for ' + slug);
+    const profile = mainContent('/animals/' + slug);
+    assert.deepEqual(links(profile), expected, 'Profile for ' + slug);
+    assert.equal(profile.includes('aria-describedby="scene-description"'), scenes.has(slug), slug);
+    assert.equal(profile.includes('id="scene-description"'), scenes.has(slug), slug);
     scenes.delete(slug);
   }
   assert.deepEqual([...scenes.keys()], [], 'Missing collection cards');
   assert.deepEqual(links(mainContent('/animals/triceratops_horridus')), ['triceratops/']);
+});
+
+test('profiles distinguish a scene from the model studied on the page', () => {
+  for (const [slug, scene, study] of [
+    ['keuppia_levante', 'Keuppia swimming', 'Robot simulation'],
+    ['nanaimoteuthis_haggarti', 'Nanaimoteuthis swimming', 'Anatomical model'],
+    ['triceratops', 'Triceratops walking', 'Anatomical model'],
+  ]) {
+    const profile = mainContent('/animals/' + slug).replaceAll('<!-- -->', '');
+    assert.ok(profile.includes('Animated reconstruction of ' + scene), slug);
+    const overview = profile.split('role="tabpanel"')[1];
+    assert.ok(overview.includes(study), slug);
+  }
 });
 
 test('every collection card opens its species fossil record', () => {

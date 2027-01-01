@@ -6,6 +6,10 @@ The simulations and training code are in [mesozoic-labs](https://github.com/meso
 
 Profiles and collection cards link to the scenes listed in [src/data/links.ts](src/data/links.ts). When adding a scene, set `profile` in the playground’s `walkers/ANIMAL/about.json` to the full URL of the collection profile. Check that the two links lead back to each other.
 
+## Shared design
+
+[mesozoic.css](src/css/mesozoic.css) and the [wordmark](static/img/mesozoic-labs.svg) are the originals for both sites. Use the shared colors, type, header dimensions, focus ring and turn controls on both. Keep the site themes and the scene lighting in their respective stylesheets. With the two checkouts side by side, run `npm run sync:design` and `npm run check:design` in Playground after changing either file. Include the updated files in the Playground change.
+
 ## Run it
 
 You need Node 24 (22.19 or later also works).

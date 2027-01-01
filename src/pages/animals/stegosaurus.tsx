@@ -23,7 +23,7 @@ export default function StegosaurusPage() {
           speciesId="stegosaurus_stenops"
           classification="Late Jurassic · Stegosaur"
           collection="Anatomical studies"
-          modelLabel="Anatomical reference"
+          modelLabel="Anatomical model"
           title="High hips and low shoulders"
           description="This 5.7 m reconstruction follows the scanned skeleton of Sophie, a young adult Stegosaurus. The hip joints stand 1.48 m above the ground and the shoulder joints 0.84 m. Nineteen thin plates stand in two staggered rows from the neck to the tail, and four spikes point outward near its tip."
           image={STEGOSAURUS.image}

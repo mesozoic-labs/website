@@ -4,7 +4,7 @@ import {useHistory, useLocation} from '@docusaurus/router';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import Layout from '@theme/Layout';
 import {AnimalGrid} from '@site/src/components/AnimalPage/AnimalGrid';
-import {RotationButton, useTurntableMotion} from '@site/src/components/AnimalPage/Turntable';
+import {RotationButton, RotationHelp, useTurntableMotion} from '@site/src/components/AnimalPage/Turntable';
 import {ANIMAL_COLLECTION} from '@site/src/data/animals';
 import styles from './index.module.css';
 
@@ -40,9 +40,9 @@ export default function Animals(): React.JSX.Element {
         <header className={styles.intro}>
           <div>
             <h1>Animals</h1>
-            <p>Choose an animal to explore its anatomy, behavior and available replays.</p>
+            <p>Choose an animal to explore its anatomy and behavior. “View in 3D” opens an animated reconstruction in the Playground.</p>
           </div>
-          <p className={styles.tip}>Drag to turn an animal or use the left and right arrow keys.</p>
+          {motion.enabled !== null && <p className={styles.tip}><RotationHelp motion={motion} plural /></p>}
         </header>
         <div className={styles.controls}>
           <nav className={styles.habitats} aria-label="Filter animals by habitat">

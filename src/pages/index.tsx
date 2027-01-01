@@ -4,7 +4,7 @@ import Layout from '@theme/Layout';
 import {button, Caption, Hero, link, Numbers, page, Shot, Ways} from '@site/src/components/FrontPage';
 import {FeaturedAnimals} from '@site/src/components/AnimalPage/AnimalGrid';
 import SharePreview from '@site/src/components/SharePreview';
-import {BUILD_GUIDE, HELP_WANTED, PLAYGROUND} from '@site/src/data/links';
+import {BUILD_GUIDE, HELP_WANTED, playgroundFor} from '@site/src/data/links';
 
 export default function Home() {
   return (
@@ -31,9 +31,9 @@ export default function Home() {
 
           <Shot id="scale" title="Small next to the original" picture="scale"
             alt="The small robot, dark with metal legs, stands in front of a living Triceratops, which is many times larger.">
-            <p>Our robot will be 1.2 m long. The animal was about 7 m. In our playground, both walk through a 3D landscape.</p>
-            <Ways><Link className={link} to={PLAYGROUND} target="_self">Open the playground</Link></Ways>
-            <Caption>Simulation. The next section shows our leg design.</Caption>
+            <p>Our robot will be 1.2 m long. Triceratops was about 7 m. In the Playground, the reconstructed animal walks beside the simulated robot.</p>
+            <Ways><Link className={link} to={playgroundFor('triceratops')} target="_self">View in 3D</Link></Ways>
+            <Caption>Robot simulation. The next section shows our leg design.</Caption>
           </Shot>
 
           <Shot id="robot" title="Three motors in every leg" picture="leg" film="leg-together" night
