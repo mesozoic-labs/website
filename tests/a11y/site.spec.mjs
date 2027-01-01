@@ -199,12 +199,13 @@ test('a Playground color mode keeps the destination section and page URL', async
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
-test('mobile logo contrasts with the profile, home picture and menu', {tag: '@safari'}, async ({page}) => {
+test('mobile logo and menu icon contrast with the profile, home picture and menu', {tag: '@safari'}, async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
   await visit(page, '/animals/tyrannosaurus_rex');
   const header = page.locator('.navbar__inner');
   const menu = page.getByRole('dialog', {name: 'Navigation'});
+  const open = header.getByRole('button', {name: 'Toggle navigation bar'});
 
   // The orange eye alone used to remain visible on some phones. Check the
   // painted pixels of the dinosaur and wordmark independently of the theme CSS.
@@ -227,18 +228,33 @@ test('mobile logo contrasts with the profile, home picture and menu', {tag: '@sa
     expect(eye, 'orange eye').toBeGreaterThan(0);
   }
 
+  async function checkHome(white) {
+    await checkLogo(header, white);
+    const png = await open.locator('svg').screenshot({animations: 'disabled', scale: 'css'});
+    const pixels = await sharp(png).greyscale().raw().toBuffer();
+    const bars = pixels.filter(value => white ? value > 220 : value < 45);
+    expect(bars.length, 'Menu icon foreground').toBeGreaterThan(45);
+  }
+
   await checkLogo(header, true);
   await header.getByRole('link', {name: 'Mesozoic Labs'}).click();
   await expect(page.locator('html')).toHaveClass(/\bfront\b/);
-  await checkLogo(header, true);
-  await header.getByRole('button', {name: 'Toggle navigation bar'}).click();
+  await checkHome(true);
+  await open.click();
   await checkLogo(menu, true);
   await menu.getByRole('button', {name: /Switch between dark and light mode/}).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await checkLogo(menu, false);
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
-  await checkLogo(header, false);
+  await checkHome(false);
+
+  // Reopen in Light on a dark device. Model a stale SVG tint independently
+  // of the page theme so we can catch white icons on the pale sky.
+  await visit(page, '/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.addStyleTag({content: '.navbar__inner svg { color: white !important; }'});
+  await checkHome(false);
 });
 
 test('footer groups the main destinations and keeps the privacy shortcut reachable', async ({page, viewport}) => {
