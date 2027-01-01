@@ -6,6 +6,7 @@ import Layout from '@theme/Layout';
 import {AnimalGrid} from '@site/src/components/AnimalPage/AnimalGrid';
 import {RotationButton, RotationHelp, useTurntableMotion} from '@site/src/components/AnimalPage/Turntable';
 import {ANIMAL_COLLECTION} from '@site/src/data/animals';
+import {playgroundFor} from '@site/src/data/links';
 import styles from './index.module.css';
 
 const filters = [
@@ -14,10 +15,11 @@ const filters = [
   {habitat: 'terrestrial', label: 'Terrestrial'},
 ];
 
-function collectionSearch(habitat: string, sort: string) {
+function collectionSearch(habitat: string, sort: string, scenes: boolean) {
   const params = new URLSearchParams();
   if (habitat !== 'all') params.set('habitat', habitat);
   if (sort === 'za') params.set('sort', sort);
+  if (scenes) params.set('scenes', '1');
   return params.size ? '?' + params.toString() : '';
 }
 
@@ -29,7 +31,10 @@ export default function Animals(): React.JSX.Element {
   const query = new URLSearchParams(isBrowser ? search : '');
   const habitat = filters.find(filter => filter.habitat === query.get('habitat'))?.habitat ?? 'all';
   const sort = query.get('sort') === 'za' ? 'za' : 'az';
-  const animals = ANIMAL_COLLECTION.filter(animal => habitat === 'all' || animal.habitat === habitat);
+  const scenes = query.get('scenes') === '1';
+  const group = ANIMAL_COLLECTION.filter(animal => habitat === 'all' || animal.habitat === habitat);
+  const playable = group.filter(animal => playgroundFor(animal.slug));
+  const animals = scenes ? playable : group;
   if (sort === 'za') animals.reverse();
   return (
     <Layout
@@ -40,10 +45,7 @@ export default function Animals(): React.JSX.Element {
         <header className={styles.intro}>
           <div>
             <h1>Animals</h1>
-            <p>
-              Choose an animal to explore its anatomy and behavior. “View in 3D” opens an animated reconstruction in the
-              Playground.
-            </p>
+            <p>Choose a profile or open a 3D scene.</p>
           </div>
           {motion.enabled !== null && (
             <p className={styles.tip}>
@@ -57,20 +59,32 @@ export default function Animals(): React.JSX.Element {
             {filters.map(filter => (
               <Link
                 key={filter.habitat}
-                to={'/animals' + collectionSearch(filter.habitat, sort)}
+                to={'/animals' + collectionSearch(filter.habitat, sort, scenes)}
                 aria-current={habitat === filter.habitat ? 'page' : undefined}
               >
                 {filter.label}
               </Link>
             ))}
           </nav>
+          <label className={styles.scenes}>
+            <input
+              type="checkbox"
+              checked={scenes}
+              onChange={event =>
+                history.push({pathname, search: collectionSearch(habitat, sort, event.target.checked)})
+              }
+            />
+            3D scenes ({playable.length})
+          </label>
           <div className={styles.tools}>
             <RotationButton motion={motion} plural />
             <label className={styles.sort}>
               Sort<span className="sr-only"> by name</span>
               <select
                 value={sort}
-                onChange={event => history.push({pathname, search: collectionSearch(habitat, event.target.value)})}
+                onChange={event =>
+                  history.push({pathname, search: collectionSearch(habitat, event.target.value, scenes)})
+                }
               >
                 <option value="az">A–Z</option>
                 <option value="za">Z–A</option>
@@ -79,8 +93,8 @@ export default function Animals(): React.JSX.Element {
           </div>
         </div>
         <p className="sr-only" role="status">
-          {animals.length} {habitat === 'all' ? '' : habitat + ' '}animals, sorted by name{' '}
-          {sort === 'az' ? 'A to Z' : 'Z to A'}.
+          {animals.length} {scenes ? 'playable ' : ''}
+          {habitat === 'all' ? '' : habitat + ' '}animals, sorted by name {sort === 'az' ? 'A to Z' : 'Z to A'}.
         </p>
         <AnimalGrid animals={animals} motion={motion} />
       </main>

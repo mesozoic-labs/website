@@ -26,8 +26,14 @@ export default function TriceratopsPage() {
           animal={TRICERATOPS}
           behaviors={
             <>
+              <nav aria-label="Training models" className={styles.triceratops}>
+                <Link to="#movements">Adult tests</Link>
+                <Link to="#robot-movements">Robot tests</Link>
+              </nav>
               <ModelBehaviors model={adult} heading="Adult anatomical model" />
+              <Link to="/animals/triceratops_horridus?version=anatomical#movements">Adult model details</Link>
               <ModelBehaviors model={robot} heading="Robot simulation · 60 cm tall" id="robot-movements" />
+              <Link to="/animals/triceratops_horridus?version=robot#movements">Robot model details</Link>
             </>
           }
           speciesId={adult.species}

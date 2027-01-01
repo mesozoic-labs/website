@@ -7,6 +7,14 @@ slug: /
 
 **Mesozoic Labs** designs physical robots inspired by Mesozoic animals. We start with anatomy, then develop robot models where a build is feasible. All current movement trials take place in simulation.
 
+## Quick Links
+
+- [Install the tools](/docs/getting-started/installation)
+- [Run your first simulation](/docs/getting-started/quick-start)
+- [Check the fossil evidence](/docs/fossil-record)
+- [Train a model](/docs/training/ppo) or [choose a behavior recipe](/docs/training/recipes)
+- [Browse the code on GitHub](https://github.com/mesozoic-labs/mesozoic-labs)
+
 ## What is Mesozoic Labs?
 
 These docs cover the simulation tools behind the [animal collection](/animals). We use articulated MuJoCo models to study how animals walk, swim and control their limbs. In water, a giant finned octopus steers with paired fins. On a dry tabletop, a smaller octopus robot curls one arm with three tendons. Both trials have replays and measurements in [Aquatic models](/docs/aquatic-models).
@@ -26,12 +34,10 @@ The [animal collection](/animals) also includes scripted [Triceratops](/animals/
 
 ## Training catalog and published policy results
 
-The model pages render observation and action dimensions, compiled-model facts,
-current curriculum stages, and published result summaries from the generated
-species catalog. Each stage row shows its recipe label (hold, recover, locomote or follow),
-whether it is a published deliverable, and the parent it warm-starts from;
-published results list one row per deliverable, headlined by the metric its
-gate kind certifies:
+Each model page lists its dimensions, training stages and test criteria. A preview replay shows a movement in progress. Only verified results count toward certification.
+
+<details>
+<summary>Browse the nine training models</summary>
 
 - [Velociraptor mongoliensis (Anatomical)](/docs/models/velociraptor_mongoliensis/anatomical)
 - [Tyrannosaurus rex (Anatomical)](/docs/models/tyrannosaurus_rex/anatomical)
@@ -43,24 +49,8 @@ gate kind certifies:
 - [Triceratops horridus (Anatomical)](/docs/models/triceratops_horridus/anatomical)
 - [Triceratops horridus (Robot)](/docs/models/triceratops_horridus/robot)
 
-No training result summary is published at present: the historical ladder runs,
-which had no per-deliverable records and were marked unverified, were
-deleted with the hunt nodes their last stage trained (decision D-D59), and
-their schema is retired (decision D-D63). A published result certifies at
-least one deliverable and lists one row per deliverable it records, and
-each model page lists the provenance available for its run.
-
-## Quick Links
-
-- [Getting Started](/docs/getting-started/installation) - Set up your development environment
-- [Animals](/animals) - Explore anatomical models, robot designs and movement studies
-- [Behavior Recipes](/docs/training/recipes) - Train hold, recover, locomote and follow direction on one certified trunk
-- [Training](/docs/training/ppo) - Learn how to train your own dinosaur
-- [GitHub](https://github.com/mesozoic-labs/mesozoic-labs) - View the source code
+</details>
 
 ## Project Status
 
-The project is actively under development. Core infrastructure includes
-automated curriculum training, TensorBoard logging, and evaluation metrics.
-See the repository roadmap for planned work, including hardware and sim-to-real
-experiments that have not yet been validated.
+See the [project timeline](/timeline) for simulation results and planned hardware experiments that have not yet been validated.

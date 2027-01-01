@@ -4,6 +4,7 @@
     {"label": "Animals", "path": "/animals", "mobileShortcut": true},
     {"label": "Robot", "path": "/#robot"},
     {"label": "Playground", "playground": true},
+    {"label": "Timeline", "path": "/timeline"},
     {"label": "Docs", "path": "/docs"},
     {"label": "Join in", "path": "/#join"}
   ],

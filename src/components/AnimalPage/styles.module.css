@@ -29,7 +29,8 @@
   display: inline-flex;
   align-items: center;
   gap: .3rem;
-  min-height: 24px;
+  min-height: 44px;
+  margin-top: 1rem;
   font-size: .875rem;
   font-weight: 610;
   text-decoration: underline;
@@ -273,7 +274,7 @@
 
 @media (max-width: 740px) {
   .page { padding-top: 1rem; }
-  .titleRow { flex-direction: column; align-items: start; margin-block: .95rem; }
+  .titleRow { flex-direction: column; align-items: start; margin-block: .6rem; }
   .profileAction { align-items: flex-start; text-align: left; }
   .plate, .behavior, .detail { grid-template-columns: 1fr; }
   .plateText, .compactSpecimen .plateText { padding: 1.125rem; }

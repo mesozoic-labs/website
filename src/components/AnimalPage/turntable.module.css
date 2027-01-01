@@ -69,3 +69,5 @@
    and shadows in dark mode. */
 .surface video { mix-blend-mode: darken; }
 :global([data-theme='dark']) .surface video { mix-blend-mode: lighten; }
+
+@media (pointer: coarse) { .steps { display: none; } }

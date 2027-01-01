@@ -96,3 +96,12 @@
     gap: var(--ml-gap);
   }
 }
+
+.scenes { display: inline-flex; align-items: center; gap: .5rem; min-height: var(--ml-target); cursor: pointer; font-weight: 600; }
+.scenes input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--museum-ink); }
+@media (max-width: 720px) {
+  .intro { margin-bottom: .5rem; gap: .25rem; }
+  .controls { gap: .25rem 1rem; padding-bottom: .5rem; margin-bottom: 1rem; }
+  .controls .tools { flex-basis: 100%; }
+  .habitats { gap: .15rem; }
+}

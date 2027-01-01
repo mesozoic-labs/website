@@ -20,7 +20,10 @@ test('each profile links to the species repository outside both panels, even bef
       [`https://huggingface.co/mesozoic-labs/${species.replaceAll('_', '-')}-anatomical-ppo`],
       file,
     );
-    assert.ok(links[0].index < main.indexOf('role="tablist"'), file);
+    assert.ok(
+      links[0].index > main.lastIndexOf('role="tabpanel"') && links[0].index > main.lastIndexOf('</div>'),
+      file,
+    );
   }
 });
 
