@@ -1,5 +1,10 @@
 # Playground
 
+> **Development moved to [mesozoic-labs/website](https://github.com/mesozoic-labs/website/tree/main/apps/playground).**
+> Visit [mesozoiclabs.com/play/](https://mesozoiclabs.com/play/) and open new issues and pull requests in the website repository.
+> This checkout preserves the original standalone viewer for rollback. The instructions below describe that version only.
+> Use the [current deployment guide](https://github.com/mesozoic-labs/website/blob/main/DEPLOYMENT.md) for the live Worker.
+
 Watch the animals of [Mesozoic Labs](https://mesozoiclabs.com) move through their landscape in 3D. Turn the view, come closer, or switch to another animal. On land, the small robot that we're building walks along, so far only in simulation.
 
 ![A Triceratops walks through a misty floodplain](walkers/triceratops_horridus/share.jpg)
@@ -47,11 +52,7 @@ Miniflare `5.20261217.1` pins `ws` to `8.23.1`. The npm override applies only to
 
 ## Shared design
 
-The [website menu](https://github.com/mesozoic-labs/website/blob/main/src/data/navigation.json) supplies the labels, order, destinations, mobile shortcut and cookie preferences label. The build reads the synced copy in `src/navigation.json` and embeds the links in every page. Visitors can use the menu even if the website is unavailable. The [shared design check](.github/workflows/shared-design.yml) compares the main branches daily and can also run manually.
-
-The [website](https://github.com/mesozoic-labs/website) owns the wordmark, favicon, Apple touch icon, color mode script, analytics consent scripts (`headScript.ts` and `consent.ts`) and shared styles for type, spacing, colors, navigation, focus and turn controls. Their local copies keep the viewer independent of another server. Edit the originals there. To refresh or compare them, run `npm run sync:design` or `npm run check:design` here with the website checked out in `../website`. Append `-- /path/to/website` for another location.
-
-Both sites follow the system by default. Selecting Light or Dark saves `theme` in local storage. Selecting System clears it. The inline script passes the choice in a temporary URL fragment when visitors follow links between the two sites and restores any section anchor on arrival.
+The standalone version contains a snapshot of the website design. Keep those files together for rollback. The [current Playground](https://github.com/mesozoic-labs/website/tree/main/apps/playground) reads the shared sources directly. It needs no copy or comparison step.
 
 ## What is where
 
