@@ -1,7 +1,8 @@
 {
-  "extends": "@docusaurus/tsconfig",
   "compilerOptions": {
-    "baseUrl": null,
+    "allowJs": true,
+    "noEmit": true,
+    "lib": ["ES2022", "DOM"],
     "paths": {"@site/*": ["./*"]},
     "types": ["node", "react", "@docusaurus/module-type-aliases"],
     "jsx": "react-jsx",
