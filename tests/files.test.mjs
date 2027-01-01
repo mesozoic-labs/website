@@ -181,6 +181,7 @@ test('the words say what is shown', () => {
       facts(who),
       swims(animal) ? /, shown swimming at \d+\.\d\skm\/h\./ : /, shown walking at \d+\.\d\skm\/h\./,
     );
+    assert.equal(title(animal.about), `3D ${animal.about.name} | Mesozoic Labs Playground`);
     assert.ok(title(animal.about).length <= 70 && description(who).length <= 200, animal.id);
   }
 });

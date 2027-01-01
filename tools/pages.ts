@@ -1,5 +1,6 @@
 // Gives every animal a page of its own: the same index.html with its name, its facts and its first picture.
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
+import {crc32} from 'node:zlib';
 import type {Plugin} from 'vite';
 import {consentHeadScript, measurementIdFor} from '../src/headScript.ts';
 import type {Place} from '../src/places.ts';
@@ -13,6 +14,7 @@ const measurementId = measurementIdFor(process.env);
 const analytics = measurementId ? `<script>${consentHeadScript(measurementId)}</script>` : '';
 /** Same SVG as website/static/img/mesozoic-labs.svg. Inline so it follows the color of the scene. */
 const wordmark = readFileSync('src/mesozoic-labs.svg', 'utf8').trim();
+const favicon = `favicon.ico?v=${crc32(readFileSync('public/favicon.ico')).toString(16)}`;
 /** The pictures that show before the 3D view is there, and the one for shared links. `npm run pictures` makes them. */
 const PICTURES = ['wide.webp', 'middle.webp', 'tall.webp', 'share.jpg'];
 
@@ -79,7 +81,8 @@ function fill(html: string, animal: Animal, home: string) {
     wordmark,
     colorMode: `<script>${colorMode}</script>` + analytics,
     links: [
-      `<link rel="icon" href="${home}favicon.ico">`,
+      `<link rel="icon" href="${home}${favicon}">`,
+      `<link rel="apple-touch-icon" sizes="180x180" href="${home}apple-touch-icon.png">`,
       `<link rel="canonical" href="${page}">`,
       ...Object.entries({
         type: 'website',
