@@ -5,6 +5,7 @@ import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import {consentHeadScript, measurementIdFor} from './src/components/CookieConsent/headScript';
 import {DISCUSSIONS, GITHUB, PLAYGROUND} from './src/data/links';
+import navigation from './src/data/navigation.json';
 import {SITE_REPOSITORY} from './src/data/siteRepository';
 
 // Both sites use the same production stream on main. Cloudflare branch
@@ -35,7 +36,7 @@ const config: Config = {
   favicon: `favicon.ico?v=${crc32(readFileSync('./static/favicon.ico')).toString(16)}`,
 
   // Production site URL - used for sitemap, canonical URLs, and social sharing
-  url: 'https://mesozoiclabs.com',
+  url: navigation.website,
   baseUrl: '/',
 
   // cloudflare.config.ts treats addresses the same way.
@@ -114,12 +115,15 @@ const config: Config = {
     image: 'img/share/home.jpg',
     navbar: {
       items: [
-        {to: '/animals', label: 'Animals', position: 'right', className: 'nav-animals'},
-        {href: '/#robot', label: 'Robot', position: 'right'},
-        // Keep the playground in this tab. A `label` would announce a new one.
-        {href: PLAYGROUND, html: 'Playground', target: '_self', position: 'right'},
-        {to: '/docs', label: 'Docs', position: 'right'},
-        {href: '/#join', label: 'Join in', position: 'right'},
+        ...navigation.items.map(item => {
+          const position = 'right' as const;
+          // Keep Playground in this tab. A label on an external link announces a new tab.
+          if (item.playground) return {href: PLAYGROUND, html: item.label, target: '_self', position};
+          if (!item.path) throw new Error(`Missing navigation path for ${item.label}`);
+          const link = item.path.includes('#') ? {href: item.path} : {to: item.path};
+          return {...link, label: item.label, position, className: item.mobileShortcut ? 'nav-animals' : undefined};
+        }),
+        {type: 'custom-cookiePreferences', position: 'right'},
       ],
     },
     footer: {

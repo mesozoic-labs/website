@@ -70,6 +70,16 @@ async function requireAnalytics(page) {
   else test.skip(!measurementId, 'Analytics are disabled in this build');
 }
 
+// Stand in for Google's script so nothing is counted. Leave a cookie to test withdrawal.
+async function stubAnalytics(context) {
+  await context.route('https://www.googletagmanager.com/**', route =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: "document.cookie = '_ga=test; Path=/'",
+    }),
+  );
+}
+
 async function audit(page) {
   await page.addScriptTag({path: axePath});
   // While the dark colors still fade in, axe would compare the light theme's text with the dark background.
@@ -447,14 +457,66 @@ test('cookie preferences dismiss and reopen by keyboard', async ({page}) => {
   await expect(decline).toBeInViewport({timeout: 15000});
 });
 
+test(
+  'the header reopens cookie preferences without changing consent until the visitor answers',
+  {tag: '@safari'},
+  async ({page, context, browserName}) => {
+    if (browserName === 'webkit') await page.setViewportSize({width: 393, height: 699});
+    await stubAnalytics(context);
+    await visit(page, '/docs');
+    await requireAnalytics(page);
+    const header = page.locator('.navbar__inner');
+    const menu = page.getByRole('dialog', {name: 'Navigation'});
+    const preferences = area => area.getByRole('button', {name: 'Cookie preferences', exact: true});
+    const accept = page.getByRole('button', {name: 'Accept cookies'});
+    const decline = page.getByRole('button', {name: 'Decline cookies'});
+    const consent = () =>
+      page.evaluate(() => ({
+        choice: window.mzAnalytics.read(),
+        disabled: window[`ga-disable-${window.mzAnalytics.id}`],
+        cookie: document.cookie.includes('_ga=test'),
+      }));
+    const granted = {choice: 'granted', disabled: false, cookie: true};
+    const denied = {choice: 'denied', disabled: true, cookie: false};
+    await accept.press('Enter');
+    await expect(accept).toBeHidden();
+    await expect.poll(consent).toEqual(granted);
+
+    if (page.viewportSize().width <= 996) {
+      await expect(preferences(header)).toBeHidden();
+      const toggle = header.getByRole('button', {name: 'Toggle navigation bar'});
+      await toggle.press('Enter');
+      // Docs opens its own panel first. Preferences belong to the main menu.
+      const back = menu.getByRole('button', {name: /Back to main menu/});
+      await expect(back).toBeVisible();
+      // The Docs drawer slides the primary panel off screen and marks it inert.
+      const inactiveRow = menu.locator('.navbar-sidebar__item[inert] .ml-cookie-row');
+      await expect(inactiveRow).toHaveCount(1);
+      await expect(inactiveRow).not.toBeInViewport();
+      await back.press('Enter');
+      await preferences(menu).press('Enter');
+      await expect(menu).toBeHidden();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    } else {
+      // The desktop header stays in reach even when the banner would be far above the viewport.
+      await page.getByRole('contentinfo').scrollIntoViewIfNeeded();
+      await expect(page.getByRole('heading', {level: 1})).not.toBeInViewport();
+      await preferences(header).press('Enter');
+    }
+    await expect(decline).toBeFocused();
+    await expect(page.getByRole('region', {name: 'Cookie preferences'})).toBeInViewport({ratio: 1});
+    expect(await consent()).toEqual(granted);
+    await page.keyboard.press('Enter');
+    await expect(decline).toBeHidden();
+    expect(await consent()).toEqual(denied);
+    await visit(page, '/animals');
+    await expect(accept).toBeHidden();
+    expect(await consent()).toEqual(denied);
+  },
+);
+
 test('Google alone counts the pages, and a reset stops it in every open tab', async ({page, context}) => {
-  // A stand-in for Google's script, so that nothing is counted. It sets a cookie as well.
-  await context.route('https://www.googletagmanager.com/**', route =>
-    route.fulfill({
-      contentType: 'text/javascript',
-      body: "document.cookie = '_ga=test; Path=/'",
-    }),
-  );
+  await stubAnalytics(context);
   await visit(page, '/');
   await requireAnalytics(page);
   await page.getByRole('button', {name: 'Accept cookies'}).click();
