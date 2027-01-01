@@ -2,12 +2,12 @@
 
 /* Colors and fonts of the whole site. */
 :root {
-  --museum-paper: var(--ml-paper);
-  --museum-panel: #f2f3f3;
+  --museum-paper: var(--ml-surface);
+  --museum-panel: var(--ml-panel);
   --museum-turntable: #e9eaea; /* The wall behind the animals. The films blend into it: no channel may be lighter than in #f2f3eb. */
-  --museum-ink: var(--ml-ink);
-  --museum-muted: #4c5154;
-  --museum-rule: #d3d6d8;
+  --museum-ink: var(--ml-text);
+  --museum-muted: var(--ml-muted);
+  --museum-rule: var(--ml-line);
   --museum-green: var(--museum-ink); /* Links and buttons. They were green once. */
   --museum-orange: var(--ml-accent); /* The one main button of a page, with dark words on it. */
   --museum-side: var(--ml-side); /* The free space left and right of the menu, the footer and the pages. */
@@ -43,12 +43,7 @@
 }
 
 html[data-theme='dark'] {
-  --museum-paper: var(--ml-ink);
-  --museum-panel: #191b1d;
   --museum-turntable: #2e2f30; /* No channel may be darker than in #222e27, the background of the dark films. */
-  --museum-ink: var(--ml-light);
-  --museum-muted: #b4b9bc;
-  --museum-rule: #3a3f42;
   --ifm-color-primary: var(--museum-green);
   --ifm-color-primary-dark: #dcdfe0;
   --ifm-color-primary-darker: #d0d4d6;
@@ -171,7 +166,8 @@ aside nav a[aria-current='page'],
 }
 
 .mobile-navigation::backdrop { background: transparent; }
-.navbar-sidebar__brand { gap: .5rem; }
+.navbar-sidebar__brand { gap: var(--ml-gap); }
+.navbar-sidebar__brand .ml-mode { margin-right: 0 !important; }
 .navbar-sidebar__brand .navbar__brand { min-width: 0; margin-right: 0; }
 .navbar-sidebar__brand .clean-btn { flex-shrink: 0; }
 .navbar-sidebar__close {

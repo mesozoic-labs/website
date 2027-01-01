@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {themes as prismThemes, type PrismTheme} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
@@ -66,7 +67,16 @@ const config: Config = {
 
   clientModules: ['./src/clientModules/accessibility.ts', './src/clientModules/frontPage.ts'],
 
-  plugins: [require.resolve('./plugins/animal-pages.cjs')],
+  plugins: [
+    require.resolve('./plugins/animal-pages.cjs'),
+    // Run just after the classic theme's preference script, before any page content.
+    () => ({
+      name: 'playground-color-mode',
+      injectHtmlTags: () => ({
+        preBodyTags: [{tagName: 'script', innerHTML: readFileSync(require.resolve('./src/colorMode.js'), 'utf8')}],
+      }),
+    }),
+  ],
 
   presets: [
     [

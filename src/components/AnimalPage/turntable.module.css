@@ -65,5 +65,7 @@
   cursor: grabbing;
 }
 
-.surface :is(img, video) { mix-blend-mode: darken; }
-:global([data-theme='dark']) .surface :is(img, video) { mix-blend-mode: lighten; }
+/* The stills are transparent. Blending them clips highlights in light mode
+   and shadows in dark mode. */
+.surface video { mix-blend-mode: darken; }
+:global([data-theme='dark']) .surface video { mix-blend-mode: lighten; }

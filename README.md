@@ -8,7 +8,9 @@ Profiles and collection cards link to the scenes listed in [src/data/links.ts](s
 
 ## Shared design
 
-[mesozoic.css](src/css/mesozoic.css) and the [wordmark](static/img/mesozoic-labs.svg) are the originals for both sites. Use the shared colors, type, header dimensions, focus ring and turn controls on both. Keep the site themes and the scene lighting in their respective stylesheets. With the two checkouts side by side, run `npm run sync:design` and `npm run check:design` in Playground after changing either file. Include the updated files in the Playground change.
+[mesozoic.css](src/css/mesozoic.css), the [color mode script](src/colorMode.js) and the [wordmark](static/img/mesozoic-labs.svg) are the originals for both sites. Use the shared colors, type, header dimensions, focus ring and turn controls on both. Keep scene lighting in the respective stylesheets. With the two checkouts side by side, run `npm run sync:design` and `npm run check:design` in Playground after changing any of these files. Include the updated files in the Playground change.
+
+Both sites follow the system by default. Docusaurus stores an explicit Light or Dark choice in local storage under `theme`. Playground uses the same key on its own origin. When visitors follow a link between the sites, the inline script passes the choice in a temporary URL fragment and restores any section anchor before the page renders.
 
 ## Run it
 
