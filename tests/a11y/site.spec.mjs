@@ -649,6 +649,46 @@ test('published walking replay pairs both views without replacing the archive or
   await expect(video).not.toHaveAccessibleDescription(/takes three steps/);
 });
 
+test('standing badge and recording follow the same release on each Behaviors visit', async ({page}) => {
+  const species = 'velociraptor_mongoliensis';
+  const {model} = models.find(entry => entry.species === species && entry.embodiment === 'anatomical');
+  const {physics, policy_interface, visual} = model.plant_contract;
+  const plant = {
+    physics_revision: physics.revision, policy_interface_revision: policy_interface.revision, visual_revision: visual.revision,
+  };
+  const base = media + species + '/anatomical/ppo/hold/';
+  let manifest;
+  let requests = 0;
+  await page.route(base + 'latest.json', route => {
+    requests++;
+    return route.fulfill({headers: cors, json: manifest});
+  });
+  await visit(page, '/animals/' + species);
+  const behaviors = page.getByRole('tab', {name: /^Behaviors/});
+  const standing = page.getByRole('article', {name: 'Standing', exact: true});
+  const badge = standing.locator('[data-status]');
+  const summary = standing.locator('summary').filter({hasText: 'Published PPO'});
+  const verified = {status: 'replicated', certification: {passing_seeds: 2, required_seeds: 2}};
+  async function show(id, metadata, status) {
+    manifest = {...replay(species, 'hold', id.repeat(64), plant), ...metadata};
+    await behaviors.press('Enter');
+    await expect(summary).toBeVisible();
+    await expect(badge).toHaveAttribute('data-status', status);
+    await expect(badge).toHaveText(status === 'replicated' ? 'Ready' : 'Preview');
+    await expectClosedRecordings(standing);
+    await summary.press('Enter');
+    await expect(standing.locator('details[open] video')).toHaveAttribute('src', base + manifest.videos.clean);
+    await behaviors.press('Home');
+    await expectProfileOverview(page);
+  }
+
+  await show('a', {status: 'preview', description: '2 of 2 training seeds passed the original test.'}, 'preview');
+  await show('b', verified, 'replicated');
+  await show('c', {...verified, plant: {...plant, physics_revision: physics.revision - 1}}, 'historical');
+  await show('d', {...verified, certification: {passing_seeds: 1, required_seeds: 2}}, 'unverified');
+  expect(requests).toBe(4);
+});
+
 test('switching to the robot neither requests nor reuses anatomical releases', async ({page}) => {
   const species = 'compsognathus_longipes';
   const requests = [];

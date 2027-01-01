@@ -61,15 +61,24 @@ https://media.mesozoiclabs.com/replays/tyrannosaurus_rex/anatomical/ppo/locomote
 https://huggingface.co/mesozoic-labs/tyrannosaurus-rex-anatomical-ppo/tree/main/locomote
 ```
 
-The reader checks the `mesozoic-replay/v1` identity and the release folder shared by `clean.mp4`, `dashboard.mp4` and `poster.webp`. Each replay shows the recorded plant, or **Plant revision unknown** for earlier releases without it. Opening the replay loads the player with **Clean** selected. **Dashboard** shows that episode with readings. Existing previews, historical recordings and scripted demonstrations remain separate choices, including when a release is missing or invalid. Only verified catalog results determine **Ready**.
+The reader checks the `mesozoic-replay/v1` identity and the release folder shared by `clean.mp4`, `dashboard.mp4` and `poster.webp`. Each replay shows the recorded plant, or **Plant revision unknown** for earlier releases without it. Opening the replay loads the player with **Clean** selected. **Dashboard** shows that episode with readings. Existing previews, historical recordings and scripted demonstrations remain separate choices, including when a release is missing or invalid.
 
-Allow browser reads from `https://mesozoiclabs.com`, `https://www.mesozoiclabs.com` and any specific preview origin you use in the R2 CORS policy. Allow GET, HEAD and the Range request header. Bypass edge caching of `/latest.json`, including missing responses. The browser can reuse the pointer for 60 seconds. After publishing, reopen **Behaviors** after that interval to see a replacement without a site build. Keep release files immutable. All publishing credentials stay outside this website.
+Allow browser reads from `https://mesozoiclabs.com`, `https://www.mesozoiclabs.com` and any specific preview origin you use in the R2 CORS policy. Allow GET, HEAD and the Range request header. Bypass edge caching of `/latest.json`, including missing responses. Reopen **Behaviors** after publishing to refresh both the badge and recording without a site build. The browser requests a fresh pointer on each visit. Keep release files immutable. All publishing credentials stay outside this website.
+
+#### How release badges work
+
+The badge and player share one response per behavior. Training Ops verifies the models before publishing. After verifying the Hugging Face commit it updates the website's `latest.json` with the same content as the behavior's `replay.json`. The website reads that public response from the configured media host, even when the weights are private.
+
+- `status: "preview"` always shows **Preview**, including reconstructed dashboards and previews where every original test passed.
+- `status: "certified"` means one passing training seed. `status: "replicated"` means at least two. **Ready** requires positive integer counts in `certification.passing_seeds` and `certification.required_seeds`, enough passing seeds for both the release and current catalog, and matching physics and policy interface revisions. A visual-only change is compatible.
+- A playable release with a missing or inconsistent verdict shows **Preview**. Replaying a video, reading its description or pooling results from other releases cannot establish certification.
+- Without a valid replay response the page falls back to the catalog's verified results and local recordings. Robots and scripted studies never request anatomical releases.
 
 #### Describe a silent recording
 
 Describe what the animal does and how the episode ends. Include the important dashboard readings and their units. The player shows the movement description in both views, adds the readings in Dashboard, and connects this text to the video for screen readers.
 
-The reader accepts optional plain text fields `description` and `dashboard_summary` in `latest.json`. The current publisher omits them. For a release without this text, copy its full 64-character `release` value into [replayDescriptions.ts](src/data/replayDescriptions.ts) as the key. Set `description` and `dashboardSummary` on that entry and review the text against both videos before merging. This updates the site without replacing any media.
+The publisher supplies the plain text fields `description` and `dashboard_summary` in `latest.json`. For an older release without this text, copy its full 64-character `release` value into [replayDescriptions.ts](src/data/replayDescriptions.ts) as the key. Set `description` and `dashboardSummary` on that entry and review the text against both videos before merging. This updates the site without replacing any media.
 
 Each nonempty field from the manifest takes precedence over the corresponding site entry. A replacement recording has its own release ID and never inherits the previous episode’s text. If a description is missing, the player says so.
 
@@ -93,7 +102,7 @@ To share a trial before a model is ready, include a public, silent MP4 in `stati
 
 Use the species, embodiment and stage ID from the [catalog](src/data/species.generated.json). Describe what actually happens in the clip. If available, copy the recorded `physics_revision`, `policy_interface_revision` and `visual_revision` into an optional `plant` object from that stage’s `plant_identity.json`. Leave it out if you cannot confirm the recording’s version. The site will say **Plant revision unknown**. The build checks the identifiers, revision numbers and file. Review **Preview · Not ready yet** on the branch before merging. To replace a preview, update its entry. To retire it, remove the entry and its unused file.
 
-Previews are public, including on the branch. This website-only option leaves the model data and release channels unchanged. The certification label comes from verified results for the current model and tests. A result below the required seed count remains provisional. “No certification on record” means the catalog contains no matching certification evidence.
+Previews are public, including on the branch. This website-only option leaves the model data, release channels and [behavior badge](#how-release-badges-work) unchanged. “No certification on record” means the catalog contains no matching certification evidence.
 
 ### Refresh the data from mesozoic-labs
 

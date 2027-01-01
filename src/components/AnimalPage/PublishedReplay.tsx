@@ -1,19 +1,20 @@
-import {useEffect, useId, useState, type ReactNode} from 'react';
+import {useContext, useEffect, useId, useState} from 'react';
 import {huggingFaceRepository} from '@site/src/data/animals';
 import type {Species, SpeciesStage} from '@site/src/data/species';
+import {BehaviorsActive} from './AnimalTabs';
 import {StudyRecording} from './MovementStudy';
 import {ReplayChoice} from './ReplayChoice';
 import {loadReplay, type Replay} from './replays';
 import styles from './replays.module.css';
 
-export function PublishedReplay({model, stage, context, fallback}: {
-  model: Species; stage: SpeciesStage; context: string; fallback: ReactNode;
-}) {
-  const descriptionId = useId();
+// The badge and the player must use the same snapshot of latest.json.
+// AnimalTabs remounts this panel on every visit and model change.
+export function usePublishedReplay(model: Species, stage: SpeciesStage) {
+  const enabled = useContext(BehaviorsActive) && model.embodiment === 'anatomical' && stage.deliverable;
   const [release, setRelease] = useState<Replay | null>();
-  const [view, setView] = useState<'clean' | 'dashboard'>('clean');
 
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     const timeout = window.setTimeout(() => {
       controller.abort();
@@ -27,11 +28,16 @@ export function PublishedReplay({model, stage, context, fallback}: {
       window.clearTimeout(timeout);
       controller.abort();
     };
-  }, [model.species, model.embodiment, stage.id]);
+  }, [enabled, model.species, model.embodiment, stage.id]);
 
-  if (release === undefined) return fallback && <small className={styles.pending}>Checking for a replay…</small>;
-  if (!release) return fallback;
+  return enabled ? release : null;
+}
 
+export function PublishedReplay({model, stage, context, release}: {
+  model: Species; stage: SpeciesStage; context: string; release: Replay;
+}) {
+  const descriptionId = useId();
+  const [view, setView] = useState<'clean' | 'dashboard'>('clean');
   const src = release[view];
   const folder = huggingFaceRepository(model.species) + '/tree/main/' + stage.id;
   return (
