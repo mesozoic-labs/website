@@ -1,30 +1,16 @@
-/**
- * Google Analytics consent at runtime: the visitor's stored choice and what
- * Accept, Decline and Reset do.
- *
- * The inline <head> script built by ./headScript.ts runs before any of this:
- * it sets every Consent Mode signal to denied, defines `window.mzAnalytics`
- * and requests gtag.js at startup only when the visitor accepted on an
- * earlier visit.  A build without a measurement ID has no such script, so
- * `window.mzAnalytics` is undefined: no banner, and Decline or Reset only
- * clear the stored choice and any Google Analytics cookies.
- */
-
-/** Where the choice is kept: a localStorage key, not a cookie. */
+// Shared with Playground via npm run sync:design. The inline script owns
+// storage so that first paint and subsequent UI decisions use the same value.
 export const CONSENT_STORAGE_KEY = 'mesozoic_cookie_consent';
 
 export type ConsentChoice = 'granted' | 'denied';
 
-/** What the head script defines on `window.mzAnalytics`. */
 export interface AnalyticsRuntime {
-  /** The GA4 measurement ID this build reports to. */
   id: string;
-  /** gtag.js has been requested and gtag('config') sent on this page load. */
   loaded: boolean;
-  /** analytics_storage is currently granted. */
   granted: boolean;
-  /** Grants analytics_storage; the first call also loads gtag.js and sends config. */
   grant: () => void;
+  read: () => ConsentChoice | null;
+  save: (choice: ConsentChoice | null) => void;
 }
 
 declare global {
@@ -35,93 +21,91 @@ declare global {
   }
 }
 
-/**
- * The stored choice, or null when there is none.  Browsers that block site
- * data throw on any storage access; that also reads as no choice, so the
- * banner asks again on each page load.
- */
 export function readStoredConsent(): ConsentChoice | null {
-  try {
-    const value = window.localStorage.getItem(CONSENT_STORAGE_KEY);
-    return value === 'granted' || value === 'denied' ? value : null;
-  } catch {
-    return null;
-  }
+  return typeof window === 'undefined' ? null : window.mzAnalytics?.read() ?? null;
 }
 
-function storeConsent(choice: ConsentChoice | null): void {
-  try {
-    if (choice === null) {
-      window.localStorage.removeItem(CONSENT_STORAGE_KEY);
-    } else {
-      window.localStorage.setItem(CONSENT_STORAGE_KEY, choice);
-    }
-  } catch {
-    // Site data is blocked: the choice holds until the page is reloaded.
-  }
-}
-
-/** Whether this build loads Google Analytics once the visitor accepts. */
 export function isAnalyticsEnabled(): boolean {
   return typeof window !== 'undefined' && window.mzAnalytics !== undefined;
 }
 
-/** Whether gtag.js is loaded and analytics_storage is granted. */
 export function isAnalyticsActive(): boolean {
   const runtime = typeof window === 'undefined' ? undefined : window.mzAnalytics;
-  return runtime !== undefined && runtime.loaded && runtime.granted;
+  return !!runtime?.loaded && runtime.granted && runtime.read() === 'granted';
 }
 
 export function acceptAnalytics(): void {
-  storeConsent('granted');
+  window.mzAnalytics?.save('granted');
   window.mzAnalytics?.grant();
+  window.dispatchEvent(new Event('mesozoic-consent'));
 }
 
 export function declineAnalytics(): void {
-  storeConsent('denied');
+  window.mzAnalytics?.save('denied');
   revokeAnalytics();
+  window.dispatchEvent(new Event('mesozoic-consent'));
 }
 
-/** Forgets the choice, so the banner asks again on the next page load. */
 export function resetConsent(): void {
-  storeConsent(null);
+  window.mzAnalytics?.save(null);
   revokeAnalytics();
+  window.dispatchEvent(new Event('mesozoic-consent'));
 }
 
 /**
- * When the visitor declines or resets in another tab, gtag.js stops here by
- * itself (see ./headScript.ts).  Cookies it was just setting would stay, so
- * this deletes them.  Returns a function that removes the listener.
+ * Storage events don't cross origins. Watch the preference cookie where
+ * supported and recheck on return, including Safari's back/forward cache.
+ * The ga-disable getter consults the cookie even before an event arrives.
  */
-export function followStoredConsent(): () => void {
+export function followStoredConsent(onChange?: (choice: ConsentChoice | null) => void): () => void {
+  const runtime = window.mzAnalytics;
+  if (!runtime) return () => {};
+  let previous: ConsentChoice | null | undefined;
   const follow = () => {
-    if (isAnalyticsActive() && isConsentWithdrawn()) {
-      revokeAnalytics();
-    }
+    const choice = runtime.read();
+    if (choice === previous) return;
+    previous = choice;
+    if (runtime.granted && choice !== 'granted') revokeAnalytics();
+    if (!runtime.granted && choice === 'granted') runtime.grant();
+    onChange?.(choice);
   };
-  // The choice may have changed since the head script read it.
+  const changed = (event: CookieChangeEvent) => {
+    if ([...event.changed, ...event.deleted].some(cookie => cookie.name === CONSENT_STORAGE_KEY)) follow();
+  };
   follow();
+  window.addEventListener('mesozoic-consent', follow);
   window.addEventListener('storage', follow);
-  return () => window.removeEventListener('storage', follow);
-}
-
-/** Whether the stored choice is no longer an acceptance. */
-function isConsentWithdrawn(): boolean {
+  window.addEventListener('focus', follow);
+  window.addEventListener('pageshow', follow);
+  document.addEventListener('visibilitychange', follow);
+  let cookies: CookieStore | undefined;
   try {
-    return window.localStorage.getItem(CONSENT_STORAGE_KEY) !== 'granted';
+    cookies = window.cookieStore;
+    cookies?.addEventListener('change', changed);
   } catch {
-    // Site data is blocked: an acceptance was never stored and holds for this page.
-    return false;
+    // Cookie Store can be inaccessible in a sandboxed page.
   }
+  return () => {
+    window.removeEventListener('mesozoic-consent', follow);
+    window.removeEventListener('storage', follow);
+    window.removeEventListener('focus', follow);
+    window.removeEventListener('pageshow', follow);
+    document.removeEventListener('visibilitychange', follow);
+    cookies?.removeEventListener('change', changed);
+  };
 }
 
 function revokeAnalytics(): void {
   const runtime = window.mzAnalytics;
-  if (runtime !== undefined) {
+  if (runtime) {
     runtime.granted = false;
     window.gtag?.('consent', 'update', {analytics_storage: 'denied'});
   }
-  deleteAnalyticsCookies(runtime?.id);
+  try {
+    deleteAnalyticsCookies(runtime?.id);
+  } catch {
+    // Blocked site data can also make document.cookie throw.
+  }
 }
 
 /**

@@ -19,6 +19,7 @@ The [README](README.md#versions) explains how to make a new version.
 
 ### Changed
 
+- One cookie choice now covers the website and Playground for up to 180 days. Both ask before loading analytics, and you can change your answer on either site.
 - The menu, browser tab and blog now show our *Triceratops* logo with its orange eye.
 - The whole site has a new look, with large pictures, one font, black, white and gray.
 - The front page is about the *Triceratops* robot that we're building. It shows the design of its hind leg, what comes next and where help is needed.

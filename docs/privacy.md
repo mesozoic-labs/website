@@ -5,28 +5,27 @@ title: Privacy Policy
 
 # Privacy Policy
 
-Last updated: November 2026
+Last updated January 2027
 
 ## Overview
 
-Mesozoic Labs ("we", "our", or "us") respects your privacy and is committed to protecting your personal data. This privacy policy explains how we collect and use information when you visit our website.
+Mesozoic Labs ("we", "our", or "us") respects your privacy and is committed to protecting your personal data. This privacy policy explains how we collect and use information when you visit [mesozoiclabs.com](https://mesozoiclabs.com/) or the [Playground](https://play.mesozoiclabs.com/).
 
 ## Information We Collect
 
 ### Analytics Data
 
-Google Analytics runs only if you accept cookies in the consent banner. Until you accept, and if you decline,
-the site does not load the Google Analytics script and sends nothing to Google Analytics. When you accept, we use
-Google Analytics to collect:
+Your choice applies to the website and Playground in this browser. Both wait for you to accept before loading
+Google Analytics. If you decline, neither sends data to Google Analytics. If you accept, the same Google Analytics
+cookies let us see a visit across both sites, including which animal pages you open in the Playground.
 
-- **Usage Data**: Pages visited, time spent on pages, navigation paths
-- **Technical Data**: Browser type, operating system, device type, screen resolution
-- **Location Data**: Country and city (approximate, based on IP address)
+We collect the following information after you accept.
 
-**Important**: All IP addresses are anonymized before being stored.
+- **Usage data** includes pages visited, time spent on pages and navigation paths.
+- **Technical data** includes browser type, operating system, device type and screen resolution.
+- **Location data** includes approximate country and city based on your IP address. Google Analytics 4 does not log or store individual IP addresses.
 
-We do not use Google's advertising features: the site keeps Google's advertising consent signals (ad storage,
-ad user data and ad personalization) denied, even when you accept analytics.
+We keep Google's advertising features disabled, including ad storage, ad user data and ad personalization.
 
 ### What We Do NOT Collect
 
@@ -39,7 +38,7 @@ ad user data and ad personalization) denied, even when you accept analytics.
 
 We use analytics data solely to:
 
-- Understand how visitors use our documentation
+- Understand how visitors use the website, documentation and Playground
 - Improve the user experience
 - Identify and fix technical issues
 - Measure the effectiveness of our content
@@ -52,15 +51,14 @@ Cookies are small text files stored on your device when you visit websites.
 
 ### Cookies We Use
 
-Only when you accept analytics, Google Analytics sets these cookies:
+After you accept or decline, we save your choice in a preference cookie shared across `mesozoiclabs.com` and
+its subdomains. It contains only your answer. Google Analytics sets its own cookies only if you accept.
 
 | Cookie | Purpose | Duration |
 |--------|---------|----------|
-| `_ga` | Google Analytics - distinguishes users | 2 years |
-| `_ga_*` | Google Analytics - session state | 2 years |
-
-Your choice itself is not stored in a cookie: the site keeps it in your browser's local storage, under the key
-`mesozoic_cookie_consent`.
+| `mesozoic_cookie_consent` | Remembers your choice of `granted` or `denied` | Up to 180 days |
+| `_ga` | Distinguishes browsers for analytics | Up to 2 years |
+| `_ga_*` | Keeps track of a visit across both sites | Up to 2 years |
 
 The website and Playground also use local storage to remember your Light or Dark setting under `theme`.
 Selecting System clears the saved setting. When you follow a link between the two sites, your browser
@@ -68,17 +66,13 @@ carries the setting in a temporary URL fragment. This works without analytics co
 
 ### Managing Cookies
 
-You can change your cookie preferences at any time by either:
+Choose **Cookie preferences** in the Playground menu or use **Reset Cookie Preferences** at the bottom of this page.
+Resetting forgets your choice and reloads this page so you can decide again. Declining or resetting stops analytics
+on both sites and deletes the shared Google Analytics cookies. You can also clear cookies for `mesozoiclabs.com`
+in your browser and refresh the page.
 
-1. Using the **Reset Cookie Preferences** button at the bottom of this page. It forgets your choice, deletes the
-   Google Analytics cookies, stops analytics for the rest of your visit and reloads the page, so the consent
-   banner asks again.
-2. Clearing your browser's local storage for this site and refreshing the page to see the consent banner again.
-
-Declining in the banner also deletes any Google Analytics cookies this site has set.
-
-If your browser blocks site data, your choice cannot be saved: it applies until you reload the page, and the
-banner asks again next time. You can also disable cookies entirely in your browser settings.
+If your browser blocks site data, your answer applies only to the current page. The banner may appear again when
+you reload or switch sites.
 
 ## Third-Party Services
 
@@ -91,7 +85,7 @@ To opt out of Google Analytics across all websites, you can install the [Google 
 ## Data Retention
 
 - Analytics data is retained for 14 months
-- Your cookie preference stays in your browser's local storage until you reset it or clear your site data
+- Your cookie preference lasts up to 180 days, or until you reset it or clear your cookies
 
 ## Your Rights
 
@@ -118,7 +112,7 @@ For questions about this privacy policy or our data practices, email [hello@find
 
 ## Cookie Settings
 
-To reset your cookie preferences, click the button below:
+Resetting here applies to the website and Playground in this browser.
 
 import CookieResetButton from '@site/src/components/CookieResetButton';
 
