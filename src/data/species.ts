@@ -390,7 +390,8 @@ const catalog = generatedCatalog as RawCatalog;
 // The adapter maps the catalog key for key, so a regenerated JSON of another
 // schema would be read through stale field names; refuse it at module load
 // (build time) rather than render undefined fields (decision D-A8).
-if (catalog.schema_version !== 6) throw new Error(`Generated catalog schema_version must be 6, got ${catalog.schema_version}`);
+if (catalog.schema_version !== 6)
+  throw new Error(`Generated catalog schema_version must be 6, got ${catalog.schema_version}`);
 
 function adaptSuccessMetric(metric: RawSuccessMetric): SuccessMetric {
   return {
@@ -441,7 +442,7 @@ function adaptDeliverable(deliverable: RawResultDeliverable): ResultDeliverable 
 
 function adaptResult(result: RawResult): PublishedResult {
   const deliverables = result.deliverables.map(adaptDeliverable);
-  const primaryDeliverable = deliverables.find((entry) => entry.stageKey === result.primary_deliverable);
+  const primaryDeliverable = deliverables.find(entry => entry.stageKey === result.primary_deliverable);
   if (!primaryDeliverable?.certified) {
     throw new Error(`Published result ${result.summary_path} names no certified primary deliverable`);
   }
@@ -468,7 +469,7 @@ function adaptResult(result: RawResult): PublishedResult {
     deliverables,
     primaryDeliverable,
     targetDeliverable: result.target_deliverable,
-    stages: result.stages.map((stage) => ({
+    stages: result.stages.map(stage => ({
       id: stage.id,
       position: stage.position,
       number: stage.number,
@@ -514,17 +515,20 @@ function adaptStage(stage: RawStage): SpeciesStage {
     recipe: stage.recipe,
     certificationSeeds: stage.certification_seeds,
     passCriteria: stage.pass_criteria,
-    video: stage.video === null ? null : {
-      path: stage.video.path,
-      algorithm: stage.video.algorithm,
-      backend: stage.video.backend,
-      backendVersion: stage.video.backend_version,
-      modelRevisionStatus: stage.video.model_revision_status,
-      verificationStatus: stage.video.verification_status,
-      repositoryCommit: stage.video.repository_commit,
-      modelHash: stage.video.model_hash,
-      configHash: stage.video.config_hash,
-    },
+    video:
+      stage.video === null
+        ? null
+        : {
+            path: stage.video.path,
+            algorithm: stage.video.algorithm,
+            backend: stage.video.backend,
+            backendVersion: stage.video.backend_version,
+            modelRevisionStatus: stage.video.model_revision_status,
+            verificationStatus: stage.video.verification_status,
+            repositoryCommit: stage.video.repository_commit,
+            modelHash: stage.video.model_hash,
+            configHash: stage.video.config_hash,
+          },
   };
 }
 
@@ -580,8 +584,11 @@ export function backendLabel(backend: TrainingBackend): string {
 }
 
 export function successMetricForBackend(species: Species, backend: TrainingBackend) {
-  const metric = species.successMetrics.find((candidate) => candidate.backends.includes(backend));
-  if (!metric) throw new Error(`Generated catalog is missing ${backend} success semantics for ${species.species}/${species.embodiment}`);
+  const metric = species.successMetrics.find(candidate => candidate.backends.includes(backend));
+  if (!metric)
+    throw new Error(
+      `Generated catalog is missing ${backend} success semantics for ${species.species}/${species.embodiment}`,
+    );
   return metric;
 }
 
@@ -612,7 +619,7 @@ export const ALL_MODELS: Species[] = catalog.models.map(adaptSpecies);
 
 /** The model named exactly by its species ID and embodiment; anything else is a build error (decision D-D33). */
 export function requireModel(species: string, embodiment: string): Species {
-  const model = ALL_MODELS.find((entry) => entry.species === species && entry.embodiment === embodiment);
+  const model = ALL_MODELS.find(entry => entry.species === species && entry.embodiment === embodiment);
   if (!model) throw new Error(`Generated catalog is missing model: ${species}/${embodiment}`);
   return model;
 }

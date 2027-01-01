@@ -8,14 +8,25 @@ const embodiment = 'anatomical';
 const release = 'abcd0123'.repeat(8);
 const plant = {physics_revision: 7, policy_interface_revision: 13, visual_revision: 6};
 const manifest = {
-  schema: 'mesozoic-replay/v1', species, embodiment, algorithm: 'ppo', stage: 'recover', release, plant,
+  schema: 'mesozoic-replay/v1',
+  species,
+  embodiment,
+  algorithm: 'ppo',
+  stage: 'recover',
+  release,
+  plant,
   videos: {clean: release + '/clean.mp4', dashboard: release + '/dashboard.mp4'},
   poster: release + '/poster.webp',
 };
 const signal = new AbortController().signal;
-const reader = (fetch, replayDescriptions = {}) => load('components/AnimalPage/replays.ts', {
-  '@site/src/data/replayDescriptions': {replayDescriptions},
-}, createContext({fetch})).loadReplay;
+const reader = (fetch, replayDescriptions = {}) =>
+  load(
+    'components/AnimalPage/replays.ts',
+    {
+      '@site/src/data/replayDescriptions': {replayDescriptions},
+    },
+    createContext({fetch}),
+  ).loadReplay;
 
 test('every land stage has its own latest pointer and immutable pair of recordings', async () => {
   for (const stage of ['hold', 'recover', 'locomote', 'follow_direction']) {
@@ -33,8 +44,11 @@ test('every land stage has its own latest pointer and immutable pair of recordin
     assert.equal(request.options.redirect, 'error');
     assert.equal(request.options.referrerPolicy, 'no-referrer');
     assert.deepEqual(structuredClone(replay), {
-      clean: base + manifest.videos.clean, dashboard: base + manifest.videos.dashboard, poster: base + manifest.poster,
-      plant, verdict: {status: 'unverified'},
+      clean: base + manifest.videos.clean,
+      dashboard: base + manifest.videos.dashboard,
+      poster: base + manifest.poster,
+      plant,
+      verdict: {status: 'unverified'},
     });
   }
 });
@@ -54,15 +68,24 @@ test('only complete, consistent certified groups can supply a Ready verdict', as
   assert.deepEqual(await verdict(group), {status: 'replicated', passingSeeds: 3});
   assert.deepEqual(await verdict({...group, status: 'preview'}), {status: 'preview'});
   for (const bad of [
-    {}, {status: 'unknown'}, {status: 'certified'}, {status: 'provisional'},
-    {...single, status: 'replicated'}, {...group, status: 'certified'}, {...group, plant: undefined},
-    {...group, reconstruction: {}}, {...group, certified: false}, {...group, certification: null},
+    {},
+    {status: 'unknown'},
+    {status: 'certified'},
+    {status: 'provisional'},
+    {...single, status: 'replicated'},
+    {...group, status: 'certified'},
+    {...group, plant: undefined},
+    {...group, reconstruction: {}},
+    {...group, certified: false},
+    {...group, certification: null},
     {...group, certification: {passing_seeds: 2, required_seeds: 3}},
-  ]) assert.deepEqual(await verdict(bad), {status: 'unverified'});
+  ])
+    assert.deepEqual(await verdict(bad), {status: 'unverified'});
   for (const key of ['passing_seeds', 'required_seeds']) {
     for (const value of [undefined, null, true, '2', 0, -1, 2.5, Number.MAX_SAFE_INTEGER + 1]) {
-      assert.deepEqual(await verdict({...group, certification: {...group.certification, [key]: value}}),
-        {status: 'unverified'});
+      assert.deepEqual(await verdict({...group, certification: {...group.certification, [key]: value}}), {
+        status: 'unverified',
+      });
     }
   }
 });
@@ -86,8 +109,14 @@ test('use published episode text when available and match local descriptions by 
   assert.equal(dashboard.dashboardSummary, 'Peak tilt is 12 degrees.');
 
   const next = 'e'.repeat(64);
-  current = {...manifest, release: next, description: ' ', dashboard_summary: [],
-    videos: {clean: next + '/clean.mp4', dashboard: next + '/dashboard.mp4'}, poster: next + '/poster.webp'};
+  current = {
+    ...manifest,
+    release: next,
+    description: ' ',
+    dashboard_summary: [],
+    videos: {clean: next + '/clean.mp4', dashboard: next + '/dashboard.mp4'},
+    poster: next + '/poster.webp',
+  };
   const changed = await lookup();
   assert.equal(changed.description, undefined);
   assert.equal(changed.dashboardSummary, undefined);
@@ -101,15 +130,25 @@ test('support older recordings with unknown plant revisions but reject malformed
   assert.equal(legacy.plant, undefined);
   assert.ok(legacy.clean.endsWith(manifest.videos.clean));
   for (recorded of [
-    null, [], {}, {physics_revision: 7}, {...plant, physics_revision: 0}, {...plant, visual_revision: -1},
-    {...plant, policy_interface_revision: '2'}, {...plant, visual_revision: false},
-    {...plant, policy_interface_revision: 1.5}, {...plant, physics_revision: Number.MAX_SAFE_INTEGER + 1},
-  ]) assert.equal(await read(species, embodiment, 'recover', signal), null);
+    null,
+    [],
+    {},
+    {physics_revision: 7},
+    {...plant, physics_revision: 0},
+    {...plant, visual_revision: -1},
+    {...plant, policy_interface_revision: '2'},
+    {...plant, visual_revision: false},
+    {...plant, policy_interface_revision: 1.5},
+    {...plant, physics_revision: Number.MAX_SAFE_INTEGER + 1},
+  ])
+    assert.equal(await read(species, embodiment, 'recover', signal), null);
 });
 
 test('never consult the media host for robots, unsafe IDs, unknown stages or cancelled requests', async () => {
   let requested = false;
-  const read = reader(() => { requested = true; });
+  const read = reader(() => {
+    requested = true;
+  });
   await read(species, 'robot', 'hold', signal);
   await read(species, embodiment, 'follow', signal);
   await read('../other', embodiment, 'hold', signal);
@@ -131,17 +170,31 @@ test('ignore mismatched identities, bad URLs, partial releases and unavailable r
   let respond;
   const read = reader(() => respond());
   for (const patch of [
-    {schema: 'mesozoic-replay/v2'}, {species: 'other'}, {embodiment: 'robot'}, {algorithm: 'sac'}, {stage: 'hold'},
-    {release: null}, {release: release.toUpperCase()}, {poster: 'https://example.com/poster.webp'},
-    {videos: null}, {videos: {clean: manifest.videos.clean}}, {videos: {...manifest.videos, clean: '../clean.mp4'}},
+    {schema: 'mesozoic-replay/v2'},
+    {species: 'other'},
+    {embodiment: 'robot'},
+    {algorithm: 'sac'},
+    {stage: 'hold'},
+    {release: null},
+    {release: release.toUpperCase()},
+    {poster: 'https://example.com/poster.webp'},
+    {videos: null},
+    {videos: {clean: manifest.videos.clean}},
+    {videos: {...manifest.videos, clean: '../clean.mp4'}},
     {videos: {...manifest.videos, dashboard: 'a'.repeat(64) + '/dashboard.mp4'}},
   ]) {
     respond = () => Response.json({...manifest, ...patch});
     assert.equal(await read(species, embodiment, 'recover', signal), null);
   }
   for (respond of [
-    () => new Response(null, {status: 204}), () => new Response('missing', {status: 404}),
+    () => new Response(null, {status: 204}),
+    () => new Response('missing', {status: 404}),
     () => Response.json(manifest, {status: 206}),
-    () => new Response('bad JSON'), () => Response.json(null), () => { throw new Error('offline'); },
-  ]) assert.equal(await read(species, embodiment, 'recover', signal), null);
+    () => new Response('bad JSON'),
+    () => Response.json(null),
+    () => {
+      throw new Error('offline');
+    },
+  ])
+    assert.equal(await read(species, embodiment, 'recover', signal), null);
 });

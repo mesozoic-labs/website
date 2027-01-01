@@ -10,14 +10,11 @@ module.exports = function animalPages({siteDir}) {
       return [catalogPath, path.join(profileDir, '*.tsx')];
     },
     async loadContent() {
-      const [catalogJson, profiles] = await Promise.all([
-        fs.readFile(catalogPath, 'utf8'),
-        fs.readdir(profileDir),
-      ]);
+      const [catalogJson, profiles] = await Promise.all([fs.readFile(catalogPath, 'utf8'), fs.readdir(profileDir)]);
       const catalog = JSON.parse(catalogJson);
       const existingPages = new Set(profiles);
-      const species = new Set(catalog.models.map((model) => model.species));
-      return [...species].filter((slug) => !existingPages.has(slug + '.tsx'));
+      const species = new Set(catalog.models.map(model => model.species));
+      return [...species].filter(slug => !existingPages.has(slug + '.tsx'));
     },
     contentLoaded({content, actions}) {
       for (const slug of content) {

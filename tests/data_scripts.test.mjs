@@ -22,11 +22,12 @@ function site(t, script, files) {
   t.after(() => rmSync(root, {recursive: true, force: true}));
   cpSync(new URL(script, SCRIPTS), join(root, 'scripts', script));
   write(root, files);
-  const run = (...args) => new Promise(done => {
-    execFile(process.execPath, [join(root, 'scripts', script), ...args], (error, stdout, stderr) => {
-      done({code: error?.code ?? 0, output: stdout + stderr});
+  const run = (...args) =>
+    new Promise(done => {
+      execFile(process.execPath, [join(root, 'scripts', script), ...args], (error, stdout, stderr) => {
+        done({code: error?.code ?? 0, output: stdout + stderr});
+      });
     });
-  });
   return {root, run};
 }
 
@@ -36,9 +37,10 @@ test('the recorded data commit is empty or a full commit ID', () => {
 });
 
 test('pull-labs-data copies the recorded commit and notices edited copies', async t => {
-  const catalog = (...names) => JSON.stringify({models: [{stages: [
-    {video: null}, ...names.map(name => ({video: {path: `/videos/${name}.mp4`}})),
-  ]}]});
+  const catalog = (...names) =>
+    JSON.stringify({
+      models: [{stages: [{video: null}, ...names.map(name => ({video: {path: `/videos/${name}.mp4`}}))]}],
+    });
   const {root, run} = site(t, 'pull-labs-data.mjs', {
     'labs-data.json': '{"commit": null}',
     'src/data/species.generated.json': catalog('old'),
@@ -46,8 +48,22 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
     'static/videos/walk.mp4': 'made here',
   });
   const labs = join(root, 'labs');
-  const git = (...args) => execFileSync('git', ['-C', labs, '-c', 'user.name=test', '-c', 'user.email=test@example.invalid',
-    '-c', 'commit.gpgsign=false', ...args], {encoding: 'utf8'}).trim();
+  const git = (...args) =>
+    execFileSync(
+      'git',
+      [
+        '-C',
+        labs,
+        '-c',
+        'user.name=test',
+        '-c',
+        'user.email=test@example.invalid',
+        '-c',
+        'commit.gpgsign=false',
+        ...args,
+      ],
+      {encoding: 'utf8'},
+    ).trim();
   write(labs, {
     'media/species.generated.json': catalog('new'),
     'media/videos/new.mp4': 'video',
@@ -101,7 +117,10 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
   assert.match(edited.output, /differ from mesozoic-labs[^]*species\.generated\.json/);
 
   // The recorded commit may be gone for good, or the checkout may be out of date.
-  write(root, {'src/data/species.generated.json': catalog('new'), 'labs-data.json': JSON.stringify({commit: 'f'.repeat(40)})});
+  write(root, {
+    'src/data/species.generated.json': catalog('new'),
+    'labs-data.json': JSON.stringify({commit: 'f'.repeat(40)}),
+  });
   const moved = await run('--from', labs);
   assert.equal(moved.code, 0);
   assert.match(moved.output, /doesn't include f{40}[^]*git pull/);
@@ -116,5 +135,9 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
   assert.match(broken.output, /missing\.mp4/);
   assert.equal(here('src/data/species.generated.json'), catalog());
   write(root, {'src/data/species.generated.json': catalog('new')});
-  assert.equal((await run('--check', '--from', labs)).code, 0, '--check compares with the recorded commit, not with the newest');
+  assert.equal(
+    (await run('--check', '--from', labs)).code,
+    0,
+    '--check compares with the recorded commit, not with the newest',
+  );
 });

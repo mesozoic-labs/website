@@ -26,5 +26,8 @@ test('a failed rotation leaves a still image and an accessible way to the scene'
   await expect(panel.locator('img[src*="/videos/turntables/"]')).toBeVisible();
   await expect(panel.getByRole('button', {name: /^Turn Keuppia|rotation/})).toHaveCount(0);
   await expect(panel.locator('[aria-keyshortcuts]')).toHaveCount(0);
-  await expect(page.getByRole('link', {name: /^View in 3D/})).toHaveAttribute('href', 'https://play.mesozoiclabs.com/keuppia/');
+  await expect(page.getByRole('link', {name: /^View in 3D/})).toHaveAttribute(
+    'href',
+    'https://play.mesozoiclabs.com/keuppia/',
+  );
 });

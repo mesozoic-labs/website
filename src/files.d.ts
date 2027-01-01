@@ -1,5 +1,10 @@
-/** The build copies an imported font and puts its address in the place of the import. */
+/** The build copies imported assets and puts their addresses in place of the imports. */
 declare module '*.woff2' {
+  const address: string;
+  export default address;
+}
+
+declare module '*.gif' {
   const address: string;
   export default address;
 }

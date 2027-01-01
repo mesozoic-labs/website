@@ -40,16 +40,26 @@ export default function Animals(): React.JSX.Element {
         <header className={styles.intro}>
           <div>
             <h1>Animals</h1>
-            <p>Choose an animal to explore its anatomy and behavior. “View in 3D” opens an animated reconstruction in the Playground.</p>
+            <p>
+              Choose an animal to explore its anatomy and behavior. “View in 3D” opens an animated reconstruction in the
+              Playground.
+            </p>
           </div>
-          {motion.enabled !== null && <p className={styles.tip}><RotationHelp motion={motion} plural /></p>}
+          {motion.enabled !== null && (
+            <p className={styles.tip}>
+              <RotationHelp motion={motion} plural />
+            </p>
+          )}
         </header>
         <div className={styles.controls}>
           <nav className={styles.habitats} aria-label="Filter animals by habitat">
             <span>Habitat</span>
             {filters.map(filter => (
-              <Link key={filter.habitat} to={'/animals' + collectionSearch(filter.habitat, sort)}
-                aria-current={habitat === filter.habitat ? 'page' : undefined}>
+              <Link
+                key={filter.habitat}
+                to={'/animals' + collectionSearch(filter.habitat, sort)}
+                aria-current={habitat === filter.habitat ? 'page' : undefined}
+              >
                 {filter.label}
               </Link>
             ))}
@@ -58,7 +68,10 @@ export default function Animals(): React.JSX.Element {
             <RotationButton motion={motion} plural />
             <label className={styles.sort}>
               Sort<span className="sr-only"> by name</span>
-              <select value={sort} onChange={event => history.push({pathname, search: collectionSearch(habitat, event.target.value)})}>
+              <select
+                value={sort}
+                onChange={event => history.push({pathname, search: collectionSearch(habitat, event.target.value)})}
+              >
                 <option value="az">A–Z</option>
                 <option value="za">Z–A</option>
               </select>
@@ -66,7 +79,8 @@ export default function Animals(): React.JSX.Element {
           </div>
         </div>
         <p className="sr-only" role="status">
-          {animals.length} {habitat === 'all' ? '' : habitat + ' '}animals, sorted by name {sort === 'az' ? 'A to Z' : 'Z to A'}.
+          {animals.length} {habitat === 'all' ? '' : habitat + ' '}animals, sorted by name{' '}
+          {sort === 'az' ? 'A to Z' : 'Z to A'}.
         </p>
         <AnimalGrid animals={animals} motion={motion} />
       </main>

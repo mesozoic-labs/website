@@ -29,8 +29,12 @@ function catalogStatus(model: Species, stage: SpeciesStage): {status: Status; no
     if (!record) continue;
     const test = run.stages.find(row => row.id === stage.id);
     let status: Status = 'unverified';
-    if (run.provenance.modelRevisionStatus !== 'current' || test?.gateRetired ||
-        !test?.currentGateKind || record.gateKind !== test.currentGateKind) {
+    if (
+      run.provenance.modelRevisionStatus !== 'current' ||
+      test?.gateRetired ||
+      !test?.currentGateKind ||
+      record.gateKind !== test.currentGateKind
+    ) {
       status = 'historical';
     } else if (run.provenance.verificationStatus === 'verified') {
       if (record.certificationStatus === 'uncertified') {
@@ -38,8 +42,11 @@ function catalogStatus(model: Species, stage: SpeciesStage): {status: Status; no
       } else if (record.certified && test.passed === true) {
         if (record.provisional === true) {
           status = 'provisional';
-        } else if (record.provisional === false && record.replicationCount >= stage.certificationSeeds &&
-            (record.certificationStatus === 'certified' || record.certificationStatus === 'replicated')) {
+        } else if (
+          record.provisional === false &&
+          record.replicationCount >= stage.certificationSeeds &&
+          (record.certificationStatus === 'certified' || record.certificationStatus === 'replicated')
+        ) {
           status = record.replicated ? 'replicated' : 'certified';
         }
       }
@@ -60,8 +67,11 @@ function releaseStatus(model: Species, stage: SpeciesStage, release: Replay): {s
   if (!('passingSeeds' in verdict)) return verdict;
   const current = model.model.plantContract;
   // A visual revision can change the rendering without changing the policy.
-  if (!plant || plant.physics_revision !== current.physics.revision ||
-      plant.policy_interface_revision !== current.policyInterface.revision) {
+  if (
+    !plant ||
+    plant.physics_revision !== current.physics.revision ||
+    plant.policy_interface_revision !== current.policyInterface.revision
+  ) {
     return {status: 'historical', note: 'Certified on a different plant'};
   }
   if (verdict.passingSeeds < stage.certificationSeeds) {
@@ -74,11 +84,18 @@ type StatusProps = {status: 'scripted'} | {model: Species; stage: SpeciesStage; 
 
 export function BehaviorStatus(props: StatusProps) {
   if ('model' in props && props.release === undefined) {
-    return <div className={styles.status} aria-busy="true"><small>Checking release…</small></div>;
+    return (
+      <div className={styles.status} aria-busy="true">
+        <small>Checking release…</small>
+      </div>
+    );
   }
-  const {status, note} = 'status' in props
-    ? {status: props.status, note: 'This movement follows a script. Only trained behaviors can earn certification.'}
-    : props.release ? releaseStatus(props.model, props.stage, props.release) : catalogStatus(props.model, props.stage);
+  const {status, note} =
+    'status' in props
+      ? {status: props.status, note: 'This movement follows a script. Only trained behaviors can earn certification.'}
+      : props.release
+        ? releaseStatus(props.model, props.stage, props.release)
+        : catalogStatus(props.model, props.stage);
   const ready = status === 'certified' || status === 'replicated';
   return (
     <div className={styles.status}>

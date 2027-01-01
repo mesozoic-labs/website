@@ -26,13 +26,22 @@ const FILES = [
   ['docs/models/triceratops_horridus/img/footfalls.png', 'docs/reviews/triceratops_horridus_2026_12/footfalls.png'],
   ['docs/models/tyrannosaurus_rex/img/anatomy.png', 'docs/reviews/tyrannosaurus_rex_2026_12/anatomy.png'],
   ['docs/models/tyrannosaurus_rex/img/footfalls.png', 'docs/reviews/tyrannosaurus_rex_2026_12/footfalls.png'],
-  ['docs/models/velociraptor_mongoliensis/img/anatomy.png', 'docs/reviews/velociraptor_mongoliensis_2026_12/anatomy.png'],
-  ['docs/models/velociraptor_mongoliensis/img/footfalls.png', 'docs/reviews/velociraptor_mongoliensis_2026_12/footfalls.png'],
+  [
+    'docs/models/velociraptor_mongoliensis/img/anatomy.png',
+    'docs/reviews/velociraptor_mongoliensis_2026_12/anatomy.png',
+  ],
+  [
+    'docs/models/velociraptor_mongoliensis/img/footfalls.png',
+    'docs/reviews/velociraptor_mongoliensis_2026_12/footfalls.png',
+  ],
 ];
 
 /** The videos and posters a catalog names: their path here, then their path in mesozoic-labs. */
 function media(catalog) {
-  const videos = catalog.models.flatMap(model => model.stages).filter(stage => stage.video).map(stage => stage.video.path);
+  const videos = catalog.models
+    .flatMap(model => model.stages)
+    .filter(stage => stage.video)
+    .map(stage => stage.video.path);
   return videos.flatMap(path => {
     const name = path.match(/^\/videos\/([\w-]+)\.mp4$/)?.[1];
     if (!name) throw new Error(`The catalog names a video in an unexpected place: ${path}`);
@@ -44,10 +53,12 @@ function media(catalog) {
 }
 
 function main() {
-  const {values: options} = parseArgs({options: {
-    from: {type: 'string', default: join(SITE, '../mesozoic-labs')},
-    check: {type: 'boolean', default: false},
-  }});
+  const {values: options} = parseArgs({
+    options: {
+      from: {type: 'string', default: join(SITE, '../mesozoic-labs')},
+      check: {type: 'boolean', default: false},
+    },
+  });
   const labs = resolve(options.from);
   if (!existsSync(join(labs, '.git'))) {
     throw new Error(`${labs} is not a checkout of mesozoic-labs. Clone it there, or name another folder with --from.`);
@@ -55,12 +66,14 @@ function main() {
   const git = (...args) => execFileSync('git', ['-C', labs, ...args], {maxBuffer: 2 ** 30, stdio: 'pipe'});
 
   const recorded = JSON.parse(readFileSync(RECORD, 'utf8')).commit;
-  if (options.check && !recorded) throw new Error('labs-data.json records no commit yet. Run this once without --check.');
+  if (options.check && !recorded)
+    throw new Error('labs-data.json records no commit yet. Run this once without --check.');
   const commit = options.check ? recorded : git('rev-parse', 'HEAD').toString().trim();
 
   /** What a commit holds, and what is different here. */
   const compare = commit => {
-    const read = path => git('cat-file', 'blob', `${commit}:${path}`), catalog = read('media/species.generated.json');
+    const read = path => git('cat-file', 'blob', `${commit}:${path}`),
+      catalog = read('media/species.generated.json');
     const files = new Map([[CATALOG, catalog]]);
     for (const [here, there] of [...media(JSON.parse(catalog)), ...FILES]) files.set(here, read(there));
 
@@ -70,7 +83,12 @@ function main() {
     });
     const current = media(JSON.parse(readFileSync(join(SITE, CATALOG), 'utf8'))).map(([here]) => here);
     const dropped = current.filter(path => !files.has(path) && existsSync(join(SITE, path)));
-    return {files, changed, dropped, list: [...changed.map(([path]) => path), ...dropped.map(path => `${path} (no longer in the catalog)`)]};
+    return {
+      files,
+      changed,
+      dropped,
+      list: [...changed.map(([path]) => path), ...dropped.map(path => `${path} (no longer in the catalog)`)],
+    };
   };
   // Read everything before writing anything, so a missing file leaves the site as it was.
   const {files, changed, dropped, list} = compare(commit);
@@ -81,7 +99,13 @@ function main() {
     return;
   }
   // The files can be right while the recorded commit is wrong, or gone from mesozoic-labs.
-  const fits = commit => { try { return !compare(commit).list.length; } catch { return false; } };
+  const fits = commit => {
+    try {
+      return !compare(commit).list.length;
+    } catch {
+      return false;
+    }
+  };
   if (!list.length && recorded && fits(recorded)) {
     console.log(`Nothing changed since ${recorded}.`);
     return;
@@ -94,9 +118,18 @@ function main() {
   writeFileSync(RECORD, JSON.stringify({commit}, null, 2) + '\n');
   console.log(`Took ${files.size} files from mesozoic-labs at ${commit}. Changed:\n  ${list.join('\n  ') || 'none'}`);
   // An old checkout brings old data back. But the recorded commit may also be gone for good, so this is only a warning.
-  const follows = commit => { try { git('merge-base', '--is-ancestor', commit, 'HEAD'); return true; } catch { return false; } };
+  const follows = commit => {
+    try {
+      git('merge-base', '--is-ancestor', commit, 'HEAD');
+      return true;
+    } catch {
+      return false;
+    }
+  };
   if (recorded && !follows(recorded)) {
-    console.warn(`That checkout doesn't include ${recorded}, the commit recorded before. If it is out of date, undo this, run git pull there and start again.`);
+    console.warn(
+      `That checkout doesn't include ${recorded}, the commit recorded before. If it is out of date, undo this, run git pull there and start again.`,
+    );
   }
 }
 

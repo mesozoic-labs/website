@@ -28,8 +28,23 @@ interface AnimalHeaderProps {
 }
 
 export function AnimalHeader({
-  animal, model, behaviors, children, speciesId, classification, collection, collectionTo, modelLabel, title, description,
-  image, alt, caption, source, sourceLabel = 'Model source', compact = false,
+  animal,
+  model,
+  behaviors,
+  children,
+  speciesId,
+  classification,
+  collection,
+  collectionTo,
+  modelLabel,
+  title,
+  description,
+  image,
+  alt,
+  caption,
+  source,
+  sourceLabel = 'Model source',
+  compact = false,
 }: AnimalHeaderProps) {
   const motion = useTurntableMotion();
   const {name, scientificName} = animal;
@@ -43,7 +58,15 @@ export function AnimalHeader({
         </div>
         <a className={styles.repository} href={huggingFaceRepository(speciesId)}>
           Hugging Face<span className="sr-only"> repository for {scientificName} (anatomical PPO)</span>
-          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <svg
+            aria-hidden="true"
+            width="15"
+            height="15"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          >
             <path d="M3 13 13 3M4 3h9v9" />
           </svg>
         </a>
@@ -51,7 +74,9 @@ export function AnimalHeader({
       <div className={styles.titleRow}>
         <div>
           <h1>{name}</h1>
-          <p className={styles.scientificName}><i>{scientificName}</i></p>
+          <p className={styles.scientificName}>
+            <i>{scientificName}</i>
+          </p>
         </div>
         <div className={styles.profileAction}>
           <p className={styles.classification}>{classification}</p>
@@ -60,10 +85,12 @@ export function AnimalHeader({
       </div>
       {model && animal.models.length > 1 && (
         <nav className={styles.versions} aria-label="Choose a model">
-          {animal.models.map((option) => (
-            <Link key={option.embodiment}
+          {animal.models.map(option => (
+            <Link
+              key={option.embodiment}
               to={'/animals/' + animal.slug + '?version=' + option.embodiment}
-              aria-current={option.embodiment === model.embodiment ? 'true' : undefined}>
+              aria-current={option.embodiment === model.embodiment ? 'true' : undefined}
+            >
               {option.embodiment === 'robot' ? 'Robot simulation' : 'Anatomical model'}
             </Link>
           ))}
@@ -79,7 +106,14 @@ export function AnimalHeader({
         )}
         <figure className={compact ? styles.compactSpecimen : styles.specimen}>
           <div className={styles.plate}>
-            <Turntable key={image} name={name} className={styles.specimenImage} image={image} alt={alt} motion={motion} />
+            <Turntable
+              key={image}
+              name={name}
+              className={styles.specimenImage}
+              image={image}
+              alt={alt}
+              motion={motion}
+            />
             <div className={styles.plateText}>
               <p className={styles.meta}>{modelLabel}</p>
               <h2>{title}</h2>
@@ -91,7 +125,8 @@ export function AnimalHeader({
           </div>
           <figcaption className={styles.caption}>
             <span className={styles.captionControls}>
-              {caption}<RotationHelp motion={motion} />
+              {caption}
+              <RotationHelp motion={motion} />
             </span>
             <a href={source}>{sourceLabel}</a>
           </figcaption>

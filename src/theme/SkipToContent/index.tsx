@@ -7,14 +7,18 @@ export default function SkipToContent() {
   return (
     <>
       <div role="region" aria-label="Skip navigation">
-        <a className="skip-link" href={`#${SkipToContentFallbackId}`} onClick={event => {
-          const main = document.querySelector('main');
-          if (!main) return;
-          event.preventDefault();
-          main.tabIndex = -1;
-          main.focus({preventScroll: true});
-          main.scrollIntoView({block: 'start'});
-        }}>
+        <a
+          className="skip-link"
+          href={`#${SkipToContentFallbackId}`}
+          onClick={event => {
+            const main = document.querySelector('main');
+            if (!main) return;
+            event.preventDefault();
+            main.tabIndex = -1;
+            main.focus({preventScroll: true});
+            main.scrollIntoView({block: 'start'});
+          }}
+        >
           Skip to main content
         </a>
       </div>

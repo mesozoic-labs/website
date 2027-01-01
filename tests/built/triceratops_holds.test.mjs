@@ -3,7 +3,10 @@ import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 
 test('the six-heading hold pages preserve the distinct Triceratops displacement limits', () => {
-  for (const [embodiment, limit] of [['anatomical', 0.025], ['robot', 0.0008]]) {
+  for (const [embodiment, limit] of [
+    ['anatomical', 0.025],
+    ['robot', 0.0008],
+  ]) {
     const page = new URL(`../../build/docs/models/triceratops_horridus/${embodiment}.html`, import.meta.url);
     const html = readFileSync(page, 'utf8');
     assert.ok(html.includes('seeds clean at all six headings'), embodiment);

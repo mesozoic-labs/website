@@ -4,9 +4,7 @@ import type {RecordedPlant} from '@site/src/data/species';
 const ROOT = 'https://media.mesozoiclabs.com/replays';
 const STAGES = ['hold', 'recover', 'locomote', 'follow_direction'];
 
-type Verdict =
-  | {status: 'preview' | 'unverified'}
-  | {status: 'certified' | 'replicated'; passingSeeds: number};
+type Verdict = {status: 'preview' | 'unverified'} | {status: 'certified' | 'replicated'; passingSeeds: number};
 
 export type Replay = {
   verdict: Verdict;
@@ -31,11 +29,20 @@ function positiveInteger(value: unknown): value is number {
 function verdict(data: Record<string, unknown>): Verdict {
   const {status, certification} = data;
   if (status === 'preview') return {status};
-  if ((status === 'certified' || status === 'replicated') && object(certification) &&
-      data.plant !== undefined && data.reconstruction === undefined && data.certified === undefined) {
+  if (
+    (status === 'certified' || status === 'replicated') &&
+    object(certification) &&
+    data.plant !== undefined &&
+    data.reconstruction === undefined &&
+    data.certified === undefined
+  ) {
     const {passing_seeds: passed, required_seeds: required} = certification;
-    if (positiveInteger(passed) && positiveInteger(required) && passed >= required &&
-        (status === 'replicated') === (passed > 1)) {
+    if (
+      positiveInteger(passed) &&
+      positiveInteger(required) &&
+      passed >= required &&
+      (status === 'replicated') === passed > 1
+    ) {
       return {status, passingSeeds: passed};
     }
   }
@@ -47,30 +54,62 @@ function plainText(value: unknown) {
 }
 
 /** A release is optional. Resolve every asset from the expected identity and the same content digest. */
-export async function loadReplay(species: string, embodiment: string, stage: string, signal: AbortSignal): Promise<Replay | null> {
-  if (signal.aborted || !/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/.test(species) ||
-      embodiment !== 'anatomical' || !STAGES.includes(stage)) return null;
+export async function loadReplay(
+  species: string,
+  embodiment: string,
+  stage: string,
+  signal: AbortSignal,
+): Promise<Replay | null> {
+  if (
+    signal.aborted ||
+    !/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/.test(species) ||
+    embodiment !== 'anatomical' ||
+    !STAGES.includes(stage)
+  )
+    return null;
   const base = `${ROOT}/${species}/${embodiment}/ppo/${stage}/`;
   try {
     const response = await fetch(base + 'latest.json', {
-      signal, cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
+      signal,
+      cache: 'no-store',
+      credentials: 'omit',
+      redirect: 'error',
+      referrerPolicy: 'no-referrer',
     });
     if (response.status !== 200) return null;
     const data: unknown = await response.json();
-    if (signal.aborted || !object(data) || data.schema !== 'mesozoic-replay/v1' || data.species !== species ||
-        data.embodiment !== embodiment || data.algorithm !== 'ppo' || data.stage !== stage ||
-        typeof data.release !== 'string' || !/^[a-f0-9]{64}$/.test(data.release) || !object(data.videos) ||
-        data.videos.clean !== data.release + '/clean.mp4' || data.videos.dashboard !== data.release + '/dashboard.mp4' ||
-        data.poster !== data.release + '/poster.webp') return null;
+    if (
+      signal.aborted ||
+      !object(data) ||
+      data.schema !== 'mesozoic-replay/v1' ||
+      data.species !== species ||
+      data.embodiment !== embodiment ||
+      data.algorithm !== 'ppo' ||
+      data.stage !== stage ||
+      typeof data.release !== 'string' ||
+      !/^[a-f0-9]{64}$/.test(data.release) ||
+      !object(data.videos) ||
+      data.videos.clean !== data.release + '/clean.mp4' ||
+      data.videos.dashboard !== data.release + '/dashboard.mp4' ||
+      data.poster !== data.release + '/poster.webp'
+    )
+      return null;
     const replay: Replay = {
-      clean: base + data.videos.clean, dashboard: base + data.videos.dashboard, poster: base + data.poster,
+      clean: base + data.videos.clean,
+      dashboard: base + data.videos.dashboard,
+      poster: base + data.poster,
       verdict: verdict(data),
     };
     // Early v1 releases omit the recorded plant. New ones supply all three revisions.
     if (data.plant !== undefined) {
       if (!object(data.plant)) return null;
       const {physics_revision, policy_interface_revision, visual_revision} = data.plant;
-      if (!positiveInteger(physics_revision) || !positiveInteger(policy_interface_revision) || !positiveInteger(visual_revision)) return null;
+      if (
+        !positiveInteger(physics_revision) ||
+        !positiveInteger(policy_interface_revision) ||
+        !positiveInteger(visual_revision)
+      )
+        return null;
       replay.plant = {physics_revision, policy_interface_revision, visual_revision};
     }
     // Older manifests can be annotated on the site without republishing the videos.

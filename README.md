@@ -21,10 +21,13 @@ npm ci
 npm start            # local site that reloads as you edit
 ```
 
-Before you open a pull request, run the checks that the [workflow](.github/workflows/checks.yml) runs:
+Run `npm run check` for ESLint, Prettier, strict TypeScript and unit tests. Use `npm run lint` to check code and React Hooks, `npm run typecheck` for the compiler alone and `npm run format` to apply Prettier to JavaScript and TypeScript. Generated files and build output stay untouched.
+
+For the full [pull request checks](.github/workflows/checks.yml), run
 
 ```sh
-npm run build        # type check, unit tests, build, checks of the built pages, packing for Cloudflare
+npm run lint && npm run format:check
+GA_MEASUREMENT_ID=G-A11YTEST npm run build   # type check, unit tests, build and Cloudflare packaging
 npm run test:a11y    # needs two browsers, see ACCESSIBILITY.md
 ```
 
