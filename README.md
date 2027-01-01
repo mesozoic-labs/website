@@ -37,6 +37,14 @@ ruff format --check tools
 
 Use `ruff format tools` to apply formatting. These checks run in CI without loading the 3D or simulation libraries. Running the site only needs Node.
 
+## Dependency updates
+
+[Dependabot](.github/dependabot.yml) checks npm packages, GitHub Actions and the Ruff pin in `requirements-lint.txt` on Mondays. It groups minor and patch updates by ecosystem and opens separate pull requests for major upgrades. Review the changes and wait for CI and the Cloudflare preview before merging.
+
+GitHub manages **Dependabot alerts** and **Dependabot security updates** separately under the repository's security settings. When enabled, security fixes can arrive before the next weekly check.
+
+Miniflare `5.20261217.1` pins `ws` to `8.23.1`. The npm override applies only to that Miniflare version. When upgrading Cloudflare's tools, check `npm ls ws` and remove the override once the upstream dependency includes the fix.
+
 ## Shared design
 
 The [website](https://github.com/mesozoic-labs/website) owns the wordmark, the color mode script, the analytics consent scripts (`headScript.ts` and `consent.ts`) and shared styles for type, spacing, colors, navigation, focus and turn controls. Their local copies keep the viewer independent of another server. Edit the originals there. To refresh or compare them, run `npm run sync:design` or `npm run check:design` here with the website checked out in `../website`. Append `-- /path/to/website` for another location.
@@ -107,9 +115,19 @@ They need Python with numpy, scipy and Pillow. After you move the sun of the flo
 
 ## How it is published
 
-Cloudflare builds every push with `npm run build` and serves the folder `dist/`, as [`wrangler.jsonc`](wrangler.jsonc) says. The branch `main` goes live, and every other branch gets a test address. If a check in `npm run build` fails, the last good version stays online.
+Use the Cloudflare CLI (`cf`) for production and preview deployments, as on the main website. Here, `npm run build` checks the types and tests, then Vite generates `dist/`. The `cf` commands package those static files directly. The [Worker configuration](cloudflare.config.ts) keeps real animal pages and the custom 404 page. The dashboard owns the domain `play.mesozoiclabs.com`.
 
-Two settings belong to this. On GitHub, the app **Cloudflare Workers and Pages** needs access to this repository. Otherwise Cloudflare doesn't hear of a push. In the Cloudflare dashboard, the Worker `playground` holds the address play.mesozoiclabs.com.
+Use these Workers Builds settings for the existing `playground` Worker. The GitHub app **Cloudflare Workers and Pages** needs access to this repository.
+
+| Setting | Command |
+| --- | --- |
+| Build | `npm run build` |
+| Deploy from `main` | `npm run deploy` |
+| Deploy a branch preview | `npm run deploy:preview` |
+
+After building, `npm run deploy -- --dry-run` packages the site locally without uploading. To check preview arguments only, run `npm run deploy:preview -- --dry-run`.
+
+Workers Builds stores its commands outside Git. Keep [wrangler.jsonc](wrangler.jsonc) for existing Wrangler commands until both commands above have run successfully in the dashboard. During the transition, keep the Worker name, compatibility date, preview settings and 404 behavior identical. Leave custom domains out of both files.
 
 ### Cookies and analytics
 
