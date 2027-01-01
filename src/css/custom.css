@@ -71,7 +71,7 @@ h1, h2, h3, h4, h5, h6 {
   text-wrap: balance;
 }
 
-/* The full menu stays on one line above the Docusaurus mobile breakpoint. */
+/* The full menu stays on one line at standard text sizes. */
 .navbar {
   height: auto;
   padding: 0 var(--ml-side);
@@ -102,6 +102,20 @@ html[data-theme='dark'] .avatar__photo[src='/img/logo.svg'] { content: url('/img
 .navbar-sidebar { background-color: var(--museum-paper); }
 .navbar-sidebar .menu__link { min-height: var(--ml-target); }
 .navbar-sidebar__brand { height: 4rem; }
+
+/* With enlarged text, save space for the wordmark. Let the links move
+   below it as a group if a single row would squeeze the logo out. */
+@media (min-width: 997px) and (max-width: 45em) {
+  .navbar {
+    --ml-nav-gap: 12px;
+    padding-inline: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  .navbar__inner { gap: 0 16px; }
+  .navbar__items:not(.navbar__items--right) { min-width: 112px; }
+  .navbar__items--right { flex-wrap: wrap; min-width: 0; }
+  .navbar__brand .navbar__logo { max-width: 196px; }
+  .navbar .navbar__item { padding-block: 0; }
+}
 
 /* It stays in sight while the page scrolls, but only in wide windows. */
 @media (max-width: 996px) {

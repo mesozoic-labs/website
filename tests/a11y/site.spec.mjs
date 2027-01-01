@@ -397,6 +397,15 @@ test('enlarged text leaves room for both the logo and navigation', async ({page,
   await expectNoOverflow(page);
   await visit(page, '/animals/tyrannosaurus_rex');
   await expectNoOverflow(page);
+  if (viewport.width > 996) {
+    // Just above the mobile breakpoint the whole menu moves below the logo.
+    await page.setViewportSize({width: 997, height: 600});
+    const logo = await page.locator('.navbar__inner .navbar__logo').boundingBox();
+    const first = await page.locator('.navbar__inner .nav-animals').boundingBox();
+    expect(logo.width).toBeGreaterThan(70);
+    expect(logo.y + logo.height).toBeLessThanOrEqual(first.y);
+    await expectNoOverflow(page);
+  }
 });
 
 test('mobile menu and table of contents expose their state', async ({page}) => {
