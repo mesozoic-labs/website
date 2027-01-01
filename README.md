@@ -115,9 +115,19 @@ They need Python with numpy, scipy and Pillow. After you move the sun of the flo
 
 ## How it is published
 
-Cloudflare builds every push with `npm run build` and serves the folder `dist/`, as [`wrangler.jsonc`](wrangler.jsonc) says. The branch `main` goes live, and every other branch gets a test address. If a check in `npm run build` fails, the last good version stays online.
+Use the Cloudflare CLI (`cf`) for production and preview deployments, as on the main website. Here, `npm run build` checks the types and tests, then Vite generates `dist/`. The `cf` commands package those static files directly. The [Worker configuration](cloudflare.config.ts) keeps real animal pages and the custom 404 page. The dashboard owns the domain `play.mesozoiclabs.com`.
 
-Two settings belong to this. On GitHub, the app **Cloudflare Workers and Pages** needs access to this repository. Otherwise Cloudflare doesn't hear of a push. In the Cloudflare dashboard, the Worker `playground` holds the address play.mesozoiclabs.com.
+Use these Workers Builds settings for the existing `playground` Worker. The GitHub app **Cloudflare Workers and Pages** needs access to this repository.
+
+| Setting | Command |
+| --- | --- |
+| Build | `npm run build` |
+| Deploy from `main` | `npm run deploy` |
+| Deploy a branch preview | `npm run deploy:preview` |
+
+After building, `npm run deploy -- --dry-run` packages the site locally without uploading. To check preview arguments only, run `npm run deploy:preview -- --dry-run`.
+
+Workers Builds stores its commands outside Git. Keep [wrangler.jsonc](wrangler.jsonc) for existing Wrangler commands until both commands above have run successfully in the dashboard. During the transition, keep the Worker name, compatibility date, preview settings and 404 behavior identical. Leave custom domains out of both files.
 
 ### Cookies and analytics
 

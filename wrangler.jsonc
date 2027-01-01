@@ -1,4 +1,5 @@
-// How Cloudflare publishes the playground: as the built files of dist/. There is no program behind them.
+// Compatibility for existing Workers Builds commands during the cutover to cf.
+// Keep the Worker and asset settings in sync with cloudflare.config.ts.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   // The Worker in the Cloudflare dashboard must have the same name.

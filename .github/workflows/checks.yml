@@ -56,6 +56,11 @@ jobs:
       - run: npm run build
         env:
           GA_MEASUREMENT_ID: ${{ matrix.part == 'consent' && 'G-A11YTEST' || '' }}
+      - name: Validate Cloudflare packaging and preview arguments
+        if: matrix.part == 'reading'
+        run: |
+          npm run deploy -- --dry-run
+          npm run deploy:preview -- --dry-run
       - if: matrix.part != 'consent'
         run: npx playwright install --with-deps --only-shell chromium
       - if: matrix.part == 'consent'

@@ -11,6 +11,7 @@ export default defineConfig([
     'test-results/',
     '.venv/',
     '.wrangler/',
+    '.cloudflare/',
     'places/',
     'walkers/',
     // Synced from the website by tools/design.mjs.
