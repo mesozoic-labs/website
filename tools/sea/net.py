@@ -39,7 +39,9 @@ def main():
     start = np.arange(fine) / fine * WIDE
     x, y = np.meshgrid(start, start)
     x, y = x - slope_x * 0.25 * DEEP, y - slope_y * 0.25 * DEEP
-    cells = (np.floor(y / WIDE * POINTS).astype(int) % POINTS) * POINTS + np.floor(x / WIDE * POINTS).astype(int) % POINTS
+    cells = (np.floor(y / WIDE * POINTS).astype(int) % POINTS) * POINTS + np.floor(x / WIDE * POINTS).astype(
+        int
+    ) % POINTS
     light = np.bincount(cells.ravel(), minlength=POINTS**2).reshape(POINTS, POINTS) / 36
     k = np.fft.fftfreq(POINTS, 1 / POINTS)
     soft = np.exp(-((np.hypot(k[:, None], k[None, :]) / 70) ** 2))  # The sun is no point, so no line is sharp.

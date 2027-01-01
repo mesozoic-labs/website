@@ -36,7 +36,7 @@ def noise(long, seed, points=POINTS, size=SIZE, slope=1.6):
     k = np.fft.fftfreq(full, 1 / full)
     waves = np.hypot(k[:, None], k[None, :]) * long / size
     waves[0, 0] = 1
-    strength = np.where(waves < 1, waves**2, waves ** -slope) * np.exp(-((waves / 14) ** 2))
+    strength = np.where(waves < 1, waves**2, waves**-slope) * np.exp(-((waves / 14) ** 2))
     rough = np.fft.fft2(np.random.default_rng(seed).normal(size=(full, full))) * strength
     rough[0, 0] = 0
     hills = np.fft.ifft2(rough).real
@@ -64,7 +64,9 @@ def strewn(seed=8, count=34):
     rng, out, wet = np.random.default_rng(seed), [], noise(46, 5, 128)
     while len(out) < count:
         x, z = rng.uniform(-SIZE / 2, SIZE / 2, 2)
-        near = min(np.hypot((x - a + 80) % 160 - 80, (z - b + 80) % 160 - 80) - long for a, b, long, *_ in [*PUDDLES, *out])
+        near = min(
+            np.hypot((x - a + 80) % 160 - 80, (z - b + 80) % 160 - 80) - long for a, b, long, *_ in [*PUDDLES, *out]
+        )
         if abs(z) < 13 or near < 5 or wet[int((z / SIZE + 0.5) * 128), int((x / SIZE + 0.5) * 128)] < 0.1:
             continue
         long = 0.7 + 4.5 * rng.random() ** 2.2
@@ -93,7 +95,11 @@ def shore(points=POINTS):
 def heights(points=POINTS):
     """The height of the land at every point of the grid."""
     x, z = grid(points)
-    mounds = 0.034 * noise(6.5, 1, points, slope=3.4) + 0.028 * noise(20, 2, points, slope=3.4) + 0.005 * noise(2.2, 7, points, slope=3.4)
+    mounds = (
+        0.034 * noise(6.5, 1, points, slope=3.4)
+        + 0.028 * noise(20, 2, points, slope=3.4)
+        + 0.005 * noise(2.2, 7, points, slope=3.4)
+    )
     mounds = 0.012 + mounds * (0.75 + 0.5 * step(np.abs(z), 5, 30))
     mounds = np.where(mounds < 0, 0.018 * np.tanh(mounds / 0.018), mounds)  # No water but in the puddles.
     away = shore(points)
@@ -105,7 +111,9 @@ def heights(points=POINTS):
 def fallen(points=POINTS):
     """How thick the fallen leaves lie, from 0 to 1. They gather in patches, and few stay where one walks."""
     _, z = grid(points)
-    patches = 0.8 * noise(5.5, 77, points, slope=2.2) + 0.7 * noise(21, 78, points, slope=2.2) + 0.25 * noise(1.8, 79, points)
+    patches = (
+        0.8 * noise(5.5, 77, points, slope=2.2) + 0.7 * noise(21, 78, points, slope=2.2) + 0.25 * noise(1.8, 79, points)
+    )
     return (0.10 + 0.90 * step(patches, -0.9, 1.6)) * (1 - 0.5 * (1 - step(np.abs(z + 0.5), 1.3, 3.4)))
 
 

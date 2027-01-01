@@ -104,7 +104,11 @@ class File:
 
     def numbers(self, index):
         entry = self.about["accessors"][index]
-        view, kind, width = self.about["bufferViews"][entry["bufferView"]], np.dtype(NUMBERS[entry["componentType"]]), WIDTHS[entry["type"]]
+        view, kind, width = (
+            self.about["bufferViews"][entry["bufferView"]],
+            np.dtype(NUMBERS[entry["componentType"]]),
+            WIDTHS[entry["type"]],
+        )
         start, size = view.get("byteOffset", 0) + entry.get("byteOffset", 0), kind.itemsize * width
         step = view.get("byteStride", size)
         raw = np.frombuffer(self.data, np.uint8, step * (entry["count"] - 1) + size, start)
@@ -118,9 +122,17 @@ class File:
             mesh = self.about["nodes"][index].get("mesh")
             for part in [] if mesh is None else self.about["meshes"][mesh]["primitives"]:
                 values = {name: self.numbers(k) for name, k in part["attributes"].items()}
-                order = self.numbers(part["indices"]).astype(int).ravel() if "indices" in part else np.arange(len(values["POSITION"]))
+                order = (
+                    self.numbers(part["indices"]).astype(int).ravel()
+                    if "indices" in part
+                    else np.arange(len(values["POSITION"]))
+                )
                 material = self.about["materials"][part["material"]] if "material" in part else {}
-                yield index, {name: value[order].reshape(-1, 3, value.shape[1]) for name, value in values.items()}, material.get("pbrMetallicRoughness", {})
+                yield (
+                    index,
+                    {name: value[order].reshape(-1, 3, value.shape[1]) for name, value in values.items()},
+                    material.get("pbrMetallicRoughness", {}),
+                )
 
     def color(self, corners, surface):
         """The color at every corner. A picture is read a little inside of the triangle, where it surely shows this part."""
@@ -129,16 +141,27 @@ class File:
             color *= corners["COLOR_0"][..., :3]
         if "baseColorTexture" in surface:
             seen = surface["baseColorTexture"]
-            change, texture = seen.get("extensions", {}).get("KHR_texture_transform", {}), self.about["textures"][seen["index"]]
-            image = self.about["images"][texture["source"] if "source" in texture else texture["extensions"]["EXT_texture_webp"]["source"]]
+            change, texture = (
+                seen.get("extensions", {}).get("KHR_texture_transform", {}),
+                self.about["textures"][seen["index"]],
+            )
+            image = self.about["images"][
+                texture["source"] if "source" in texture else texture["extensions"]["EXT_texture_webp"]["source"]
+            ]
             view = self.about["bufferViews"][image["bufferView"]]
             start = view.get("byteOffset", 0)
-            picture = np.asarray(Image.open(io.BytesIO(self.data[start : start + view["byteLength"]])).convert("RGB")) / 255
-            picture = (picture * 32).round() / 32  # Such small steps hardly show, and more triangles share their corners.
+            picture = (
+                np.asarray(Image.open(io.BytesIO(self.data[start : start + view["byteLength"]])).convert("RGB")) / 255
+            )
+            picture = (
+                picture * 32
+            ).round() / 32  # Such small steps hardly show, and more triangles share their corners.
             picture = np.where(picture < 0.04045, picture / 12.92, ((picture + 0.055) / 1.055) ** 2.4)
             spot = corners["TEXCOORD_0"] * change.get("scale", (1, 1)) + change.get("offset", (0, 0))
             spot = (0.8 * spot + 0.2 * spot.mean(1, keepdims=True)) % 1
-            color *= picture[(spot[..., 1] * picture.shape[0]).astype(int), (spot[..., 0] * picture.shape[1]).astype(int)]
+            color *= picture[
+                (spot[..., 1] * picture.shape[0]).astype(int), (spot[..., 0] * picture.shape[1]).astype(int)
+            ]
         return color
 
 
@@ -185,7 +208,10 @@ class Robot:
             for b, (turn, spot) in places.items():
                 moves, spins, off = np.zeros((3, self.model.nv)), np.zeros((3, self.model.nv)), turn @ turns[b].T
                 mujoco.mj_jacBody(self.model, self.data, moves, spins, b)
-                gaps += [spot - spots[b], 0.05 * np.array([off[2, 1] - off[1, 2], off[0, 2] - off[2, 0], off[1, 0] - off[0, 1]])]
+                gaps += [
+                    spot - spots[b],
+                    0.05 * np.array([off[2, 1] - off[1, 2], off[0, 2] - off[2, 0], off[1, 0] - off[0, 1]]),
+                ]
                 ways += [moves, 0.1 * spins]
             step = np.linalg.lstsq(np.vstack(ways), np.concatenate(gaps), rcond=None)[0]
             mujoco.mj_integratePos(self.model, qpos, step, 1)
@@ -224,7 +250,9 @@ def one_stride(qpos, every):
     while count + 1 < len(apart) and apart[count + 1] < apart[count]:
         count += 1
     more = len(qpos) - count
-    print(f"A stride takes {count} moments or {count * every:.3f} s. After it, a joint is {np.degrees(apart[count]):.2f} degrees off in the mean")
+    print(
+        f"A stride takes {count} moments or {count * every:.3f} s. After it, a joint is {np.degrees(apart[count]):.2f} degrees off in the mean"
+    )
     way = (qpos[count:] - qpos[:more])[:, :2].mean(0)
     turn, qpos = -math.atan2(way[1], way[0]), qpos.copy()
     qpos[:, :2] = qpos[:, :2] @ np.array([[math.cos(turn), math.sin(turn)], [-math.sin(turn), math.cos(turn)]])
@@ -247,7 +275,9 @@ def one_stride(qpos, every):
 def stand(robot, stride, length, points):
     """Keeps every foot in one place for as long as it stands, with its lowest point on the ground at height 0. Gives the feet."""
     poses = [robot.pose(qpos) for qpos in stride]
-    low = {b: np.array([(own @ turns[b][2]).min() + spots[b, 2] for turns, spots in poses]) for b, own in points.items()}
+    low = {
+        b: np.array([(own @ turns[b][2]).min() + spots[b, 2] for turns, spots in poses]) for b, own in points.items()
+    }
     floor = min(heights.min() for heights in low.values())
     feet = [b for b, heights in low.items() if heights.min() < floor + 0.003]
     floor = np.median([low[b].min() for b in feet])
@@ -255,7 +285,11 @@ def stand(robot, stride, length, points):
     for b in feet:
         # Its walk is looked at from the moment when it is highest, so that it stands somewhere in the middle.
         order = (np.arange(MOMENTS) + np.argmax(low[b])) % MOMENTS
-        heights, turns, spots = low[b][order], np.array([poses[k][0][b] for k in order]), np.array([poses[k][1][b] for k in order])
+        heights, turns, spots = (
+            low[b][order],
+            np.array([poses[k][0][b] for k in order]),
+            np.array([poses[k][1][b] for k in order]),
+        )
         sole = points[b][points[b][:, 2] < points[b][:, 2].min() + 0.002].mean(0)
         on_ground = (turns @ sole + spots)[:, :2] + np.outer(np.arange(MOMENTS) / MOMENTS * length, [1, 0])
         down = np.flatnonzero(heights < heights.min() + DOWN)
@@ -264,7 +298,10 @@ def stand(robot, stride, length, points):
         shift[stands, :2] = on_ground[stands].mean(0) - on_ground[stands]
         shift[stands, 2] = -heights[stands]
         most = max(most, np.abs(shift[stands] + [0, 0, floor]).max())
-        for step in [*range(lands), *range(leaves + 1, MOMENTS)]:  # In the air it goes over from one correction to the other.
+        for step in [
+            *range(lands),
+            *range(leaves + 1, MOMENTS),
+        ]:  # In the air it goes over from one correction to the other.
             share = ((step - leaves) % MOMENTS) / (MOMENTS - (leaves - lands))
             share = share * share * (3 - 2 * share)
             shift[step] = (1 - share) * shift[leaves] + share * shift[lands]
@@ -272,9 +309,13 @@ def stand(robot, stride, length, points):
             goals[k][b] = turns[step], spots[step] + shift[step]
     worst = 0
     for k, (turns, spots) in enumerate(poses):
-        stride[k], gap = robot.fit({robot.trunk: (turns[robot.trunk], spots[robot.trunk] - [0, 0, floor]), **goals[k]}, stride[k])
+        stride[k], gap = robot.fit(
+            {robot.trunk: (turns[robot.trunk], spots[robot.trunk] - [0, 0, floor]), **goals[k]}, stride[k]
+        )
         worst = max(worst, gap)
-    print(f"{len(feet)} feet. They move by up to {most * 1000:.1f} mm to stand still, and get there up to {worst * 1000:.2f} mm")
+    print(
+        f"{len(feet)} feet. They move by up to {most * 1000:.1f} mm to stand still, and get there up to {worst * 1000:.2f} mm"
+    )
     return feet
 
 
@@ -292,10 +333,18 @@ def read_look(robot, file):
         place = np.linalg.inv(file.places[file.named[robot.name(body)]]) @ file.places[index]
         spots = corners["POSITION"] @ place[:3, :3].T + place[:3, 3]
         flat = np.cross(spots[:, 1] - spots[:, 0], spots[:, 2] - spots[:, 0])
-        facing = corners["NORMAL"] @ np.linalg.inv(place[:3, :3]) if "NORMAL" in corners else np.repeat(flat[:, None], 3, 1)
+        facing = (
+            corners["NORMAL"] @ np.linalg.inv(place[:3, :3]) if "NORMAL" in corners else np.repeat(flat[:, None], 3, 1)
+        )
         kind = [surface.get("roughnessFactor", 1), surface.get("metallicFactor", 1), "baseColorTexture" in surface]
         whole = np.linalg.norm(flat, axis=1) > 1e-9
-        values = spots, facing, np.full(len(spots), body), file.color(corners, surface), np.tile(np.array(kind, float), (len(spots), 1))
+        values = (
+            spots,
+            facing,
+            np.full(len(spots), body),
+            file.color(corners, surface),
+            np.tile(np.array(kind, float), (len(spots), 1)),
+        )
         parts.append([value[whole] for value in values])
     spots, facing, body, color, kind = (np.concatenate(values) for values in zip(*parts))
     return spots, facing / (np.linalg.norm(facing, axis=2, keepdims=True) + 1e-12), body, color, kind
@@ -315,7 +364,9 @@ def bare(color, kind, leg, foot):
         print(f"{(number == k).sum():9,} triangles of {name}")
         if not (number == k).any():
             sys.exit(f"This robot has no {name}? Then bare() must learn to read its paint.")
-    return np.repeat(np.array([paint for paint, _, _ in BARE.values()])[number][:, None], 3, 1), np.array([kind for _, *kind in BARE.values()])[number]
+    return np.repeat(np.array([paint for paint, _, _ in BARE.values()])[number][:, None], 3, 1), np.array(
+        [kind for _, *kind in BARE.values()]
+    )[number]
 
 
 class Sky:
@@ -327,7 +378,9 @@ class Sky:
             turns, moves = robot.pose(qpos)
             corners = (spots @ turns[body].transpose(0, 2, 1) + moves[body][:, None]).reshape(-1, 3)
             triangles = np.arange(len(corners)).reshape(-1, 3)
-            self.poses.append((BVHTree.FromPolygons(corners.tolist(), triangles.tolist(), all_triangles=True), turns, moves))
+            self.poses.append(
+                (BVHTree.FromPolygons(corners.tolist(), triangles.tolist(), all_triangles=True), turns, moves)
+            )
         # Spread evenly over a ball. All spots look in the same directions, so neighbors get nearly the same light.
         k = np.arange(POSES * DIRECTIONS) + 0.5
         up, turn = 1 - 2 * k / len(k), k * math.pi * (3 - math.sqrt(5))
@@ -338,10 +391,14 @@ class Sky:
         free, most = np.zeros(len(spots)), np.zeros(len(spots))
         for p, (tree, turns, moves) in enumerate(self.poses):
             up = (turns[body] @ facing[..., None])[..., 0]
-            for k, way in enumerate(self.ways[p :: POSES]):
+            for k, way in enumerate(self.ways[p::POSES]):
                 slope = up @ way
                 ask = np.flatnonzero(slope > 0)
-                start = (turns[body[ask]] @ spots[ask, k % spots.shape[1], :, None])[..., 0] + moves[body[ask]] + 2e-4 * up[ask]
+                start = (
+                    (turns[body[ask]] @ spots[ask, k % spots.shape[1], :, None])[..., 0]
+                    + moves[body[ask]]
+                    + 2e-4 * up[ask]
+                )
                 free[ask] += slope[ask] * [tree.ray_cast(place, way)[0] is None for place in start.tolist()]
                 most[ask] += slope[ask]
         return free / most
@@ -360,7 +417,13 @@ def seen_sides(sky, spots, facing, body):
     sides = []
     for seen, way, order in zip(shows >= limit, (1, -1), ([0, 1, 2], [0, 2, 1])):
         inside_out = (facing[seen] * way * flat[seen, None]).sum((1, 2)) < 0  # Some triangles of the file are.
-        sides.append((np.flatnonzero(seen), spots[seen][:, order], facing[seen][:, order] * np.where(inside_out, -1, 1)[:, None, None]))
+        sides.append(
+            (
+                np.flatnonzero(seen),
+                spots[seen][:, order],
+                facing[seen][:, order] * np.where(inside_out, -1, 1)[:, None, None],
+            )
+        )
     print(f"{len(sides[0][0]):,} of {len(spots):,} triangles can be seen, and {len(sides[1][0]):,} from behind")
     return [np.concatenate(values) for values in zip(*sides)]
 
@@ -370,7 +433,10 @@ class Glb:
     """Collects what goes into a .glb file."""
 
     def __init__(self):
-        self.about, self.data = {"asset": {"version": "2.0", "generator": "tools/robot.py"}, "accessors": [], "bufferViews": []}, b""
+        self.about, self.data = (
+            {"asset": {"version": "2.0", "generator": "tools/robot.py"}, "accessors": [], "bufferViews": []},
+            b"",
+        )
 
     def view(self, data):
         self.about["bufferViews"].append({"buffer": 0, "byteOffset": len(self.data), "byteLength": len(data)})
@@ -379,7 +445,12 @@ class Glb:
 
     def add(self, values, kind=np.float32):
         values = np.asarray(values, kind)
-        entry = {"bufferView": self.view(values.tobytes()), "count": len(values), "min": values.min(0).tolist(), "max": values.max(0).tolist()}
+        entry = {
+            "bufferView": self.view(values.tobytes()),
+            "count": len(values),
+            "min": values.min(0).tolist(),
+            "max": values.max(0).tolist(),
+        }
         entry["componentType"] = next(number for number, one in NUMBERS.items() if one == kind)
         entry["type"] = next(name for name, width in WIDTHS.items() if width == values.shape[1])
         self.about["accessors"].append(entry)
@@ -398,7 +469,11 @@ def add_skin(glb, robot, qpos, spots, facing, body, color, kind, light):
     kinds, kind = np.unique(kind[:, :2], axis=0, return_inverse=True)
     body, kind, facing = np.repeat(body, 3), np.repeat(kind.ravel(), 3), facing.reshape(-1, 3, 1)
     turns, moves = robot.pose(qpos)
-    corners = [(turns[body] @ spots.reshape(-1, 3, 1))[..., 0] + moves[body], (turns[body] @ facing)[..., 0], color.reshape(-1, 3)]
+    corners = [
+        (turns[body] @ spots.reshape(-1, 3, 1))[..., 0] + moves[body],
+        (turns[body] @ facing)[..., 0],
+        color.reshape(-1, 3),
+    ]
     corners += [(kind + 0.5) / len(kinds), (light * 63 + 0.5) / 64, np.searchsorted(robot.moving, body)]
     corners, order = np.unique(np.column_stack(corners).round(5), axis=0, return_inverse=True)
     attributes = {
@@ -418,24 +493,53 @@ def add_skin(glb, robot, qpos, spots, facing, body, color, kind, light):
         matrix[:3, :3], matrix[:3, 3] = turns[b].T, -turns[b].T @ moves[b]
     glb.about.update(
         images=[{"bufferView": glb.view(stored.getvalue()), "mimeType": "image/png"}],
-        samplers=[{"magFilter": 9729, "minFilter": 9729, "wrapS": 33071, "wrapT": 33071}],  # No smaller copies: they would mix the kinds.
+        samplers=[
+            {"magFilter": 9729, "minFilter": 9729, "wrapS": 33071, "wrapT": 33071}
+        ],  # No smaller copies: they would mix the kinds.
         textures=[{"source": 0, "sampler": 0}],
-        materials=[{"name": "robot", "pbrMetallicRoughness": {"metallicRoughnessTexture": {"index": 0}}, "occlusionTexture": {"index": 0}}],
-        meshes=[{"primitives": [{"attributes": attributes, "indices": glb.add(order.reshape(-1, 1), np.uint32), "material": 0}]}],
-        skins=[{"joints": [2 + j for j in range(len(robot.moving))], "inverseBindMatrices": glb.add(back.transpose(0, 2, 1).reshape(-1, 16))}],
+        materials=[
+            {
+                "name": "robot",
+                "pbrMetallicRoughness": {"metallicRoughnessTexture": {"index": 0}},
+                "occlusionTexture": {"index": 0},
+            }
+        ],
+        meshes=[
+            {
+                "primitives": [
+                    {"attributes": attributes, "indices": glb.add(order.reshape(-1, 1), np.uint32), "material": 0}
+                ]
+            }
+        ],
+        skins=[
+            {
+                "joints": [2 + j for j in range(len(robot.moving))],
+                "inverseBindMatrices": glb.add(back.transpose(0, 2, 1).reshape(-1, 16)),
+            }
+        ],
     )
 
 
 def add_walk(glb, robot, stride, seconds):
     """The bodies, hanging on each other as in the model, and how they move. The last moment is the first one again."""
-    nodes = [{"name": "skin", "mesh": 0, "skin": 0}, {"name": "model", "rotation": [-math.sqrt(0.5), 0, 0, math.sqrt(0.5)]}]
-    clip, times = {"name": "walk", "samplers": [], "channels": []}, glb.add(np.linspace(0, seconds, MOMENTS + 1)[:, None])
+    nodes = [
+        {"name": "skin", "mesh": 0, "skin": 0},
+        {"name": "model", "rotation": [-math.sqrt(0.5), 0, 0, math.sqrt(0.5)]},
+    ]
+    clip, times = (
+        {"name": "walk", "samplers": [], "channels": []},
+        glb.add(np.linspace(0, seconds, MOMENTS + 1)[:, None]),
+    )
     poses = [robot.pose(stride[k % MOMENTS]) for k in range(MOMENTS + 1)]
     for j, b in enumerate(robot.moving):
         above = robot.carrier.get(robot.model.body_parentid[b])
         moves, spins = np.empty((MOMENTS + 1, 3)), np.empty((MOMENTS + 1, 4))
         for k, (turns, spots) in enumerate(poses):
-            moves[k], turn = (spots[b], turns[b]) if above is None else (turns[above].T @ (spots[b] - spots[above]), turns[above].T @ turns[b])
+            moves[k], turn = (
+                (spots[b], turns[b])
+                if above is None
+                else (turns[above].T @ (spots[b] - spots[above]), turns[above].T @ turns[b])
+            )
             mujoco.mju_mat2Quat(spins[k], turn.ravel())
             spins[k] *= -1 if k and spins[k] @ spins[k - 1] < 0 else 1
         spins = spins[:, [1, 2, 3, 0]]
@@ -453,7 +557,27 @@ def write_model(path, glb, triangles):
     with tempfile.TemporaryDirectory() as folder:
         plain = Path(folder) / "plain.glb"
         glb.save(plain)
-        pack(plain, path, "-cc", "-ce", "ext", "-kn", "-vp", "16", "-vn", "10", "-vc", "12", "-vt", "12", "-af", "0", "-ar", "16", *fewer)
+        pack(
+            plain,
+            path,
+            "-cc",
+            "-ce",
+            "ext",
+            "-kn",
+            "-vp",
+            "16",
+            "-vn",
+            "10",
+            "-vc",
+            "12",
+            "-vt",
+            "12",
+            "-af",
+            "0",
+            "-ar",
+            "16",
+            *fewer,
+        )
     raw = path.read_bytes()
     about = json.loads(raw[20 : 20 + struct.unpack_from("<I", raw, 12)[0]])
     count = sum(about["accessors"][part["indices"]]["count"] for part in about["meshes"][0]["primitives"]) // 3
@@ -469,13 +593,28 @@ def write_measured(path, robot, stride, length, seconds, points):
             reach.append([here.min(0), here.max(0)])
     low, high = np.min(reach, 0)[0], np.max(reach, 0)[1]
     turns, moves = robot.pose(robot.model.qpos0)
-    entries = [{"back": low[0], "front": high[0], "height": high[2], "side": max(-low[1], high[1])}, {"length": length, "seconds": seconds}]
+    entries = [
+        {"back": low[0], "front": high[0], "height": high[2], "side": max(-low[1], high[1])},
+        {"length": length, "seconds": seconds},
+    ]
     for b in robot.moving:
         own = [part for part, carrier in robot.carrier.items() if carrier == b]
         mass = robot.model.body_mass[own]
-        entries.append({"name": robot.name(b), "mass": mass.sum(), "centre": (mass @ robot.data.xipos[own] / mass.sum() - moves[b]) @ turns[b]})
+        entries.append(
+            {
+                "name": robot.name(b),
+                "mass": mass.sum(),
+                "centre": (mass @ robot.data.xipos[own] / mass.sum() - moves[b]) @ turns[b],
+            }
+        )
     size, walk, *bodies = (
-        json.dumps({key: value if key == "name" else (np.round(value, 5 if key == "length" else 4) + 0.0).tolist() for key, value in entry.items()}, separators=(",", ":"))
+        json.dumps(
+            {
+                key: value if key == "name" else (np.round(value, 5 if key == "length" else 4) + 0.0).tolist()
+                for key, value in entry.items()
+            },
+            separators=(",", ":"),
+        )
         for entry in entries
     )
     path.write_text(f'{{\n "size": {size},\n "walk": {walk},\n "bodies": [\n  ' + ",\n  ".join(bodies) + "\n ]\n}\n")
@@ -497,7 +636,9 @@ def main():
     points = {b: np.unique(spots[body == b].reshape(-1, 3), axis=0) for b in np.unique(body)}
     feet = stand(robot, stride, length, points)
     if told.bare:
-        color, kind = bare(color, kind, np.isin(body, [b for foot in feet for b in robot.leg(foot)]), np.isin(body, feet))
+        color, kind = bare(
+            color, kind, np.isin(body, [b for foot in feet for b in robot.leg(foot)]), np.isin(body, feet)
+        )
 
     sky = Sky(robot, stride, spots, body)
     seen, spots, facing = seen_sides(sky, spots, facing, body)
@@ -505,7 +646,9 @@ def main():
     # A corner that several triangles share is looked at only once.
     corners = np.column_stack([np.repeat(body, 3), spots.reshape(-1, 3).round(5), facing.reshape(-1, 3).round(2)])
     _, first, order = np.unique(corners, axis=0, return_index=True, return_inverse=True)
-    light = sky.reaches(spots.reshape(-1, 1, 3)[first], facing.reshape(-1, 3)[first], np.repeat(body, 3)[first])[order.ravel()]
+    light = sky.reaches(spots.reshape(-1, 1, 3)[first], facing.reshape(-1, 3)[first], np.repeat(body, 3)[first])[
+        order.ravel()
+    ]
 
     told.folder.mkdir(parents=True, exist_ok=True)
     glb = Glb()
