@@ -6,6 +6,10 @@ import globals from 'globals';
 export default defineConfig([
   globalIgnores([
     'dist/',
+    'coverage/',
+    'playwright-report/',
+    'test-results/',
+    '.venv/',
     '.wrangler/',
     'places/',
     'walkers/',
