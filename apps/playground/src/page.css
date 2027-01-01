@@ -218,9 +218,12 @@ progress::-webkit-progress-bar { background: none; }
 progress::-webkit-progress-value { background: var(--orange); transition: width .3s; }
 progress::-moz-progress-bar { background: var(--orange); }
 
-@media (max-width: 80em) {
+/* Keep seven links on one row at laptop widths. A second row lifts the
+   robot caption into the scene and shifts the camera away from the poster. */
+@media (max-width: 96em) {
   .long { display: none; }
   .short { display: inline; }
+  .animals { word-spacing: 10px; }
 }
 @media (max-width: 40em) {
   :root { --night: 20rem; }
