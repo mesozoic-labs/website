@@ -6,9 +6,8 @@ import {consentHeadScript, measurementIdFor} from './src/components/CookieConsen
 import {DISCUSSIONS, GITHUB, PLAYGROUND} from './src/data/links';
 import {SITE_REPOSITORY} from './src/data/siteRepository';
 
-// Google Analytics measurement ID, or null for a build without analytics:
-// GA_MEASUREMENT_ID if set, else the production ID only when Cloudflare
-// builds the main branch (see measurementIdFor).
+// Both sites use the same production stream on main. Cloudflare branch
+// previews stay off even when a Worker has a measurement ID override.
 const GA_MEASUREMENT_ID = measurementIdFor(process.env);
 
 const editUrl = `https://github.com/${SITE_REPOSITORY}/tree/main/`;
