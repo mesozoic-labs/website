@@ -22,7 +22,9 @@
       if (!choice) choice = localStorage.getItem('theme');
       else if (choice === 'system') localStorage.removeItem('theme');
       else localStorage.setItem('theme', choice);
-    } catch { /* A blocked preference still works on this page. */ }
+    } catch {
+      /* A blocked preference still works on this page. */
+    }
     if (!modes.includes(choice)) choice = 'system';
     root.dataset.themeChoice = choice;
     root.dataset.theme = choice === 'system' ? (system.matches ? 'dark' : 'light') : choice;
@@ -35,7 +37,9 @@
     const href = link.href;
     link.hash = 'ml-theme=' + root.dataset.themeChoice + link.hash;
     const temporary = link.href;
-    setTimeout(() => { if (link.href === temporary) link.href = href; }, 0);
+    setTimeout(() => {
+      if (link.href === temporary) link.href = href;
+    }, 0);
   }
   document.addEventListener('click', carryMode);
   document.addEventListener('auxclick', carryMode);

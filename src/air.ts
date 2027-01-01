@@ -1,23 +1,51 @@
 // The misty air, or the water of the sea. One formula colors the sky and everything that fades into it, so nothing far away has an edge.
-import {BackSide, Color, Mesh, ShaderChunk, ShaderMaterial, SphereGeometry, Vector3, type Material, type Texture, type WebGLProgramParametersWithUniforms} from 'three';
+import {
+  BackSide,
+  Color,
+  Mesh,
+  ShaderChunk,
+  ShaderMaterial,
+  SphereGeometry,
+  Vector3,
+  type Material,
+  type Texture,
+  type WebGLProgramParametersWithUniforms,
+} from 'three';
 
 export interface Air {
   /** The colors at the horizon and overhead, and what the sun adds around itself. They show exactly like this. */
-  low: string; high: string; glow: string;
+  low: string;
+  high: string;
+  glow: string;
   /** How far one sees clearly, how much farther two thirds are hidden, and how high the mist reaches, in metres. */
-  clear: number; thick: number; top: number;
+  clear: number;
+  thick: number;
+  top: number;
   /** Only water needs these: its color when one looks down, how much faster red, green and blue light get lost in it than on average, and 1 for a haze that starts at once. Mist has 2: it hides little nearby and all at once farther away. */
-  deep?: string; lost?: [number, number, number]; curve?: number;
+  deep?: string;
+  lost?: [number, number, number];
+  curve?: number;
 }
 
 /** What every material in the air can read. Other parts of the scene may add to it before the first picture. */
 export const shared = {
-  airLow: {value: new Color()}, airHigh: {value: new Color()}, airDeep: {value: new Color()}, airGlow: {value: new Color()}, airSun: {value: new Vector3()},
-  airClear: {value: 0}, airThick: {value: 1}, airTop: {value: 1}, airLost: {value: new Vector3(1, 1, 1)}, airCurve: {value: 2}, airVeil: {value: 0},
-  net: {value: null as Texture | null}, netBright: {value: 0}, netAt: {value: new Vector3()},
+  airLow: {value: new Color()},
+  airHigh: {value: new Color()},
+  airDeep: {value: new Color()},
+  airGlow: {value: new Color()},
+  airSun: {value: new Vector3()},
+  airClear: {value: 0},
+  airThick: {value: 1},
+  airTop: {value: 1},
+  airLost: {value: new Vector3(1, 1, 1)},
+  airCurve: {value: 2},
+  airVeil: {value: 0},
+  net: {value: null as Texture | null},
+  netBright: {value: 0},
+  netAt: {value: new Vector3()},
 };
 
-export const airGlsl = /* glsl */`
+export const airGlsl = /* glsl */ `
 uniform vec3 airLow, airHigh, airDeep, airGlow, airSun, airLost;
 uniform float airClear, airThick, airTop, airCurve, airVeil;
 vec3 airColor(vec3 way) {
@@ -35,7 +63,7 @@ float airHides(vec3 ray) {
 vec3 airTakes(vec3 ray) { return 1. - pow(vec3(1. - airHides(ray)), airLost); }`;
 /** Shallow water: the net of light that waves throw onto everything. Its picture, how strong it is, and x, z and seconds, so that it moves. */
 export const net = {picture: shared.net, bright: shared.netBright, at: shared.netAt};
-const netGlsl = /* glsl */`
+const netGlsl = /* glsl */ `
 uniform sampler2D net; uniform float netBright; uniform vec3 netAt;
 /** How much sunlight the waves let fall here. It is 1 on average. */
 float netLight(vec3 here) {
@@ -46,41 +74,60 @@ float netLight(vec3 here) {
 }`;
 /** Puts a piece of program where three.js adds up the light of the sun, and of nothing else. */
 export function inSunlight(piece: string) {
-  const sun = '#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )', adds = 'RE_Direct( directLight', [before, after] = ShaderChunk.lights_fragment_begin.split(sun);
+  const sun = '#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )',
+    adds = 'RE_Direct( directLight',
+    [before, after] = ShaderChunk.lights_fragment_begin.split(sun);
   if (!after?.includes(adds)) throw new Error('three.js has changed how it adds up the light of the sun');
-  ShaderChunk.lights_fragment_begin = before + sun + after.replace(adds, () => `#ifdef USE_FOG\n${piece}\n#endif\n${adds}`);
+  ShaderChunk.lights_fragment_begin =
+    before + sun + after.replace(adds, () => `#ifdef USE_FOG\n${piece}\n#endif\n${adds}`);
 }
 inSunlight('directLight.color *= netLight( cameraPosition + vAir );'); // The waves gather it.
 // three.js puts these four pieces into the program of every material that knows fog.
 ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vAir;\n#endif';
 ShaderChunk.fog_vertex = '#ifdef USE_FOG\nvAir = mvPosition.xyz * mat3(viewMatrix);\n#endif';
 ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG\nvarying vec3 vAir; // From the camera to this place, in metres.\n${airGlsl}\n${netGlsl}\n#endif`;
-ShaderChunk.fog_fragment = '#ifdef USE_FOG\ngl_FragColor.rgb = mix(gl_FragColor.rgb, airColor(normalize(vAir)), airTakes(vAir));\n#endif';
+ShaderChunk.fog_fragment =
+  '#ifdef USE_FOG\ngl_FragColor.rgb = mix(gl_FragColor.rgb, airColor(normalize(vAir)), airTakes(vAir));\n#endif';
 
 export type Change = (shader: WebGLProgramParametersWithUniforms) => void;
 /** Puts a material into the air. Every material needs this. `change` may alter its program further. */
 export function inAir<M extends Material>(material: M, change?: Change) {
-  material.onBeforeCompile = shader => { Object.assign(shader.uniforms, shared); change?.(shader); };
+  material.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, shared);
+    change?.(shader);
+  };
   material.customProgramCacheKey = () => String(change); // Materials with the same change can share a program, others can't.
   return material;
 }
 
 /** What the visitor sees where nothing stands. */
 export function makeSky() {
-  const sky = new Mesh(new SphereGeometry(1, 48, 24), new ShaderMaterial({
-    side: BackSide, depthWrite: false, depthTest: false, toneMapped: false, uniforms: shared,
-    vertexShader: 'varying vec3 vAir;\nvoid main() { vAir = position; gl_Position = (projectionMatrix * vec4(mat3(viewMatrix) * position, 1.)).xyww; }',
-    fragmentShader: `varying vec3 vAir;
+  const sky = new Mesh(
+    new SphereGeometry(1, 48, 24),
+    new ShaderMaterial({
+      side: BackSide,
+      depthWrite: false,
+      depthTest: false,
+      toneMapped: false,
+      uniforms: shared,
+      vertexShader:
+        'varying vec3 vAir;\nvoid main() { vAir = position; gl_Position = (projectionMatrix * vec4(mat3(viewMatrix) * position, 1.)).xyww; }',
+      fragmentShader: `varying vec3 vAir;
 ${airGlsl}
 float grain(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() { gl_FragColor = vec4(airColor(normalize(vAir)) + (grain(gl_FragCoord.xy) - .5) / 255., 1.); }`,
-  }));
+    }),
+  );
   sky.renderOrder = -1;
   sky.frustumCulled = false;
   return sky;
 }
 
-const colors = [shared.airLow, shared.airHigh, shared.airDeep, shared.airGlow].map(({value}) => ({value, from: new Color(), to: new Color()}));
+const colors = [shared.airLow, shared.airHigh, shared.airDeep, shared.airGlow].map(({value}) => ({
+  value,
+  from: new Color(),
+  to: new Color(),
+}));
 /** The air of another place. Its colors follow with turnAir(). */
 export function setAir(air: Air, sun: Vector3) {
   [air.low, air.high, air.deep ?? air.low, air.glow].forEach((text, k) => {
@@ -88,12 +135,17 @@ export function setAir(air: Air, sun: Vector3) {
     colors[k].to.setStyle(text).convertLinearToSRGB(); // The colors are written as they show, so they must not be converted.
   });
   shared.airSun.value.copy(sun).normalize();
-  shared.airClear.value = air.clear; shared.airThick.value = air.thick; shared.airTop.value = air.top;
-  shared.airLost.value.set(...air.lost ?? [1, 1, 1]); shared.airCurve.value = air.curve ?? 2;
+  shared.airClear.value = air.clear;
+  shared.airThick.value = air.thick;
+  shared.airTop.value = air.top;
+  shared.airLost.value.set(...(air.lost ?? [1, 1, 1]));
+  shared.airCurve.value = air.curve ?? 2;
 }
 
 /** Turns the colors of the last place, 0, into those of this one, 1. */
-export function turnAir(share: number) { for (const {value, from, to} of colors) value.lerpColors(from, to, share); }
+export function turnAir(share: number) {
+  for (const {value, from, to} of colors) value.lerpColors(from, to, share);
+}
 
 /** Hides everything in mist, from 0 (clear) to 1 (nothing but mist). */
 export const veil = shared.airVeil;

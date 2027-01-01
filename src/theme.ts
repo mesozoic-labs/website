@@ -8,8 +8,11 @@ export function setupTheme(menu: HTMLDialogElement, mobile: MediaQueryList) {
   function setSkyColor(color: string) {
     sky = color;
     // The browser chrome meets the solid menu on phones and the sky on desktop.
-    bar.content = mobile.matches ? getComputedStyle(page).getPropertyValue('--ml-surface').trim()
-      : page.dataset.theme === 'dark' ? '#101b24' : sky;
+    bar.content = mobile.matches
+      ? getComputedStyle(page).getPropertyValue('--ml-surface').trim()
+      : page.dataset.theme === 'dark'
+        ? '#101b24'
+        : sky;
   }
   mobile.addEventListener('change', () => setSkyColor(sky));
   const toggle = document.querySelector<HTMLElement>('header .ml-mode')!;
@@ -35,7 +38,9 @@ export function setupTheme(menu: HTMLDialogElement, mobile: MediaQueryList) {
     try {
       if (next === 'system') localStorage.removeItem('theme');
       else localStorage.setItem('theme', next);
-    } catch { /* Storage can be disabled. Keep this page usable. */ }
+    } catch {
+      /* Storage can be disabled. Keep this page usable. */
+    }
   }
 
   apply(page.dataset.themeChoice);

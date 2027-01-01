@@ -1,7 +1,15 @@
 // The shade of the plants. A picture of the whole land says how much sun and sky they leave to each place, written by
 // tools/floodplain/plants.py. The shadow map only reaches a few metres around the animal, and leaves high above the ground
 // throw soft shadows, not sharp ones. So trees are only in this picture, and low plants are in it where the map ends.
-import {DataTexture, RepeatWrapping, ShaderChunk, TextureLoader, Vector3, type Texture, type WebGLRenderer} from 'three';
+import {
+  DataTexture,
+  RepeatWrapping,
+  ShaderChunk,
+  TextureLoader,
+  Vector3,
+  type Texture,
+  type WebGLRenderer,
+} from 'three';
 import {inSunlight, shared} from './air';
 import {mapMiddle} from './light';
 
@@ -36,16 +44,30 @@ directLight.color *= mix( shade.g, 1., receiveShadow ? 1. - smoothstep( .42, .49
 #else
 directLight.color *= shade.g;
 #endif`);
-  ShaderChunk.lights_fragment_begin = ShaderChunk.lights_fragment_begin.replace('IncidentLight directLight;', 'IncidentLight directLight;\n#ifdef USE_FOG\nvec3 shade = shadeHere(); vec2 shadeMap;\n#endif');
-  ShaderChunk.lights_fragment_end += '\n#ifdef USE_FOG\nreflectedLight.indirectDiffuse *= shade.b; reflectedLight.indirectSpecular *= shade.b;\n#endif';
+  ShaderChunk.lights_fragment_begin = ShaderChunk.lights_fragment_begin.replace(
+    'IncidentLight directLight;',
+    'IncidentLight directLight;\n#ifdef USE_FOG\nvec3 shade = shadeHere(); vec2 shadeMap;\n#endif',
+  );
+  ShaderChunk.lights_fragment_end +=
+    '\n#ifdef USE_FOG\nreflectedLight.indirectDiffuse *= shade.b; reflectedLight.indirectSpecular *= shade.b;\n#endif';
 }
 
 /** Loads the picture of a place, if it has one. It counts as soon as `at` is called. */
 export async function makeShade(renderer: WebGLRenderer, address: string | undefined, sun: Vector3) {
   const picture = address ? await new TextureLoader().loadAsync(address) : null;
-  if (picture) { picture.wrapS = picture.wrapT = RepeatWrapping; picture.flipY = false; picture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); }
+  if (picture) {
+    picture.wrapS = picture.wrapT = RepeatWrapping;
+    picture.flipY = false;
+    picture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  }
   return {
-    at(metres: number, world: number) { own.landShade.value = picture ?? open; own.landSun.value.set(sun.x / sun.y, sun.z / sun.y, metres % world); },
-    dispose() { if (own.landShade.value === picture) own.landShade.value = open; picture?.dispose(); },
+    at(metres: number, world: number) {
+      own.landShade.value = picture ?? open;
+      own.landSun.value.set(sun.x / sun.y, sun.z / sun.y, metres % world);
+    },
+    dispose() {
+      if (own.landShade.value === picture) own.landShade.value = open;
+      picture?.dispose();
+    },
   };
 }

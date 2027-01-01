@@ -1,30 +1,62 @@
 // The prints that feet leave in the ground. A walk repeats exactly, so the ground can work out by itself where they are:
 // nothing has to be stored, and they are right after every pause and jump.
 import {
-  HalfFloatType, LinearFilter, LinearMipmapLinearFilter, NoBlending, NoColorSpace, RedFormat, ShaderMaterial, TextureLoader, Vector2, Vector3, Vector4, WebGLRenderTarget,
-  type IUniform, type Texture, type WebGLRenderer,
+  HalfFloatType,
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  NoBlending,
+  NoColorSpace,
+  RedFormat,
+  ShaderMaterial,
+  TextureLoader,
+  Vector2,
+  Vector3,
+  Vector4,
+  WebGLRenderTarget,
+  type IUniform,
+  type Texture,
+  type WebGLRenderer,
 } from 'three';
 import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import type {Entry, Soles} from './walkers';
 
 /** Who leaves prints: how far it has walked, where it is now, and since when it leaves them. `walked` and `since` are metres on its own way. */
-export interface Trail {entry: Entry; walked: number; x: number; z: number; since: number}
-interface Ready {soles: Soles; heights: Texture; target: WebGLRenderTarget}
+export interface Trail {
+  entry: Entry;
+  walked: number;
+  x: number;
+  z: number;
+  since: number;
+}
+interface Ready {
+  soles: Soles;
+  heights: Texture;
+  target: WebGLRenderTarget;
+}
 /** So many walkers, feet for each of them, and steps of all feet together. */
-const WALKERS = 2, FEET = 4, STEPS = 64;
+const WALKERS = 2,
+  FEET = 4,
+  STEPS = 64;
 
-const paint = (uniforms: Record<string, IUniform>, program: string) => new ShaderMaterial({
-  uniforms, depthTest: false, depthWrite: false, blending: NoBlending, toneMapped: false,
-  vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-  fragmentShader: `varying vec2 at; uniform sampler2D heights; uniform vec2 dots; uniform vec4 size; uniform float rows;\n${program}`,
-});
+const paint = (uniforms: Record<string, IUniform>, program: string) =>
+  new ShaderMaterial({
+    uniforms,
+    depthTest: false,
+    depthWrite: false,
+    blending: NoBlending,
+    toneMapped: false,
+    vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: `varying vec2 at; uniform sampler2D heights; uniform vec2 dots; uniform vec4 size; uniform float rows;\n${program}`,
+  });
 const shape = {dots: {value: new Vector2()}, size: {value: new Vector4()}, rows: {value: 1}};
 
 /**
  * Presses the soles into the ground of the place: gives how deep each dot lies, in metres. Mud keeps their shape and crumbles a little.
  * Loose sand slides until no wall is steeper than about 35 degrees. Working that out here keeps the files small.
  */
-const press = paint({heights: {value: null}, loose: {value: false}, ...shape}, /* glsl */`
+const press = paint(
+  {heights: {value: null}, loose: {value: false}, ...shape},
+  /* glsl */ `
 uniform bool loose;
 float chance(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453) - .5; }
 float lumps(vec2 p) {
@@ -46,13 +78,16 @@ void main() {
     height += mix(size.z, size.w, textureLod(heights, there / dots, loose ? max(0., log2(.3 / cell.x)) : 0.).r) / float(count);
   }
   gl_FragColor = vec4(height + (loose ? .4 : 1.) * size.w * (.1 * lumps(p * .8 + 30.) + .05 * lumps(p * 2.3 + 90.)) * smoothstep(.02, .25, abs(height) / size.w));
-}`);
+}`,
+);
 
 /**
  * Works out from these heights all that the ground has to know about a dot, so that one look is enough: its slope ahead and to the side,
  * its height, and whether the sun reaches it. That stays the same because everybody walks straight ahead.
  */
-const light = paint({heights: {value: null}, sun: {value: new Vector3()}, ...shape}, /* glsl */`
+const light = paint(
+  {heights: {value: null}, sun: {value: new Vector3()}, ...shape},
+  /* glsl */ `
 uniform vec3 sun;
 float deep(vec2 dot) {
   float row = floor(at.y * rows), tall = dots.y / rows;
@@ -69,22 +104,46 @@ void main() {
     hidden = max(hidden, here - deep(dot + normalize(sun.xz) * far / cell) - far * steep);
   }
   gl_FragColor = vec4(.5 + .25 * slope, (here - size.z) / (size.w - size.z), 1. - smoothstep(0., .1 * size.w, hidden));
-}`);
+}`,
+);
 
 export function makePrints(renderer: WebGLRenderer) {
   const list = (count: number) => Array.from({length: count}, () => new Vector4());
-  const at = list(WALKERS * FEET), are = list(WALKERS * FEET), landing = list(WALKERS * FEET), steps = list(STEPS), size = list(WALKERS), lanes = list(WALKERS);
+  const at = list(WALKERS * FEET),
+    are = list(WALKERS * FEET),
+    landing = list(WALKERS * FEET),
+    steps = list(STEPS),
+    size = list(WALKERS),
+    lanes = list(WALKERS);
   const uniforms: Record<string, IUniform> = {
-    soleA: {value: null}, soleB: {value: null}, soleSize: {value: size}, lanes: {value: lanes},
-    footAt: {value: at}, footIs: {value: are}, footLands: {value: landing}, footSteps: {value: steps},
+    soleA: {value: null},
+    soleB: {value: null},
+    soleSize: {value: size},
+    lanes: {value: lanes},
+    footAt: {value: at},
+    footIs: {value: are},
+    footLands: {value: landing},
+    footSteps: {value: steps},
   };
-  const loader = new TextureLoader(), quad = new FullScreenQuad(), ready = new Map<string, Ready>();
+  const loader = new TextureLoader(),
+    quad = new FullScreenQuad(),
+    ready = new Map<string, Ready>();
 
   function make({soles, heights, target}: Ready) {
     const pressed = new WebGLRenderTarget(target.width, target.height, {type: HalfFloatType, depthBuffer: false});
-    shape.dots.value.set(target.width, target.height); shape.size.value.set(soles.long, soles.wide, soles.low, soles.high); shape.rows.value = soles.feet.length;
-    press.uniforms.heights.value = heights; light.uniforms.heights.value = pressed.texture;
-    for (const [material, into] of [[press, pressed], [light, target]] as const) { quad.material = material; renderer.setRenderTarget(into); quad.render(renderer); }
+    shape.dots.value.set(target.width, target.height);
+    shape.size.value.set(soles.long, soles.wide, soles.low, soles.high);
+    shape.rows.value = soles.feet.length;
+    press.uniforms.heights.value = heights;
+    light.uniforms.heights.value = pressed.texture;
+    for (const [material, into] of [
+      [press, pressed],
+      [light, target],
+    ] as const) {
+      quad.material = material;
+      renderer.setRenderTarget(into);
+      quad.render(renderer);
+    }
     renderer.setRenderTarget(null);
     pressed.dispose();
   }
@@ -92,7 +151,7 @@ export function makePrints(renderer: WebGLRenderer) {
   return {
     uniforms,
     /** `dented(place)` tells roughly how deep feet have pressed a place, in metres. Every program can ask that. */
-    glsl: /* glsl */`
+    glsl: /* glsl */ `
 uniform sampler2D soleA, soleB;
 uniform vec4 soleSize[${WALKERS}]; // How long and wide the picture of a foot is, and the heights that it reaches from and to.
 uniform vec4 lanes[${WALKERS}]; // Where a walker goes, how far its prints reach to the sides, and which feet are its own. Where both go, only the first one's prints are seen.
@@ -121,7 +180,7 @@ float dented(vec2 place) {
      * `pressed(there)` tells what feet did to the ground at the place where a view ray meets its level. Beside the tracks that costs two comparisons.
      * In a print, the ray goes on to its walls and its floor: that mostly takes 5 to 10 looks at the picture near by, 28 at the most, and one where the print is small.
      */
-    seen: /* glsl */`
+    seen: /* glsl */ `
 struct Print {
   vec2 place; // Which place one sees there: the floor of a print lies deeper than the ground around it.
   vec2 slope; // How the ground falls ahead and to the side.
@@ -189,42 +248,76 @@ Print pressed(vec3 there) {
     /** Gets the soles of a walker ready. One without them leaves no prints. */
     async load({id, soles}: Entry) {
       if (!soles || ready.has(id)) return;
-      const heights = await loader.loadAsync(soles.picture), {width, height} = heights.image as HTMLImageElement;
-      heights.flipY = false; heights.colorSpace = NoColorSpace; heights.format = RedFormat; heights.anisotropy = 1;
-      if (ready.has(id)) { heights.dispose(); return; } // It was asked for twice.
-      const target = new WebGLRenderTarget(width, height, {generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()), depthBuffer: false});
+      const heights = await loader.loadAsync(soles.picture),
+        {width, height} = heights.image as HTMLImageElement;
+      heights.flipY = false;
+      heights.colorSpace = NoColorSpace;
+      heights.format = RedFormat;
+      heights.anisotropy = 1;
+      if (ready.has(id)) {
+        heights.dispose();
+        return;
+      } // It was asked for twice.
+      const target = new WebGLRenderTarget(width, height, {
+        generateMipmaps: true,
+        minFilter: LinearMipmapLinearFilter,
+        magFilter: LinearFilter,
+        anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()),
+        depthBuffer: false,
+      });
       const one = {soles, heights, target};
       ready.set(id, one);
       make(one);
     },
     /** Tells where the sun stands, and whether the ground is loose sand or mud. */
-    lie(sun: Vector3, loose: boolean) { light.uniforms.sun.value.copy(sun); press.uniforms.loose.value = loose; for (const one of ready.values()) make(one); },
+    lie(sun: Vector3, loose: boolean) {
+      light.uniforms.sun.value.copy(sun);
+      press.uniforms.loose.value = loose;
+      for (const one of ready.values()) make(one);
+    },
 
     set(trails: Trail[]) {
       let next = 0;
       for (let t = 0; t < WALKERS; t++) {
-        const trail = trails[t], one = trail && ready.get(trail.entry.id);
+        const trail = trails[t],
+          one = trail && ready.get(trail.entry.id);
         lanes[t].set(0, -1, 0, 0);
         if (!one) continue;
-        const {soles: {feet, long, wide, low, high}, target} = one, {walked, x, z, since} = trail, {length} = trail.entry.measured.walk;
-        const rounds = Math.floor(walked / length), rest = walked - rounds * length, from = t * FEET;
+        const {
+            soles: {feet, long, wide, low, high},
+            target,
+          } = one,
+          {walked, x, z, since} = trail,
+          {length} = trail.entry.measured.walk;
+        const rounds = Math.floor(walked / length),
+          rest = walked - rounds * length,
+          from = t * FEET;
         uniforms[t ? 'soleB' : 'soleA'].value = target.texture;
         size[t].set(long, wide, low, high);
         let reach = 0;
         feet.slice(0, FEET).forEach((foot, f) => {
-          const count = foot.steps.length, apart = length / count, mean = (value: (step: Soles['feet'][number]['steps'][number], i: number) => number) => foot.steps.reduce((sum, step, i) => sum + value(step, i), 0) / count;
-          if (next + count > STEPS) { at[from + f].set(0, 1, -1, 0); return; } // No room for its steps in the list: this foot leaves no prints.
+          const count = foot.steps.length,
+            apart = length / count,
+            mean = (value: (step: Soles['feet'][number]['steps'][number], i: number) => number) =>
+              foot.steps.reduce((sum, step, i) => sum + value(step, i), 0) / count;
+          if (next + count > STEPS) {
+            at[from + f].set(0, 1, -1, 0);
+            return;
+          } // No room for its steps in the list: this foot leaves no prints.
           const base = mean(({ahead}, i) => ahead - i * apart);
           // Its last step that is there, and the first one since it walks here. Both are counted from the first step of the clip.
           const last = Math.max(...foot.steps.map(({lands}, i) => i + count * Math.floor((rest - lands) / length)));
-          const first = Math.min(...foot.steps.map(({lands}, i) => i + count * Math.ceil((since - rounds * length - lands) / length)));
-          const newest = foot.steps[((last % count) + count) % count].lands + Math.floor(last / count) * length, [middle, ahead, side] = foot.settles;
+          const first = Math.min(
+            ...foot.steps.map(({lands}, i) => i + count * Math.ceil((since - rounds * length - lands) / length)),
+          );
+          const newest = foot.steps[((last % count) + count) % count].lands + Math.floor(last / count) * length,
+            [middle, ahead, side] = foot.settles;
           at[from + f].set(x + base - rest, apart, last, Math.max(-1e6, first));
           are[from + f].set(next, count, (rounds * count) % 256, x + mean(({ahead, leaves}) => ahead - leaves));
           landing[from + f].set(rest - newest - middle, ahead, side, f);
           for (const [i, {ahead, side, turn}] of foot.steps.entries()) {
             steps[next++].set(ahead - i * apart - base, z + side, Math.cos(turn), Math.sin(turn));
-            reach = Math.max(reach, Math.abs(side) + wide * .6);
+            reach = Math.max(reach, Math.abs(side) + wide * 0.6);
           }
         });
         lanes[t].set(z, reach, from, from + Math.min(FEET, feet.length));

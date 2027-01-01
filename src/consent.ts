@@ -22,7 +22,7 @@ declare global {
 }
 
 export function readStoredConsent(): ConsentChoice | null {
-  return typeof window === 'undefined' ? null : window.mzAnalytics?.read() ?? null;
+  return typeof window === 'undefined' ? null : (window.mzAnalytics?.read() ?? null);
 }
 
 export function isAnalyticsEnabled(): boolean {
@@ -129,8 +129,7 @@ function deleteAnalyticsCookies(measurementId: string | undefined): void {
   for (const name of names) {
     for (const domain of domains) {
       document.cookie =
-        `${name}=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/` +
-        (domain ? `; Domain=${domain}` : '');
+        `${name}=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/` + (domain ? `; Domain=${domain}` : '');
     }
   }
 }
