@@ -37,6 +37,12 @@ ruff format --check tools
 
 Use `ruff format tools` to apply formatting. These checks run in CI without loading the 3D or simulation libraries. Running the site only needs Node.
 
+## Dependency updates
+
+[Dependabot](.github/dependabot.yml) checks npm packages, GitHub Actions and the Ruff pin in `requirements-lint.txt` on Mondays. It groups minor and patch updates by ecosystem and opens separate pull requests for major upgrades. Review the changes and wait for CI and the Cloudflare preview before merging.
+
+GitHub manages **Dependabot alerts** and **Dependabot security updates** separately under the repository's security settings. When enabled, security fixes can arrive before the next weekly check.
+
 ## Shared design
 
 The [website](https://github.com/mesozoic-labs/website) owns the wordmark, the color mode script, the analytics consent scripts (`headScript.ts` and `consent.ts`) and shared styles for type, spacing, colors, navigation, focus and turn controls. Their local copies keep the viewer independent of another server. Edit the originals there. To refresh or compare them, run `npm run sync:design` or `npm run check:design` here with the website checked out in `../website`. Append `-- /path/to/website` for another location.
