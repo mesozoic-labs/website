@@ -16,13 +16,18 @@ export const triceratopsVersions: RobotVersionList = [
     name: 'Current design',
     studyLabel: 'Design of 22 November · Capsule soles',
     title: 'The 60 cm Triceratops design',
-    description: 'The selected design stands 60 cm at the frill and measures 1.2 m from horn tip to tail tip. On 22 November the lab selected rounded capsule soles. The walking and ramp results below used the preceding foot design. The robot is to be built in nine stages, each tested before the next one is paid for. A first public demo could follow in 2028.',
+    description:
+      'The selected design stands 60 cm at the frill and measures 1.2 m from horn tip to tail tip. On 22 November the lab selected rounded capsule soles. The walking and ramp results below used the preceding foot design. The robot is to be built in nine stages, each tested before the next one is paid for. A first public demo could follow in 2028.',
     image: capsuleSideImage,
     alt: 'Side view of the standing 60 cm Triceratops robot on its rounded capsule soles in simulation',
     caption: 'Simulation still · Standing on capsule soles, 22 November 2026',
     darkPlate: true,
     facts: [
-      {label: 'Weight', value: '20–21 kg as designed today, calculated. The training model from December weighs 15.5 kg, the November model shown here 12.7 kg.'},
+      {
+        label: 'Weight',
+        value:
+          '20–21 kg as designed today, calculated. The training model from December weighs 15.5 kg, the November model shown here 12.7 kg.',
+      },
       {label: 'Next physical test', value: 'Two motors on a table, then one hind leg.'},
     ],
     source: {label: 'See the capsule-sole model and render notes', href: capsuleRenderNotes},
@@ -30,7 +35,8 @@ export const triceratopsVersions: RobotVersionList = [
       {
         label: 'Locomotion · Learned controller',
         title: 'Learning to trot',
-        description: 'With the speed set to 0.25 m/s, the learned controller reached 0.238 m/s. The feet cycled in diagonal pairs about 2.4 times a second. The left hind knee averaged 1.10 times its modeled continuous torque rating.',
+        description:
+          'With the speed set to 0.25 m/s, the learned controller reached 0.238 m/s. The feet cycled in diagonal pairs about 2.4 times a second. The left hind knee averaged 1.10 times its modeled continuous torque rating.',
         href: `${build}/rl/analytics/results/pipe1/gait_report.md`,
         linkLabel: 'Read the gait report',
       },
@@ -51,7 +57,8 @@ export const triceratopsVersions: RobotVersionList = [
       {
         label: 'Simulation · Training pipeline',
         title: 'The robot model',
-        description: 'The design, with the 128 mm upper foreleg, is also a robot model in the lab’s training pipeline: twelve leg servos, set up to learn to stand and then to walk on command. Its first hold training (two seeds, November 2026) did not pass its checks: the policies stepped in place instead of standing still. A second round with adjusted settings follows.',
+        description:
+          'The design, with the 128 mm upper foreleg, is also a robot model in the lab’s training pipeline: twelve leg servos, set up to learn to stand and then to walk on command. Its first hold training (two seeds, November 2026) did not pass its checks: the policies stepped in place instead of standing still. A second round with adjusted settings follows.',
         href: '/animals/triceratops_horridus',
         linkLabel: 'Open the robot model page',
       },
@@ -63,7 +70,8 @@ export const triceratopsVersions: RobotVersionList = [
     name: 'Earlier concept',
     studyLabel: 'Earlier design · Stance study',
     title: 'The 75 cm concept',
-    description: 'The first study paired the adult reference with a 1.5 m long robot. Twelve leg drives support the chassis, with separate servos for the neck and tail.',
+    description:
+      'The first study paired the adult reference with a 1.5 m long robot. Twelve leg drives support the chassis, with separate servos for the neck and tail.',
     image: '/img/animals/triceratops-concept.webp',
     alt: 'The earlier Triceratops robot with an open chassis, a mechanical neck and four load-bearing legs',
     caption: 'MuJoCo still · 15 kg mechanical concept in its neutral pose',
@@ -76,7 +84,8 @@ export const triceratopsVersions: RobotVersionList = [
       {
         label: 'Stance',
         title: 'Stand on four feet',
-        description: 'With its joints set to their neutral positions, the 75 cm robot stood on all four feet for three seconds in MuJoCo.',
+        description:
+          'With its joints set to their neutral positions, the 75 cm robot stood on all four feet for three seconds in MuJoCo.',
         href: `${concept}/models/README.md#what-has-been-exercised`,
         linkLabel: 'Read the stance study',
       },

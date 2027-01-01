@@ -15,7 +15,10 @@ const robot = requireModel('triceratops_horridus', 'robot');
 
 export default function TriceratopsPage() {
   return (
-    <Layout title="Triceratops" description="Compare the adult Triceratops anatomical model, the 60 cm robot design and the earlier 75 cm concept through their simulation studies.">
+    <Layout
+      title="Triceratops"
+      description="Compare the adult Triceratops anatomical model, the 60 cm robot design and the earlier 75 cm concept through their simulation studies."
+    >
       <SharePreview page="triceratops" />
       <main className={styles.page}>
         <AnimalHeader
@@ -39,7 +42,9 @@ export default function TriceratopsPage() {
           source={anatomicalStudy}
           sourceLabel="Anatomy and walking tests"
         >
-          <p><Link to="/docs/models/triceratops_horridus/anatomical">Train the adult anatomical model</Link></p>
+          <p>
+            <Link to="/docs/models/triceratops_horridus/anatomical">Train the adult anatomical model</Link>
+          </p>
           <TriceratopsScale />
           <RobotVersions speciesPath="/animals/triceratops" versions={triceratopsVersions} />
         </AnimalHeader>

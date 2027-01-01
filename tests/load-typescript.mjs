@@ -15,7 +15,7 @@ export function load(path, modules = {}, context = vm.createContext({})) {
   });
   const exports = {};
   const run = vm.runInContext(`(function (exports, require) {${outputText}\n})`, context, {filename: path});
-  run(exports, (name) => {
+  run(exports, name => {
     assert.ok(Object.hasOwn(modules, name), `unexpected import ${name} in ${path}`);
     return modules[name];
   });

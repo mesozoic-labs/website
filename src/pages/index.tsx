@@ -22,41 +22,91 @@ export default function Home() {
             <h1>We’re building a Triceratops</h1>
             <p>A walking robot, 60 cm tall and open source.</p>
             <Ways>
-              <Link className={button} to="/animals">Explore animals</Link>
-              <Link className={link} to="/#join">Help build it</Link>
+              <Link className={button} to="/animals">
+                Explore animals
+              </Link>
+              <Link className={link} to="/#join">
+                Help build it
+              </Link>
             </Ways>
           </Hero>
 
           <FeaturedAnimals />
 
-          <Shot id="scale" title="Small next to the original" picture="scale"
-            alt="The small robot, dark with metal legs, stands in front of a living Triceratops, which is many times larger.">
-            <p>Our robot will be 1.2 m long. Triceratops was about 7 m. In the Playground, the reconstructed animal walks beside the simulated robot.</p>
-            <Ways><Link className={link} to={playgroundFor('triceratops')} target="_self">View in 3D</Link></Ways>
+          <Shot
+            id="scale"
+            title="Small next to the original"
+            picture="scale"
+            alt="The small robot, dark with metal legs, stands in front of a living Triceratops, which is many times larger."
+          >
+            <p>
+              Our robot will be 1.2 m long. Triceratops was about 7 m. In the Playground, the reconstructed animal walks
+              beside the simulated robot.
+            </p>
+            <Ways>
+              <Link className={link} to={playgroundFor('triceratops')} target="_self">
+                View in 3D
+              </Link>
+            </Ways>
             <Caption>Robot simulation. The next section shows our leg design.</Caption>
           </Shot>
 
-          <Shot id="robot" title="Three motors in every leg" picture="leg" film="leg-together" night
-            alt="Hind leg of the robot: silver plates, black motors, thick cables and a dark sole.">
+          <Shot
+            id="robot"
+            title="Three motors in every leg"
+            picture="leg"
+            film="leg-together"
+            night
+            alt="Hind leg of the robot: silver plates, black motors, thick cables and a dark sole."
+          >
             <p>The hind leg: aluminum plates, 3D-printed nylon and a soft sole. The front leg is not drawn yet.</p>
-            <Numbers list={[['About 200', 'parts in each hind leg'], ['12', 'motors in four legs'], ['20–21 kg', 'whole robot, calculated']]} />
+            <Numbers
+              list={[
+                ['About 200', 'parts in each hind leg'],
+                ['12', 'motors in four legs'],
+                ['20–21 kg', 'whole robot, calculated'],
+              ]}
+            />
             <Caption>An earlier design. The leg is a fifth lighter now, and nothing is built yet.</Caption>
           </Shot>
 
-          <Shot id="next" title="Next: two motors on a test table" picture="rig"
-            alt="Test table: a motor presses a lever against a force sensor behind a clear sheet, with a red stop button in front.">
-            <p>We measure two, one after the other, before we buy more. Then comes the first hind leg. A first public demo could follow in 2028.</p>
-            <Ways><Link className={link} to={BUILD_GUIDE}>Read the build guide<span className="sr-only"> (opens in new tab)</span></Link></Ways>
+          <Shot
+            id="next"
+            title="Next: two motors on a test table"
+            picture="rig"
+            alt="Test table: a motor presses a lever against a force sensor behind a clear sheet, with a red stop button in front."
+          >
+            <p>
+              We measure two, one after the other, before we buy more. Then comes the first hind leg. A first public
+              demo could follow in 2028.
+            </p>
+            <Ways>
+              <Link className={link} to={BUILD_GUIDE}>
+                Read the build guide<span className="sr-only"> (opens in new tab)</span>
+              </Link>
+            </Ways>
             <Caption>Design. Not a toy: motors like these can break fingers.</Caption>
           </Shot>
 
-          <Shot id="join" title="Build it with us" picture="head" night
-            alt="The robot’s head without its skin, tilted to one side: gray plates, small motors and two large orange eyes.">
-            <p>Check a circuit board. Teach the simulated robot a better walk. Or tell us whether a tilted head looks curious.</p>
+          <Shot
+            id="join"
+            title="Build it with us"
+            picture="head"
+            night
+            alt="The robot’s head without its skin, tilted to one side: gray plates, small motors and two large orange eyes."
+          >
+            <p>
+              Check a circuit board. Teach the simulated robot a better walk. Or tell us whether a tilted head looks
+              curious.
+            </p>
             <p>We are an open-source project. You don’t need a robot to help, and most tasks cost nothing.</p>
             <Ways>
-              <Link className={button} to={HELP_WANTED}>See where help is needed<span className="sr-only"> (opens in new tab)</span></Link>
-              <Link className={link} to="/collaborate#contact">Write to us</Link>
+              <Link className={button} to={HELP_WANTED}>
+                See where help is needed<span className="sr-only"> (opens in new tab)</span>
+              </Link>
+              <Link className={link} to="/collaborate#contact">
+                Write to us
+              </Link>
             </Ways>
             <Caption>Design of the head, still without its skin.</Caption>
           </Shot>

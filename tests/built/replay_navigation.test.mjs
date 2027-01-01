@@ -15,16 +15,19 @@ test('each profile links to the species repository outside both panels, even bef
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
     assert.ok(main, file);
     const links = [...main.matchAll(/href="(https:\/\/huggingface\.co\/[^"]+)"/g)];
-    assert.deepEqual(links.map(match => match[1]), [
-      `https://huggingface.co/mesozoic-labs/${species.replaceAll('_', '-')}-anatomical-ppo`,
-    ], file);
+    assert.deepEqual(
+      links.map(match => match[1]),
+      [`https://huggingface.co/mesozoic-labs/${species.replaceAll('_', '-')}-anatomical-ppo`],
+      file,
+    );
     assert.ok(links[0].index < main.indexOf('role="tablist"'), file);
   }
 });
 
 function recordings(html) {
-  return [...html.matchAll(/<(?:video\b(?=[^>]*\scontrols\b)|img\b)[^>]*\ssrc="([^"]+\.(?:mp4|gif))"/g)]
-    .map(([, src]) => src);
+  return [...html.matchAll(/<(?:video\b(?=[^>]*\scontrols\b)|img\b)[^>]*\ssrc="([^"]+\.(?:mp4|gif))"/g)].map(
+    ([, src]) => src,
+  );
 }
 
 test('recordings on animal profiles are inside closed replay choices', () => {

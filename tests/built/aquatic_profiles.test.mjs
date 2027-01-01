@@ -16,11 +16,15 @@ function page(path) {
 
 // The guide's numbers are typed by hand.
 for (const [slug, recording, reportedDistances] of [
-  ['keuppia_levante', 'arm.gif', result => [
-    (1000 * result.tip_displacement_m).toFixed(1),
-    (1000 * result.line_A_shortening_m).toFixed(2),
-    (1000 * result.tip_return_error_m).toFixed(2),
-  ]],
+  [
+    'keuppia_levante',
+    'arm.gif',
+    result => [
+      (1000 * result.tip_displacement_m).toFixed(1),
+      (1000 * result.line_A_shortening_m).toFixed(2),
+      (1000 * result.tip_return_error_m).toFixed(2),
+    ],
+  ],
   ['nanaimoteuthis_haggarti', 'swim.gif', result => [result.metrics.straight.forward_m.toFixed(3)]],
 ]) {
   test(`the collection and guide lead to the verified ${slug} replay`, () => {
@@ -32,7 +36,10 @@ for (const [slug, recording, reportedDistances] of [
     const profile = page('animals/' + slug);
     const result = JSON.parse(readFileSync(new URL(`${slug}/validation.json`, studies), 'utf8'));
     for (const distance of reportedDistances(result)) {
-      assert.ok(profile.includes(distance) && guide.includes(distance), `missing measured distance ${distance} for ${slug}`);
+      assert.ok(
+        profile.includes(distance) && guide.includes(distance),
+        `missing measured distance ${distance} for ${slug}`,
+      );
     }
     const detail = `img/animals/${slug}-detail.webp`;
     assert.ok(profile.includes(`src="/${detail}"`), `no anatomical close-up on ${slug}`);
@@ -46,12 +53,19 @@ for (const [slug, recording, reportedDistances] of [
     const replay = readFileSync(new URL(assets[0].slice(1), build));
     const original = readFileSync(new URL(`${slug}/${recording}`, studies));
     assert.ok(replay.equals(original), `served replay differs from src/data/studies/${slug}/${recording}`);
-    const image = [...profile.matchAll(/<img\b[^>]*>/g)].map(match => match[0])
+    const image = [...profile.matchAll(/<img\b[^>]*>/g)]
+      .map(match => match[0])
       .find(tag => tag.includes(`src="${assets[0]}"`));
     assert.ok(image, `no embedded replay image for ${slug}`);
     // A GIF logical screen descriptor stores its width and height directly after its six-byte signature.
-    for (const [attribute, offset] of [['width', 6], ['height', 8]]) {
-      assert.ok(image.includes(`${attribute}="${replay.readUInt16LE(offset)}"`), `incorrect replay ${attribute} for ${slug}`);
+    for (const [attribute, offset] of [
+      ['width', 6],
+      ['height', 8],
+    ]) {
+      assert.ok(
+        image.includes(`${attribute}="${replay.readUInt16LE(offset)}"`),
+        `incorrect replay ${attribute} for ${slug}`,
+      );
     }
   });
 }

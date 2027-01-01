@@ -34,21 +34,24 @@ export default function RobotVersions({speciesPath, versions}: RobotVersionsProp
   const location = useLocation();
   const isBrowser = useIsBrowser();
   const slug = isBrowser ? new URLSearchParams(location.search).get('version') : null;
-  const version = versions.find((option) => option.slug === slug) ?? versions[0];
+  const version = versions.find(option => option.slug === slug) ?? versions[0];
   const imageUrl = useBaseUrl(version.image);
 
   return (
     <section className={styles.robots} aria-labelledby="robot-heading">
       <div className={styles.heading}>
-        <Heading id="robot-heading" as="h2">Robot versions</Heading>
+        <Heading id="robot-heading" as="h2">
+          Robot versions
+        </Heading>
         <p>These designs are studied in simulation.</p>
       </div>
       <nav aria-label="Choose a robot version" className={styles.versions}>
-        {versions.map((option) => (
+        {versions.map(option => (
           <Link
             key={option.slug}
             to={`${speciesPath}?version=${encodeURIComponent(option.slug)}`}
-            aria-current={option.slug === version.slug ? 'true' : undefined}>
+            aria-current={option.slug === version.slug ? 'true' : undefined}
+          >
             <strong>{option.label}</strong>
             <span>{option.name}</span>
           </Link>
@@ -62,7 +65,9 @@ export default function RobotVersions({speciesPath, versions}: RobotVersionsProp
           </figure>
           <div className={styles.details}>
             <p className={styles.label}>{version.studyLabel}</p>
-            <h3 aria-live="polite" aria-atomic="true">{version.title}</h3>
+            <h3 aria-live="polite" aria-atomic="true">
+              {version.title}
+            </h3>
             <p>{version.description}</p>
             <dl>
               {version.facts.map(({label, value}) => (
@@ -82,7 +87,9 @@ export default function RobotVersions({speciesPath, versions}: RobotVersionsProp
             <h2 id="movement-heading">Movement studies · {version.label}</h2>
           </div>
           <div className={styles.studyGrid}>
-            {version.studies.map((study) => <MovementStudy key={study.href} {...study} />)}
+            {version.studies.map(study => (
+              <MovementStudy key={study.href} {...study} />
+            ))}
           </div>
         </section>
       </div>

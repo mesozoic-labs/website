@@ -5,8 +5,14 @@ import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 
 const build = new URL('../../build/', import.meta.url);
-const WALKS = ['allosaurus_fragilis', 'brachiosaurus_altithorax', 'dibothrosuchus_elaphros', 'triceratops_horridus',
-  'tyrannosaurus_rex', 'velociraptor_mongoliensis'];
+const WALKS = [
+  'allosaurus_fragilis',
+  'brachiosaurus_altithorax',
+  'dibothrosuchus_elaphros',
+  'triceratops_horridus',
+  'tyrannosaurus_rex',
+  'velociraptor_mongoliensis',
+];
 const LINKED = [
   'blog/teaching-dinosaurs-to-stand.html',
   'docs/aquatic-models.html',
@@ -29,5 +35,8 @@ const LINKED = [
 ];
 
 test('the built site has every page and file that mesozoic-labs links to', () => {
-  assert.deepEqual(LINKED.filter(path => !existsSync(new URL(path, build))), []);
+  assert.deepEqual(
+    LINKED.filter(path => !existsSync(new URL(path, build))),
+    [],
+  );
 });

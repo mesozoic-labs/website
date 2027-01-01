@@ -38,7 +38,8 @@ const speciesNotes: Record<string, Pick<Animal, 'habitat' | 'summary'>> = {
   },
   triceratops_horridus: {
     habitat: 'terrestrial',
-    summary: 'The full-size anatomical model and a simulated 60 cm robot with twelve servos each train to stand and walk.',
+    summary:
+      'The full-size anatomical model and a simulated 60 cm robot with twelve servos each train to stand and walk.',
   },
 };
 
@@ -95,12 +96,7 @@ export const TRICERATOPS: Animal = {
   habitat: 'terrestrial',
 };
 
-const standalone: Animal[] = [
-  KEUPPIA,
-  NANAIMOTEUTHIS,
-  TRICERATOPS,
-  STEGOSAURUS,
-];
+const standalone: Animal[] = [KEUPPIA, NANAIMOTEUTHIS, TRICERATOPS, STEGOSAURUS];
 
 const byProfileSlug = new Map(standalone.map(animal => [animal.slug, animal]));
 for (const model of ALL_MODELS) {
@@ -112,7 +108,7 @@ for (const model of ALL_MODELS) {
     byProfileSlug.set(model.species, {
       slug: model.species,
       name,
-      scientificName: [name, ...epithets.map((epithet) => epithet.toLowerCase())].join(' '),
+      scientificName: [name, ...epithets.map(epithet => epithet.toLowerCase())].join(' '),
       summary: speciesNotes[model.species]?.summary ?? model.specialty,
       image: animalModelImage(model),
       models: [model],
@@ -130,6 +126,6 @@ for (const animal of ANIMALS) {
   const name = animal.scientificName.toLowerCase();
   if (!byScientificName.has(name)) byScientificName.set(name, animal);
 }
-export const ANIMAL_COLLECTION = [...byScientificName.values()].sort((a, b) =>
-  a.name.localeCompare(b.name, 'en') || a.scientificName.localeCompare(b.scientificName, 'en'),
+export const ANIMAL_COLLECTION = [...byScientificName.values()].sort(
+  (a, b) => a.name.localeCompare(b.name, 'en') || a.scientificName.localeCompare(b.scientificName, 'en'),
 );

@@ -6,8 +6,16 @@ import {ReplayChoice} from './ReplayChoice';
 import {loadReplay, type Replay} from './replays';
 import styles from './replays.module.css';
 
-export function PublishedReplay({model, stage, context, fallback}: {
-  model: Species; stage: SpeciesStage; context: string; fallback: ReactNode;
+export function PublishedReplay({
+  model,
+  stage,
+  context,
+  fallback,
+}: {
+  model: Species;
+  stage: SpeciesStage;
+  context: string;
+  fallback: ReactNode;
 }) {
   const descriptionId = useId();
   const [release, setRelease] = useState<Replay | null>();
@@ -35,8 +43,13 @@ export function PublishedReplay({model, stage, context, fallback}: {
   const src = release[view];
   const folder = huggingFaceRepository(model.species) + '/tree/main/' + stage.id;
   return (
-    <ReplayChoice title="Watch replay" context={context} subtitle="Trained behavior · Published PPO · Clean and dashboard"
-      current={model.model.plantContract} recorded={release.plant}>
+    <ReplayChoice
+      title="Watch replay"
+      context={context}
+      subtitle="Trained behavior · Published PPO · Clean and dashboard"
+      current={model.model.plantContract}
+      recorded={release.plant}
+    >
       {() => (
         <>
           <div className={styles.views} role="group" aria-label={'Replay view for ' + context}>
@@ -49,15 +62,21 @@ export function PublishedReplay({model, stage, context, fallback}: {
           </div>
           <p id={descriptionId}>
             {release.description ?? 'A written description of this episode is unavailable.'}
-            {view === 'dashboard' && ' ' + (release.dashboardSummary ?? 'There is no text summary of the dashboard readings.')}
+            {view === 'dashboard' &&
+              ' ' + (release.dashboardSummary ?? 'There is no text summary of the dashboard readings.')}
           </p>
-          <StudyRecording key={src} descriptionId={descriptionId} recording={{
-            src,
-            poster: release.poster,
-            label: `${model.name} · ${stage.title} · ${view} replay (silent video)`,
-            caption: view === 'clean' ? 'One episode without overlays' : 'The same episode with recorded simulation data',
-            source: src,
-          }} />
+          <StudyRecording
+            key={src}
+            descriptionId={descriptionId}
+            recording={{
+              src,
+              poster: release.poster,
+              label: `${model.name} · ${stage.title} · ${view} replay (silent video)`,
+              caption:
+                view === 'clean' ? 'One episode without overlays' : 'The same episode with recorded simulation data',
+              source: src,
+            }}
+          />
           <a className={styles.hub} href={folder}>
             {stage.title} on Hugging Face<span className="sr-only"> for {model.name}</span>
           </a>

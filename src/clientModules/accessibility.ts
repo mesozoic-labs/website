@@ -30,8 +30,11 @@ let tableObserver: ResizeObserver | undefined;
 // Collapsible sidebar categories without a URL are rendered as links with
 // role="button". The browser already handles Enter, but not Space.
 function activateCategory(event: KeyboardEvent) {
-  if (event.key === ' ' && event.target instanceof HTMLAnchorElement &&
-      event.target.matches('.menu__link[role="button"]')) {
+  if (
+    event.key === ' ' &&
+    event.target instanceof HTMLAnchorElement &&
+    event.target.matches('.menu__link[role="button"]')
+  ) {
     event.preventDefault();
     if (!event.repeat) event.target.click();
   }
@@ -46,7 +49,8 @@ const accessibility: ClientModule = {
     if (!previousLocation) return;
     const pageChanged = location.pathname !== previousLocation.pathname;
     // Two links can lead to one section, so the second one leaves the address as it is. A new filter only changes the part after "?".
-    const sectionChosen = location.hash && (location.hash !== previousLocation.hash || location.search === previousLocation.search);
+    const sectionChosen =
+      location.hash && (location.hash !== previousLocation.hash || location.search === previousLocation.search);
     if (!pageChanged && !sectionChosen) return;
 
     // Docusaurus scrolls the new route before this callback. Keep the next

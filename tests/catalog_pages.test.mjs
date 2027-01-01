@@ -12,7 +12,11 @@ const SITE = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, SITE), 'utf8');
 const models = CATALOG.models.map(({species, embodiment}) => `${species}/${embodiment}`);
 const speciesIds = [...new Set(CATALOG.models.map(model => model.species))];
-const pascal = id => id.split('_').map(word => word[0].toUpperCase() + word.slice(1)).join('');
+const pascal = id =>
+  id
+    .split('_')
+    .map(word => word[0].toUpperCase() + word.slice(1))
+    .join('');
 
 for (const {species, embodiment, display_name: name} of CATALOG.models) {
   test(`the ${species} ${embodiment} page shows its catalog entry`, () => {
@@ -30,9 +34,14 @@ for (const {species, embodiment, display_name: name} of CATALOG.models) {
 }
 
 test('the pages name the weight of the newest robot', () => {
-  const {model} = CATALOG.models.find(({species, embodiment}) => species === 'triceratops_horridus' && embodiment === 'robot');
+  const {model} = CATALOG.models.find(
+    ({species, embodiment}) => species === 'triceratops_horridus' && embodiment === 'robot',
+  );
   for (const path of ['src/data/triceratops.ts', 'docs/models/triceratops_horridus/robot.mdx']) {
-    assert.ok(read(path).includes(`${model.dynamic_mass_kg} kg`), `${path} doesn't name its weight, ${model.dynamic_mass_kg} kg.`);
+    assert.ok(
+      read(path).includes(`${model.dynamic_mass_kg} kg`),
+      `${path} doesn't name its weight, ${model.dynamic_mass_kg} kg.`,
+    );
   }
 });
 
@@ -62,8 +71,10 @@ test('the introduction links exactly the model pages', () => {
 
 test('the API overview lists exactly the Gymnasium IDs, in catalog order', () => {
   const listed = [...read('docs/api/overview.md').matchAll(/^- `(MesozoicLabs\/[^`]+)` - /gm)].map(match => match[1]);
-  assert.deepEqual(listed, CATALOG.models.map(({species, embodiment}) =>
-    `MesozoicLabs/${pascal(species)}-${pascal(embodiment)}-v0`));
+  assert.deepEqual(
+    listed,
+    CATALOG.models.map(({species, embodiment}) => `MesozoicLabs/${pascal(species)}-${pascal(embodiment)}-v0`),
+  );
 });
 
 test('the docs and blog name only notebooks of the catalog', () => {
@@ -82,11 +93,17 @@ test('the docs and blog name only notebooks of the catalog', () => {
 });
 
 test('the recipes page links the guide to the Drive folders on GitHub', () => {
-  assert.ok(read('docs/training/recipes.md').includes('](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/DRIVE_LAYOUT.md)'));
+  assert.ok(
+    read('docs/training/recipes.md').includes(
+      '](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/DRIVE_LAYOUT.md)',
+    ),
+  );
 });
 
 test('every video of the catalog is here with its poster', () => {
-  const videos = CATALOG.models.flatMap(model => model.stages).flatMap(stage => stage.video ? [stage.video.path] : []);
+  const videos = CATALOG.models
+    .flatMap(model => model.stages)
+    .flatMap(stage => (stage.video ? [stage.video.path] : []));
   assert.ok(videos.length);
   for (const path of videos) {
     for (const file of [path, path.replace('/videos/', '/img/posters/').replace('.mp4', '.jpg')]) {
@@ -101,12 +118,19 @@ test('each work-in-progress replay matches one model, stage and local recording'
   for (const {species, embodiment, stage, path, description, plant} of replayPreviews) {
     const key = [species, embodiment, stage].join('/');
     const model = CATALOG.models.find(m => m.species === species && m.embodiment === embodiment);
-    assert.ok(model?.stages.some(row => row.id === stage), 'Unknown preview behavior ' + key);
+    assert.ok(
+      model?.stages.some(row => row.id === stage),
+      'Unknown preview behavior ' + key,
+    );
     assert.ok(!registered.has(key), 'Duplicate preview for ' + key);
     registered.add(key);
     assert.match(description, /\S/, key);
     if (plant) {
-      for (const revision of [plant.physics_revision, plant.policy_interface_revision ?? 1, plant.visual_revision ?? 1]) {
+      for (const revision of [
+        plant.physics_revision,
+        plant.policy_interface_revision ?? 1,
+        plant.visual_revision ?? 1,
+      ]) {
         assert.ok(Number.isInteger(revision) && revision > 0, 'Invalid plant revision for ' + key);
       }
     }

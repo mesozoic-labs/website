@@ -6,7 +6,7 @@ import {load, readSource} from './load-typescript.mjs';
 
 const {INTERPRETATIONS, studyLabel} = load('components/AnimalPage/interpretation.ts');
 const modelOf = (species, embodiment) =>
-  CATALOG.models.find((model) => model.species === species && model.embodiment === embodiment);
+  CATALOG.models.find(model => model.species === species && model.embodiment === embodiment);
 const COMPSOGNATHUS = INTERPRETATIONS.compsognathus_longipes;
 const PAGE = readSource('components/AnimalPage/index.tsx');
 
@@ -19,7 +19,10 @@ test('a robot page shows the robot label of a stage and otherwise the species la
   assert.equal(COMPSOGNATHUS.robot.studies.recover, undefined);
   assert.deepEqual(studyLabel(COMPSOGNATHUS, 'robot', 'recover'), COMPSOGNATHUS.studies.recover);
   assert.equal(studyLabel(COMPSOGNATHUS, 'robot', 'no_such_stage'), undefined);
-  assert.deepEqual(studyLabel(INTERPRETATIONS.allosaurus_fragilis, 'robot', 'hold'), INTERPRETATIONS.allosaurus_fragilis.studies.hold);
+  assert.deepEqual(
+    studyLabel(INTERPRETATIONS.allosaurus_fragilis, 'robot', 'hold'),
+    INTERPRETATIONS.allosaurus_fragilis.studies.hold,
+  );
   assert.equal(studyLabel(undefined, 'robot', 'hold'), undefined);
   // The page reads every stage's label through it, with the model's embodiment.
   assert.match(PAGE, /const label = studyLabel\(study, model\.embodiment, stage\.id\);/);
@@ -33,7 +36,10 @@ test('a species label shown on a robot page drops its reference recording of the
   assert.ok(walk.referenceRecording);
   assert.equal(studyLabel(INTERPRETATIONS.tyrannosaurus_rex, 'anatomical', 'locomote'), walk);
   // (Spread into this context: the label objects come from the vm context, with its own Object prototype.)
-  assert.deepEqual({...studyLabel(INTERPRETATIONS.tyrannosaurus_rex, 'robot', 'locomote')}, {title: walk.title, description: walk.description});
+  assert.deepEqual(
+    {...studyLabel(INTERPRETATIONS.tyrannosaurus_rex, 'robot', 'locomote')},
+    {title: walk.title, description: walk.description},
+  );
 });
 
 test('every model shows each stage’s generated pass criteria unchanged', () => {
@@ -58,11 +64,14 @@ test('the catalog rejects blank criteria and results without a certified primary
 });
 
 test('the Allosaurus and Compsognathus robot labels describe the floor load check at six headings', () => {
-  for (const [species, embodiment] of [['allosaurus_fragilis', 'anatomical'], ['compsognathus_longipes', 'robot']]) {
+  for (const [species, embodiment] of [
+    ['allosaurus_fragilis', 'anatomical'],
+    ['compsognathus_longipes', 'robot'],
+  ]) {
     const {description} = studyLabel(INTERPRETATIONS[species], embodiment, 'hold');
     const model = modelOf(species, embodiment);
-    const gate = model.stages.find((stage) => stage.id === 'hold').advancement_gate;
-    const {definition} = model.deliverable_metrics.find((metric) => metric.stage_id === 'hold');
+    const gate = model.stages.find(stage => stage.id === 'hold').advancement_gate;
+    const {definition} = model.deliverable_metrics.find(metric => metric.stage_id === 'hold');
     assert.equal(gate.gate_kind, 'hold_quality_heading/v1');
     assert.ok(gate.min_all_feet_support > 0);
     assert.ok(definition.includes(`at least ${100 * gate.min_foot_load_share}%`));
@@ -82,14 +91,14 @@ test('the Compsognathus robot stands on two soles with cosmetic toes', () => {
   assert.match(description, /floor/);
   assert.doesNotMatch(COMPSOGNATHUS.robot.studies.locomote.description, /hind/);
   // The robot has legs and no forelimbs: its page's support line says two legs, not two hind limbs.
-  assert.match(PAGE, /model\.embodiment === 'robot' \? 'Two legs' : 'Two hind limbs'/);
+  assert.match(PAGE, /model\.embodiment === 'robot'\s+\? 'Two legs'\s+: 'Two hind limbs'/);
 });
 
 test('the Compsognathus robot walk describes the command-driven walk it trains', () => {
   // configs/compsognathus_longipes/robot/locomote.toml (decision D-D62): one whole-episode command per trial, a
   // forward cruise on a heading within 15 degrees of the spawn's or, with stop_probability 0.15, a stand, judged by
   // command_tracking/v1's walk profile.
-  const walk = modelOf('compsognathus_longipes', 'robot').stages.find((stage) => stage.id === 'locomote');
+  const walk = modelOf('compsognathus_longipes', 'robot').stages.find(stage => stage.id === 'locomote');
   assert.equal(walk.advancement_gate.gate_kind, 'command_tracking/v1');
   assert.equal(walk.advancement_gate.profile, 'walk');
   assert.match(walk.description, /follow a forward command, keeping its heading, and stand still on a zero command/);
@@ -112,26 +121,33 @@ test('the Compsognathus push-recovery label describes the pushes both models get
 
 test('every robot model of the catalog has its own page text', () => {
   // Without it, the robot page shows the anatomical model's header (CONTRIBUTING.md, "Adding an embodiment").
-  const robots = CATALOG.models.filter((model) => model.embodiment === 'robot');
+  const robots = CATALOG.models.filter(model => model.embodiment === 'robot');
   assert.ok(robots.length);
   for (const robot of robots) {
     const text = INTERPRETATIONS[robot.species]?.robot;
     assert.ok(text, `${robot.species} has a robot model but no robot entry in interpretation.ts`);
-    for (const key of ['title', 'anatomy', 'alt', 'detailLabel', 'detail']) assert.ok(text[key], `${robot.species} robot: ${key}`);
+    for (const key of ['title', 'anatomy', 'alt', 'detailLabel', 'detail'])
+      assert.ok(text[key], `${robot.species} robot: ${key}`);
   }
 });
 
 test('every label names a stage of a model of its species', () => {
   for (const [species, interpretation] of Object.entries(INTERPRETATIONS)) {
-    const stages = CATALOG.models.filter((model) => model.species === species).flatMap((model) => model.stages);
+    const stages = CATALOG.models.filter(model => model.species === species).flatMap(model => model.stages);
     assert.ok(stages.length, `${species} has no model in the catalog`);
     for (const stageId of Object.keys(interpretation.studies)) {
-      assert.ok(stages.some((stage) => stage.id === stageId), `${species}: no model has a stage ${stageId}`);
+      assert.ok(
+        stages.some(stage => stage.id === stageId),
+        `${species}: no model has a stage ${stageId}`,
+      );
     }
     for (const stageId of Object.keys(interpretation.robot?.studies ?? {})) {
       const robot = modelOf(species, 'robot');
       assert.ok(robot, `${species} has robot labels but no robot model`);
-      assert.ok(robot.stages.some((stage) => stage.id === stageId), `${species} robot: no stage ${stageId}`);
+      assert.ok(
+        robot.stages.some(stage => stage.id === stageId),
+        `${species} robot: no stage ${stageId}`,
+      );
     }
   }
 });
@@ -141,7 +157,11 @@ test('no robot text claims a result the robot has not published', () => {
     const robot = modelOf(species, 'robot');
     if (!interpretation.robot || !robot || robot.historical_results.length) continue;
     const labels = Object.values(interpretation.robot.studies ?? {});
-    for (const text of [interpretation.robot.title, interpretation.robot.anatomy, ...labels.flatMap((label) => [label.title, label.description])]) {
+    for (const text of [
+      interpretation.robot.title,
+      interpretation.robot.anatomy,
+      ...labels.flatMap(label => [label.title, label.description]),
+    ]) {
       assert.doesNotMatch(text, /certif|\bpass(es|ed)?\b|published|qualif/i, `${species} robot: ${text}`);
     }
     // The page header says what the robot is, not that it walks: no walk of it is published.

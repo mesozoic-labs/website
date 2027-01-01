@@ -20,13 +20,22 @@ export default function MobileSidebarLayout(props: Props) {
     // Move focus again when "Back to main menu" hides the current panel.
     const firstLink = menu.querySelector<HTMLElement>('.navbar-sidebar__item:not([inert]) a');
     const close = menu.querySelector<HTMLButtonElement>('.navbar-sidebar__close');
-    (secondary ? close : firstLink ?? close)?.focus();
+    (secondary ? close : (firstLink ?? close))?.focus();
   }, [secondary, shown]);
 
   return (
-    <dialog ref={dialog} className="mobile-navigation" aria-label="Navigation"
-      onCancel={event => { event.preventDefault(); toggle(); }}
-      onClick={event => { if (event.target === dialog.current) toggle(); }}>
+    <dialog
+      ref={dialog}
+      className="mobile-navigation"
+      aria-label="Navigation"
+      onCancel={event => {
+        event.preventDefault();
+        toggle();
+      }}
+      onClick={event => {
+        if (event.target === dialog.current) toggle();
+      }}
+    >
       <SidebarLayout {...props} />
     </dialog>
   );

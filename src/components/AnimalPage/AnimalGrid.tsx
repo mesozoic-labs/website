@@ -24,8 +24,14 @@ function AnimalCard({animal, motion}: {animal: Animal; motion?: Motion}) {
   return (
     <article>
       {motion ? (
-        <Turntable name={animal.name} image={animal.image} alt="" className={styles.specimen}
-          motion={motion} catalogLink={{to, className: styles.entry}}>
+        <Turntable
+          name={animal.name}
+          image={animal.image}
+          alt=""
+          className={styles.specimen}
+          motion={motion}
+          catalogLink={{to, className: styles.entry}}
+        >
           {label}
         </Turntable>
       ) : (
@@ -48,7 +54,9 @@ export function AnimalGrid({animals, motion}: {animals: Animal[]; motion?: Motio
   return (
     <ul className={styles.catalog} role="list">
       {animals.map(animal => (
-        <li key={animal.slug}><AnimalCard animal={animal} motion={motion} /></li>
+        <li key={animal.slug}>
+          <AnimalCard animal={animal} motion={motion} />
+        </li>
       ))}
     </ul>
   );
@@ -66,7 +74,9 @@ export function FeaturedAnimals() {
     <section className={styles.featured} aria-labelledby="explore">
       <div className={styles.heading}>
         <h2 id="explore">Explore the animals</h2>
-        <Link to="/animals">All {ANIMAL_COLLECTION.length} animals <span aria-hidden="true">→</span></Link>
+        <Link to="/animals">
+          All {ANIMAL_COLLECTION.length} animals <span aria-hidden="true">→</span>
+        </Link>
       </div>
       <AnimalGrid animals={featured} />
     </section>

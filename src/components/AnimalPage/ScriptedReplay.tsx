@@ -16,7 +16,9 @@ export function ScriptedReplay({src, title, subtitle, alt, caption, width, heigh
     <ReplayChoice title={title} subtitle={subtitle}>
       <figure className={styles.replay}>
         <img src={src} alt={alt} width={width} height={height} loading="lazy" />
-        <figcaption>{caption} <a href={src}>Open full-size replay</a></figcaption>
+        <figcaption>
+          {caption} <a href={src}>Open full-size replay</a>
+        </figcaption>
       </figure>
     </ReplayChoice>
   );

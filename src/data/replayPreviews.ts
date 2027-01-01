@@ -14,6 +14,7 @@ type ReplayPreview = {
 export const replayPreviews: ReplayPreview[] = [];
 
 export function previewFor(model: Species, stageId: string) {
-  return replayPreviews.find(entry => entry.species === model.species &&
-    entry.embodiment === model.embodiment && entry.stage === stageId);
+  return replayPreviews.find(
+    entry => entry.species === model.species && entry.embodiment === model.embodiment && entry.stage === stageId,
+  );
 }
