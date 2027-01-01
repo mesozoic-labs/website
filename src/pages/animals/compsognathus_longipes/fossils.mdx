@@ -4,15 +4,19 @@ description: Compare the Bavarian and French specimens of Compsognathus and see 
 hide_table_of_contents: true
 ---
 
-import {FossilRecord} from '@site/src/components/FossilStudy';
+import {FossilRecord, FossilIntro} from '@site/src/components/FossilStudy';
 
 <FossilRecord slug="compsognathus_longipes">
 
+<FossilIntro question="How long was the missing tail tip?">
+
 The smaller Bavarian type specimen and the larger Canjuers specimen from France preserve different hindlimb proportions. The French skeleton is 1.16 m long as preserved. Peyer estimated a total length of about 1.4 m after accounting for the missing tail tip.
+
+</FossilIntro>
 
 ## Reconstructing the model
 
-The anatomical model scales the French limb measurements to a 95 mm femur and reconstructs the missing end of the tail. The robot version uses a fixed head and tail to study balance with a different body design.
+For the anatomical model, the lab [scaled the French limb measurements](https://github.com/mesozoic-labs/mesozoic-labs/blob/5ebb07424402835bfde1b440c2d0681e080c21d7/environments/compsognathus_longipes/ANATOMY_AND_BALANCE.md) from a 108.8 mm femur to a 95 mm femur and reconstructed the missing end of the tail. The robot version uses a fixed head and tail to study balance with a different body design. Its leg mechanism adapts [Open Duck Mini v2 by apirrone and contributors](/licenses/open-duck-mini-notice.txt) under the [Apache License 2.0](/licenses/open-duck-mini-apache-2.0.txt).
 
 [Explore the anatomical model](/animals/compsognathus_longipes) · [Open the robot model](/animals/compsognathus_longipes?version=robot)
 

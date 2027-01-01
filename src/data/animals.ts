@@ -34,7 +34,7 @@ const speciesNotes: Record<string, Pick<Animal, 'habitat' | 'summary'>> = {
   },
   compsognathus_longipes: {
     habitat: 'terrestrial',
-    summary: 'An anatomical model and a simulated robot practice standing, recovering from pushes and walking.',
+    summary: 'An anatomical model and a simulated robot practice balancing on two feet. Walking is a training goal.',
   },
   triceratops_horridus: {
     habitat: 'terrestrial',
@@ -135,6 +135,7 @@ export function fossilPath({slug}: Pick<Animal, 'slug'>): string {
   return `/animals/${profile}/fossils`;
 }
 
-export function simulationPath({slug}: Pick<Animal, 'slug'>): string | undefined {
-  return slug === 'triceratops' || slug === 'stegosaurus' ? '/animals/' + slug + '/simulations' : undefined;
+export function simulationPath({slug}: Pick<Animal, 'slug'>): string {
+  const profile = slug === 'triceratops_horridus' ? TRICERATOPS.slug : slug;
+  return `/animals/${profile}/simulations`;
 }

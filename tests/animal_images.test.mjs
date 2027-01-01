@@ -119,5 +119,5 @@ test('a standalone animal page keeps its route when its first model enters the c
     content: await plugin.loadContent(),
     actions: {addRoute: route => routes.push(route.path)},
   });
-  assert.deepEqual(routes, ['/animals/unclassified_species']);
+  assert.deepEqual(routes, ['/animals/unclassified_species', '/animals/unclassified_species/simulations']);
 });

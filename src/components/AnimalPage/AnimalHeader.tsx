@@ -3,7 +3,10 @@ import Link from '@docusaurus/Link';
 import {fossilPath, huggingFaceRepository, type Animal} from '@site/src/data/animals';
 import type {Species} from '@site/src/data/species';
 import {SimulationPreview} from '../SimulationPreview';
-import {AnimalTabs} from './AnimalTabs';
+import useIsBrowser from '@docusaurus/useIsBrowser';
+import {CatalogClip} from './CatalogClip';
+import {SpeciesHeading} from './SpeciesNav';
+import {AnimalTabs, BehaviorsActive} from './AnimalTabs';
 import {PlaygroundLink} from './PlaygroundLink';
 import {RotationHelp, Turntable, useTurntableMotion} from './Turntable';
 import styles from './styles.module.css';
@@ -13,6 +16,8 @@ interface AnimalHeaderProps {
   model?: Species;
   behaviors: ReactNode;
   children?: ReactNode;
+  beforeModel?: ReactNode;
+  simulations?: boolean;
   speciesId: string;
   classification: string;
   collection: string;
@@ -33,6 +38,8 @@ export function AnimalHeader({
   model,
   behaviors,
   children,
+  beforeModel,
+  simulations = false,
   speciesId,
   classification,
   collection,
@@ -40,6 +47,65 @@ export function AnimalHeader({
   ...figure
 }: AnimalHeaderProps) {
   const {name, scientificName} = animal;
+  const hydrated = useIsBrowser();
+  const versions = model && animal.models.length > 1 && (
+    <nav className={styles.versions} aria-label="Choose a model">
+      {animal.models.map(option => (
+        <Link
+          key={option.embodiment}
+          to={'/animals/' + animal.slug + (simulations ? '/simulations' : '') + '?version=' + option.embodiment}
+          aria-current={option.embodiment === model.embodiment ? 'true' : undefined}
+        >
+          {option.embodiment === 'robot' ? 'Robot simulation' : 'Anatomical model'}
+        </Link>
+      ))}
+    </nav>
+  );
+  const pose = <ModelFigure name={name} {...figure} />;
+  const repository = model && <ModelRepository speciesId={speciesId} scientificName={scientificName} />;
+  // Keep the separate Triceratops training-model route and its legacy tabs.
+  if (animal.slug !== 'triceratops_horridus') {
+    return (
+      <>
+        <SpeciesHeading animal={animal} active={simulations ? 'simulations' : 'profile'} />
+        {versions}
+        {simulations ? (
+          <>
+            <BehaviorsActive.Provider key={model?.embodiment} value={hydrated}>
+              {model && <CatalogClip animal={animal} model={model} />}
+              {behaviors}
+            </BehaviorsActive.Provider>
+            {repository}
+          </>
+        ) : (
+          <>
+            {beforeModel}
+            {model ? (
+              <CatalogClip key={model.embodiment} animal={animal} model={model}>
+                {pose}
+              </CatalogClip>
+            ) : (
+              pose
+            )}
+            <div className={styles.modelCredits}>
+              <span>
+                Mesozoic Labs · <a href="/licenses/animal-media.txt">Media credits and licenses</a>
+              </span>
+              <PlaygroundLink animal={animal} describe />
+            </div>
+            {children}
+          </>
+        )}
+        {model?.species === 'compsognathus_longipes' && model.embodiment === 'robot' && (
+          <p className={styles.measureText}>
+            Leg mechanism adapted from Open Duck Mini v2 by apirrone and contributors.{' '}
+            <a href="/licenses/open-duck-mini-notice.txt">Changes and credits</a> ·{' '}
+            <a href="/licenses/open-duck-mini-apache-2.0.txt">Apache License 2.0</a>
+          </p>
+        )}
+      </>
+    );
+  }
   return (
     <>
       <div className={styles.profileLinks}>
@@ -61,27 +127,15 @@ export function AnimalHeader({
           <PlaygroundLink animal={animal} describe />
         </div>
       </div>
-      {model && animal.models.length > 1 && (
-        <nav className={styles.versions} aria-label="Choose a model">
-          {animal.models.map(option => (
-            <Link
-              key={option.embodiment}
-              to={'/animals/' + animal.slug + '?version=' + option.embodiment}
-              aria-current={option.embodiment === model.embodiment ? 'true' : undefined}
-            >
-              {option.embodiment === 'robot' ? 'Robot simulation' : 'Anatomical model'}
-            </Link>
-          ))}
-        </nav>
-      )}
+      {versions}
       {model?.species === 'triceratops_horridus' && model.embodiment === 'anatomical' && (
         <SimulationPreview animal="triceratops" heading="Movement &amp; simulation" />
       )}
       <AnimalTabs key={model?.embodiment} animal={name} record={fossilPath(animal)} behaviors={behaviors}>
-        <ModelFigure name={name} {...figure} />
+        {pose}
         {children}
       </AnimalTabs>
-      <ModelRepository speciesId={speciesId} scientificName={scientificName} />
+      {repository}
     </>
   );
 }

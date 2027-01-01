@@ -353,12 +353,10 @@ test('preview recordings are opt-in, marked before playback and independent of c
   assert.match(choice[1], /Plant revision unknown/);
   assert.match(html, /data-status="missing">Preview<\/span>/);
   assert.ok(choice[1].includes('src="' + preview.path + '"'));
-  assert.ok(html.includes('tyrannosaurus_rex_anatomical_reference_walk.mp4'));
-  const reference = [...html.matchAll(/<details\b[^>]*>(.*?)<\/details>/g)].find(([row]) =>
-    row.includes('tyrannosaurus_rex_anatomical_reference_walk.mp4'),
-  );
-  assert.match(reference[1], /Scripted reference/);
-  assert.doesNotMatch(reference[1], /Trained behavior/);
+  // The scripted clip lives above the training results in the full page.
+  // This isolated training panel links back to it without embedding it twice.
+  assert.ok(html.includes('href="#simulation">See the scripted walk'));
+  assert.doesNotMatch(choice[1], /reference_walk/);
   assert.doesNotMatch(choice[1], /Trained behavior/);
   assert.doesNotMatch(html, /data-status="(certified|replicated)"/);
   for (const variant of [{species: 'other'}, {embodiment: 'robot'}, {stage: 'missing'}]) {

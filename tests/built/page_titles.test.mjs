@@ -46,24 +46,22 @@ test('browser tabs distinguish pages that share a heading or animal name', () =>
   checkPage('blog/welcome.html', 'Introducing the Lab', 'Welcome to Mesozoic Labs');
   checkPage('animals.html', 'Animals', 'Animals');
   checkPage('animals/fossil-record.html', 'Fossil record', 'Fossil record');
-  checkPage('animals/triceratops.html', 'Triceratops', 'Triceratops');
-  checkPage('animals/triceratops/simulations.html', 'Triceratops simulations', 'Triceratops');
-  checkPage('animals/stegosaurus/simulations.html', 'Stegosaurus simulations', 'Stegosaurus');
-  checkPage('animals/keuppia_levante.html', 'Keuppia levante', 'Keuppia');
 });
 
-test('species records identify the fossil record in the tab and keep the animal name as the heading', () => {
+test('browser and social titles distinguish the three pages for every species', () => {
   const index = readFileSync(new URL('animals/fossil-record.html', build), 'utf8');
   const records = [...index.matchAll(/href="\/animals\/([a-z_]+)\/fossils"/g)];
-  assert.ok(records.length);
+  assert.equal(records.length, 10);
   const featured = {
-    triceratops: ['Triceratops fossils, skeleton and skin', 'Triceratops'],
-    stegosaurus: ['Stegosaurus fossils, plates and tail spikes', 'Stegosaurus'],
+    triceratops: 'Triceratops fossils, skeleton and skin',
+    stegosaurus: 'Stegosaurus fossils, plates and tail spikes',
   };
   for (const [, slug] of records) {
-    const name = slug[0].toUpperCase() + slug.slice(1).replaceAll('_', ' ');
-    const [title, heading] = featured[slug] ?? [`${name} fossils`, name];
-    checkPage(`animals/${slug}/fossils.html`, title, heading);
+    const scientificName = slug[0].toUpperCase() + slug.slice(1).replaceAll('_', ' ');
+    const [name] = scientificName.split(' ');
+    checkPage(`animals/${slug}.html`, scientificName, name);
+    checkPage(`animals/${slug}/fossils.html`, featured[slug] ?? `${scientificName} fossils`, name);
+    checkPage(`animals/${slug}/simulations.html`, `${name} simulations`, name);
   }
 });
 

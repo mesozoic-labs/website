@@ -15,19 +15,17 @@ test('the menu opens the Playground and the size comparison opens the Triceratop
 });
 
 test('the menu and footer open the current animal when it has a scene', () => {
-  for (const [path, scene] of [
+  const routes = [
     ['animals', ''],
-    ['animals/allosaurus_fragilis', ''],
-    ['animals/triceratops', 'triceratops/'],
-    ['animals/triceratops/fossils', 'triceratops/'],
-    ['animals/triceratops/simulations', 'triceratops/'],
-    ['animals/stegosaurus/fossils', 'stegosaurus/'],
-    ['animals/stegosaurus/simulations', 'stegosaurus/'],
     ['animals/triceratops_horridus', 'triceratops/'],
-    ['animals/tyrannosaurus_rex', 'tyrannosaurus-rex/'],
-    ['animals/stegosaurus', 'stegosaurus/'],
-    ['animals/keuppia_levante', 'keuppia/'],
-  ]) {
+  ];
+  for (const suffix of ['', '/fossils', '/simulations']) {
+    routes.push(['animals/allosaurus_fragilis' + suffix, '']);
+    for (const {profile, slug} of scenes.animals) {
+      if (profile) routes.push(['animals/' + profile + suffix, slug + '/']);
+    }
+  }
+  for (const [path, scene] of routes) {
     const links = [...built(path + '.html').matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>Playground<\/a>/g)];
     assert.deepEqual(
       links.map(link => link[1]),
