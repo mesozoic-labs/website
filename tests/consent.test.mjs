@@ -27,8 +27,14 @@ const buildTime = load('components/CookieConsent/headScript.ts', {
  * With `analytics`, the consent head script runs first, as on a real page.
  */
 function browser({
-  analytics = true, id = ID, stored, storageThrows = false, cookiesBlocked = false,
-  hostname = 'www.mesozoiclabs.com', protocol = 'http:', cookies = [],
+  analytics = true,
+  id = ID,
+  stored,
+  storageThrows = false,
+  cookiesBlocked = false,
+  hostname = 'www.mesozoiclabs.com',
+  protocol = 'http:',
+  cookies = [],
   jar = new Map(cookies.map(([name, domain]) => [`${name}|${domain}`, '1'])),
 } = {}) {
   const store = new Map(stored === undefined ? [] : [[KEY, stored]]);
@@ -38,30 +44,34 @@ function browser({
   const localStorage = storageThrows
     ? {getItem: blocked, setItem: blocked, removeItem: blocked}
     : {
-        getItem: (key) => store.get(key) ?? null,
+        getItem: key => store.get(key) ?? null,
         setItem: (key, value) => store.set(key, String(value)),
-        removeItem: (key) => store.delete(key),
+        removeItem: key => store.delete(key),
       };
   const cookieWrites = [];
   const scripts = [];
   const marks = [];
   let listeners = [];
-  const fire = (type) => listeners.filter((one) => one.type === type).forEach(({listener}) => listener({type}));
+  const fire = type => listeners.filter(one => one.type === type).forEach(({listener}) => listener({type}));
   const document = {
-    documentElement: {setAttribute: (name) => marks.push(name)},
-    head: {appendChild: (element) => scripts.push(element)},
-    createElement: (tagName) => ({tagName}),
+    documentElement: {setAttribute: name => marks.push(name)},
+    head: {appendChild: element => scripts.push(element)},
+    createElement: tagName => ({tagName}),
     get cookie() {
       if (cookiesBlocked) return blocked();
       return [...jar].map(([entry, value]) => `${entry.split('|')[0]}=${value}`).join('; ');
     },
     set cookie(value) {
-      if (cookiesBlocked) return blocked();
+      if (cookiesBlocked) blocked();
       cookieWrites.push(value);
-      const [pair, ...attributes] = value.split(';').map((part) => part.trim());
+      const [pair, ...attributes] = value.split(';').map(part => part.trim());
       const name = pair.split('=')[0];
-      const domain = attributes.find((a) => /^domain=/i.test(a))?.slice('domain='.length).replace(/^\.?/, '.') ?? '';
-      if (attributes.some((a) => /^max-age=0$/i.test(a))) {
+      const domain =
+        attributes
+          .find(a => /^domain=/i.test(a))
+          ?.slice('domain='.length)
+          .replace(/^\.?/, '.') ?? '';
+      if (attributes.some(a => /^max-age=0$/i.test(a))) {
         jar.delete(`${name}|${domain}`);
       } else {
         jar.set(`${name}|${domain}`, pair.slice(name.length + 1));
@@ -76,7 +86,7 @@ function browser({
     dispatchEvent: event => fire(event.type),
     addEventListener: (type, listener) => listeners.push({type, listener}),
     removeEventListener: (type, listener) => {
-      listeners = listeners.filter((one) => one.type !== type || one.listener !== listener);
+      listeners = listeners.filter(one => one.type !== type || one.listener !== listener);
     },
   };
   document.addEventListener = window.addEventListener;
@@ -87,7 +97,7 @@ function browser({
     vm.runInContext(buildTime.consentHeadScript(id), context);
   }
   const consent = load('components/CookieConsent/consent.ts', {}, context);
-  const commands = () => JSON.parse(JSON.stringify((window.dataLayer ?? []).map((args) => Array.from(args))));
+  const commands = () => JSON.parse(JSON.stringify((window.dataLayer ?? []).map(args => Array.from(args))));
   return {window, consent, store, jar, cookieWrites, scripts, marks, fire, commands};
 }
 
@@ -113,7 +123,10 @@ test('measurementIdFor: env var, else production only when Cloudflare builds mai
     ['a preview with a measurement override', {...main, WORKERS_CI_BRANCH: 'new-page', GA_MEASUREMENT_ID: 'G-OTHER'}],
     ['a branch with main in its name', {...main, WORKERS_CI_BRANCH: 'main-menu'}],
     ['a Cloudflare build without a branch', {CI: 'true', WORKERS_CI: '1'}],
-    ['GitHub Actions on main', {CI: 'true', GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY: SITE_REPOSITORY, GITHUB_REF_NAME: 'main'}],
+    [
+      'GitHub Actions on main',
+      {CI: 'true', GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY: SITE_REPOSITORY, GITHUB_REF_NAME: 'main'},
+    ],
     ['a local build', {}],
     ['an empty GA_MEASUREMENT_ID', {GA_MEASUREMENT_ID: ''}],
   ]) {
@@ -123,7 +136,11 @@ test('measurementIdFor: env var, else production only when Cloudflare builds mai
 
 test('the site names its own repository', {skip: process.env.GITHUB_ACTIONS !== 'true'}, () => {
   // The links to edit a page and to the recordings are made from this name.
-  assert.equal(SITE_REPOSITORY.toLowerCase(), process.env.GITHUB_REPOSITORY.toLowerCase(), 'src/data/siteRepository.ts');
+  assert.equal(
+    SITE_REPOSITORY.toLowerCase(),
+    process.env.GITHUB_REPOSITORY.toLowerCase(),
+    'src/data/siteRepository.ts',
+  );
 });
 
 for (const [label, options, asks] of [
@@ -165,7 +182,10 @@ test('accept stores the choice, grants analytics only and loads gtag.js once', (
   assert.equal(page.store.get(KEY), 'granted');
   const commands = page.commands();
   assert.deepEqual(commands[1], ['consent', 'update', {analytics_storage: 'granted'}]);
-  assert.deepEqual(commands.filter((c) => c[0] === 'config'), [['config', ID, {anonymize_ip: true}]]);
+  assert.deepEqual(
+    commands.filter(c => c[0] === 'config'),
+    [['config', ID, {anonymize_ip: true}]],
+  );
   assert.equal(page.scripts.length, 1);
   assert.equal(page.consent.isAnalyticsActive(), true);
 });
@@ -178,7 +198,7 @@ test('decline stores the choice, denies consent and deletes GA cookies on every 
   assert.equal(page.scripts.length, 0);
   assert.equal(page.window[`ga-disable-${ID}`], true);
   assert.deepEqual([...page.jar.keys()], ['theme|']);
-  assert.ok(page.cookieWrites.every((w) => w.includes('Path=/') && w.includes('Max-Age=0')));
+  assert.ok(page.cookieWrites.every(w => w.includes('Path=/') && w.includes('Max-Age=0')));
 });
 
 test('reset after accept forgets the choice, disables gtag.js and deletes GA cookies', () => {
@@ -204,7 +224,14 @@ test('blocked storage: every choice still applies for the page view', () => {
 });
 
 test('a build without analytics: no banner, decline and reset are harmless', () => {
-  const page = browser({analytics: false, hostname: 'localhost', cookies: [['_ga', ''], ['theme', '']]});
+  const page = browser({
+    analytics: false,
+    hostname: 'localhost',
+    cookies: [
+      ['_ga', ''],
+      ['theme', ''],
+    ],
+  });
   assert.equal(page.consent.isAnalyticsEnabled(), false);
   page.consent.acceptAnalytics();
   page.consent.declineAnalytics();
@@ -212,12 +239,12 @@ test('a build without analytics: no banner, decline and reset are harmless', () 
   assert.equal(page.window.dataLayer, undefined);
   assert.deepEqual([...page.jar.keys()], ['theme|']);
   // A single-label host has no parent domain to try.
-  assert.ok(page.cookieWrites.every((w) => !/domain=/i.test(w)));
+  assert.ok(page.cookieWrites.every(w => !/domain=/i.test(w)));
 });
 
 for (const [label, change] of [
-  ['Decline', (store) => store.set(KEY, 'denied')],
-  ['Reset', (store) => store.delete(KEY)],
+  ['Decline', store => store.set(KEY, 'denied')],
+  ['Reset', store => store.delete(KEY)],
 ]) {
   test(`${label} in another tab: disables gtag.js here at once and then deletes the cookies it set since`, () => {
     const page = browser({stored: 'granted', cookies: GA_COOKIES});
@@ -298,7 +325,9 @@ test('both hosts follow one secure choice on return, including a reset in anothe
   viewer.consent.followStoredConsent(choice => shown.push(choice));
   assert.equal(site.jar.size, 0);
   site.consent.acceptAnalytics();
-  assert.deepEqual(site.cookieWrites, [KEY + '=granted; Domain=mesozoiclabs.com; Path=/; Secure; SameSite=Lax; Max-Age=15552000']);
+  assert.deepEqual(site.cookieWrites, [
+    KEY + '=granted; Domain=mesozoiclabs.com; Path=/; Secure; SameSite=Lax; Max-Age=15552000',
+  ]);
   assert.equal(site.store.has(KEY), false);
   viewer.fire('pageshow');
   viewer.fire('focus');
@@ -342,7 +371,10 @@ test('blocked cookies keep the choice on this page only', () => {
 });
 
 test('production measurement is disabled off the approved HTTPS origins', () => {
-  for (const host of [{...play, hostname: 'preview.workers.dev'}, {...play, protocol: 'http:'}]) {
+  for (const host of [
+    {...play, hostname: 'preview.workers.dev'},
+    {...play, protocol: 'http:'},
+  ]) {
     const page = browser({...host, id: buildTime.PRODUCTION_MEASUREMENT_ID, stored: 'granted'});
     assert.equal(page.consent.isAnalyticsEnabled(), false);
     assert.equal(page.scripts.length, 0);

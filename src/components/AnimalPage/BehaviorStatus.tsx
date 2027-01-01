@@ -27,8 +27,12 @@ function certification(model: Species, stage: SpeciesStage): {status: Status; no
     if (!record) continue;
     const test = run.stages.find(row => row.id === stage.id);
     let status: Status = 'unverified';
-    if (run.provenance.modelRevisionStatus !== 'current' || test?.gateRetired ||
-        !test?.currentGateKind || record.gateKind !== test.currentGateKind) {
+    if (
+      run.provenance.modelRevisionStatus !== 'current' ||
+      test?.gateRetired ||
+      !test?.currentGateKind ||
+      record.gateKind !== test.currentGateKind
+    ) {
       status = 'historical';
     } else if (run.provenance.verificationStatus === 'verified') {
       if (record.certificationStatus === 'uncertified') {
@@ -36,8 +40,11 @@ function certification(model: Species, stage: SpeciesStage): {status: Status; no
       } else if (record.certified && test.passed === true) {
         if (record.provisional === true) {
           status = 'provisional';
-        } else if (record.provisional === false && record.replicationCount >= stage.certificationSeeds &&
-            (record.certificationStatus === 'certified' || record.certificationStatus === 'replicated')) {
+        } else if (
+          record.provisional === false &&
+          record.replicationCount >= stage.certificationSeeds &&
+          (record.certificationStatus === 'certified' || record.certificationStatus === 'replicated')
+        ) {
           status = record.replicated ? 'replicated' : 'certified';
         }
       }
@@ -56,9 +63,13 @@ function certification(model: Species, stage: SpeciesStage): {status: Status; no
 type StatusProps = {status: 'scripted'} | {model: Species; stage: SpeciesStage};
 
 export function BehaviorStatus(props: StatusProps) {
-  const {status, note} = 'model' in props ? certification(props.model, props.stage) : {
-    status: props.status, note: 'This movement follows a script. Only trained behaviors can earn certification.',
-  };
+  const {status, note} =
+    'model' in props
+      ? certification(props.model, props.stage)
+      : {
+          status: props.status,
+          note: 'This movement follows a script. Only trained behaviors can earn certification.',
+        };
   const ready = status === 'certified' || status === 'replicated';
   return (
     <div className={styles.status}>

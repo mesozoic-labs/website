@@ -26,27 +26,56 @@ function plainText(value: unknown) {
 }
 
 /** A release is optional. Resolve every asset from the expected identity and the same content digest. */
-export async function loadReplay(species: string, embodiment: string, stage: string, signal: AbortSignal): Promise<Replay | null> {
-  if (signal.aborted || !/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/.test(species) ||
-      embodiment !== 'anatomical' || !STAGES.includes(stage)) return null;
+export async function loadReplay(
+  species: string,
+  embodiment: string,
+  stage: string,
+  signal: AbortSignal,
+): Promise<Replay | null> {
+  if (
+    signal.aborted ||
+    !/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/.test(species) ||
+    embodiment !== 'anatomical' ||
+    !STAGES.includes(stage)
+  )
+    return null;
   const base = `${ROOT}/${species}/${embodiment}/ppo/${stage}/`;
   try {
     const response = await fetch(base + 'latest.json', {
-      signal, credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
+      signal,
+      credentials: 'omit',
+      redirect: 'error',
+      referrerPolicy: 'no-referrer',
     });
     if (response.status !== 200) return null;
     const data: unknown = await response.json();
-    if (signal.aborted || !object(data) || data.schema !== 'mesozoic-replay/v1' || data.species !== species ||
-        data.embodiment !== embodiment || data.algorithm !== 'ppo' || data.stage !== stage ||
-        typeof data.release !== 'string' || !/^[a-f0-9]{64}$/.test(data.release) || !object(data.videos) ||
-        data.videos.clean !== data.release + '/clean.mp4' || data.videos.dashboard !== data.release + '/dashboard.mp4' ||
-        data.poster !== data.release + '/poster.webp') return null;
-    const replay: Replay = {clean: base + data.videos.clean, dashboard: base + data.videos.dashboard, poster: base + data.poster};
+    if (
+      signal.aborted ||
+      !object(data) ||
+      data.schema !== 'mesozoic-replay/v1' ||
+      data.species !== species ||
+      data.embodiment !== embodiment ||
+      data.algorithm !== 'ppo' ||
+      data.stage !== stage ||
+      typeof data.release !== 'string' ||
+      !/^[a-f0-9]{64}$/.test(data.release) ||
+      !object(data.videos) ||
+      data.videos.clean !== data.release + '/clean.mp4' ||
+      data.videos.dashboard !== data.release + '/dashboard.mp4' ||
+      data.poster !== data.release + '/poster.webp'
+    )
+      return null;
+    const replay: Replay = {
+      clean: base + data.videos.clean,
+      dashboard: base + data.videos.dashboard,
+      poster: base + data.poster,
+    };
     // Early v1 releases omit the recorded plant. New ones supply all three revisions.
     if (data.plant !== undefined) {
       if (!object(data.plant)) return null;
       const {physics_revision, policy_interface_revision, visual_revision} = data.plant;
-      if (!revision(physics_revision) || !revision(policy_interface_revision) || !revision(visual_revision)) return null;
+      if (!revision(physics_revision) || !revision(policy_interface_revision) || !revision(visual_revision))
+        return null;
       replay.plant = {physics_revision, policy_interface_revision, visual_revision};
     }
     // Older manifests can be annotated on the site without republishing the videos.

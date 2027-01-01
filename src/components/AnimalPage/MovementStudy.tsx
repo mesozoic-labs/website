@@ -37,11 +37,14 @@ export function StudyRecording({recording, descriptionId}: {recording: Recording
           poster={poster}
           aria-label={recording.label}
           aria-describedby={descriptionId ? `${descriptionId} ${captionId}` : captionId}
-          onPlay={(event) => {
+          onPlay={event => {
             const active = event.currentTarget;
-            active.closest('main')?.querySelectorAll<HTMLVideoElement>('video[controls]').forEach((player) => {
-              if (player !== active && !player.paused) player.pause();
-            });
+            active
+              .closest('main')
+              ?.querySelectorAll<HTMLVideoElement>('video[controls]')
+              .forEach(player => {
+                if (player !== active && !player.paused) player.pause();
+              });
           }}
           onError={() => setFailed(true)}
         />
@@ -64,7 +67,10 @@ export default function MovementStudy({label, title, description, href, linkLabe
       <p className={styles.label}>{label}</p>
       <h3>{title}</h3>
       <p>{description}</p>
-      <Link to={href}>{linkLabel}<span className="sr-only"> for {title}</span></Link>
+      <Link to={href}>
+        {linkLabel}
+        <span className="sr-only"> for {title}</span>
+      </Link>
     </article>
   );
 }

@@ -13,7 +13,9 @@ export default function TriceratopsScale() {
   return (
     <section className={styles.comparison} aria-labelledby="scale-comparison">
       <div className={styles.heading}>
-        <Heading as="h2" id="scale-comparison">Triceratops at scale</Heading>
+        <Heading as="h2" id="scale-comparison">
+          Triceratops at scale
+        </Heading>
         <fieldset className={styles.selector}>
           <legend className="sr-only">Comparison scale</legend>
           <label>
@@ -29,11 +31,25 @@ export default function TriceratopsScale() {
       <figure className={styles.figure}>
         <div className={styles.plate}>
           <div className={matched ? styles.matched : styles.actual}>
-            <img src={adult} width={1600} height={587} className={styles.adult} alt="Adult Triceratops in side profile" />
-            <img src={robot} width={800} height={400} className={styles.robot} alt="Triceratops robot in side profile" />
+            <img
+              src={adult}
+              width={1600}
+              height={587}
+              className={styles.adult}
+              alt="Adult Triceratops in side profile"
+            />
+            <img
+              src={robot}
+              width={800}
+              height={400}
+              className={styles.robot}
+              alt="Triceratops robot in side profile"
+            />
             <div className={styles.ground} aria-hidden="true" />
             {!matched && (
-              <span className={styles.ruler} role="img" aria-label="1 metre"><span>1 m</span></span>
+              <span className={styles.ruler} role="img" aria-label="1 metre">
+                <span>1 m</span>
+              </span>
             )}
           </div>
         </div>
@@ -57,7 +73,9 @@ export default function TriceratopsScale() {
           </p>
         </figcaption>
       </figure>
-      <Link className={styles.milestone} to="/timeline#motor-bench-test">Motor bench-test milestone</Link>
+      <Link className={styles.milestone} to="/timeline#motor-bench-test">
+        Motor bench-test milestone
+      </Link>
     </section>
   );
 }

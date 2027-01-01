@@ -8,8 +8,13 @@ export default function WordWrapButton({className}: Props) {
   if (!wordWrap.isEnabled && !wordWrap.isCodeScrollable) return null;
 
   return (
-    <Button className={className} onClick={() => wordWrap.toggle()}
-      title="Toggle word wrap" aria-label="Toggle word wrap" aria-pressed={wordWrap.isEnabled}>
+    <Button
+      className={className}
+      onClick={() => wordWrap.toggle()}
+      title="Toggle word wrap"
+      aria-label="Toggle word wrap"
+      aria-pressed={wordWrap.isEnabled}
+    >
       <IconWordWrap width="1.2rem" height="1.2rem" aria-hidden="true" />
     </Button>
   );

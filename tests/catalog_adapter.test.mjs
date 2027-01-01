@@ -21,12 +21,13 @@ const PAGE = readSource('components/AnimalPage/index.tsx');
 function adapt(edit = () => {}) {
   const catalog = structuredClone(CATALOG);
   edit(catalog, (species, embodiment = 'anatomical') =>
-    catalog.models.find(model => model.species === species && model.embodiment === embodiment));
+    catalog.models.find(model => model.species === species && model.embodiment === embodiment),
+  );
   return load('data/species.ts', {'./species.generated.json': {default: catalog}});
 }
 
-const catalogTables = data => load('components/SpeciesCatalog/index.tsx',
-  {react, 'react/jsx-runtime': jsx, '@site/src/data/species': data});
+const catalogTables = data =>
+  load('components/SpeciesCatalog/index.tsx', {react, 'react/jsx-runtime': jsx, '@site/src/data/species': data});
 
 function animalPage(data, slug, previews = []) {
   const styles = {default: new Proxy({}, {get: (_, name) => name})};
@@ -61,22 +62,38 @@ function animalPage(data, slug, previews = []) {
     './BrachiosaurusEvidence': nothing,
     './interpretation': load('components/AnimalPage/interpretation.ts'),
     './MovementStudy': load('components/AnimalPage/MovementStudy.tsx', {
-      ...shared, '@docusaurus/useBaseUrl': {default: path => path},
+      ...shared,
+      '@docusaurus/useBaseUrl': {default: path => path},
     }),
   }).default;
   return renderToStaticMarkup(createElement(Page, {slug}));
 }
 
 test('the adapter refuses a catalog of another schema version', () => {
-  assert.throws(() => adapt(catalog => { catalog.schema_version += 1; }), /schema_version must be/);
-  assert.throws(() => adapt(catalog => { catalog.schema_version -= 1; }), /schema_version must be/);
+  assert.throws(
+    () =>
+      adapt(catalog => {
+        catalog.schema_version += 1;
+      }),
+    /schema_version must be/,
+  );
+  assert.throws(
+    () =>
+      adapt(catalog => {
+        catalog.schema_version -= 1;
+      }),
+    /schema_version must be/,
+  );
 });
 
 test('each Raw type of the adapter declares exactly the fields the catalog has', () => {
   const file = ts.createSourceFile('species.ts', ADAPTER, ts.ScriptTarget.ES2022, true);
   const fields = members => Object.fromEntries(members.map(member => [member.name.text, member.type]));
-  const types = Object.fromEntries(file.statements.filter(ts.isInterfaceDeclaration)
-    .map(declaration => [declaration.name.text, fields(declaration.members)]));
+  const types = Object.fromEntries(
+    file.statements
+      .filter(ts.isInterfaceDeclaration)
+      .map(declaration => [declaration.name.text, fields(declaration.members)]),
+  );
   // The type written inside another one, such as the video of a stage, which is an object or null.
   const inner = type => fields((ts.isUnionTypeNode(type) ? type.types.find(ts.isTypeLiteralNode) : type).members);
 
@@ -105,13 +122,25 @@ test('each Raw type of the adapter declares exactly the fields the catalog has',
 
 test('a model page shows the pass criteria of its stages as the catalog words them', () => {
   const data = adapt((_, find) => {
-    Object.assign(find('triceratops_horridus', 'robot').stages[0], {label: '1', title: 'Hold', pass_criteria: 'Published gate description'});
+    Object.assign(find('triceratops_horridus', 'robot').stages[0], {
+      label: '1',
+      title: 'Hold',
+      pass_criteria: 'Published gate description',
+    });
   });
   const {SpeciesStages} = catalogTables(data);
-  const html = renderToStaticMarkup(createElement(SpeciesStages, {species: data.requireModel('triceratops_horridus', 'robot')}));
+  const html = renderToStaticMarkup(
+    createElement(SpeciesStages, {species: data.requireModel('triceratops_horridus', 'robot')}),
+  );
   assert.ok(html.includes('<strong>1 — Hold:</strong> Published gate description</li>'));
   // The adapter refuses a catalog with an empty criterion.
-  assert.throws(() => adapt(catalog => { catalog.models[0].stages[0].pass_criteria = ' '; }), /missing pass criteria/);
+  assert.throws(
+    () =>
+      adapt(catalog => {
+        catalog.models[0].stages[0].pass_criteria = ' ';
+      }),
+    /missing pass criteria/,
+  );
 });
 
 test('the Runs column counts runs and seeds in the words of the mesozoic-labs catalog', () => {
@@ -128,7 +157,9 @@ test('the Runs column counts runs and seeds in the words of the mesozoic-labs ca
       find('tyrannosaurus_rex').historical_results = [result];
     });
     const {PublishedResults} = catalogTables(data);
-    const html = renderToStaticMarkup(createElement(PublishedResults, {species: data.requireModel('tyrannosaurus_rex', 'anatomical')}));
+    const html = renderToStaticMarkup(
+      createElement(PublishedResults, {species: data.requireModel('tyrannosaurus_rex', 'anatomical')}),
+    );
     assert.ok(html.includes(`<td>${text}</td>`), text);
   }
 });
@@ -137,13 +168,33 @@ test('an animal page names stages and results by the catalog’s own identity', 
   const data = adapt((_, find) => {
     const rex = find('tyrannosaurus_rex');
     // Made-up names and recordings, because the catalog's own ones can change with every data update.
-    const recording = {path: '/videos/made-up.mp4', algorithm: 'PPO', backend: 'stable-baselines3', backend_version: null,
-      repository_commit: null, model_hash: null, config_hash: null};
-    Object.assign(rex.stages.find(stage => stage.id === 'hold'), {label: '1', title: 'Hold',
-      video: {...recording, model_revision_status: 'historical', verification_status: 'unverified'}});
+    const recording = {
+      path: '/videos/made-up.mp4',
+      algorithm: 'PPO',
+      backend: 'stable-baselines3',
+      backend_version: null,
+      repository_commit: null,
+      model_hash: null,
+      config_hash: null,
+    };
+    Object.assign(
+      rex.stages.find(stage => stage.id === 'hold'),
+      {
+        label: '1',
+        title: 'Hold',
+        video: {...recording, model_revision_status: 'historical', verification_status: 'unverified'},
+      },
+    );
     // Recover has an ID and a label but no stage number.
-    Object.assign(rex.stages.find(stage => stage.id === 'recover'), {number: null, label: 'recover', title: 'Recover',
-      video: {...recording, model_revision_status: 'current', verification_status: 'verified'}});
+    Object.assign(
+      rex.stages.find(stage => stage.id === 'recover'),
+      {
+        number: null,
+        label: 'recover',
+        title: 'Recover',
+        video: {...recording, model_revision_status: 'current', verification_status: 'verified'},
+      },
+    );
     // The primary deliverable is the second one, so a page that takes the first is caught.
     const result = structuredClone(RESULTS[1]);
     result.deliverables.reverse();
@@ -166,7 +217,9 @@ test('an animal page names stages and results by the catalog’s own identity', 
   assert.ok(html.includes('PPO · 2026-03-15 · current model · verified</p>'));
   assert.ok(html.includes('<strong>0.90 (provisional, 1 of 2 seeds)</strong> Seeds clean at all six headings LCB95'));
   assert.ok(html.includes('/blob/main/' + RESULTS[1].summary_path));
-  const unpublished = adapt((_, find) => { find('tyrannosaurus_rex').historical_results = []; });
+  const unpublished = adapt((_, find) => {
+    find('tyrannosaurus_rex').historical_results = [];
+  });
   assert.ok(!animalPage(unpublished, 'tyrannosaurus_rex').includes('Published run'));
   // The rows are keyed by the stage ID, and nothing on the page uses the old numbers or the old headline.
   assert.match(PAGE, /key=\{stage\.id\}/);
@@ -176,12 +229,17 @@ test('an animal page names stages and results by the catalog’s own identity', 
 
 test('the Behaviors tab separates certified, provisional and unsuccessful results by stage', () => {
   function render(records) {
-    const data = adapt((_, find) => { find('tyrannosaurus_rex').historical_results = records; });
+    const data = adapt((_, find) => {
+      find('tyrannosaurus_rex').historical_results = records;
+    });
     const html = animalPage(data, 'tyrannosaurus_rex');
-    assert.equal((html.match(/>Ready<\/span>/g) ?? []).length,
-      (html.match(/data-status="(certified|replicated)"/g) ?? []).length);
-    return [...html.matchAll(/<article[^>]*><div><p class="label">([^<]+)<\/p>.*?data-status="([^"]+)"/g)]
-      .map(match => [match[1], match[2]]);
+    assert.equal(
+      (html.match(/>Ready<\/span>/g) ?? []).length,
+      (html.match(/data-status="(certified|replicated)"/g) ?? []).length,
+    );
+    return [...html.matchAll(/<article[^>]*><div><p class="label">([^<]+)<\/p>.*?data-status="([^"]+)"/g)].map(
+      match => [match[1], match[2]],
+    );
   }
   const current = structuredClone(RESULTS[1]);
   Object.assign(current.provenance, {model_revision_status: 'current', verification_status: 'verified'});
@@ -193,12 +251,24 @@ test('the Behaviors tab separates certified, provisional and unsuccessful result
   assert.equal(statuses([current, current]).Hold, 'provisional', 'never pool seeds across bundles');
 
   const complete = structuredClone(current);
-  Object.assign(complete.deliverables.find(row => row.id === 'hold'), {
-    replication_count: 2, certification_status: 'replicated', replicated: true, provisional: false,
-  });
-  Object.assign(complete.deliverables.find(row => row.id === 'locomote'), {
-    certification_status: 'certified', certified: true, panel_passed: true, provisional: false,
-  });
+  Object.assign(
+    complete.deliverables.find(row => row.id === 'hold'),
+    {
+      replication_count: 2,
+      certification_status: 'replicated',
+      replicated: true,
+      provisional: false,
+    },
+  );
+  Object.assign(
+    complete.deliverables.find(row => row.id === 'locomote'),
+    {
+      certification_status: 'certified',
+      certified: true,
+      panel_passed: true,
+      provisional: false,
+    },
+  );
   complete.stages.find(row => row.id === 'locomote').stage_passed = true;
   assert.equal(statuses([current, complete]).Hold, 'replicated');
   assert.equal(statuses([current, complete]).Locomote, 'certified');
@@ -212,9 +282,16 @@ test('the Behaviors tab separates certified, provisional and unsuccessful result
 });
 
 test('preview recordings are opt-in, marked before playback and independent of certification', () => {
-  const data = adapt((_, find) => { find('tyrannosaurus_rex').historical_results = []; });
-  const preview = {species: 'tyrannosaurus_rex', embodiment: 'anatomical', stage: 'locomote',
-    path: '/videos/preview-trial.mp4', description: 'The animal takes three steps.'};
+  const data = adapt((_, find) => {
+    find('tyrannosaurus_rex').historical_results = [];
+  });
+  const preview = {
+    species: 'tyrannosaurus_rex',
+    embodiment: 'anatomical',
+    stage: 'locomote',
+    path: '/videos/preview-trial.mp4',
+    description: 'The animal takes three steps.',
+  };
   const html = animalPage(data, preview.species, [preview]);
   const choice = [...html.matchAll(/<details\b[^>]*>(.*?)<\/details>/g)].find(([row]) => row.includes(preview.path));
   assert.match(choice[1], /<summary>.*?Preview · Not ready yet.*?<\/summary>/);
@@ -223,7 +300,9 @@ test('preview recordings are opt-in, marked before playback and independent of c
   assert.match(html, /data-status="missing">Preview<\/span>/);
   assert.ok(choice[1].includes('src="' + preview.path + '"'));
   assert.ok(html.includes('tyrannosaurus_rex_anatomical_reference_walk.mp4'));
-  const reference = [...html.matchAll(/<details\b[^>]*>(.*?)<\/details>/g)].find(([row]) => row.includes('tyrannosaurus_rex_anatomical_reference_walk.mp4'));
+  const reference = [...html.matchAll(/<details\b[^>]*>(.*?)<\/details>/g)].find(([row]) =>
+    row.includes('tyrannosaurus_rex_anatomical_reference_walk.mp4'),
+  );
   assert.match(reference[1], /Scripted reference/);
   assert.doesNotMatch(reference[1], /Trained behavior/);
   assert.doesNotMatch(choice[1], /Trained behavior/);
@@ -242,8 +321,14 @@ test('replay plant labels use the recording and keep visual changes separate fro
     visual_revision: current.visual.revision - 1,
   };
   const replay = plant => {
-    const preview = {species: 'tyrannosaurus_rex', embodiment: 'anatomical', stage: 'locomote', plant,
-      path: '/videos/preview-trial.mp4', description: 'A trial.'};
+    const preview = {
+      species: 'tyrannosaurus_rex',
+      embodiment: 'anatomical',
+      stage: 'locomote',
+      plant,
+      path: '/videos/preview-trial.mp4',
+      description: 'A trial.',
+    };
     const html = animalPage(data, preview.species, [preview]);
     return [...html.matchAll(/<details\b[^>]*>(.*?)<\/details>/g)].find(([row]) => row.includes(preview.path))[1];
   };

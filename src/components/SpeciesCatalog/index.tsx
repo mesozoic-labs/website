@@ -37,12 +37,14 @@ function resultLabel(result: PublishedResult): string {
 function provenanceLabel(result: PublishedResult): string {
   const model = result.provenance.modelRevisionStatus === 'historical' ? 'Historical model' : 'Current model';
   const verification = result.provenance.verificationStatus === 'verified' ? 'verified' : 'unverified';
-  const episodes = result.provenance.evaluationEpisodes === null
-    ? 'evaluation episode count not recorded'
-    : `${result.provenance.evaluationEpisodes} evaluation episodes`;
-  const backend = result.backendVersion === null
-    ? `${backendLabel(result.backend)} (version not recorded)`
-    : `${backendLabel(result.backend)} ${result.backendVersion}`;
+  const episodes =
+    result.provenance.evaluationEpisodes === null
+      ? 'evaluation episode count not recorded'
+      : `${result.provenance.evaluationEpisodes} evaluation episodes`;
+  const backend =
+    result.backendVersion === null
+      ? `${backendLabel(result.backend)} (version not recorded)`
+      : `${backendLabel(result.backend)} ${result.backendVersion}`;
   return `${model} · ${verification} · ${episodes} · ${backend}`;
 }
 
@@ -109,24 +111,48 @@ export function SpeciesSpecifications({species}: {species: Species}): React.JSX.
     <>
       <h2>Generated specifications</h2>
       <p>
-        These values are generated from the environment and compiled MJCF model. “Dynamic mass” is a simulator
-        property, not an anatomical weight estimate.
+        These values are generated from the environment and compiled MJCF model. “Dynamic mass” is a simulator property,
+        not an anatomical weight estimate.
       </p>
       <table aria-label="Generated specifications">
         <tbody>
-          <tr><th scope="row">Gait</th><td>{species.gait}</td></tr>
-          <tr><th scope="row">Observation dimension</th><td>{species.observationDim}</td></tr>
-          <tr><th scope="row">Action dimension / actuators</th><td>{species.actionDim}</td></tr>
-          <tr><th scope="row">Generalized coordinates (nq)</th><td>{species.model.nq}</td></tr>
-          <tr><th scope="row">Generalized velocities (nv)</th><td>{species.model.nv}</td></tr>
-          <tr><th scope="row">Compiled dynamic model mass</th><td>{species.model.dynamicMassKg.toFixed(1)} kg</td></tr>
+          <tr>
+            <th scope="row">Gait</th>
+            <td>{species.gait}</td>
+          </tr>
+          <tr>
+            <th scope="row">Observation dimension</th>
+            <td>{species.observationDim}</td>
+          </tr>
+          <tr>
+            <th scope="row">Action dimension / actuators</th>
+            <td>{species.actionDim}</td>
+          </tr>
+          <tr>
+            <th scope="row">Generalized coordinates (nq)</th>
+            <td>{species.model.nq}</td>
+          </tr>
+          <tr>
+            <th scope="row">Generalized velocities (nv)</th>
+            <td>{species.model.nv}</td>
+          </tr>
+          <tr>
+            <th scope="row">Compiled dynamic model mass</th>
+            <td>{species.model.dynamicMassKg.toFixed(1)} kg</td>
+          </tr>
           <tr>
             <th scope="row">Plant contract revisions</th>
             <td>
-              Policy r{plant.policyInterface.revision} · physics r{plant.physics.revision} · visual r{plant.visual.revision}
+              Policy r{plant.policyInterface.revision} · physics r{plant.physics.revision} · visual r
+              {plant.visual.revision}
             </td>
           </tr>
-          <tr><th scope="row">Model</th><td><code>{species.model.path}</code></td></tr>
+          <tr>
+            <th scope="row">Model</th>
+            <td>
+              <code>{species.model.path}</code>
+            </td>
+          </tr>
         </tbody>
       </table>
     </>
@@ -134,14 +160,14 @@ export function SpeciesSpecifications({species}: {species: Species}): React.JSX.
 }
 
 export function SpeciesStages({species}: {species: Species}): React.JSX.Element {
-  const headings = new Map<string, string>(species.stages.map((stage) => [stage.id, stageHeading(stage)]));
+  const headings = new Map<string, string>(species.stages.map(stage => [stage.id, stageHeading(stage)]));
   return (
     <>
       <h2>Current curriculum configuration</h2>
       <p>
-        These budgets and pass criteria come from the current training settings and may differ from earlier runs.
-        A stage can exhaust its budget without passing. The recipe identifies the behavior being trained.
-        The warm-start column shows which stage supplies the starting checkpoint.
+        These budgets and pass criteria come from the current training settings and may differ from earlier runs. A
+        stage can exhaust its budget without passing. The recipe identifies the behavior being trained. The warm-start
+        column shows which stage supplies the starting checkpoint.
       </p>
       <table aria-label="Current curriculum configuration">
         <thead>
@@ -154,7 +180,7 @@ export function SpeciesStages({species}: {species: Species}): React.JSX.Element 
           </tr>
         </thead>
         <tbody>
-          {species.stages.map((stage) => (
+          {species.stages.map(stage => (
             <tr key={stage.id}>
               <th scope="row">{stageHeading(stage)}</th>
               <td>{formatRecipe(stage)}</td>
@@ -167,22 +193,26 @@ export function SpeciesStages({species}: {species: Species}): React.JSX.Element 
       </table>
       <h3>Stage pass criteria</h3>
       <ul>
-        {species.stages.map((stage) => (
-          <li key={stage.id}><strong>{stageHeading(stage)}:</strong> {stage.passCriteria}</li>
+        {species.stages.map(stage => (
+          <li key={stage.id}>
+            <strong>{stageHeading(stage)}:</strong> {stage.passCriteria}
+          </li>
         ))}
       </ul>
       <h3>Backend-specific task-success semantics</h3>
       <ul>
-        {species.successMetrics.map((metric) => (
+        {species.successMetrics.map(metric => (
           <li key={metric.backends.join('-')}>
-            <strong>{metric.backends.map(backendLabel).join(' / ')} — {metric.label}:</strong>{' '}
+            <strong>
+              {metric.backends.map(backendLabel).join(' / ')} — {metric.label}:
+            </strong>{' '}
             {metric.definition}
           </li>
         ))}
       </ul>
       <h3>Per-deliverable success semantics</h3>
       <ul>
-        {species.deliverableMetrics.map((metric) => (
+        {species.deliverableMetrics.map(metric => (
           <li key={`${metric.stageId}-${metric.backends.join('-')}`}>
             <strong>
               {metric.deliverable} ({headings.get(metric.stageId) ?? metric.stageId}) ·{' '}
@@ -205,10 +235,12 @@ export function PublishedResults({species}: {species: Species}): React.JSX.Eleme
         provenance is explicitly marked current and verified.
       </p>
       {species.historicalResults.length === 0 && <p>No run summary has been published for this model.</p>}
-      {species.historicalResults.map((result) => (
+      {species.historicalResults.map(result => (
         <section key={result.summaryPath}>
           <h3>{resultLabel(result)}</h3>
-          <p><strong>Provenance:</strong> {provenanceLabel(result)}</p>
+          <p>
+            <strong>Provenance:</strong> {provenanceLabel(result)}
+          </p>
           <table aria-label={`Stage results for ${resultLabel(result)}`}>
             <thead>
               <tr>
@@ -222,13 +254,17 @@ export function PublishedResults({species}: {species: Species}): React.JSX.Eleme
               </tr>
             </thead>
             <tbody>
-              {result.stages.map((stage) => (
+              {result.stages.map(stage => (
                 <tr key={stage.id}>
-                  <th scope="row">{stage.label} — {stage.id === 'hold' ? 'Hold' : stage.name.replace('_', ' ')}</th>
+                  <th scope="row">
+                    {stage.label} — {stage.id === 'hold' ? 'Hold' : stage.name.replace('_', ' ')}
+                  </th>
                   <td>{formatMillions(stage.timesteps)}</td>
                   <td>{formatNumber(stage.bestEvalReward)}</td>
                   <td>{formatNumber(stage.selectedModelReward)}</td>
-                  <td>{stage.averageForwardVelocity === null ? '—' : `${stage.averageForwardVelocity.toFixed(2)} m/s`}</td>
+                  <td>
+                    {stage.averageForwardVelocity === null ? '—' : `${stage.averageForwardVelocity.toFixed(2)} m/s`}
+                  </td>
                   <td>{formatCourse(stage)}</td>
                   <td>{formatVerdict(stage)}</td>
                 </tr>
@@ -248,15 +284,21 @@ export function PublishedResults({species}: {species: Species}): React.JSX.Eleme
               </tr>
             </thead>
             <tbody>
-              {result.deliverables.map((deliverable) => (
+              {result.deliverables.map(deliverable => (
                 <tr key={deliverable.stageId}>
-                  <th scope="row">{deliverable.label} — {deliverable.stageId}</th>
+                  <th scope="row">
+                    {deliverable.label} — {deliverable.stageId}
+                  </th>
                   <td>{deliverable.recipe ?? deliverable.stageId}</td>
-                  <td>{formatCertification(deliverable, deliverable.stageKey === result.primaryDeliverable.stageKey)}</td>
+                  <td>
+                    {formatCertification(deliverable, deliverable.stageKey === result.primaryDeliverable.stageKey)}
+                  </td>
                   <td>{deliverable.gateKind ?? 'not recorded'}</td>
                   <td>{formatReplication(deliverable)}</td>
                   <td>
-                    {deliverable.headline.length === 0 ? '—' : deliverable.headline.map(formatHeadlineMetric).join('; ')}
+                    {deliverable.headline.length === 0
+                      ? '—'
+                      : deliverable.headline.map(formatHeadlineMetric).join('; ')}
                   </td>
                 </tr>
               ))}

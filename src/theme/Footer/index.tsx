@@ -36,7 +36,9 @@ export default function Footer() {
           <LinkItem item={{label: 'Robot licenses', href: ROBOT_LICENSES}} />
           <LinkItem item={{label: 'Finding Theta', href: 'https://findingtheta.com'}} />
         </nav>
-        <p>{footer.copyright} <span>Built with Docusaurus.</span></p>
+        <p>
+          {footer.copyright} <span>Built with Docusaurus.</span>
+        </p>
       </div>
     </footer>
   );

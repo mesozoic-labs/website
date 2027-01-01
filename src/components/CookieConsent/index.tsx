@@ -22,11 +22,7 @@ export function CookieConsentProvider({children}: {children: React.ReactNode}) {
     });
   }, []);
 
-  return (
-    <DismissBanner.Provider value={visible ? () => setVisible(false) : null}>
-      {children}
-    </DismissBanner.Provider>
-  );
+  return <DismissBanner.Provider value={visible ? () => setVisible(false) : null}>{children}</DismissBanner.Provider>;
 }
 
 export default function CookieConsent() {
@@ -46,13 +42,16 @@ export default function CookieConsent() {
     <section className={styles.cookieBanner} aria-labelledby="cookie-preferences">
       <div className={styles.bannerContent}>
         <p>
-          <strong id="cookie-preferences">Cookie preferences</strong>{' '}
-          May we use analytics cookies on the website and Playground?{' '}
-          <Link to="/docs/privacy">Privacy policy</Link>
+          <strong id="cookie-preferences">Cookie preferences</strong> May we use analytics cookies on the website and
+          Playground? <Link to="/docs/privacy">Privacy policy</Link>
         </p>
         <div className={styles.buttonContainer}>
-          <button {...button} onClick={() => choose(false)} aria-label="Decline cookies">Decline</button>
-          <button {...button} onClick={() => choose(true)} aria-label="Accept cookies">Accept</button>
+          <button {...button} onClick={() => choose(false)} aria-label="Decline cookies">
+            Decline
+          </button>
+          <button {...button} onClick={() => choose(true)} aria-label="Accept cookies">
+            Accept
+          </button>
         </div>
       </div>
     </section>

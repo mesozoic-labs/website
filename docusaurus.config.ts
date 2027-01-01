@@ -13,7 +13,11 @@ const GA_MEASUREMENT_ID = measurementIdFor(process.env);
 const editUrl = `https://github.com/${SITE_REPOSITORY}/tree/main/`;
 
 // Retain the Prism presets' syntax groups, replacing low-contrast token colors.
-function codeTheme(theme: PrismTheme, colors: Record<string, string>, backgroundColor = theme.plain.backgroundColor): PrismTheme {
+function codeTheme(
+  theme: PrismTheme,
+  colors: Record<string, string>,
+  backgroundColor = theme.plain.backgroundColor,
+): PrismTheme {
   return {
     ...theme,
     plain: {...theme.plain, backgroundColor},
@@ -157,10 +161,14 @@ const config: Config = {
         '#00a4db': '#005d80',
         '#d73a49': '#ae2330',
       }),
-      darkTheme: codeTheme(prismThemes.dracula, {
-        'rgb(98, 114, 164)': '#a2b3e1',
-        'rgb(255, 85, 85)': '#ff9090',
-      }, '#191b1d'), // as --museum-panel in the dark theme
+      darkTheme: codeTheme(
+        prismThemes.dracula,
+        {
+          'rgb(98, 114, 164)': '#a2b3e1',
+          'rgb(255, 85, 85)': '#ff9090',
+        },
+        '#191b1d',
+      ), // as --museum-panel in the dark theme
     },
     colorMode: {
       defaultMode: 'light',

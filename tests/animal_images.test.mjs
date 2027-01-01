@@ -15,10 +15,13 @@ const TURNTABLE = readSource('components/AnimalPage/Turntable.tsx');
 const PAGE = readSource('components/AnimalPage/index.tsx');
 
 /** Whether the site serves `path` (a site path such as /img/animals/x.webp) from static/. */
-const served = (path) => existsSync(new URL(path.replace(/^\//, ''), STATIC));
+const served = path => existsSync(new URL(path.replace(/^\//, ''), STATIC));
 
 test('every model of the generated catalog has its still image', () => {
-  assert.ok(ALL_MODELS.length > 0, 'the generated catalog lists no model: run python -m environments.shared.species_catalog');
+  assert.ok(
+    ALL_MODELS.length > 0,
+    'the generated catalog lists no model: run python -m environments.shared.species_catalog',
+  );
   for (const model of ALL_MODELS) {
     const image = animalModelImage(model);
     assert.equal(
@@ -39,33 +42,34 @@ test('every model of the generated catalog has its still image', () => {
   );
 });
 
-test("every model and collection entry has its light and dark rotating views", () => {
+test('every model and collection entry has its light and dark rotating views', () => {
   // Turntable.tsx swaps /img/animals/ for /videos/turntables/ and drops .webp, then adds the poster
   // (.webp) and the light and dark orbits (.mp4, -dark.mp4); render_turntables.py writes all three.
   const derivation =
     'Turntable.tsx no longer derives the poster and videos from the still image this way: ' +
     'update animal_images.test.mjs with it';
-  assert.match(TURNTABLE, /image\.replace\('\/img\/animals\/', '\/videos\/turntables\/'\)\.replace\(\/\\\.webp\$\/, ''\)/, derivation);
+  assert.match(
+    TURNTABLE,
+    /image\.replace\('\/img\/animals\/', '\/videos\/turntables\/'\)\.replace\(\/\\\.webp\$\/, ''\)/,
+    derivation,
+  );
   assert.match(TURNTABLE, /const poster = asset \+ '\.webp';/, derivation);
   assert.match(TURNTABLE, /colorMode === 'dark' \? '-dark\.mp4' : '\.mp4'/, derivation);
   // A species can have multiple model views, or a standalone study with no training entry.
-  const images = new Set([...ALL_MODELS.map(animalModelImage), ...ANIMALS.map((animal) => animal.image)]);
+  const images = new Set([...ALL_MODELS.map(animalModelImage), ...ANIMALS.map(animal => animal.image)]);
   for (const image of images) {
     const asset = image.replace('/img/animals/', '/videos/turntables/').replace(/\.webp$/, '');
     for (const suffix of ['.webp', '.mp4', '-dark.mp4']) {
-      assert.ok(
-        served(asset + suffix),
-        `${image} has no static${asset}${suffix}`,
-      );
+      assert.ok(served(asset + suffix), `${image} has no static${asset}${suffix}`);
     }
   }
 });
 
 test('every animal of the collection has its image', () => {
   // The animal collection includes both generated training models and standalone studies.
-  const species = new Set(ALL_MODELS.map((model) => model.species));
+  const species = new Set(ALL_MODELS.map(model => model.species));
   assert.deepEqual(
-    new Set(ANIMALS.filter((animal) => animal.models.length).map((animal) => animal.slug)),
+    new Set(ANIMALS.filter(animal => animal.models.length).map(animal => animal.slug)),
     species,
     "the animals with models in src/data/animals.ts are not the catalog's species: " +
       'give each species of configs/species_manifest.toml an ANIMALS entry',
@@ -111,6 +115,9 @@ test('a standalone animal page keeps its route when its first model enters the c
 
   const plugin = animalPages({siteDir});
   const routes = [];
-  await plugin.contentLoaded({content: await plugin.loadContent(), actions: {addRoute: route => routes.push(route.path)}});
+  await plugin.contentLoaded({
+    content: await plugin.loadContent(),
+    actions: {addRoute: route => routes.push(route.path)},
+  });
   assert.deepEqual(routes, ['/animals/unclassified_species']);
 });

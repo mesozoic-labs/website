@@ -22,8 +22,14 @@ import styles from './styles.module.css';
 
 const REPO = 'https://github.com/mesozoic-labs/mesozoic-labs';
 
-export function ModelBehaviors({model, heading = 'Training goals and replays', id = 'movements'}: {
-  model: Species; heading?: string; id?: string;
+export function ModelBehaviors({
+  model,
+  heading = 'Training goals and replays',
+  id = 'movements',
+}: {
+  model: Species;
+  heading?: string;
+  id?: string;
 }) {
   const study = INTERPRETATIONS[model.species];
   useBrokenLinks().collectAnchor(id);
@@ -36,13 +42,17 @@ export function ModelBehaviors({model, heading = 'Training goals and replays', i
     <section aria-labelledby={id}>
       {id === 'movements' && (
         <p className={styles.explanation}>
-          Trained behaviors come from reinforcement learning. Scripted references follow preset instructions.
-          Ready means the model passed certification in simulation. Preview means the behavior is still under study.
+          Trained behaviors come from reinforcement learning. Scripted references follow preset instructions. Ready
+          means the model passed certification in simulation. Preview means the behavior is still under study.
         </p>
       )}
       <div className={styles.sectionHead}>
-        <h2 id={id} tabIndex={-1}>{heading}</h2>
-        <Link to={docsPath}>Open model notes<span className="sr-only"> for {model.name}</span></Link>
+        <h2 id={id} tabIndex={-1}>
+          {heading}
+        </h2>
+        <Link to={docsPath}>
+          Open model notes<span className="sr-only"> for {model.name}</span>
+        </Link>
       </div>
       <CurrentPlant plant={model.model.plantContract} />
       <div className={styles.behaviors}>
@@ -50,9 +60,10 @@ export function ModelBehaviors({model, heading = 'Training goals and replays', i
           const label = studyLabel(study, model.embodiment, stage.id);
           // Reference captions describe a scripted film. Use the actual training
           // objective here so a successful demonstration cannot imply a pass.
-          const description = stage.id === 'locomote' && label?.referenceRecording
-            ? 'Walk at the requested speed, stay on course and stand still when the command is zero.'
-            : label?.description ?? stage.description;
+          const description =
+            stage.id === 'locomote' && label?.referenceRecording
+              ? 'Walk at the requested speed, stay on course and stand still when the command is zero.'
+              : (label?.description ?? stage.description);
           const title = movements[stage.id] ?? label?.title ?? stage.title;
           const context = title + ' · ' + model.name;
           const titleId = id + '-' + stage.id;
@@ -78,10 +89,17 @@ export function ModelBehaviors({model, heading = 'Training goals and replays', i
         <section className={styles.result} aria-labelledby={runId}>
           <div>
             <h3 id={runId}>Published run</h3>
-            <p>{result.algorithm} · {result.date} · {result.provenance.modelRevisionStatus} model · {result.provenance.verificationStatus}</p>
+            <p>
+              {result.algorithm} · {result.date} · {result.provenance.modelRevisionStatus} model ·{' '}
+              {result.provenance.verificationStatus}
+            </p>
           </div>
-          <p><strong>{headline.value}</strong> {headline.label}</p>
-          <a href={REPO + '/blob/main/' + result.summaryPath}>Run record<span className="sr-only"> for {model.name}</span></a>
+          <p>
+            <strong>{headline.value}</strong> {headline.label}
+          </p>
+          <a href={REPO + '/blob/main/' + result.summaryPath}>
+            Run record<span className="sr-only"> for {model.name}</span>
+          </a>
         </section>
       )}
     </section>
@@ -95,19 +113,32 @@ const movements: Record<string, string> = {
   follow_direction: 'Following directions',
 };
 
-function BehaviorReplays({model, stage, label, context}: {
-  model: Species; stage: SpeciesStage; label?: StudyLabel; context: string;
+function BehaviorReplays({
+  model,
+  stage,
+  label,
+  context,
+}: {
+  model: Species;
+  stage: SpeciesStage;
+  label?: StudyLabel;
+  context: string;
 }) {
   const current = model.model.plantContract;
   const preview = previewFor(model, stage.id);
   const reference = label?.referenceRecording;
   const video = stage.video;
-  const caption = video && `${video.algorithm} simulation · ${video.modelRevisionStatus} model · ${video.verificationStatus} recording`;
+  const caption =
+    video &&
+    `${video.algorithm} simulation · ${video.modelRevisionStatus} model · ${video.verificationStatus} recording`;
   // configs/plant_versions.toml at the recorded Labs commit. The recordings
   // predate artifact hashes and retain the catalog's unverified label.
-  const archivedPlant = model.species === 'brachiosaurus_altithorax' && model.embodiment === 'anatomical' &&
+  const archivedPlant =
+    model.species === 'brachiosaurus_altithorax' &&
+    model.embodiment === 'anatomical' &&
     video?.repositoryCommit === 'e179198baddbaa1b3003031b7e97472594946b34'
-    ? {physics_revision: 1, policy_interface_revision: 1, visual_revision: 1} : undefined;
+      ? {physics_revision: 1, policy_interface_revision: 1, visual_revision: 1}
+      : undefined;
   const id = model.embodiment + '-' + stage.id;
   const published = useContext(BehaviorsActive) && model.embodiment === 'anatomical' && stage.deliverable;
   const empty = !preview && !reference && !video ? <small className={styles.empty}>No replay yet</small> : null;
@@ -116,40 +147,68 @@ function BehaviorReplays({model, stage, label, context}: {
     <>
       {published ? <PublishedReplay model={model} stage={stage} context={context} fallback={empty} /> : empty}
       {preview && (
-        <ReplayChoice title="Watch replay" context={context} subtitle="Preview · Not ready yet" preview
-          current={current} recorded={preview.plant}>
+        <ReplayChoice
+          title="Watch replay"
+          context={context}
+          subtitle="Preview · Not ready yet"
+          preview
+          current={current}
+          recorded={preview.plant}
+        >
           <p id={id + '-preview'}>{preview.description}</p>
-          <StudyRecording descriptionId={id + '-preview'} recording={{
-            src: preview.path,
-            poster: animalModelImage(model),
-            label: `${model.name} · ${stage.title} preview (silent video)`,
-            caption: 'Preview · Not ready yet',
-            source: siteFile('/static' + preview.path),
-          }} />
+          <StudyRecording
+            descriptionId={id + '-preview'}
+            recording={{
+              src: preview.path,
+              poster: animalModelImage(model),
+              label: `${model.name} · ${stage.title} preview (silent video)`,
+              caption: 'Preview · Not ready yet',
+              source: siteFile('/static' + preview.path),
+            }}
+          />
         </ReplayChoice>
       )}
       {video && caption && (
-        <ReplayChoice title="Watch replay" context={context} subtitle={'Trained behavior · ' + caption} current={current} recorded={archivedPlant} fromCommit>
+        <ReplayChoice
+          title="Watch replay"
+          context={context}
+          subtitle={'Trained behavior · ' + caption}
+          current={current}
+          recorded={archivedPlant}
+          fromCommit
+        >
           <p id={id}>{trainingVideoDescription(video.path) ?? stage.description}</p>
-          <StudyRecording descriptionId={id} recording={{
-            src: video.path,
-            poster: posterFor(video.path),
-            label: `${model.name} simulation, stage ${stage.label}: ${stage.title} (silent video)`,
-            caption,
-            source: siteFile('/static' + video.path),
-          }} />
+          <StudyRecording
+            descriptionId={id}
+            recording={{
+              src: video.path,
+              poster: posterFor(video.path),
+              label: `${model.name} simulation, stage ${stage.label}: ${stage.title} (silent video)`,
+              caption,
+              source: siteFile('/static' + video.path),
+            }}
+          />
         </ReplayChoice>
       )}
       {reference && (
-        <ReplayChoice title="Watch replay" context={context} subtitle="Scripted reference" current={current} recorded={reference.plant}>
+        <ReplayChoice
+          title="Watch replay"
+          context={context}
+          subtitle="Scripted reference"
+          current={current}
+          recorded={reference.plant}
+        >
           <p id={id + '-reference'}>{label.description}</p>
-          <StudyRecording descriptionId={id + '-reference'} recording={{
-            src: reference.path,
-            poster: reference.poster ?? posterFor(reference.path),
-            label: `${model.name} · ${stage.title} scripted reference (silent video)`,
-            caption: reference.caption,
-            source: siteFile('/static' + reference.path),
-          }} />
+          <StudyRecording
+            descriptionId={id + '-reference'}
+            recording={{
+              src: reference.path,
+              poster: reference.poster ?? posterFor(reference.path),
+              label: `${model.name} · ${stage.title} scripted reference (silent video)`,
+              caption: reference.caption,
+              source: siteFile('/static' + reference.path),
+            }}
+          />
           <a href={REPO + '/blob/main/' + reference.controllerPath}>
             Reference walk controller<span className="sr-only"> for {model.name}</span>
           </a>
@@ -165,7 +224,7 @@ function SpeciesSpread({animal}: {animal: Animal}) {
   const version = isBrowser ? new URLSearchParams(location.search).get('version') : null;
   // This published route opened the Triceratops robot before the adult was registered.
   const defaultVersion = animal.slug === 'triceratops_horridus' ? 'robot' : null;
-  const model = animal.models.find((entry) => entry.embodiment === (version ?? defaultVersion)) ?? animal.models[0];
+  const model = animal.models.find(entry => entry.embodiment === (version ?? defaultVersion)) ?? animal.models[0];
   const study = INTERPRETATIONS[animal.slug];
   const isRobot = model.embodiment === 'robot';
   const details = isRobot ? study?.robot : study;
@@ -191,16 +250,26 @@ function SpeciesSpread({animal}: {animal: Animal}) {
           source={REPO + '/blob/main/' + model.model.path}
         >
           <dl className={styles.specs}>
-            <div><dt>Support</dt><dd>{model.gait === 'Quadrupedal' ? 'Four limbs' : model.embodiment === 'robot' ? 'Two legs' : 'Two hind limbs'}</dd></div>
+            <div>
+              <dt>Support</dt>
+              <dd>
+                {model.gait === 'Quadrupedal'
+                  ? 'Four limbs'
+                  : model.embodiment === 'robot'
+                    ? 'Two legs'
+                    : 'Two hind limbs'}
+              </dd>
+            </div>
             <div>
               <dt>{details?.detailLabel ?? 'Observations'}</dt>
               <dd>{details?.detail ?? model.observationDim}</dd>
             </div>
-            <div><dt>Whole model</dt><dd>{model.actuators} actuators</dd></div>
+            <div>
+              <dt>Whole model</dt>
+              <dd>{model.actuators} actuators</dd>
+            </div>
           </dl>
-          {animal.slug === 'brachiosaurus_altithorax' && (
-            <BrachiosaurusEvidence image={animalModelImage(model)} />
-          )}
+          {animal.slug === 'brachiosaurus_altithorax' && <BrachiosaurusEvidence image={animalModelImage(model)} />}
         </AnimalHeader>
       </main>
     </Layout>
@@ -208,7 +277,7 @@ function SpeciesSpread({animal}: {animal: Animal}) {
 }
 
 export default function AnimalPage({slug}: {slug: string}) {
-  const animal = ANIMALS.find((candidate) => candidate.slug === slug);
+  const animal = ANIMALS.find(candidate => candidate.slug === slug);
   if (!animal?.models.length) throw new Error('Unknown catalog animal: ' + slug);
   return <SpeciesSpread key={slug} animal={animal} />;
 }

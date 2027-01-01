@@ -26,7 +26,9 @@ export default function BlogArchivePage({archive}: Props) {
           <div className="row">
             {Array.from(years, ([year, posts]) => (
               <section className="col col--4 margin-vert--lg" key={year}>
-                <Heading as="h2" id={year}>{year}</Heading>
+                <Heading as="h2" id={year}>
+                  {year}
+                </Heading>
                 <ul>
                   {posts.map(({metadata: {date, permalink, title}}) => (
                     <li key={permalink}>

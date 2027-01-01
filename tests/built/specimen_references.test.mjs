@@ -52,7 +52,11 @@ test('every collection card opens its species fossil record', () => {
   const cards = [...mainContent('/animals').matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)];
   assert.ok(cards.length > 0, 'Animal collection has no specimen cards');
   const names = cards.map(([, card]) => card.match(/<h2>([^<]+)<\/h2>/)[1]);
-  assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, 'en')), 'Collection should open in A–Z order');
+  assert.deepEqual(
+    names,
+    [...names].sort((a, b) => a.localeCompare(b, 'en')),
+    'Collection should open in A–Z order',
+  );
   const speciesRoutes = new Map();
   for (const [, card] of cards) {
     const route = card.match(/href="(\/animals\/[a-z_]+)"/)?.[1];
@@ -65,7 +69,11 @@ test('every collection card opens its species fossil record', () => {
     assert.ok(profile.includes(`href="${referenceRoute}"`), `Missing ${referenceRoute} link on ${route}`);
     const record = mainContent(referenceRoute);
     assert.ok(record.includes(`<h1>${species}</h1>`), `Incorrect species heading on ${referenceRoute}`);
-    assert.match(record, /<h2\b[^>]*id="reconstructing-the-model"/, `Missing reconstruction notes on ${referenceRoute}`);
+    assert.match(
+      record,
+      /<h2\b[^>]*id="reconstructing-the-model"/,
+      `Missing reconstruction notes on ${referenceRoute}`,
+    );
     const references = record.match(/<h2\b[^>]*id="references"[^>]*>[\s\S]*?<\/h2>([\s\S]*?)<\/ul>/)?.[1];
     assert.match(references ?? '', /href="https?:\/\//, `Missing published source links on ${referenceRoute}`);
   }

@@ -8,10 +8,13 @@ const VIDEO = '0123456789';
 const SENT = {'Content-Type': 'video/mp4', 'Content-Length': '10', ETag: '"v1"'};
 
 /** The answer to a request with these headers. Like Cloudflare's file server, the stand-in ignores Range. */
-async function ask(headers = {}, {method = 'GET', file = () => new Response(method === 'HEAD' ? null : VIDEO, {headers: SENT})} = {}) {
+async function ask(
+  headers = {},
+  {method = 'GET', file = () => new Response(method === 'HEAD' ? null : VIDEO, {headers: SENT})} = {},
+) {
   const request = new Request('https://site.test/videos/walk.mp4', {method, headers});
   const response = await worker.fetch(request, {ASSETS: {fetch: async () => file()}});
-  return {status: response.status, body: await response.text(), header: (name) => response.headers.get(name)};
+  return {status: response.status, body: await response.text(), header: name => response.headers.get(name)};
 }
 
 test('a request for a part gets that part', async () => {

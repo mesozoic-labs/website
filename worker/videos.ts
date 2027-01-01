@@ -17,8 +17,12 @@ export default {
     const [, first, last] = request.headers.get('Range')?.match(/^bytes=(\d*)-(\d*)$/) ?? [];
     const ifRange = request.headers.get('If-Range');
     // Without a range that makes sense, or with a range of an older version of the file, the whole file is the answer.
-    if (request.method !== 'GET' || !(first || last) || (first && last && Number(first) > Number(last)) ||
-      (ifRange && ifRange !== file.headers.get('ETag'))) {
+    if (
+      request.method !== 'GET' ||
+      !(first || last) ||
+      (first && last && Number(first) > Number(last)) ||
+      (ifRange && ifRange !== file.headers.get('ETag'))
+    ) {
       return whole;
     }
 

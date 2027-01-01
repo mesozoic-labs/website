@@ -14,7 +14,11 @@ export default defineConfig({
     {name: 'desktop', use: {viewport: {width: 1280, height: 800}, colorScheme: 'light'}},
     {name: 'narrow', use: {viewport: {width: 320, height: 640}, colorScheme: 'dark', reducedMotion: 'reduce'}},
     // WebKit is Safari's engine. CHROMIUM_PATH doesn't apply to it.
-    {name: 'safari', grep: /@safari/, use: {browserName: 'webkit', launchOptions: {}, viewport: {width: 1280, height: 800}}},
+    {
+      name: 'safari',
+      grep: /@safari/,
+      use: {browserName: 'webkit', launchOptions: {}, viewport: {width: 1280, height: 800}},
+    },
   ],
   webServer: {
     command: 'npm run serve -- --host 127.0.0.1 --port 4173 --no-open',
