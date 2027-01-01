@@ -48,7 +48,8 @@ The animals are built in [mesozoic-skins](https://github.com/mesozoic-labs/mesoz
    node tools/soles.mjs ANIMAL
    ```
 
-4. Look at it with `npm start`. Change `"view"` and `"tall"` in `about.json` until no words lie on it, in a wide window and in a tall one.
+4. If the animal has a profile on mesozoiclabs.com, put its full URL in `"profile"` in `about.json`. Add the scene to [the website’s links](https://github.com/mesozoic-labs/website/blob/main/src/data/links.ts) when it goes live.
+   Look at it with `npm start`. Change `"view"` and `"tall"` in `about.json` until no words lie on it, in a wide window and in a tall one.
 5. Make its first pictures with `npm run pictures -- ANIMAL`.
 6. Run the checks. `npm run build` says what is missing, too old or too large for a phone. After it, `npm run test:browser` tries the whole page.
 

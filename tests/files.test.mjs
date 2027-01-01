@@ -68,6 +68,13 @@ test('the first visit stays small', () => {
   }
 });
 
+test('the published profiles point to the collection, including the shorter Triceratops address', () => {
+  for (const id of ['keuppia_levante', 'nanaimoteuthis_haggarti', 'triceratops_horridus', 'tyrannosaurus_rex', 'velociraptor_mongoliensis']) {
+    const slug = id === 'triceratops_horridus' ? 'triceratops' : id;
+    assert.equal(animals.find(animal => animal.id === id)?.about.profile, `https://mesozoiclabs.com/animals/${slug}`);
+  }
+});
+
 test('the sizes in the facts are those of the models', () => {
   const compare = ({id, about}, word, measured, least, most) => {
     const [, number, unit] = new RegExp(`([\\d.]+) (c?m) ${word}`).exec(about.facts) ?? assert.fail(`${id}: the facts need a size like "7 m ${word}"`), said = number * (unit === 'cm' ? .01 : 1);

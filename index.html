@@ -13,18 +13,32 @@
 <body>
 <section id="view" aria-label="3D view"><!--{{picture}}--></section>
 <header>
-  <a class="brand" href="https://mesozoiclabs.com/">Mesozoic Labs</a>
   <nav aria-label="Main">
-    <a href="https://mesozoiclabs.com/#robot">Robot</a>
-    <a class="here" aria-current="page">Playground</a>
-    <a href="https://mesozoiclabs.com/#join">Join in</a>
-    <a class="github" href="https://github.com/mesozoic-labs">GitHub</a>
+    <button type="button" aria-label="Toggle navigation bar" aria-haspopup="dialog" aria-controls="menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+    </button>
+    <a class="brand" href="https://mesozoiclabs.com/" aria-label="Mesozoic Labs"><!--{{wordmark}}--></a>
+    <div class="links">
+      <a href="https://mesozoiclabs.com/animals">Animals</a>
+      <a href="https://mesozoiclabs.com/#robot">Robot</a>
+      <a class="here" aria-current="page">Playground</a>
+      <a href="https://mesozoiclabs.com/docs">Docs</a>
+      <a href="https://mesozoiclabs.com/#join">Join in</a>
+    </div>
   </nav>
 </header>
+<dialog id="menu" aria-label="Navigation">
+  <form method="dialog">
+    <button aria-label="Close navigation bar" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button>
+  </form>
+  <nav aria-label="Main"></nav>
+</dialog>
 <main>
   <div class="title" aria-live="polite">
     <h1>{{name}}</h1>
-    <p><span class="facts">{{facts}}</span> <a class="sources" href="{{sources}}">Sources</a></p>
+    <p><span class="facts">{{facts}}</span> <a class="profile" href="{{profile}}" aria-label="Animal profile for {{name}}" {{hideProfile}}>Animal profile</a> <a class="sources" href="{{sources}}">Sources</a></p>
   </div>
   <p class="note" role="status" hidden></p>
   <div class="bar">

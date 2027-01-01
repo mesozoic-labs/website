@@ -7,6 +7,8 @@ import {address, description, facts, robotLine, title} from '../src/words.ts';
 
 /** Where the playground is published. Shared links and search engines need the full address. */
 const SITE = 'https://play.mesozoiclabs.com/';
+/** Same SVG as website/static/img/mesozoic-labs.svg. Inline so it follows the color of the scene. */
+const wordmark = readFileSync('src/mesozoic-labs.svg', 'utf8').trim();
 /** The pictures that show before the 3D view is there, and the one for shared links. `npm run pictures` makes them. */
 const PICTURES = ['wide.webp', 'middle.webp', 'tall.webp', 'share.jpg'];
 
@@ -36,9 +38,11 @@ function fill(html: string, animal: Animal, home: string) {
   const page = animals[0].id === id ? SITE : `${SITE}${address}/`, folder = `${home}${address}/`;
   const words: Record<string, string> = {
     id, home, name: about.name, title: title(about), description: description(animal), facts: facts(animal), sources: about.sources, robot: robotLine(robot, swims),
+    profile: about.profile ?? '', hideProfile: about.profile ? '' : 'hidden',
     dark: place.dark ? 'data-dark' : '', color: place.air.high,
   };
   const parts: Record<string, string> = {
+    wordmark,
     links: [
       `<link rel="icon" href="${home}favicon.ico">`, `<link rel="canonical" href="${page}">`,
       ...Object.entries({type: 'website', url: page, title: words.title, description: words.description, ...pictures.includes('share.jpg') && {image: `${SITE}${address}/share.jpg`}})

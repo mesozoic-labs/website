@@ -7,6 +7,7 @@
   "facts": "1.7 m long with its tail feathers, about 15 kg",
   "known": "Its feathers follow close relatives, because none have been found.",
   "picture": "A feathered Velociraptor walks through sand dunes. A small robot in the shape of a Triceratops walks along.",
+  "profile": "https://mesozoiclabs.com/animals/velociraptor_mongoliensis",
   "sources": "https://github.com/mesozoic-labs/mesozoic-skins/tree/main/velociraptor_mongoliensis/sculpt",
   "madeFrom": "mesozoic-skins 0.1.0",
   "sinks": 0.008,

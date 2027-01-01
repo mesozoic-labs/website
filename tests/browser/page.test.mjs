@@ -12,9 +12,15 @@ before(async () => { server = await serve(); browser = await launch(); });
 afterEach(() => Promise.all(browser.contexts().map(context => context.close()))); // A test that failed leaves its page open, and that would go on drawing.
 after(async () => { await browser.close(); server.close(); });
 const title = page => page.locator('h1').textContent();
+async function checkProfile(page, animal) {
+  const link = page.getByRole('link', {name: `Animal profile for ${animal.name}`, exact: true});
+  assert.equal(await link.count(), animal.profile ? 1 : 0);
+  if (animal.profile) assert.equal(await link.getAttribute('href'), animal.profile);
+}
 /** Waits for an animal. Then its name, the mark in the menu and the address have to say the same. */
 const isOn = async (page, animal) => {
   await shows(page, animal.id);
+  await checkProfile(page, animal);
   assert.deepEqual([await title(page), await page.locator('.animals a[aria-current]').getAttribute('data-id'), new URL(page.url()).pathname], [animal.name, animal.id, `/${address(animal)}/`]);
 };
 
@@ -22,6 +28,7 @@ test('without scripts there is a picture with name, facts and the way to every a
   for (const animal of animals) {
     const {page, wrong, close} = await open(browser, `${server.address}${address(animal)}`, {javaScriptEnabled: false});
     assert.equal(await title(page), animal.name);
+    await checkProfile(page, animal);
     assert.match(await page.locator('.facts').textContent(), /km\/h/);
     assert.equal(await page.locator('.animals a').count(), animals.length);
     assert.equal(await page.locator('.animals a[aria-current=page]').getAttribute('data-id'), animal.id);
@@ -69,6 +76,7 @@ test('every animal has its own address, and the way back works', async () => {
   assert.match(await page.locator('link[rel=canonical]').getAttribute('href'), new RegExp(`/${address(second)}/$`), 'phones share this one');
   await page.goBack();
   await shows(page, first.id);
+  await checkProfile(page, first);
   assert.equal(await title(page), first.name);
   assert.deepEqual(wrong, []);
   await close();
@@ -78,11 +86,13 @@ test('a tour leads through all animals and back to where it began', async () => 
   // It begins with the last one, for that one swims: so the robot comes later.
   const last = animals.at(-1), {page, wrong, close} = await open(browser, `${server.address}${address(last)}/`);
   await shows(page, last.id);
-  for (const {id, name} of animals) {
+  for (const animal of animals) {
+    const {id, name} = animal;
     await page.click(`.animals a[data-id=${id}]`);
     await shows(page, id);
     await page.waitForTimeout(700);
     assert.equal(await title(page), name);
+    await checkProfile(page, animal);
     assert.deepEqual(wrong, [], `on the way to ${name}`);
   }
   await close();
