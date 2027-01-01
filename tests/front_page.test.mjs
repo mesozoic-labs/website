@@ -27,7 +27,7 @@ test('every film of the front page is there for all browsers', () => {
 });
 
 test('the pictures of shared links have the size that the page announces', async () => {
-  const share = new URL('../static/img/share/', import.meta.url), names = [...read('src/components/SharePreview/index.tsx').matchAll(/^  (\w+): '/gm)].map(([, name]) => name + '.jpg');
+  const share = new URL('../static/img/share/', import.meta.url), names = [...read('src/components/SharePreview/index.tsx').matchAll(/^\s+(\w+):\s*'/gm)].map(([, name]) => name + '.jpg');
   assert.deepEqual(readdirSync(share).sort(), names.sort());
   for (const name of names) assert.deepEqual(await size(name, share), [1200, 630], name);
 });

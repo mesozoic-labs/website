@@ -8,9 +8,9 @@ import {CurrentPlant} from '@site/src/components/AnimalPage/ReplayChoice';
 import {ScriptedReplay} from '@site/src/components/AnimalPage/ScriptedReplay';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
 import {NANAIMOTEUTHIS} from '@site/src/data/animals';
+import replay from '@site/src/data/studies/nanaimoteuthis_haggarti/swim.gif';
 import trial from '@site/src/data/studies/nanaimoteuthis_haggarti/validation.json';
 
-const replay = require('@site/src/data/studies/nanaimoteuthis_haggarti/swim.gif').default;
 const study = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/nanaimoteuthis_haggarti/';
 const trials = [
   {label: 'Fins held still', result: trial.metrics.locked},

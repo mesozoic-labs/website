@@ -8,9 +8,9 @@ import {CurrentPlant} from '@site/src/components/AnimalPage/ReplayChoice';
 import {ScriptedReplay} from '@site/src/components/AnimalPage/ScriptedReplay';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
 import {KEUPPIA} from '@site/src/data/animals';
+import replay from '@site/src/data/studies/keuppia_levante/arm.gif';
 import measurements from '@site/src/data/studies/keuppia_levante/validation.json';
 
-const replay = require('@site/src/data/studies/keuppia_levante/arm.gif').default;
 const study = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/keuppia_levante/';
 
 export default function KeuppiaPage() {

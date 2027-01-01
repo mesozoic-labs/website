@@ -56,7 +56,7 @@ function browser({
       return [...jar].map(([entry, value]) => `${entry.split('|')[0]}=${value}`).join('; ');
     },
     set cookie(value) {
-      if (cookiesBlocked) return blocked();
+      if (cookiesBlocked) blocked();
       cookieWrites.push(value);
       const [pair, ...attributes] = value.split(';').map((part) => part.trim());
       const name = pair.split('=')[0];
