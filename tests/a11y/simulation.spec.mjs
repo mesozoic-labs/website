@@ -17,6 +17,7 @@ async function start(page, label, video, keyboard = false) {
   const cover = page.getByRole('button', {name: 'Play ' + label, exact: true});
   await expect(cover).toBeVisible();
   await expect(video).toHaveAttribute('preload', 'none');
+  await expect(video).not.toHaveAttribute('src');
   await expect.poll(() => video.evaluate(el => el.paused)).toBe(true);
   const supported = await video.evaluate(el => el.canPlayType('video/mp4; codecs="avc1.64001F"'));
   if (keyboard) await cover.press('Enter');
@@ -41,20 +42,21 @@ for (const [name, species] of [
     });
     await page.goto('/animals/' + name.toLowerCase());
     const preview = page.locator('[data-simulation]');
-    const walk = preview.locator('video[src$="_reference_walk.mp4"]');
+    const walk = preview.locator('video[aria-label*="walking on level ground"]');
     await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
     await page.getByRole('link', {name: 'Videos', exact: true}).click();
     await expect(page).toHaveURL(/#simulation$/);
     await expect(preview).toBeInViewport();
     expect(requested).toEqual([]);
     await start(page, name + ' walking on level ground', walk);
-    const src = await walk.getAttribute('src');
+    const src = '/videos/' + species + '_anatomical_reference_walk.mp4';
+    await expect(walk).toHaveAttribute('src', src);
     await preview.getByRole('link', {name: /Model notes and tests/}).click();
     await expect(page).toHaveURL('/docs/models/' + species + '/anatomical');
     await expect(walk).toHaveCount(1);
-    await expect(walk).toHaveAttribute('src', src);
     await expect(preview.locator('video[autoplay]')).toHaveCount(0);
     await start(page, name + ' walking on level ground', walk, true);
+    await expect(walk).toHaveAttribute('src', src);
     await page.getByRole('link', {name: 'Animal profile', exact: true}).click();
     await expect(page).toHaveURL('/animals/' + name.toLowerCase());
     await expect(page.getByRole('button', {name: 'Play ' + name + ' walking on level ground'})).toBeVisible();
@@ -64,9 +66,9 @@ for (const [name, species] of [
 test('standing and the reconstructed dashboard stay separate from the scripted walk', async ({page}) => {
   await page.goto('/animals/triceratops');
   const preview = page.locator('[data-simulation]');
-  const walk = preview.locator('video[src$="_reference_walk.mp4"]');
-  const standing = preview.locator('video[src$="/clean.mp4"]');
-  const dashboard = preview.locator('video[src$="/dashboard.mp4"]');
+  const walk = preview.locator('video[aria-label*="walking on level ground"]');
+  const standing = preview.locator('video[aria-label*="standing and balancing"]');
+  const dashboard = preview.locator('video[aria-label*="with dashboard"]');
   await expect(dashboard).toHaveCount(0);
   await start(page, 'Triceratops walking on level ground', walk);
   await start(page, 'Triceratops standing and balancing', standing);

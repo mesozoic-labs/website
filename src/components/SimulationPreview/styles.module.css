@@ -81,7 +81,7 @@
 .preview details[open] summary { list-style-type: disclosure-open; }
 .preview details summary::before { content: none; }
 .preview details p { font-size: .9375rem; margin-bottom: .75rem; }
-.player { position: relative; background: #171819; border-radius: .25rem; }
+.player { position: relative; background: #171819 center bottom / cover no-repeat; border-radius: .25rem; }
 .player video {
   display: block;
   width: 100%;

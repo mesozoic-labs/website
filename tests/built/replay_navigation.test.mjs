@@ -48,7 +48,7 @@ function checkAsset(src) {
   assert.ok(asset.isFile() && asset.size > 0, src);
 }
 
-test('only the featured simulations appear before the panels, with a native player before hydration', () => {
+test('only the featured simulations appear before the panels, with a native player when scripts are disabled', () => {
   for (const [file, walk] of Object.entries(walks)) {
     const html = readFileSync(new URL(file, profiles), 'utf8');
     const beforePanels = html.split('role="tabpanel"')[0];
@@ -56,6 +56,7 @@ test('only the featured simulations appear before the panels, with a native play
     assert.ok(simulation, file);
     const expected = file === 'triceratops.html' ? [walk, standingTrial] : [walk];
     assert.deepEqual(recordings(beforePanels), expected, file);
+    assert.deepEqual(recordings(beforePanels.replace(/<noscript>[\s\S]*?<\/noscript>/g, '')), [], file);
     for (const src of expected) {
       const player = simulation.match(/<video\b[^>]*>/g)?.find(tag => tag.includes(`src="${src}"`));
       assert.ok(player, file);

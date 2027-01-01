@@ -19,7 +19,14 @@ export function Player({src, poster, label, duration, descriptionId}: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
   const [failed, setFailed] = useState(false);
-  const covered = hydrated && !started && !failed;
+  const covered = !started && !failed;
+  const videoProps = {
+    playsInline: true,
+    preload: 'none',
+    poster,
+    'aria-label': label + ' (silent video)',
+    'aria-describedby': descriptionId,
+  } as const;
 
   useEffect(() => {
     if (started) ref.current?.focus({preventScroll: true});
@@ -28,6 +35,9 @@ export function Player({src, poster, label, duration, descriptionId}: Props) {
   function play() {
     const player = ref.current;
     if (!player) return;
+    // WebKit can fetch an MP4 even with preload="none". Assign the URL
+    // and start playback in the same trusted gesture.
+    player.src = src;
     setStarted(true);
     player.play().catch(error => {
       // A second play or navigation may have deliberately interrupted playback.
@@ -35,17 +45,23 @@ export function Player({src, poster, label, duration, descriptionId}: Props) {
     });
   }
 
+  if (!hydrated) {
+    return (
+      <div className={styles.player} style={{aspectRatio: '8 / 5', backgroundImage: 'url(' + poster + ')'}}>
+        <noscript>
+          <video {...videoProps} controls src={src} />
+        </noscript>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.player}>
       <video
         ref={ref}
+        {...videoProps}
         controls={!covered}
-        playsInline
-        preload="none"
-        src={src}
-        poster={poster}
-        aria-label={label + ' (silent video)'}
-        aria-describedby={descriptionId}
+        tabIndex={covered ? undefined : 0}
         aria-hidden={covered || undefined}
         onPlay={event => {
           setStarted(true);

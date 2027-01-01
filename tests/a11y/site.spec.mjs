@@ -647,6 +647,8 @@ test('choose Tyrannosaurus, read its behaviors and open its walking replay', asy
   await visit(page, '/');
   await page.getByRole('link', {name: /^All 10 animals/}).press('Enter');
   await expect(page).toHaveURL('/animals');
+  // Wait for the router's focus transfer before sending the next key.
+  await expect(page.getByRole('main')).toBeFocused();
   await page.getByRole('link', {name: /^Tyrannosaurus/}).press('Enter');
   await expect(page).toHaveURL('/animals/tyrannosaurus_rex');
   await expectProfileOverview(page);
