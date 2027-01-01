@@ -7,12 +7,12 @@ description: Train two free-swimming cephalopods in MuJoCo, inspect their report
 
 *Nanaimoteuthis* swims with paired fins. *Keuppia* uses a simulated mantle jet and a tendon-driven arm. Both train as free bodies in still seawater. [Train either animal](#train-the-preliminary-control-tasks) to hold station, swim, follow a direction or recover after a disturbance.
 
-Choose an animal below, then open **Behaviors** and choose the replay to see how the fins or tendons work. The dry *Keuppia* trial isolates the arm mechanism. The [open-water model](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/keuppia_levante/OPEN_WATER.md) removes the mount and the deck for training.
+Open a simulation below and press **Play swim** or **Play arm curl** to watch the scripted trial. The dry *Keuppia* trial isolates the arm mechanism. The [open-water model](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/keuppia_levante/OPEN_WATER.md) removes the mount and the deck for training.
 
-| Model | What the trial measures | Animal profile |
+| Model | What the trial measures | Simulation |
 | --- | --- | --- |
-| *Nanaimoteuthis haggarti*, 7.98 m in the neutral pose | Whole-animal travel and change of heading over six fin strokes | [Nanaimoteuthis](/animals/nanaimoteuthis_haggarti) |
-| *Keuppia levante*, 31.6 cm when stretched out | Movement and return of one tendon-driven arm on a fixed body | [Keuppia](/animals/keuppia_levante) |
+| *Nanaimoteuthis haggarti*, 7.98 m in the neutral pose | Whole-animal travel and change of heading over six fin strokes | [Fin trials](/animals/nanaimoteuthis_haggarti/simulations#replay) |
+| *Keuppia levante*, 31.6 cm when stretched out | Movement and return of one tendon-driven arm on a fixed body | [Arm curl](/animals/keuppia_levante/simulations#replay) |
 
 ## Reproduce the trials
 

@@ -16,7 +16,7 @@ import {StudyRecording} from './MovementStudy';
 import {PublishedReplay, usePublishedReplay} from './PublishedReplay';
 import type {Replay} from './replays';
 import {CurrentPlant, ReplayChoice} from './ReplayChoice';
-import {adultWalk, standingTrial, INTERPRETATIONS, studyLabel, type StudyLabel} from './interpretation';
+import {standingTrial, INTERPRETATIONS, studyLabel, type StudyLabel} from './interpretation';
 import styles from './styles.module.css';
 
 const REPO = 'https://github.com/mesozoic-labs/mesozoic-labs';
@@ -168,9 +168,9 @@ function BehaviorReplays({
 }) {
   const current = model.model.plantContract;
   const preview = previewFor(model, stage.id);
-  // Both adult Triceratops studies already show these episodes above the results.
+  // Scripted walks and the Triceratops standing trial are already featured above the results.
   // Keep new releases available here without repeating the featured recordings.
-  const featuredWalk = label?.referenceRecording === adultWalk;
+  const featuredWalk = !!label?.referenceRecording;
   const featuredHold =
     model.species === 'triceratops_horridus' && model.embodiment === 'anatomical' && stage.id === 'hold';
   const reference = label?.referenceRecording;
@@ -249,35 +249,11 @@ function BehaviorReplays({
           />
         </ReplayChoice>
       )}
-      {!featuredWalk && reference && (
-        <ReplayChoice
-          title="Watch replay"
-          context={context}
-          subtitle="Scripted reference"
-          current={current}
-          recorded={reference.plant}
-        >
-          <p id={id + '-reference'}>{label.description}</p>
-          <StudyRecording
-            descriptionId={id + '-reference'}
-            recording={{
-              src: reference.path,
-              poster: reference.poster ?? posterFor(reference.path),
-              label: `${model.name} · ${stage.title} scripted reference (silent video)`,
-              caption: reference.caption,
-              source: siteFile('/static' + reference.path),
-            }}
-          />
-          <a href={REPO + '/blob/main/' + reference.controllerPath}>
-            Reference walk controller<span className="sr-only"> for {model.name}</span>
-          </a>
-        </ReplayChoice>
-      )}
     </>
   );
 }
 
-function SpeciesSpread({animal}: {animal: Animal}) {
+function SpeciesSpread({animal, simulations}: {animal: Animal; simulations: boolean}) {
   const location = useLocation();
   const isBrowser = useIsBrowser();
   const version = isBrowser ? new URLSearchParams(location.search).get('version') : null;
@@ -287,22 +263,34 @@ function SpeciesSpread({animal}: {animal: Animal}) {
   const study = INTERPRETATIONS[animal.slug];
   const isRobot = model.embodiment === 'robot';
   const details = isRobot ? study?.robot : study;
-  const hasVersions = animal.models.length > 1;
+  const title =
+    animal.slug === 'triceratops_horridus'
+      ? `${animal.name} · ${isRobot ? 'Robot' : 'Anatomical'} movement tests`
+      : animal.scientificName;
 
   return (
     <Layout
-      title={hasVersions ? `${animal.name} · ${isRobot ? 'Robot' : 'Anatomical'} movement tests` : animal.name}
-      description={animal.summary}
+      title={simulations ? animal.name + ' simulations' : title}
+      description={
+        simulations
+          ? 'Explore ' +
+            animal.name +
+            ' in MuJoCo. Check the movement tests, training status, model settings and source code.'
+          : animal.summary
+      }
     >
-      {animal.slug === 'brachiosaurus_altithorax' && <SharePreview page="brachiosaurus" />}
+      {!simulations && animal.slug === 'brachiosaurus_altithorax' && <SharePreview page="brachiosaurus" />}
       <main className={styles.page}>
         <AnimalHeader
           animal={animal}
+          simulations={simulations}
           model={model}
           behaviors={<ModelBehaviors model={model} />}
           speciesId={model.species}
           classification={study?.classification ?? model.gait}
-          collection={hasVersions ? 'Anatomy & robotics' : isRobot ? 'Robot studies' : 'Anatomical studies'}
+          collection={
+            animal.models.length > 1 ? 'Anatomy & robotics' : isRobot ? 'Robot studies' : 'Anatomical studies'
+          }
           modelLabel={isRobot ? 'Robot simulation' : 'Anatomical model'}
           title={details?.title ?? model.specialty}
           description={details?.anatomy ?? animal.summary}
@@ -331,15 +319,17 @@ function SpeciesSpread({animal}: {animal: Animal}) {
               <dd>{model.actuators} actuators</dd>
             </div>
           </dl>
-          {animal.slug === 'brachiosaurus_altithorax' && <BrachiosaurusEvidence image={animalModelImage(model)} />}
+          {!simulations && animal.slug === 'brachiosaurus_altithorax' && (
+            <BrachiosaurusEvidence image={animalModelImage(model)} />
+          )}
         </AnimalHeader>
       </main>
     </Layout>
   );
 }
 
-export default function AnimalPage({slug}: {slug: string}) {
+export default function AnimalPage({slug, simulations = false}: {slug: string; simulations?: boolean}) {
   const animal = ANIMALS.find(candidate => candidate.slug === slug);
   if (!animal?.models.length) throw new Error('Unknown catalog animal: ' + slug);
-  return <SpeciesSpread key={slug} animal={animal} />;
+  return <SpeciesSpread key={slug} animal={animal} simulations={simulations} />;
 }

@@ -1,17 +1,15 @@
-import Link from '@docusaurus/Link';
 import Heading from '@theme/Heading';
 import Layout from '@theme/Layout';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
 import {BehaviorStatus} from '@site/src/components/AnimalPage/BehaviorStatus';
-import {CurrentPlant} from '@site/src/components/AnimalPage/ReplayChoice';
-import {ScriptedReplay} from '@site/src/components/AnimalPage/ScriptedReplay';
+import {marineStudy, ScriptedReplay} from '@site/src/components/AnimalPage/ScriptedReplay';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
 import {NANAIMOTEUTHIS} from '@site/src/data/animals';
 import replay from '@site/src/data/studies/nanaimoteuthis_haggarti/swim.gif';
 import trial from '@site/src/data/studies/nanaimoteuthis_haggarti/validation.json';
 
-const study = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/nanaimoteuthis_haggarti/';
+const study = marineStudy(NANAIMOTEUTHIS);
 const trials = [
   {label: 'Fins held still', result: trial.metrics.locked},
   {label: 'Straight', result: trial.metrics.straight},
@@ -26,10 +24,35 @@ function signed(value: number, digits: number, plus = '+') {
 }
 
 export default function NanaimoteuthisPage() {
+  return <NanaimoteuthisStudy />;
+}
+
+export function NanaimoteuthisStudy({simulations = false}: {simulations?: boolean}) {
+  const player = (
+    <ScriptedReplay
+      animal={NANAIMOTEUTHIS}
+      clip="swim"
+      simulations={simulations}
+      src={replay}
+      width={736}
+      height={413}
+      alt="Four synchronized swim trials and a map show straight progress, mirrored turns and a trial with the fins held still."
+      caption="The cameras follow each animal. The fixed map shows its center of mass as a dot and its heading as a short line."
+    />
+  );
   return (
-    <Layout title={NANAIMOTEUTHIS.scientificName} description={NANAIMOTEUTHIS.summary}>
+    <Layout
+      title={simulations ? 'Nanaimoteuthis simulations' : NANAIMOTEUTHIS.scientificName}
+      description={
+        simulations
+          ? 'Compare four scripted fin trials in MuJoCo to see how a reconstructed Nanaimoteuthis moves and turns in simulated seawater.'
+          : NANAIMOTEUTHIS.summary
+      }
+    >
       <main className={styles.page}>
         <AnimalHeader
+          simulations={simulations}
+          beforeModel={player}
           animal={NANAIMOTEUTHIS}
           speciesId={NANAIMOTEUTHIS.slug}
           classification="Late Cretaceous · Marine finned octopus"
@@ -37,7 +60,7 @@ export default function NanaimoteuthisPage() {
           collectionTo="/animals?habitat=marine"
           modelLabel="Anatomical model · Open-water simulation"
           title="Steering with two fins"
-          description="The paired fins flap and twist as eight arms trail behind the head, wrapped in their web. Only lower jaws of this animal have been found, so the body follows living finned octopuses. The 8 m length is a choice within the published estimate."
+          description="The paired fins flap and twist as eight arms trail behind the head, wrapped in their web. Only lower jaws of this animal have been found, so the body follows living finned octopuses. We chose 8 m within the published estimate of 6.6–18.6 m."
           image={NANAIMOTEUTHIS.image}
           alt="A long, smooth body with a fin on each side, a dark eye and eight trailing arms joined by a folded web"
           caption="MuJoCo · Neutral swimming pose"
@@ -50,9 +73,9 @@ export default function NanaimoteuthisPage() {
                 </Heading>
                 <a href={study + 'validation.json'}>Recorded measurements</a>
               </div>
-              <CurrentPlant />
+              {player}
               <BehaviorStatus status="scripted" />
-              <p>
+              <p className={styles.measureText}>
                 Each trial starts at rest in still seawater. With equal strokes, the model swims mantle-first. Reducing
                 the twist of the left fin to one quarter turns it left. The same change to the right fin turns it right.
                 Four fin hinges drive the motion and all eight arms bend passively.
@@ -81,22 +104,12 @@ export default function NanaimoteuthisPage() {
                   ))}
                 </tbody>
               </table>
-              <p>
+              <p className={styles.measureText}>
                 The swimmer accelerates some of the surrounding water with each stroke. Buoyancy offsets 99.95% of its
                 weight, so with still fins it sinks about 17 cm in 12 seconds. The web between the arms is drawn without
                 mass or drag. Each stroke takes two seconds, probably much less than a living animal of this size would
                 have needed. The measured speeds describe the scripted fin strokes under those conditions.
               </p>
-              <ScriptedReplay
-                title="Watch swimming"
-                subtitle="Scripted fin trials"
-                src={replay}
-                width={736}
-                height={413}
-                alt="Four synchronized swim trials and a map show straight progress, mirrored turns and a trial with the fins held still."
-                caption="The cameras follow each animal. The fixed map shows its center of mass as a dot and its heading as a short line."
-              />
-              <Link to="/docs/aquatic-models">Reproduce the trial and explore the marine models</Link>
             </section>
           }
         >
@@ -106,12 +119,10 @@ export default function NanaimoteuthisPage() {
             alt="View from behind into the arm crown. The arms and the web between them close around a dark center. A row of small suckers runs along each arm, flanked by pairs of slender cirri."
           >
             <p>
-              The camera stands between the arm tips, so the closed crown looks open. The slender projections beside the
-              suckers are called cirri. Each arm of the model has 73 suckers in one row and 59 pairs of cirri. They
-              follow <i>Cirrothauma magna</i>, a living finned octopus whose web reaches almost to the arm tips. Lower
-              jaws are the only fossils of this animal, and they leave room for a more muscular build with a shorter web
-              and larger suckers. Comparing the jaws with modern relatives gave researchers a total length estimate of
-              6.6–18.6 m for a large individual. <a href="https://doi.org/10.1126/science.aea6285">Fossil study</a> ·{' '}
+              The camera sits between the arm tips, so the closed crown looks open. The slender projections beside the
+              suckers are called cirri. Each model arm has 73 suckers in one row and 59 pairs of cirri, based on the
+              living finned octopus <i>Cirrothauma magna</i>. The fossil jaws also allow for a shorter web and larger
+              suckers. <a href="https://doi.org/10.1126/science.aea6285">Fossil study</a> ·{' '}
               <a href="https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/NANAIMOTEUTHIS_PROPORTIONS_2026_12.md">
                 Proportions review
               </a>

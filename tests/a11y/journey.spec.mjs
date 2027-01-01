@@ -106,3 +106,31 @@ test('a refusal or withdrawal stops all project events without blocking the walk
     );
   }
 });
+
+for (const [animal, clip, button] of [
+  ['allosaurus_fragilis', 'walk'],
+  ['compsognathus_longipes', 'balance'],
+  ['keuppia_levante', 'arm', 'Play arm curl'],
+  ['nanaimoteuthis_haggarti', 'swim', 'Play swim'],
+]) {
+  test(animal + ' measures the right trial and counts playback only once', async ({page}) => {
+    await visit(page, '/animals/' + animal + '/fossils');
+    await page.getByRole('button', {name: 'Accept cookies'}).click();
+    const walk = clip === 'walk';
+    await page.locator(walk ? 'a[data-fossil-walk]' : 'a[data-fossil-trial]').click();
+    await expect(page).toHaveURL('/animals/' + animal + '/simulations' + (button ? '#replay' : '#simulation'));
+    const expected = [[walk ? 'fossil_walk_click' : 'fossil_trial_click', {animal}]];
+    expect(await events(page)).toMatchObject(expected);
+    const player = page.locator('[data-simulation="' + animal + '"]');
+    for (let i = 0; i < 2; i++) {
+      if (button) {
+        await player.getByRole('button', {name: button}).click();
+        await expect.poll(() => player.locator('img[data-clip]').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+        await player.getByRole('button', {name: 'Stop replay'}).click();
+      } else {
+        await player.locator('video[data-clip]').dispatchEvent('playing', {bubbles: false});
+      }
+    }
+    await expect.poll(() => events(page)).toMatchObject([...expected, ['simulation_play', {animal, clip}]]);
+  });
+}

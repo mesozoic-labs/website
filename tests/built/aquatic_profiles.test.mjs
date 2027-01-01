@@ -3,6 +3,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
+import labs from '../../labs-data.json' with {type: 'json'};
 
 const build = new URL('../../build/', import.meta.url);
 const studies = new URL('../../src/data/studies/', import.meta.url);
@@ -15,57 +16,67 @@ function page(path) {
 }
 
 // The guide's numbers are typed by hand.
-for (const [slug, recording, reportedDistances] of [
+for (const [slug, recording, label, reportedDistances] of [
   [
     'keuppia_levante',
     'arm.gif',
+    'Play arm curl',
     result => [
       (1000 * result.tip_displacement_m).toFixed(1),
       (1000 * result.line_A_shortening_m).toFixed(2),
       (1000 * result.tip_return_error_m).toFixed(2),
     ],
   ],
-  ['nanaimoteuthis_haggarti', 'swim.gif', result => [result.metrics.straight.forward_m.toFixed(3)]],
+  ['nanaimoteuthis_haggarti', 'swim.gif', 'Play swim', result => [result.metrics.straight.forward_m.toFixed(3)]],
 ]) {
   test(`the collection and guide lead to the verified ${slug} replay`, () => {
     const route = '/animals/' + slug;
     assert.ok(page('animals').includes(`href="${route}"`), `missing collection entry for ${slug}`);
     const guide = page('docs/aquatic-models');
-    assert.ok(guide.includes(`href="${route}"`), `missing guide link to the ${slug} overview`);
-
     const profile = page('animals/' + slug);
+    const simulations = page('animals/' + slug + '/simulations');
+    for (const source of [guide, profile]) {
+      assert.ok(source.includes(`href="${route}/simulations#replay"`), `missing direct replay link for ${slug}`);
+    }
+    assert.ok(guide.includes('id="reproduce-the-trials"'));
+    assert.ok(simulations.includes('href="/docs/aquatic-models#reproduce-the-trials"'));
+    assert.ok(simulations.includes('id="replay"'));
+    assert.ok(simulations.includes('data-status="scripted"'));
+    assert.doesNotMatch(profile, /id="replay"|data-status=/);
+    const repo = 'https://github.com/mesozoic-labs/mesozoic-labs';
+    const study = `${labs.commit}/examples/${slug}/`;
+    assert.ok(simulations.includes(`href="${repo}/blob/${study}validation.json"`));
+    assert.ok(simulations.includes(`href="${repo}/tree/${study}">View code on GitHub</a>`));
+    // These trials have source and validation data but no published policy repository.
+    for (const html of [profile, page('animals/' + slug + '/fossils'), simulations]) {
+      assert.doesNotMatch(html, /href="https:\/\/huggingface\.co\//, slug);
+    }
+
     const result = JSON.parse(readFileSync(new URL(`${slug}/validation.json`, studies), 'utf8'));
     for (const distance of reportedDistances(result)) {
       assert.ok(
-        profile.includes(distance) && guide.includes(distance),
+        simulations.includes(distance) && guide.includes(distance),
         `missing measured distance ${distance} for ${slug}`,
       );
     }
     const detail = `img/animals/${slug}-detail.webp`;
     assert.ok(profile.includes(`src="/${detail}"`), `no anatomical close-up on ${slug}`);
     assert.ok(existsSync(new URL(detail, build)), `unpublished close-up: ${detail}`);
-    assert.ok(profile.includes('id="replay"'), `no replay section for ${slug}`);
-    assert.ok(profile.includes('href="/docs/aquatic-models"'), `no experiment guide on ${slug}`);
 
-    const media = [...profile.matchAll(/(?:href|src)="(\/[^"]+\.gif)"/g)].map(match => match[1]);
-    const assets = [...new Set(media)];
-    assert.equal(assets.length, 1, `expected one locally bundled GIF in ${slug}, found ${assets.join(', ')}`);
-    const replay = readFileSync(new URL(assets[0].slice(1), build));
+    // The initial HTML offers the GIF as a direct link. Loading the image
+    // eagerly would start an animation even with reduced motion enabled.
+    const assets = new Set();
+    for (const content of [profile, simulations]) {
+      assert.doesNotMatch(content, /<img\b[^>]*src="[^"]+\.gif"/);
+      assert.ok(content.includes('href="/licenses/animal-media.txt"'));
+      const links = [...content.matchAll(/<a\b[^>]*href="(\/[^"]+\.gif)"[^>]*>([\s\S]*?)<\/a>/g)];
+      assert.equal(links.filter(([, , text]) => text.includes(label)).length, 1, slug);
+      for (const [, href] of links) assets.add(href);
+    }
+    assert.equal(assets.size, 1, `Expected one bundled GIF for ${slug}`);
+    const [asset] = assets;
+    const replay = readFileSync(new URL(asset.slice(1), build));
     const original = readFileSync(new URL(`${slug}/${recording}`, studies));
     assert.ok(replay.equals(original), `served replay differs from src/data/studies/${slug}/${recording}`);
-    const image = [...profile.matchAll(/<img\b[^>]*>/g)]
-      .map(match => match[0])
-      .find(tag => tag.includes(`src="${assets[0]}"`));
-    assert.ok(image, `no embedded replay image for ${slug}`);
-    // A GIF logical screen descriptor stores its width and height directly after its six-byte signature.
-    for (const [attribute, offset] of [
-      ['width', 6],
-      ['height', 8],
-    ]) {
-      assert.ok(
-        image.includes(`${attribute}="${replay.readUInt16LE(offset)}"`),
-        `incorrect replay ${attribute} for ${slug}`,
-      );
-    }
   });
 }

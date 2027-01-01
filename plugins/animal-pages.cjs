@@ -18,12 +18,13 @@ module.exports = function animalPages({siteDir}) {
     },
     contentLoaded({content, actions}) {
       for (const slug of content) {
-        actions.addRoute({
-          path: '/animals/' + slug,
-          component: '@site/src/components/AnimalPage',
-          exact: true,
-          props: {slug},
-        });
+        const path = '/animals/' + slug;
+        const page = {component: '@site/src/components/AnimalPage', exact: true};
+        actions.addRoute({...page, path, props: {slug}});
+        // This training-model alias already has a separate public species route.
+        if (slug !== 'triceratops_horridus') {
+          actions.addRoute({...page, path: path + '/simulations', props: {slug, simulations: true}});
+        }
       }
     },
   };

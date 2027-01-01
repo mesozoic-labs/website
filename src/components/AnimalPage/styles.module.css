@@ -330,3 +330,52 @@
   .readings dt { font-size: .8125rem; }
   .readings dd { font-size: 1.125rem; }
 }
+
+.clipActions, .modelCredits {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .375rem 1.25rem;
+  font-size: .9375rem;
+  color: var(--museum-muted);
+}
+.clipActions { margin: 0 0 1.125rem; }
+.clipActions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: var(--ml-action-weight);
+  text-decoration: underline;
+}
+.clipActions button {
+  min-height: 44px;
+  border: none;
+  border-radius: .25rem;
+  font: inherit;
+  cursor: pointer;
+}
+.modelCredits { margin-block: .5rem 1.25rem; font-size: .875rem; }
+.modelCredits a { text-decoration: underline; }
+.clipStudy { margin-bottom: 2rem; }
+.clipStudy h2 { margin-bottom: 1.25rem; }
+.clipPair {
+  display: grid;
+  grid-template-columns: minmax(0,1.5fr) minmax(0,1fr);
+  gap: 1.25rem clamp(1.25rem,3vw,2.25rem);
+  align-items: center;
+}
+/* The original frames include measurements along both edges. */
+.clipPair video[aria-hidden] { object-fit: contain; object-position: center; }
+.clipPair .clipActions { margin-bottom: 0; }
+.clipPair p { margin: 0 0 .625rem; }
+.clipLabel { font-weight: 600; }
+.clipLabel::before { content: ''; display: inline-block; width: 1.5rem; height: 3px; margin: 0 .625rem .25em 0; background: var(--museum-orange); }
+@media (max-width: 46rem) {
+  .clipPair { grid-template-columns: 1fr; }
+  .clipActions { gap: .25rem .875rem; font-size: .875rem; }
+  .clipActions > span { order: 1; flex-basis: 100%; }
+}
+@media (max-width: 27rem) {
+  .titleRow h1 { font-size: clamp(2rem, 10vw, 2.5rem); }
+  .titleRow h1.longName { font-size: clamp(1.75rem, 9vw, 2.5rem); }
+}
