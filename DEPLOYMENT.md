@@ -29,7 +29,7 @@ static/favicon.ico
 static/apple-touch-icon.png
 ```
 
-CI additionally tests the website when a walker's `about.json` changes and runs both suites for workflow changes. A docs-only change builds the website. A model-only change builds Playground. Verify those three cases in the dashboard when changing the watch paths.
+CI additionally tests the website when a walker's `about.json` or Playground's `public/_redirects` changes. Both suites run for workflow changes. A docs-only change builds the website. A model-only change builds Playground. Verify those three cases in the dashboard when changing the watch paths.
 
 ## First rollout
 
@@ -37,6 +37,8 @@ CI additionally tests the website when a walker's `about.json` changes and runs 
 2. Pause automatic production deployments for the cutover so the website cannot publish new links before Playground is ready. Disconnect the old Playground Git trigger before switching that Worker to the website repo. Keep the Worker itself and its old custom domain. Do not publish an older revision of the website repo as Playground.
 3. After the approved merge, configure the roots, commands and watch paths above. Publish **Playground first** from the merged revision. Verify the new route and the redirect from the old subdomain before publishing the website. Restore automatic builds for both Workers. Only retire the old repo's scheduled design comparison once both releases are verified.
 4. Check the following on production. Use a fresh browser profile so prior permanent redirects cannot mask a routing issue.
+
+**Watch for a partially applied release.** The old website sends `/play/*` to the subdomain. If the new Playground files go live but the route fails to attach, those redirects can point at each other. Check `https://mesozoiclabs.com/play/` without following redirects immediately after publishing Playground. If it still redirects to the old host, restore the previous Playground version immediately and resolve route ownership or permissions before retrying.
 
 | Request or action | Expected result |
 |---|---|
