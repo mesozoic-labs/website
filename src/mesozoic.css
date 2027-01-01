@@ -3,6 +3,11 @@
   --ml-ink: #0b0c0d;
   --ml-paper: #fff;
   --ml-light: #f4f5f5;
+  --ml-surface: var(--ml-paper);
+  --ml-text: var(--ml-ink);
+  --ml-muted: #4c5154;
+  --ml-panel: #f2f3f3;
+  --ml-line: #d3d6d8;
   --ml-accent: #ff7a1a;
   --ml-font: 'Mona Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --ml-heading-weight: 640;
@@ -22,6 +27,36 @@
   --ml-icon: 24px;
   --ml-focus: 3px;
 }
+html[data-theme='light'] { color-scheme: light; }
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --ml-surface: var(--ml-ink);
+  --ml-text: var(--ml-light);
+  --ml-muted: #b4b9bc;
+  --ml-panel: #191b1d;
+  --ml-line: #3a3f42;
+}
+
+/* Same target and icon alignment in the header and in the mobile drawer. */
+html .ml-mode {
+  width: var(--ml-target);
+  height: var(--ml-target);
+  flex: none;
+}
+.ml-mode button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  padding: 0;
+  cursor: pointer;
+}
+.ml-mode button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+
 @media (max-width: 38em) {
   :root { --ml-logo-width: 8.5rem; }
 }

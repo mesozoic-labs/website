@@ -77,6 +77,44 @@ test('the site menu keeps its links in order on land, under water and in the mob
   }
 });
 
+test('color mode follows the system until a choice is made in either menu', async t => {
+  const {page, close} = await read(server.address, {colorScheme: 'dark', viewport: {width: 1280, height: 720}});
+  t.after(close);
+  const toggle = page.getByRole('button', {name: /Switch between dark and light mode/});
+  const check = async (choice, theme) => {
+    await page.locator(`html[data-theme-choice="${choice}"][data-theme="${theme}"]`).waitFor({state: 'attached', timeout: 5000});
+    assert.equal(await toggle.getAttribute('title'), choice + ' mode');
+    assert.equal(await page.evaluate(() => localStorage.getItem('theme')), choice === 'system' ? null : choice);
+  };
+  await check('system', 'dark');
+  await toggle.press('Enter');
+  await check('light', 'light');
+  await page.goto(server.address + 'nanaimoteuthis/');
+  await page.setViewportSize({width: 320, height: 568});
+  await page.locator('.open-menu').click();
+  await check('light', 'light');
+  await toggle.click();
+  await check('dark', 'dark');
+  assert.equal(await page.locator('#menu').evaluate(menu => getComputedStyle(menu).backgroundColor), 'rgb(11, 12, 13)');
+  await page.emulateMedia({colorScheme: 'light'});
+  await check('dark', 'dark');
+  await toggle.click();
+  await check('system', 'light');
+  await page.emulateMedia({colorScheme: 'dark'});
+  await check('system', 'dark');
+});
+
+test('the website choice survives a reload and leaves the scene URL clean', async t => {
+  const {page, close} = await read(server.address + 'keuppia/?still#ml-theme=dark', {colorScheme: 'light'});
+  t.after(close);
+  assert.equal(page.url(), server.address + 'keuppia/?still');
+  await page.reload();
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+  await page.goto(server.address + '#ml-theme=system');
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+  assert.equal(await page.evaluate(() => localStorage.getItem('theme')), null);
+});
+
 test('words can be marked, and lie on their own ground where the page scrolls', async () => {
   const {page, close} = await read(server.address, {viewport: {width: 844, height: 390}});
   await page.locator('.facts').dblclick();
@@ -90,8 +128,8 @@ test('words can be marked, and lie on their own ground where the page scrolls', 
 });
 
 test('axe finds nothing', async () => {
-  for (const path of ['', 'nanaimoteuthis/']) {
-    const {page, close} = await read(server.address + path, {viewport: {width: 1280, height: 720}});
+  for (const path of ['', 'nanaimoteuthis/']) for (const colorScheme of ['light', 'dark']) {
+    const {page, close} = await read(server.address + path, {viewport: {width: 1280, height: 720}, colorScheme});
     await page.evaluate(axe);
     const {violations} = await page.evaluate(() => window.axe.run(document, {runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']}));
     assert.deepEqual(violations.map(({id, nodes}) => `${id}: ${nodes.map(({html}) => html).join(' ')}`), [], path || 'first page');

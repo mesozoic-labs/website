@@ -13,7 +13,9 @@
   --night: 15rem;
   --side: var(--ml-side);
 }
-/* Under water the words are light, and dark water lies behind them. */
+/* Keep the sea readable in either theme. Dark mode deepens the sky and
+   the shading behind the controls, without recoloring the animal. */
+[data-theme='dark'] { --words: var(--ml-light); --halo: #07131cbb; --sky: #101b24; --far: linear-gradient(#142331, #354550 50%, #191b1d); }
 [data-dark] { --words: #fff; --halo: #03131f99; --far: linear-gradient(#1c5a76, #082e47 45%, #04202f); --sky: #1c5a76; }
 *, ::before, ::after { box-sizing: border-box; }
 [hidden]:not(.tools) { display: none !important; }
@@ -54,22 +56,29 @@ body::before, body::after {
   transition: opacity .7s;
 }
 body::after { background: linear-gradient(transparent calc(100% - var(--night)), #02080da8), linear-gradient(#03131f66, #03131f00 150px), radial-gradient(var(--mist) at 0 0, #03131f80, #03131f00); }
-html:not([data-dark]) body::after, [data-dark] body::before { opacity: 0; }
+html:not([data-dark], [data-theme='dark']) body::after, :is([data-dark], [data-theme='dark']) body::before { opacity: 0; }
+[data-theme='dark'] body::after {
+  background:
+    linear-gradient(transparent calc(100% - var(--night)), #05090ee6),
+    linear-gradient(#08121cde, #08121c9e 4.5rem, transparent 13rem),
+    radial-gradient(var(--mist) at 0 0, #08131eee, #08131eb8 55%, transparent),
+    linear-gradient(#07131c33, #07131c24);
+}
 /* Where somebody has moved the view, anything may lie behind the words. */
 header::before { content: ''; position: fixed; z-index: -1; inset: 0; opacity: 0; background: linear-gradient(#e6ebed99, #e6ebed8e 60px, #e6ebed00 170px), radial-gradient(var(--mist) at 0 0, #e6ebed76, #e6ebed74 50%, #e6ebed00); pointer-events: none; transition: opacity .7s; }
-[data-dark] header::before { background: linear-gradient(transparent calc(100% - var(--night)), #02080d59 calc(100% - .6 * var(--night))), linear-gradient(#03131faa, #03131f97 60px, #03131f00 170px), radial-gradient(var(--mist) at 0 0, #03131fb3, #03131fb0 50%, #03131f00); }
+:is([data-dark], [data-theme='dark']) header::before { background: linear-gradient(transparent calc(100% - var(--night)), #02080d59 calc(100% - .6 * var(--night))), linear-gradient(#03131faa, #03131f97 60px, #03131f00 170px), radial-gradient(var(--mist) at 0 0, #03131fb3, #03131fb0 50%, #03131f00); }
 [data-strays] header::before { opacity: 1; }
 header, main { position: relative; z-index: 2; color: var(--words); pointer-events: none; transition: color .7s; }
 :is(header, main) :is(a, button), h1, .title p, .robot { pointer-events: auto; touch-action: manipulation; }
 /* Where the page scrolls far, the words leave the mist, so they bring their own ground. */
 [data-scrolls=far] body::before, [data-scrolls=far] body::after, [data-scrolls=far] header::before { display: none; }
 [data-scrolls=far] :is(header, .title) { background: #e6ebedcc; }
-[data-scrolls=far][data-dark] :is(header, .title) { background: #03131fcc; }
+[data-scrolls=far]:is([data-dark], [data-theme='dark']) :is(header, .title) { background: #03131fcc; }
 [data-scrolls=far] .bar { background: #0b0c0dcc; }
 
 /* ---------- the menu ---------- */
 header { min-height: var(--ml-header-height); padding: 0 var(--side); font-size: 1rem; }
-header nav { min-height: inherit; display: flex; align-items: center; gap: 0 2rem; }
+header nav { min-height: inherit; display: flex; align-items: center; gap: 0 var(--ml-nav-gap); }
 header .links { display: flex; flex-wrap: wrap; gap: 0 var(--ml-nav-gap); margin-left: auto; }
 .brand, .links a { display: flex; align-items: center; min-width: var(--ml-target); min-height: var(--ml-target); font-weight: var(--ml-nav-weight); text-decoration: none; }
 .brand { width: var(--ml-logo-width); min-width: 0; }
@@ -78,19 +87,28 @@ header .links { display: flex; flex-wrap: wrap; gap: 0 var(--ml-nav-gap); margin
 .links .here { text-decoration: underline 2px; text-underline-offset: var(--ml-active-offset); }
 :is(header, #menu) button { flex: none; width: var(--ml-target); height: var(--ml-target); border: none; padding: 0; background: none; color: inherit; cursor: pointer; }
 :is(header, #menu) button svg { width: var(--ml-icon); height: var(--ml-icon); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-header button { display: none; }
-#menu { margin: 0; padding: 0 max(16px, env(safe-area-inset-left)); border: none; width: min(20rem, 100vw - 2rem); height: 100%; max-height: 100%; color: var(--ink); background: #fff; font-size: 1rem; overscroll-behavior: contain; }
+header .open-menu { display: none; }
+.ml-mode svg > * { display: none; }
+[data-theme-choice='system'] .ml-mode .system,
+[data-theme-choice='light'] .ml-mode .light,
+[data-theme-choice='dark'] .ml-mode .dark { display: inline; }
+:is(header, #menu) .ml-mode button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+#menu { margin: 0; padding: 0 max(16px, env(safe-area-inset-left)); border: none; width: min(20rem, 100vw - 2rem); height: 100%; max-height: 100%; color: var(--ml-text); background: var(--ml-surface); font-size: 1rem; overscroll-behavior: contain; }
 #menu::backdrop { background: #0b0c0d88; }
-#menu form { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; }
-#menu .links { padding: 1rem 0; }
-@media (prefers-color-scheme: dark) { #menu { color: var(--ml-light); background: var(--ink); } }
+#menu form { display: flex; align-items: center; gap: var(--ml-gap); min-height: 4rem; }
+#menu .brand { margin-right: auto; }
+#menu .links { padding: var(--ml-gap) 0; border-top: 1px solid var(--ml-line); }
+#menu .links a { padding: 0 .75rem; border-radius: var(--ml-radius); }
+#menu .links a:is(:hover, .here) { background: var(--ml-panel); }
+
 /* Keep all links available until the drawer works. Animals stays one tap away. */
 @media (max-width: 996px) {
   header nav { gap: 0; }
   header .links { padding-left: var(--ml-gap); }
   header:not([data-ready]) nav { flex-wrap: wrap; }
   header:not([data-ready]) .links { margin-left: 0; }
-  header[data-ready] button { display: grid; place-items: center; margin-inline: -.5rem .25rem; }
+  header .ml-mode { display: none; }
+  header[data-ready] .open-menu { display: grid; place-items: center; margin-inline: -.5rem .25rem; }
   header[data-ready] .links a:not(:first-child) { display: none; }
 }
 @media (max-width: 27em) {
@@ -200,7 +218,7 @@ progress::-moz-progress-bar { background: var(--orange); }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } }
 @media (forced-colors: active) {
   body::before, body::after, header::before { display: none; }
-  .title, .bar, header { background: Canvas !important; }
+  .title, .bar, header { background: Canvas !important; color: CanvasText; }
   .tools button { border: 1px solid; }
   :focus-visible { outline-color: Highlight !important; }
   progress { forced-color-adjust: none; }
