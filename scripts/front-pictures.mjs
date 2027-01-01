@@ -40,12 +40,19 @@ const shared = {
     'The animal, and the 60 cm robot that we’re building.',
     'Simulation',
   ],
+  robot: [
+    'front/leg-large.webp',
+    'The Triceratops robot',
+    'Inside the leg design and the first hardware tests we’re planning.',
+    'In simulation',
+    'night',
+  ],
   timeline: ['front/rig-large.webp', 'Project timeline', 'Next, we measure two motors on a test table.', 'Design'],
   collaborate: [
     'front/head-large.webp',
-    'Collaborate with us',
-    'We welcome feedback from paleontologists, educators and robotics researchers.',
-    'Design',
+    'Join in',
+    'Review a design, test a simulation or help us interpret the fossil record.',
+    'Open source',
     'night',
   ],
   brachiosaurus: [

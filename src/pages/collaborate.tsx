@@ -1,48 +1,80 @@
 import Link from '@docusaurus/Link';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
-import Layout from '@theme/Layout';
-import SharePreview from '@site/src/components/SharePreview';
+import ProjectPage from '@site/src/components/ProjectPage';
+import {BUILD_GUIDE, DISCUSSIONS, HELP_WANTED} from '@site/src/data/links';
 import styles from './collaborate.module.css';
 
 export default function Collaborate() {
   useBrokenLinks().collectAnchor('contact');
   return (
-    <Layout
-      title="Join In"
-      description="Contact the lab about fossil interpretation, museum education and simulated locomotion."
+    <ProjectPage
+      page="collaborate"
+      title="Join in"
+      description="Contribute to the open-source robot, test a simulation, review fossil evidence or contact Mesozoic Labs about research and education."
+      label="Open source"
+      heading="Join in"
+      intro="You can help build a walking Triceratops without owning a robot. Try a simulation, review a drawing or share what you know about fossils."
+      primary={{text: 'Find tasks on GitHub', href: HELP_WANTED}}
+      secondary={{text: 'Contact the team', to: '#contact'}}
     >
-      <SharePreview page="collaborate" />
-      <main className={styles.page}>
-        <h1>Collaborate with Mesozoic Labs</h1>
-        <p>
-          We welcome feedback from paleontologists, educators and robotics researchers on how to communicate what our
-          models can teach.
-        </p>
-        <section id="contact">
-          <h2>Get in touch</h2>
+      <div className={styles.paths}>
+        <section>
+          <h2>Review the build</h2>
           <p>
-            For project inquiries, contact Michael Kudlaty, Mesozoic Labs project author, through Finding Theta at{' '}
-            <a href="mailto:hello@findingtheta.com?subject=Mesozoic%20Labs%20collaboration">hello@findingtheta.com</a>.
+            Read the first chapter of the build guide and flag a step that leaves you guessing. If you work with
+            electronics, we’d like a second pair of eyes on the circuit board before we order it.
           </p>
+          <Link to={BUILD_GUIDE}>
+            Read the build guide<span className="sr-only"> (opens in new tab)</span>
+          </Link>
         </section>
         <section>
-          <h2>Which parts of Brachiosaurus can we reconstruct from fossils?</h2>
+          <h2>Test a walk</h2>
           <p>
-            Our annotated model traces the limb proportions to particular specimens and identifies choices informed by
-            related animals. We’d like to know which labels help visitors see that distinction and which need a clearer
-            explanation.
+            Try the simulation on your computer. Can you teach the Triceratops to walk without overheating its knee
+            motors? Share the settings you used so others can repeat the test.
+          </p>
+          <Link to="/docs/models/triceratops_horridus/robot#training">Train the robot model</Link>
+        </section>
+        <section>
+          <h2>Shape an expression</h2>
+          <p>
+            Does the tilted head at the top of this page look curious? Tell us what you see and how you’d change the
+            pose to make it easier to read from across a room.
+          </p>
+          <Link to={DISCUSSIONS}>
+            Open GitHub Discussions<span className="sr-only"> (opens in new tab)</span>
+          </Link>
+        </section>
+      </div>
+
+      <section className={styles.research}>
+        <h2>Research and education</h2>
+        <div>
+          <p>
+            We’d like to hear from paleontologists, museum educators and robotics researchers. Which parts of our
+            Brachiosaurus reconstruction can you trace to a fossil? Tell us where a label could make the evidence
+            clearer.
           </p>
           <Link to="/animals/brachiosaurus_altithorax#fossil-evidence">Review the Brachiosaurus diagram</Link>
-        </section>
-        <section>
-          <h2>What can we test in simulation?</h2>
           <p>
-            The 60 cm Triceratops is our first planned robot build. We’ve tested it on level ground and ramps in
-            simulation. Next, we plan to measure two of its motors on a table.
+            For a robotics study or classroom demonstration, compare the simulated Triceratops on a flat floor and a
+            ramp. What would you measure on the physical robot?
           </p>
           <Link to="/timeline#triceratops-walking-trials">See the walking trial results</Link>
-        </section>
-      </main>
-    </Layout>
+        </div>
+      </section>
+
+      <section id="contact" tabIndex={-1} className={styles.contact}>
+        <h2>Contact the team</h2>
+        <div>
+          <p>
+            For project inquiries and research partnerships, email Michael Kudlaty, Mesozoic Labs project author,
+            through Finding Theta.
+          </p>
+          <a href="mailto:hello@findingtheta.com?subject=Mesozoic%20Labs%20collaboration">hello@findingtheta.com</a>
+        </div>
+      </section>
+    </ProjectPage>
   );
 }

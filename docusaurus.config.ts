@@ -119,8 +119,12 @@ const config: Config = {
           // Keep Playground in this tab. A label on an external link announces a new tab.
           if (item.playground) return {href: PLAYGROUND, html: item.label, target: '_self', position};
           if (!item.path) throw new Error(`Missing navigation path for ${item.label}`);
-          const link = item.path.includes('#') ? {href: item.path} : {to: item.path};
-          return {...link, label: item.label, position, className: item.mobileShortcut ? 'nav-animals' : undefined};
+          return {
+            to: item.path,
+            label: item.label,
+            position,
+            className: item.mobileShortcut ? 'nav-animals' : undefined,
+          };
         }),
         {type: 'custom-cookiePreferences', position: 'right'},
       ],
@@ -131,22 +135,23 @@ const config: Config = {
           title: 'Explore',
           items: [
             {label: 'Animals', to: '/animals'},
-            {label: 'Robot', to: '/#robot'},
             {label: 'Playground', to: PLAYGROUND, target: '_self'},
+            {label: 'Blog', to: '/blog'},
           ],
         },
         {
-          title: 'Resources',
+          title: 'Project',
           items: [
-            {label: 'Docs', to: '/docs'},
+            {label: 'The Robot', to: '/robot'},
             {label: 'Timeline', to: '/timeline'},
+            {label: 'Docs', to: '/docs'},
             {label: 'GitHub', href: GITHUB},
           ],
         },
         {
           title: 'Community',
           items: [
-            {label: 'Blog', to: '/blog'},
+            {label: 'Join in', to: '/collaborate'},
             {label: 'Discussions', href: DISCUSSIONS},
             {label: 'Contact', to: '/collaborate#contact'},
           ],

@@ -240,7 +240,8 @@ test('words can be marked, and lie on their own ground where the page scrolls', 
   const ground = () => page.evaluate(() => getComputedStyle(document.querySelector('.title')).backgroundColor);
   assert.equal(await ground(), 'rgba(0, 0, 0, 0)');
   await (await page.context().newCDPSession(page)).send('Page.setFontSizes', {fontSizes: {standard: 32}});
-  await page.waitForFunction(() => document.documentElement.hasAttribute('data-scrolls'));
+  // The cookie banner can already make the page scroll before the zoom takes effect.
+  await page.waitForFunction(() => document.documentElement.dataset.scrolls === 'far');
   assert.notEqual(await ground(), 'rgba(0, 0, 0, 0)');
   await close();
 });

@@ -25,7 +25,7 @@ export default function Home() {
               <Link className={button} to={playgroundFor('triceratops')} target="_self">
                 Explore in 3D
               </Link>
-              <Link className={link} to="/#join">
+              <Link className={link} to="/collaborate">
                 Help build it
               </Link>
             </Ways>
@@ -67,6 +67,11 @@ export default function Home() {
                 ['20–21 kg', 'whole robot, calculated'],
               ]}
             />
+            <Ways>
+              <Link className={link} to="/robot">
+                Explore the robot design
+              </Link>
+            </Ways>
             <Caption>An earlier design. The leg is a fifth lighter now, and nothing is built yet.</Caption>
           </Shot>
 

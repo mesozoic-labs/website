@@ -13,6 +13,21 @@ test('the Stegosaurus page shares the dry river scene and links back to the anat
   assert.ok(!page.includes('class="robot" hidden'));
 });
 
+test('all scenes link to the dedicated project pages before JavaScript loads', () => {
+  for (const dir of ['', ...scenes.map(scene => scene.address + '/')]) {
+    const page = read(`play/${dir}index.html`);
+    const menu = page.match(/<div class="links">([\s\S]*?)<\/div>/)?.[1] ?? '';
+    assert.deepEqual(
+      [...menu.matchAll(/<a\b[^>]*>([^<]+)<\/a>/g)].map(([, label]) => label),
+      ['Animals', 'Playground', 'The Robot', 'Timeline', 'Docs', 'Join in'],
+      dir,
+    );
+    assert.ok(menu.includes('href="https://mesozoiclabs.com/robot">The Robot</a>'), dir);
+    assert.ok(menu.includes('href="https://mesozoiclabs.com/collaborate">Join in</a>'), dir);
+    assert.ok(page.includes('href="https://mesozoiclabs.com/robot">See the build plan</a>'), dir);
+  }
+});
+
 test('every generated page loads its assets from the Playground Worker', () => {
   for (const scene of scenes) {
     const page = read(`play/${scene.address}/index.html`);

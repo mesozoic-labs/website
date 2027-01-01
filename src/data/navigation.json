@@ -2,11 +2,11 @@
   "website": "https://mesozoiclabs.com",
   "items": [
     {"label": "Animals", "path": "/animals", "mobileShortcut": true},
-    {"label": "Robot", "path": "/#robot"},
     {"label": "Playground", "playground": true},
+    {"label": "The Robot", "path": "/robot"},
     {"label": "Timeline", "path": "/timeline"},
     {"label": "Docs", "path": "/docs"},
-    {"label": "Join in", "path": "/#join"}
+    {"label": "Join in", "path": "/collaborate"}
   ],
   "preferences": "Cookie preferences"
 }

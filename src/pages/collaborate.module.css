@@ -1,11 +1,19 @@
-.page {
-  width: min(100% - 2 * var(--museum-side), 46rem);
-  margin: clamp(2rem, 6vw, 4rem) auto;
+.paths {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gutter);
 }
+.paths section { display: flex; flex-direction: column; align-items: start; }
+.paths a { margin-top: auto; }
+.research, .contact {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--gutter);
+}
+.research a + p { margin-top: 1.75rem; }
+.contact a { font-size: 1.25rem; }
 
-.page h1, .page h2 { text-wrap: balance; }
-.page h2 { font-size: 1.5rem; }
-.page > p { font-size: 1.15rem; }
-.page p { color: var(--museum-muted); }
-.page a { text-decoration: underline; text-underline-offset: .18em; }
-.page section { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--museum-rule); scroll-margin-top: var(--ifm-navbar-height); }
+@media (max-width: 55em) {
+  .paths, .research, .contact { grid-template-columns: 1fr; }
+  .research, .contact { gap: 0; }
+}

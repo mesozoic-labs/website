@@ -21,6 +21,7 @@ export const DISCUSSIONS = `${GITHUB}/mesozoic-labs/discussions`;
 
 /** The robot's repository, with its build guide and the list of open tasks. */
 const ROBOT = `${GITHUB}/triceratops-robot/blob/main`;
+export const LEG_DESIGN = `${ROBOT}/cad/leg/README.md#how-the-leg-got-lighter`;
 export const BUILD_GUIDE = `${ROBOT}/docs/guide/README.md`;
 export const BUILD_OVERVIEW = `${ROBOT}/hardware/triceratops_build/README.md`;
 export const HELP_WANTED = `${ROBOT}/CONTRIBUTING.md#where-hands-are-missing`;

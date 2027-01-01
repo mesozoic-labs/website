@@ -40,7 +40,8 @@ function checkPage(path, title, heading) {
 
 test('browser tabs distinguish pages that share a heading or animal name', () => {
   checkPage('index.html', 'Open-Source Triceratops Robot', 'We’re building a Triceratops');
-  checkPage('collaborate.html', 'Join In', 'Collaborate with Mesozoic Labs');
+  checkPage('robot.html', 'The Robot · Design and build plan', 'The Triceratops robot');
+  checkPage('collaborate.html', 'Join in', 'Join in');
   checkPage('docs.html', 'Documentation', 'Welcome to Mesozoic Labs');
   checkPage('blog/welcome.html', 'Introducing the Lab', 'Welcome to Mesozoic Labs');
   checkPage('animals.html', 'Animals', 'Animals');

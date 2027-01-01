@@ -1,0 +1,99 @@
+.page {
+  --gutter: clamp(1.5rem, 4vw, 4rem);
+  overflow-wrap: anywhere;
+  color: var(--museum-ink);
+}
+
+.hero {
+  background: #000;
+  color: #fff;
+}
+
+.banner, .content {
+  width: min(100% - 2 * var(--museum-side), 82rem);
+  margin-inline: auto;
+}
+
+.banner {
+  display: grid;
+  grid-template-columns: 53% 47%;
+  align-items: center;
+}
+
+.copy { padding-block: clamp(2.5rem, 5vw, 5rem); }
+.hero .label {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin: 0;
+  font-weight: 560;
+}
+.label::before {
+  content: '';
+  width: 2rem;
+  height: 3px;
+  background: var(--museum-orange);
+}
+.hero h1 {
+  margin: 1.25rem 0 1rem;
+  color: inherit;
+  font-size: clamp(2.5rem, 4.9vw, 4.5rem);
+  line-height: 1.03;
+}
+.intro {
+  max-width: 39ch;
+  margin: 0;
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  line-height: 1.45;
+  color: #d5d8da;
+  text-wrap: pretty;
+}
+.hero a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; box-shadow: none; }
+
+/* Both renders have a black left half. Keep the whole part in view beside the text. */
+.banner img {
+  width: 100%;
+  height: clamp(22rem, 36vw, 34rem);
+  object-fit: cover;
+  object-position: right;
+  mask-image: linear-gradient(90deg, transparent, black 8% 94%, transparent);
+}
+.banner .leg { object-position: 95% center; }
+
+.content {
+  padding-block: var(--gutter);
+  font-size: 1.0625rem;
+}
+.content h2 { margin-bottom: .875rem; }
+.content p { max-width: 62ch; color: var(--museum-muted); text-wrap: pretty; }
+.content a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ml-target);
+  color: var(--museum-ink);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+  font-weight: var(--ml-nav-weight);
+}
+.content a:hover { text-decoration-thickness: 2px; }
+.content section { scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem); }
+.content > * + * {
+  border-top: 1px solid var(--museum-rule);
+  padding-top: var(--gutter);
+  margin-top: var(--gutter);
+}
+
+/* At tablet sizes a taller text block must not crop the artwork. */
+@media (min-width: 49em) {
+  .banner img { max-height: 43vw; }
+  .banner .head { max-height: 39vw; }
+}
+@media (max-width: 48.99em) {
+  .banner { grid-template-columns: 1fr; }
+  .copy { padding: 2rem 0 0; }
+  .hero h1 { margin: 1rem 0 .75rem; font-size: clamp(2.125rem, 8.8vw, 3.25rem); }
+  .banner img { width: min(100%, 26rem); height: min(75vw, 22rem); justify-self: center; }
+  .banner .leg { width: min(75vw, 22rem); }
+  .hero a { font-size: .9375rem; }
+  .hero a:first-child { padding-inline: 1rem; }
+}

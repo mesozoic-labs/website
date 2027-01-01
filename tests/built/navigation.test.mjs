@@ -6,14 +6,16 @@ import catalog from '../../src/data/scenes.json' with {type: 'json'};
 
 const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
 
-test('every shared menu destination exists in the website build', () => {
+test('the shared menu opens distinct pages in the website build', () => {
   assert.equal(catalog.playground, menu.website + '/play/');
-  for (const {path} of menu.items) {
-    if (!path) continue;
-    const {pathname, hash} = new URL(path, menu.website);
-    const page = read('build' + (pathname === '/' ? '/index' : pathname) + '.html');
-    if (hash) assert.ok(page.includes(`id="${hash.slice(1)}"`), path);
+  const paths = menu.items.filter(item => !item.playground).map(item => item.path);
+  assert.deepEqual(paths, ['/animals', '/robot', '/timeline', '/docs', '/collaborate']);
+  for (const path of paths) {
+    const page = read('build' + path + '.html');
+    assert.ok(page.includes('<h1'), path);
   }
+  const home = read('build/index.html');
+  for (const id of ['robot', 'join']) assert.ok(home.includes(`id="${id}"`), 'existing bookmark #' + id);
 });
 
 test('each 3D scene has a model description and its published profile links back', () => {
