@@ -24,10 +24,15 @@ export function stand({yaw, pitch, far, up, ahead}: Sight, zoom: number, {neares
 }
 
 /**
- * How a small window can keep the animal and the robot free of words: so many times farther away, higher up by this share of the window's height,
+ * How a small window can keep the animal and the robot free of words: so many times farther away, up or down by this share of the window's height,
  * and in low windows by this share more to the right. The gentlest comes first.
  */
-const WAYS_OUT = [1, 1.06, 1.13, 1.21, 1.3, 1.4].flatMap(farther => [0, .02, .04, .06, .08, .1, .12].flatMap(up => [0, .06, .12, .18, .24].map(aside => ({farther, up, aside, price: farther - 1 + up + aside / 2})))).sort((a, b) => a.price - b.price);
+const VERTICAL = [0, ...[.02, .04, .06, .08, .1, .12].flatMap(step => [step, -step])];
+const WAYS_OUT = [1, 1.06, 1.13, 1.21, 1.3, 1.4].flatMap(farther =>
+  VERTICAL.flatMap(up =>
+    (up < 0 ? [0] : [0, .06, .12, .18, .24]).map(aside => ({farther, up, aside, price: farther - 1 + Math.abs(up) + aside / 2})),
+  ),
+).sort((a, b) => a.price - b.price);
 
 /** Something that lies on the window, in points from its top left corner. */
 export interface Field {left: number; top: number; right: number; bottom: number}
@@ -74,6 +79,7 @@ export function makeLook(canvas: HTMLElement, camera: PerspectiveCamera, wake: (
     let best = {cost: Infinity, up: 0, aside: 0, far: wish.far};
     for (const {farther, up, aside, price} of WAYS_OUT) {
       if (price >= best.cost) break;
+      if (up < 0 && aspect > UPRIGHT) continue; // Only upright phones need extra room below the header and description.
       if (aside && !low.matches) continue;
       const far = farther * wish.far;
       move(up, aside); put({...wish, far}, 1);

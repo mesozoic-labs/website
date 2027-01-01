@@ -69,11 +69,37 @@ test('the site menu keeps its links in order on land, under water and in the mob
     const toggle = header.getByRole('button', {name: 'Toggle navigation bar'}), menu = page.getByRole('dialog', {name: 'Navigation'});
     await toggle.press('Enter');
     assert.deepEqual(await items(menu), expected);
-    assert.ok(await menu.getByRole('button', {name: 'Close navigation bar'}).evaluate(button => button === document.activeElement));
+    assert.ok(await menu.getByRole('link', {name: 'Animals', exact: true}).evaluate(link => link === document.activeElement));
     await page.keyboard.press('Escape');
     assert.ok(await menu.isHidden());
     assert.ok(await toggle.evaluate(button => button === document.activeElement));
     await close();
+  }
+});
+
+test('the mobile header uses the site theme over both land and sea', async t => {
+  for (const path of ['', 'keuppia/']) {
+    const {page, close} = await read(server.address + path + '#ml-theme=light', {colorScheme: 'dark', viewport: {width: 393, height: 699}});
+    t.after(close);
+    const bar = page.locator('header nav');
+    for (const dark of [false, true]) {
+      if (dark) {
+        await bar.locator('.open-menu').click();
+        await page.getByRole('button', {name: /Switch between dark and light mode/}).click();
+        await page.keyboard.press('Escape');
+      }
+      const ink = dark ? 'rgb(244, 245, 245)' : 'rgb(11, 12, 13)';
+      const paper = dark ? 'rgb(11, 12, 13)' : 'rgb(255, 255, 255)';
+      assert.equal((await bar.boundingBox()).height, 72);
+      assert.equal((await bar.locator('.open-menu svg').boundingBox()).width, 30);
+      assert.equal(await bar.evaluate(nav => getComputedStyle(nav).backgroundColor), paper);
+      assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), dark ? '#0b0c0d' : '#fff');
+      assert.equal(await bar.locator('.links a').first().evaluate(a => getComputedStyle(a).color), ink);
+      assert.equal(await bar.locator('.brand svg g').first().evaluate(g => getComputedStyle(g).fill), ink);
+      assert.equal(await bar.locator('.open-menu path').evaluate(path => getComputedStyle(path).stroke), ink);
+      if (!dark) assert.match(await page.locator('html').evaluate(root => getComputedStyle(root).colorScheme), /only/);
+      if (path) assert.equal(await page.locator('h1').evaluate(h => getComputedStyle(h).color), 'rgb(255, 255, 255)');
+    }
   }
 });
 

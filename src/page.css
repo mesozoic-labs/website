@@ -13,6 +13,8 @@
   --night: 15rem;
   --side: var(--ml-side);
 }
+/* Match the website when someone chooses Light on a device that darkens pages. */
+html[data-theme='light'][data-theme-choice='light'] { color-scheme: only light; }
 /* Keep the sea readable in either theme. Dark mode deepens the sky and
    the shading behind the controls, without recoloring the animal. */
 [data-theme='dark'] { --words: var(--ml-light); --halo: #07131cbb; --sky: #101b24; --far: linear-gradient(#142331, #354550 50%, #191b1d); }
@@ -82,7 +84,7 @@ header nav { min-height: inherit; display: flex; align-items: center; gap: 0 var
 header .links { display: flex; flex-wrap: wrap; gap: 0 var(--ml-nav-gap); margin-left: auto; }
 .brand, .links a { display: flex; align-items: center; min-width: var(--ml-target); min-height: var(--ml-target); font-weight: var(--ml-nav-weight); text-decoration: none; }
 .brand { width: var(--ml-logo-width); min-width: 0; }
-.brand svg { width: 100%; height: auto; }
+.brand svg { width: 100%; height: auto; filter: none; }
 .links a:hover { text-decoration: underline 1px; text-underline-offset: .2em; }
 .links .here { text-decoration: underline 2px; text-underline-offset: var(--ml-active-offset); }
 :is(header, #menu) button { flex: none; width: var(--ml-target); height: var(--ml-target); border: none; padding: 0; background: none; color: inherit; cursor: pointer; }
@@ -93,17 +95,31 @@ header .open-menu { display: none; }
 [data-theme-choice='light'] .ml-mode .light,
 [data-theme-choice='dark'] .ml-mode .dark { display: inline; }
 :is(header, #menu) .ml-mode button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
-#menu { margin: 0; padding: 0 max(16px, env(safe-area-inset-left)); border: none; width: min(20rem, 100vw - 2rem); height: 100%; max-height: 100%; color: var(--ml-text); background: var(--ml-surface); font-size: 1rem; overscroll-behavior: contain; }
-#menu::backdrop { background: #0b0c0d88; }
-#menu form { display: flex; align-items: center; gap: var(--ml-gap); min-height: 4rem; }
+#menu { margin: 0; padding: 0; border: none; width: min(20rem, 100vw - 2rem); height: 100%; max-height: 100%; color: var(--ml-text); background: var(--ml-surface); font-size: 1rem; overscroll-behavior: contain; }
+#menu::backdrop { background: #0009; }
+#menu form { display: flex; align-items: center; gap: var(--ml-gap); min-height: 4rem; box-shadow: 0 1px var(--ml-line); }
 #menu .brand { margin-right: auto; }
-#menu .links { padding: var(--ml-gap) 0; border-top: 1px solid var(--ml-line); }
+#menu .links { padding-block: var(--ml-gap); }
+#menu form, #menu .links { padding-inline: max(16px, env(safe-area-inset-left)); }
 #menu .links a { padding: 0 .75rem; border-radius: var(--ml-radius); }
 #menu .links a:is(:hover, .here) { background: var(--ml-panel); }
 
 /* Keep all links available until the drawer works. Animals stays one tap away. */
 @media (max-width: 996px) {
-  header nav { gap: 0; }
+  /* Paint the same solid bar as the website, above the scene's mist.
+     Underwater scenes keep white titles even when the menu is light. */
+  header { padding: 0; }
+  header nav {
+    gap: 0;
+    padding-inline: var(--side);
+    color: var(--ml-text);
+    background: var(--ml-surface);
+    box-shadow: 0 1px var(--ml-line);
+    pointer-events: auto;
+  }
+  header .open-menu { --ml-icon: 30px; }
+  .open-menu path { stroke: var(--ml-text); }
+  .brand [fill='currentColor'] { fill: var(--ml-text); }
   header .links { padding-left: var(--ml-gap); }
   header:not([data-ready]) nav { flex-wrap: wrap; }
   header:not([data-ready]) .links { margin-left: 0; }
@@ -177,7 +193,6 @@ progress::-moz-progress-bar { background: var(--orange); }
   .feedback { max-width: none; align-items: start; text-align: left; }
 }
 @media (max-width: 40em) and (max-height: 44em) { /* The phones with the smallest windows. */
-  header { min-height: 3.25rem; }
   .bar { padding-top: 8px; gap: 2px; }
   .title p { font-size: .9375rem; }
   .robot { font-size: .875rem; }
@@ -189,14 +204,21 @@ progress::-moz-progress-bar { background: var(--orange); }
   }
   .kind { margin-bottom: 2px; }
 }
+/* Leave space above the animal for longer marine descriptions on short portrait screens. */
+@media (max-height: 44em) and (max-aspect-ratio: 5/6) {
+  [data-dark] #view img { top: var(--ml-header-height); }
+}
+@media (max-height: 38em) and (max-aspect-ratio: 5/6) {
+  /* Even Tyrannosaurus rex fits on one line above the animal. */
+  h1 { max-width: none; font-size: 8.6vw; }
+  .title p { margin-top: 4px; line-height: 1.3; }
+}
 
 /* A phone held sideways: the words stand on the left and the animal walks on the right, as in src/look.ts. */
 @media (max-height: 30em) and (min-aspect-ratio: 8/5) {
   :root { --night: clamp(12rem, 27rem - 30vw, 15rem); }
   #view img { object-position: min(0px, 74vw - 160vh) 50%; }
   #view > canvas { transition-duration: .15s; } /* Here the view makes more room for the words than the picture does. A slow change would show the animal twice. */
-  header { min-height: 3rem; }
-  header .brand { width: 8.5rem; }
   .title { padding-top: 0; }
   .title p, .robot { max-width: min(22em, 46vw); }
   .title p { font-size: .9375rem; line-height: 1.3; }
@@ -213,6 +235,10 @@ progress::-moz-progress-bar { background: var(--orange); }
   .feedback .profile { font-size: .9375rem; }
   .bar:has(.feedback:not([hidden])) .animals { gap: 0 8px; }
   .kind { margin-bottom: 2px; }
+}
+
+@media (max-width: 996px) {
+  .title { padding-top: clamp(8px, 1.8vh, 1rem); }
 }
 
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } }

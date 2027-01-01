@@ -19,13 +19,15 @@ const feedback = find('.feedback');
 const menu = find<HTMLDialogElement>('#menu');
 find('#menu form').prepend(find('header .brand').cloneNode(true));
 find('#menu nav').append(find('header .links').cloneNode(true));
-const setSkyColor = setupTheme(menu);
+find('#menu .links a').autofocus = true;
+const mobile = matchMedia('(max-width: 996px)');
+const setSkyColor = setupTheme(menu, mobile);
 find('header .open-menu').addEventListener('click', () => menu.showModal());
 if (typeof menu.showModal === 'function') find('header').setAttribute('data-ready', '');
 menu.addEventListener('click', event => {
   if (event.target === menu && event.clientX > menu.getBoundingClientRect().right) menu.close();
 });
-matchMedia('(max-width: 996px)').addEventListener('change', event => { if (!event.matches) menu.close(); });
+mobile.addEventListener('change', event => { if (!event.matches) menu.close(); });
 
 // The address changes with the animal, but the links in the page start from where it was opened.
 document.head.prepend(Object.assign(document.createElement('base'), {href: location.href}));
