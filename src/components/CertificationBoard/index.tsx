@@ -330,6 +330,7 @@ export default function CertificationBoard() {
     groups.set(study.species, group);
   }
   const close = () => select('');
+  const studyOptions = typeof selection === 'string' ? undefined : groups.get(selection.species);
   return (
     <section id="certification" tabIndex={-1} aria-labelledby="certification-title" className={styles.board}>
       <h2 id="certification-title">Behavior certification board</h2>
@@ -341,7 +342,14 @@ export default function CertificationBoard() {
         <h3 id="ready-to-contribute">Ready to contribute</h3>
         <label>
           Habitat
-          <select value={habitat} onChange={event => setHabitat(event.target.value)}>
+          <select
+            value={habitat}
+            onChange={event => {
+              // The dialog's native close event may still be queued.
+              close();
+              setHabitat(event.target.value);
+            }}
+          >
             <option value="">All habitats</option>
             {Object.entries(habitats).map(([id, title]) => (
               <option key={id} value={id}>
@@ -413,8 +421,8 @@ export default function CertificationBoard() {
         </div>
       )}
       {selected && <BehaviorDetails row={selected} close={close} />}
-      {typeof selection !== 'string' && (
-        <StudyDetails study={selection} options={groups.get(selection.species)!} select={select} close={close} />
+      {typeof selection !== 'string' && studyOptions && (
+        <StudyDetails study={selection} options={studyOptions} select={select} close={close} />
       )}
     </section>
   );

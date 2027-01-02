@@ -478,6 +478,18 @@ test('Join in keeps experimental and scripted studies distinct from land certifi
   await expect(studies.getByRole('button', {name: /Stegosaurus.*walk/i})).toBeVisible();
   await expect(ready).not.toContainText('Nanaimoteuthis');
   await expectNoOverflow(page);
+
+  // Native close events are queued. Reproduce a filter change before React
+  // receives that event, without depending on browser timing.
+  await studies.getByRole('button', {name: /Stegosaurus.*walk/i}).click();
+  await expect(board.getByRole('dialog')).toBeVisible();
+  await habitat.evaluate(select => {
+    document.querySelector('#certification dialog').close();
+    select.value = 'marine';
+    select.dispatchEvent(new Event('change', {bubbles: true}));
+  });
+  await expect(studies).toContainText('Keuppia');
+  await expect(board.getByRole('dialog')).toHaveCount(0);
 });
 
 test('filters keep focus and announce results, manual turns pause rotation', async ({page, reducedMotion}) => {
