@@ -12,10 +12,10 @@ The [README](README.md#versions) explains how to make a new version.
 
 ### Added
 
-- Turn [*Quetzalcoatlus northropi*](https://mesozoiclabs.com/animals/quetzalcoatlus_northropi) to see how its long fingers support the wings. Watch a scripted glide, [compare the descent with free fall](https://mesozoiclabs.com/docs/flight-models) and follow the pterosaur in the [Playground](https://mesozoiclabs.com/play/quetzalcoatlus/).
+- Turn [*Quetzalcoatlus northropi*](https://mesozoiclabs.com/animals/quetzalcoatlus_northropi) to see how its long fingers support the wings. Watch a [scripted glide and bank recovery](https://mesozoiclabs.com/animals/quetzalcoatlus_northropi/simulations), [compare the descent with free fall](https://mesozoiclabs.com/docs/flight-models) and follow the pterosaur in the [Playground](https://mesozoiclabs.com/play/quetzalcoatlus/).
 - Published replays appear under the matching behavior. Switch between the clean recording and its dashboard, check the recorded plant, or open that behavior on Hugging Face.
-- Each animal has a Hugging Face link above Overview and Behaviors. The link stays the same across the animal’s model views.
-- Choose a featured animal on the home page or explore the full [animal collection](https://mesozoiclabs.com/animals). Each profile opens on Overview. The Behaviors tab shows a Ready or Preview label for each movement, with its recordings underneath. Compare the current plant with the revisions recorded for each replay.
+- Switch between **Animal profile**, **Fossil record** and **Simulations** for all eleven species. Start a glide, walk, balance trial, arm curl or swim from the profile. Follow the fossil evidence to a recording, measurements and project code.
+- Check the model sources and media licenses from each species page, including the Open Duck Mini v2 credits for the Compsognathus robot.
 - Watch [Stegosaurus](https://mesozoiclabs.com/play/stegosaurus/) walk along a dry riverbed in the [Playground](https://mesozoiclabs.com/play/). On land, our small robot walks beside the animals.
 
 ### Changed

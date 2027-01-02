@@ -1,41 +1,99 @@
-import {useEffect, useRef, useState, type ReactNode} from 'react';
+import {createContext, useContext, useEffect, useRef, useState, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
-import {ANIMAL_COLLECTION, fossilPath, simulationPath, STEGOSAURUS, TRICERATOPS} from '@site/src/data/animals';
+import {
+  type Animal,
+  ANIMAL_COLLECTION,
+  fossilPath,
+  simulationPath,
+  STEGOSAURUS,
+  TRICERATOPS,
+} from '@site/src/data/animals';
 import {playgroundFor} from '@site/src/data/links';
 import {ProfileWalk} from '../SimulationPreview';
 import page from '../AnimalPage/styles.module.css';
-import {SpeciesNav, SpeciesHeading} from '../AnimalPage/SpeciesNav';
+import {useModelQuery, SpeciesHeading} from '../AnimalPage/SpeciesNav';
 import {Credit, PhotoCredit} from './Credits';
 import {SpecimenViewer} from './SpecimenViewer';
 import styles from './styles.module.css';
 
 type Pilot = 'triceratops' | 'stegosaurus';
 
-export function FossilRecord({slug, children}: {slug: string; children: ReactNode}) {
+const RecordAnimal = createContext<Animal | null>(null);
+
+function recordFor(slug: string) {
   const animal = ANIMAL_COLLECTION.find(entry => entry.slug === slug);
   if (!animal) throw new Error('Missing animal for fossil record ' + slug);
-  const simulations = simulationPath(animal);
+  return animal;
+}
+
+export function FossilRecord({slug, children}: {slug: string; children: ReactNode}) {
+  const animal = recordFor(slug);
+  const query = useModelQuery(animal);
   return (
-    <div className={simulations ? page.page + ' ' + styles.featured : styles.record}>
-      {simulations ? (
-        <SpeciesHeading animal={animal} active="fossils" />
-      ) : (
-        <>
-          <div className={styles.crumbs}>
-            <Link to="/animals">Animals</Link> / <Link to="/animals/fossil-record">All fossil records</Link>
-          </div>
-          <h1>{animal.scientificName}</h1>
-          <SpeciesNav animal={animal} active="fossils" />
-        </>
-      )}
-      <div className={styles.article}>{children}</div>
+    <div className={page.page + ' ' + styles.featured}>
+      <SpeciesHeading animal={animal} active="fossils" />
+      <div className={styles.article}>
+        <RecordAnimal.Provider value={animal}>{children}</RecordAnimal.Provider>
+      </div>
       <footer className={styles.next}>
-        <Link to={simulations ?? '/animals/' + slug}>Explore {animal.name} in simulation →</Link>
+        <Link to={simulationPath(animal) + query}>Explore {animal.name} in simulation →</Link>
         <Link to="/animals/fossil-record">All fossil records</Link>
       </footer>
     </div>
+  );
+}
+
+function useRecord() {
+  const animal = useContext(RecordAnimal);
+  if (!animal) throw new Error('FossilIntro must be inside a FossilRecord');
+  return animal;
+}
+
+export function FossilIntro({question, children}: {question: string; children: ReactNode}) {
+  const animal = useRecord();
+  const query = useModelQuery(animal);
+  const robot = query === '?version=robot';
+  const arm = animal.slug === 'keuppia_levante';
+  const marine = animal.habitat === 'marine';
+  const aerial = animal.habitat === 'aerial';
+  const balance = animal.slug === 'compsognathus_longipes';
+  const trial = marine || aerial || balance;
+  const destination = robot ? '#movements' : marine ? '#replay' : aerial ? '#glide' : '#simulation';
+  const action = robot
+    ? 'Explore robot tests'
+    : arm
+      ? 'Watch the arm curl'
+      : marine
+        ? 'Watch the fin strokes'
+        : aerial
+          ? 'Watch the simulated glide'
+          : balance
+            ? 'Watch the balance trial'
+            : 'Watch the simulated walk';
+  return (
+    <section className={styles.split + ' ' + styles.intro}>
+      <figure>
+        <img src={animal.image} alt={animal.name + (arm ? ' robot model' : ' anatomical model') + ' in MuJoCo'} />
+        <figcaption>
+          Mesozoic Labs · {arm ? 'Robot simulation' : 'Simulation model'} ·{' '}
+          <a href="/licenses/animal-media.txt">Credits and licenses</a>
+        </figcaption>
+      </figure>
+      <div className={styles.story}>
+        <h2>{question}</h2>
+        <Link
+          className={styles.action}
+          data-fossil-walk={trial ? undefined : animal.slug}
+          data-fossil-trial={trial ? animal.slug : undefined}
+          to={simulationPath(animal) + query + destination}
+        >
+          {action} →
+        </Link>
+        {children}
+      </div>
+    </section>
   );
 }
 

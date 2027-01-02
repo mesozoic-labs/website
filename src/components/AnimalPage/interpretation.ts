@@ -203,7 +203,7 @@ export const INTERPRETATIONS: Record<string, Interpretation> = {
     classification: 'Late Jurassic · Theropod',
     title: 'Two ways to balance a small biped',
     anatomy:
-      'The anatomical model carries a long, articulated tail. A second model fixes the head and tail to a robot chassis. Both use their legs to balance and walk.',
+      'The anatomical model carries a long, articulated tail. A second model fixes the head and tail to a robot chassis. The lab tests how each body balances on two feet. Walking remains a training goal.',
     alt: 'Small bipedal Compsognathus model with a narrow body, long hind legs and an extended tail',
     detailLabel: 'Anatomical tail',
     detail: 'Articulated',

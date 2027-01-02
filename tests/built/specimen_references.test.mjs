@@ -43,19 +43,19 @@ test('profiles distinguish a Playground scene from the reconstruction or model o
   ]) {
     const profile = mainContent('/animals/' + slug).replaceAll('<!-- -->', '');
     assert.ok(profile.includes('Animated reconstruction of ' + scene), slug);
-    const overview = study === 'Life reconstruction' ? profile : profile.split('role="tabpanel"')[1];
-    assert.ok(overview.includes(study), slug);
+    assert.ok(profile.includes(study), slug);
   }
 });
 
-test('each featured animal links its three indexed pages and identifies the current page', () => {
+test('every animal links its three indexed pages and identifies the current page', () => {
   const sitemap = readFileSync(new URL('sitemap.xml', build), 'utf8');
-  for (const [name, model] of [
-    ['Triceratops', 'triceratops-anatomical'],
-    ['Stegosaurus', 'stegosaurus_stenops-anatomical'],
-  ]) {
-    const slug = name.toLowerCase();
-    const route = '/animals/' + slug;
+  const profiles = [...mainContent('/animals').matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.equal(profiles.length, 11);
+  const simulations = [];
+  for (const [, card] of profiles) {
+    const route = card.match(/href="(\/animals\/[a-z_]+)"/)[1];
+    const name = card.match(/<h2>([^<]+)<\/h2>/)[1];
+    simulations.push(route + '/simulations');
     const destinations = [
       [route, 'Animal profile'],
       [route + '/fossils', 'Fossil record'],
@@ -81,6 +81,22 @@ test('each featured animal links its three indexed pages and identifies the curr
         path,
       );
     }
+  }
+  assert.deepEqual(
+    [...sitemap.matchAll(/<loc>https:\/\/mesozoiclabs\.com(\/animals\/[a-z_]+\/simulations)<\/loc>/g)]
+      .map(match => match[1])
+      .sort(),
+    simulations.sort(),
+    'Each species has one indexed simulations page, including the two Triceratops models',
+  );
+});
+
+test('the two life reconstructions keep the anatomical turntable on the simulations page', () => {
+  for (const [slug, model] of [
+    ['triceratops', 'triceratops-anatomical'],
+    ['stegosaurus', 'stegosaurus_stenops-anatomical'],
+  ]) {
+    const route = '/animals/' + slug;
     const profile = mainContent(route);
     assert.ok(profile.includes(`src="/img/fossils/${slug}.webp"`), route);
     assert.doesNotMatch(profile, /\/videos\/turntables\//, route);
@@ -115,11 +131,23 @@ test('the collection and fossil index lead to matching profiles and records in b
     assert.match(profile, new RegExp(`href="${referenceRoute}"[^>]*>Fossil record</a>`), route);
     const record = mainContent(referenceRoute);
     assert.match(record, new RegExp(`href="${route}"[^>]*>Animal profile</a>`), referenceRoute);
-    if (['/animals/triceratops', '/animals/stegosaurus'].includes(route)) {
-      assert.ok(record.includes(`aria-label="${species} fossil record"`), referenceRoute);
-      assert.ok(record.includes(`<i>${species}</i>`), referenceRoute);
-    } else {
-      assert.equal(record.match(/<h1\b[^>]*>([^<]+)<\/h1>/)?.[1], species, referenceRoute);
+    assert.ok(record.includes(`aria-label="${species} fossil record"`), referenceRoute);
+    assert.ok(record.includes(`<i>${species}</i>`), referenceRoute);
+    const anchor =
+      {
+        '/animals/keuppia_levante': 'replay',
+        '/animals/nanaimoteuthis_haggarti': 'replay',
+        '/animals/quetzalcoatlus_northropi': 'glide',
+      }[route] ?? 'simulation';
+    assert.ok(record.includes(`href="${route}/simulations#${anchor}"`), referenceRoute);
+    assert.ok(mainContent(route + '/simulations').includes(`id="${anchor}"`), route);
+    if (!['/animals/triceratops', '/animals/stegosaurus'].includes(route)) {
+      const slug = route.split('/').at(-1);
+      const model = slug === 'keuppia_levante' ? 'robot' : 'anatomical';
+      const image = `/img/animals/${slug}-${model}.webp`;
+      assert.ok(record.includes(`src="${image}"`), referenceRoute);
+      assert.ok(record.includes('href="/licenses/animal-media.txt"'), referenceRoute);
+      assert.ok(readFileSync(new URL(image.slice(1), build)).length > 0, image);
     }
     assert.match(
       record,
@@ -149,7 +177,6 @@ test('the collection and fossil index lead to matching profiles and records in b
     const slug = species.split('_')[0];
     const base = '/animals/' + slug;
     const result = mainContent(base + '/simulations');
-    assert.ok(mainContent(base + '/fossils').includes(`href="${base}/simulations#simulation"`));
     assert.ok(result.includes(`href="/docs/models/${species}/anatomical#run-the-simulation"`));
     assert.ok(result.includes('href="/robot"'));
     assert.ok(result.includes(`href="https://github.com/mesozoic-labs/mesozoic-labs/tree/main/examples/${species}"`));

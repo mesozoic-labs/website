@@ -85,20 +85,21 @@ export function Player({clip, src, poster, label, duration, descriptionId, rende
     );
   }
 
+  const playLabel = clip === 'balance' ? 'Play balance trial' : 'Play walk';
   const playButton = (
     <button
       ref={trigger}
       className={renderModel ? styles.playWalk : styles.cover}
       type="button"
       onClick={play}
-      aria-label={(renderModel ? 'Play walk · ' : 'Play ') + label}
+      aria-label={(renderModel ? playLabel + ' · ' : 'Play ') + label}
       aria-describedby={descriptionId + ' ' + timeId}
     >
       <span className={styles.start}>
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
           <path d="M6 3L21 12 6 21Z" fill="currentColor" />
         </svg>
-        {renderModel ? 'Play walk' : 'Play'}
+        {renderModel ? playLabel : 'Play'}
       </span>
     </button>
   );
@@ -130,7 +131,7 @@ export function Player({clip, src, poster, label, duration, descriptionId, rende
         {covered && !renderModel && playButton}
         {renderModel && !covered && (
           <div className={styles.returnBar}>
-            <span>Scripted walk · MuJoCo</span>
+            <span>{clip === 'balance' ? 'Trained balance preview' : 'Scripted walk · MuJoCo'}</span>
             <button type="button" onClick={close}>
               Back to model
             </button>

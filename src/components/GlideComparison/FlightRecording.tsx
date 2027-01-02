@@ -24,6 +24,7 @@ export default function FlightRecording({study}: {study: keyof typeof recordings
     <StudyRecording
       recording={{
         ...recording,
+        clip: study,
         poster: posterFor(recording.src),
         source: siteFile('/static' + recording.src),
       }}

@@ -4,6 +4,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './movement.module.css';
 
 type Recording = {
+  clip?: string;
   src: string;
   poster: string;
   label: string;
@@ -39,6 +40,7 @@ export function StudyRecording({recording, descriptionId}: {recording: Recording
       {!failed && (
         <video
           controls
+          data-clip={recording.clip}
           playsInline
           preload="none"
           crossOrigin={src.startsWith('https://') ? 'anonymous' : undefined}

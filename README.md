@@ -70,24 +70,26 @@ The [flight guide](docs/flight-models.mdx) starts with a snapshot made by runnin
 
 ### Hugging Face links
 
-Each animal header links to one species repository across both tabs and all model views. [`huggingFaceRepository`](src/data/animals.ts) follows the [Labs publisher](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/hub.py) naming convention for anatomical PPO. Use the full species ID even for a short page address. For example, `/animals/triceratops` uses `triceratops_horridus` and links to `mesozoic-labs/triceratops-horridus-anatomical-ppo`.
+Each training model links to its species repository from **Simulations**, or from the separate Triceratops training page. [`huggingFaceRepository`](src/data/animals.ts) follows the [Labs publisher](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/hub.py) naming convention for anatomical PPO. Use the full species ID even for a short page address. For example, `/animals/triceratops` uses `triceratops_horridus` and links to `mesozoic-labs/triceratops-horridus-anatomical-ppo`.
 
-Links appear even for planned or private repositories, including standalone studies. Visitors gain access when the corresponding repository becomes public. The site never checks Hugging Face for availability and needs no token.
+The scripted octopus, Quetzalcoatlus and Stegosaurus studies link directly to the lab’s published examples on GitHub. Verify new repository links without signing in before adding them. The site needs no access token.
 
 ### Featured simulations
 
-[SimulationPreview](src/components/SimulationPreview) shares the walks across the Triceratops and Stegosaurus profiles, simulation pages and anatomical model guides. The animal profiles can play a walk in the reconstruction viewer. Training results, the MuJoCo turntables and robot designs live under the animal’s **Simulations** link. Old study fragments and robot version links are handled in [SpeciesPage](src/components/AnimalPage/SpeciesPage.tsx). The walk posters are stills from the lab’s scripted reference walks. They omit the measurement overlays to leave space for playback controls. Playback shows the full recording. To regenerate the stills from the project root, run
+[SimulationPreview](src/components/SimulationPreview) shares the walks across the Triceratops and Stegosaurus profiles, simulation pages and anatomical model guides. The animal profiles can play a walk in the reconstruction viewer. Training results, the MuJoCo turntables and robot designs live under the animal’s **Simulations** link. The shared [species navigation](src/components/AnimalPage/SpeciesNav.tsx) forwards old study fragments and keeps the selected model when moving between pages. The walk posters are stills from the lab’s scripted reference walks. They omit the measurement overlays to leave space for playback controls. Playback shows the full recording. To regenerate the stills from the project root, run
 
 ```bash
 ffmpeg -ss 7.2 -i static/videos/triceratops_horridus_anatomical_reference_walk.mp4 -vf 'crop=800:344:0:46,pad=800:500:0:18,fillborders=top=18:bottom=138:mode=smear' -frames:v 1 -quality 90 static/img/posters/triceratops_horridus_anatomical_reference_walk.webp
 ffmpeg -ss 4.04 -i static/videos/stegosaurus_stenops_anatomical_reference_walk.mp4 -vf 'crop=960:446:0:0,pad=960:600:0:12,fillborders=top=12:bottom=142:mode=smear' -frames:v 1 -quality 90 static/img/posters/stegosaurus_stenops_anatomical_reference_walk.webp
 ```
 
+Every animal in the collection has a profile, one cited fossil record and a simulations page. [CatalogClip](src/components/AnimalPage/CatalogClip.tsx) features five scripted walks and the Compsognathus standing trial. [ScriptedReplay](src/components/AnimalPage/ScriptedReplay.tsx) loads marine trials only on request. [FlightRecording](src/components/GlideComparison/FlightRecording.tsx) shares the scripted glide and bank correction between the Quetzalcoatlus pages and the model guide. Keep the selected episode, caption, duration, plant revision, source links, [media credits](static/licenses/animal-media.txt) and [render notes](static/img/animals/SOURCES.md) in sync. Cite fossil measurements in the species’ own `fossils.mdx` and distinguish reconstruction choices from preserved evidence.
+
 The trained Triceratops standing preview uses one immutable public episode. Update its [release folder](src/components/AnimalPage/interpretation.ts), measurements and source link together. Only the release reader on the Triceratops **Simulations** page or in **Movement tests** on the training model reports the current publication status.
 
 ### Published replays
 
-The manual publishing workflow selects one episode for each behavior and publishes both views to R2 and Hugging Face. Opening the Triceratops **Simulations** page or a training model’s **Movement tests** requests the public `latest.json` for each anatomical PPO deliverable (`hold`, `recover`, `locomote`, `follow_direction`). For example, the Tyrannosaurus walk uses
+The manual publishing workflow selects one episode for each behavior and publishes both views to R2 and Hugging Face. Opening a training model’s **Simulations** page or the legacy Triceratops **Movement tests** requests the public `latest.json` for each anatomical PPO deliverable (`hold`, `recover`, `locomote`, `follow_direction`). For example, the Tyrannosaurus walk uses
 
 ```text
 https://media.mesozoiclabs.com/replays/tyrannosaurus_rex/anatomical/ppo/locomote/latest.json
@@ -203,17 +205,18 @@ Keep **Page changes based on browser history events** enabled in GA4 under **Adm
 
 ### Measuring the fossil-to-project journey
 
-The site uses GA4's existing `page_view` for visits to a fossil record, a simulation or `/robot`. After consent the [journey module](src/clientModules/journey.ts) also sends three events. No new cookie or visitor ID is needed.
+The site uses GA4's existing `page_view` for visits to a fossil record, a simulation or `/robot`. After consent the [journey module](src/clientModules/journey.ts) also sends four events. No new cookie or visitor ID is needed.
 
 | Event | When it fires | Event parameters |
 | --- | --- | --- |
-| `fossil_walk_click` | The reader chooses **Watch the simulated walk** on a featured fossil page. Tab and footer visits are still counted by page views. | `animal` |
-| `simulation_play` | A featured recording actually starts playing on a profile, simulation page or model guide. Counted once per clip per page visit, even after pauses, buffering or fragment jumps. | `animal`, `clip` |
+| `fossil_walk_click` | The reader chooses **Watch the simulated walk** on a fossil page. Tab and footer visits are still counted by page views. | `animal` |
+| `fossil_trial_click` | The reader follows the main fossil page link to a balance, robot, flight, arm or swimming trial. | `animal` |
+| `simulation_play` | A featured video starts playing on a profile, simulation page or model guide, or an on-demand marine GIF loads after Play. Counted once per clip per page visit, even after pauses, buffering or fragment jumps. | `animal`, `clip` |
 | `project_github_click` | A visitor follows a link to either engineering repository, including files and guides. This excludes website media credits, skins and the organization page. | `repository` |
 
-In GA4 **Admin → Custom definitions**, register the event-scoped dimensions `animal` (triceratops, stegosaurus), `clip` (walk, balance, dashboard) and `repository` (mesozoic-labs, triceratops-robot) to break down the events. Event totals work without those dimensions. Use **Realtime** to confirm collection after deployment. Keep automated checks on the test ID. Previews intentionally send nothing.
+In GA4 **Admin → Custom definitions**, register the event-scoped dimensions `animal` (the public profile slug), `clip` (walk, balance, dashboard, arm, swim, glide, bank) and `repository` (mesozoic-labs, triceratops-robot) to break down the events. Event totals work without those dimensions. Use **Realtime** to confirm collection after deployment. Keep automated checks on the test ID. Previews intentionally send nothing.
 
-1. In **Explore**, segment sessions by **Landing page** equal to `/animals/triceratops/fossils` or `/animals/stegosaurus/fossils`. To isolate organic traffic, filter **Session default channel group** to **Organic Search**. Include **Session source** = `google` for Google alone.
+1. In **Explore**, segment sessions by **Landing page** matching `^/animals/[a-z_]+/fossils/?$` or equal to a single path such as `/animals/triceratops/fossils`. To isolate organic traffic, filter **Session default channel group** to **Organic Search**. Include **Session source** = `google` for Google alone.
 2. For each animal, compare sessions reaching its `/simulations` path, playing its clip, visiting `/robot` or clicking a project link against all sessions in the same landing segment. Use **Sessions** and a session segment per outcome. Count each outcome independently because visitors can play on the profile or go straight to GitHub. Avoid summing custom clicks and Enhanced measurement's outbound `click`.
 3. For the ordered journey, use a closed **Funnel exploration** with indirectly following steps, allowing other actions in between. Start with the fossil `page_view`, then the matching simulations `page_view`, `simulation_play`, the `/robot` page view and `project_github_click`. Use **Page path** for page steps. This funnel counts users. A click does not prove a visit, star or contribution on GitHub.
 4. For returning visitors, break down **Total users** by **New / returning** on simulation and robot pages. This shows return visits to the site. To check return to a particular page, use a cohort with that path in both inclusion and return criteria. All reports reflect consenting traffic only.

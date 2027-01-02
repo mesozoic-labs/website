@@ -1,0 +1,157 @@
+Mesozoic Labs | Animal models and simulation recordings
+======================================================
+
+Mesozoic Labs rendered the animal views and recorded the trials below in
+MuJoCo. The rotating views show the camera moving around a stationary
+model. The recordings show tests of that model or an earlier revision.
+Each animal's fossil record cites the research behind the reconstruction.
+
+For individual render sources and changes, see
+https://mesozoiclabs.com/img/animals/SOURCES.md
+
+The Triceratops and Stegosaurus museum scans, skin photograph, life
+reconstructions, research materials and viewer have separate notices.
+https://mesozoiclabs.com/licenses/fossil-media.txt
+
+Scripted walks
+--------------
+
+The site hosts the lab's original MP4s in /videos/ and stills from the
+recordings in /img/posters/. The links below describe the models and
+controllers. The revision numbers refer to the physics in each film.
+
+Allosaurus fragilis — r2, with torque motors. The r3 model uses servos.
+/videos/allosaurus_fragilis_anatomical_reference_walk.mp4
+https://github.com/mesozoic-labs/mesozoic-labs/blob/5ebb07424402835bfde1b440c2d0681e080c21d7/environments/allosaurus_fragilis/README.md
+
+Brachiosaurus altithorax — r6, before the r7 model and skin update.
+/videos/brachiosaurus_altithorax_anatomical_reference_walk.mp4
+https://github.com/mesozoic-labs/mesozoic-labs/blob/5ebb07424402835bfde1b440c2d0681e080c21d7/environments/brachiosaurus_altithorax/README.md
+
+Dibothrosuchus elaphros — r4, from standing to a four-beat walk.
+/videos/dibothrosuchus_elaphros_anatomical_reference_walk.mp4
+https://github.com/mesozoic-labs/mesozoic-labs/blob/5ebb07424402835bfde1b440c2d0681e080c21d7/environments/dibothrosuchus_elaphros/README.md
+
+Tyrannosaurus rex — r13, with a lighter version of the lab's Blender skin.
+/videos/tyrannosaurus_rex_anatomical_reference_walk.mp4
+https://github.com/mesozoic-labs/mesozoic-labs/blob/5ebb07424402835bfde1b440c2d0681e080c21d7/environments/tyrannosaurus_rex/README.md
+https://github.com/mesozoic-labs/mesozoic-skins/blob/0.2.0/tyrannosaurus_rex/sculpt/README.md
+
+Velociraptor mongoliensis — r7, with a second view of the same footfalls.
+/videos/velociraptor_mongoliensis_anatomical_reference_walk.mp4
+https://github.com/mesozoic-labs/mesozoic-labs/blob/5ebb07424402835bfde1b440c2d0681e080c21d7/environments/velociraptor_mongoliensis/README.md
+
+Triceratops horridus and Stegosaurus stenops — adult reference walks.
+The website crops the poster stills to leave space for playback controls.
+/videos/triceratops_horridus_anatomical_reference_walk.mp4
+/videos/stegosaurus_stenops_anatomical_reference_walk.mp4
+https://github.com/mesozoic-labs/mesozoic-labs/tree/5ebb07424402835bfde1b440c2d0681e080c21d7/examples/triceratops_horridus
+https://github.com/mesozoic-labs/mesozoic-labs/tree/5ebb07424402835bfde1b440c2d0681e080c21d7/examples/stegosaurus_stenops
+
+Scripted octopus trials
+-----------------------
+
+The site includes unchanged copies of each GIF and its validation.json
+measurements from the lab's examples. Each directory also contains the
+model, controller and instructions for reproducing the experiment.
+
+Keuppia levante — arm.gif, a six-second tendon test on a dry tabletop.
+Fossil proportions from Fuchs, Bracchi & Weis (2009).
+https://doi.org/10.1111/j.1475-4983.2008.00828.x
+https://github.com/mesozoic-labs/mesozoic-labs/tree/5ebb07424402835bfde1b440c2d0681e080c21d7/examples/keuppia_levante
+
+Nanaimoteuthis haggarti — swim.gif, four simulated fin trials in seawater.
+The lab chose an 8 m body within the estimates of Ikegami et al. (2026).
+https://doi.org/10.1126/science.aea6285
+https://github.com/mesozoic-labs/mesozoic-labs/tree/5ebb07424402835bfde1b440c2d0681e080c21d7/examples/nanaimoteuthis_haggarti
+
+Scripted flight trials
+----------------------
+
+Quetzalcoatlus northropi — two four-second trials in still air. Mesozoic
+Labs rendered the model views, MP4s and poster frames in MuJoCo 3.10.0
+with the lab's textured Blender skin. The first recording follows a level
+start. The second compares fixed wing targets and feedback from a 5° bank.
+Both recordings use scripts. The flight guide plots the recorded glide
+and free fall from the same experiment's validation.json.
+/videos/quetzalcoatlus_northropi_anatomical_reference_glide.mp4
+/videos/quetzalcoatlus_northropi_anatomical_bank_recovery.mp4
+https://github.com/mesozoic-labs/mesozoic-labs/tree/653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi
+https://github.com/mesozoic-labs/mesozoic-skins/tree/main/quetzalcoatlus_northropi/sculpt
+
+The wing proportions draw on Andres & Langston (2021) and Witton &
+Habib (2010). The crest, colors and membrane outline are reconstructions.
+https://doi.org/10.1080/02724634.2021.1907587
+https://doi.org/10.1371/journal.pone.0013982
+
+Training recordings
+-------------------
+
+Mesozoic Labs supplies the archived Brachiosaurus, Tyrannosaurus and
+Velociraptor stage 1 and 2 PPO trials and matching stills. The website
+copies these files unchanged. Their names end in _ppo_stage1_best or
+_ppo_stage2_best. The catalog marks all six recordings as historical
+and unverified. These trials describe earlier training runs.
+https://github.com/mesozoic-labs/mesozoic-labs/tree/5ebb07424402835bfde1b440c2d0681e080c21d7/media/videos
+https://github.com/mesozoic-labs/mesozoic-labs/tree/5ebb07424402835bfde1b440c2d0681e080c21d7/media/posters
+
+The site streams published training replays from media.mesozoiclabs.com.
+Mesozoic Labs publishes the associated results on Hugging Face. The two
+standing previews below show seed 42 of a trained anatomical controller.
+Neither model card declares a separate license for reuse of the recordings
+or weights. Check the specific release terms before redistributing them.
+
+Compsognathus longipes — standing, physics r4. The test has since changed.
+https://huggingface.co/mesozoic-labs/compsognathus-longipes-anatomical-ppo/blob/f0e728e4ac036633fcd1a5c5876e5d23195bec39/hold/README.md
+
+Triceratops horridus — standing, physics r2. The lab reconstructed the
+dashboard from archived measurements.
+https://huggingface.co/mesozoic-labs/triceratops-horridus-anatomical-ppo/blob/1127355d6d693aeea395deeb2af5f90da65ef38c/hold/README.md
+
+Compsognathus robot
+------------------
+
+The robot views show a separate model. Mesozoic Labs adapted the leg
+transforms, inertias and 14 meshes from Open Duck Mini v2 by apirrone and
+contributors, under Apache License 2.0. The lab changed the feet, fixed the
+head and tail, and added controls and sensors. The anatomical standing
+preview uses the lab's own geometry. No upstream endorsement is implied.
+
+Original design
+https://github.com/apirrone/Open_Duck_Mini/tree/b23317a485b3cec7d8417f352478778b3475173c/mini_bdx/robots/open_duck_mini_v2
+
+The lab's attribution and modifications, and the Apache 2.0 license
+https://mesozoiclabs.com/licenses/open-duck-mini-notice.txt
+https://mesozoiclabs.com/licenses/open-duck-mini-apache-2.0.txt
+https://github.com/mesozoic-labs/mesozoic-labs/tree/5ebb07424402835bfde1b440c2d0681e080c21d7/environments/compsognathus_longipes/robot/references
+
+Project license
+---------------
+
+The website, simulation software and skin tools share the following MIT
+notice. Other creators retain the rights to their own material.
+https://github.com/mesozoic-labs/website/blob/bce416ffe2c85255838e7fad0ba76fcc81fe7372/LICENSE
+https://github.com/mesozoic-labs/mesozoic-labs/blob/5ebb07424402835bfde1b440c2d0681e080c21d7/LICENSE
+https://github.com/mesozoic-labs/mesozoic-skins/blob/0.2.0/LICENSE
+
+MIT License
+
+Copyright (c) 2025 Michael Kudlaty
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

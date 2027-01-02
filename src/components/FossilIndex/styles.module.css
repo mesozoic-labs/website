@@ -162,3 +162,8 @@
 @media (max-width: 46em) {
   .features, .records { grid-template-columns: 1fr; }
 }
+
+@media (forced-colors: active) {
+  .nav a:not([aria-current='page']) { border-bottom-width: 0; }
+  .nav a[aria-current='page'] { text-decoration: underline; }
+}

@@ -7,7 +7,7 @@ import {BehaviorStatus} from '@site/src/components/AnimalPage/BehaviorStatus';
 import {CurrentPlant, ReplayChoice} from '@site/src/components/AnimalPage/ReplayChoice';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
 import FlightRecording from '@site/src/components/GlideComparison/FlightRecording';
-import {QUETZALCOATLUS} from '@site/src/data/animals';
+import {QUETZALCOATLUS, simulationPath} from '@site/src/data/animals';
 import trial from '@site/src/data/studies/quetzalcoatlus_northropi/validation.json';
 
 const study = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/quetzalcoatlus_northropi/';
@@ -22,7 +22,7 @@ function MovementTests() {
   const links = useBrokenLinks();
   for (const id of ['movements', 'glide', 'bank']) links.collectAnchor(id);
   return (
-    <section aria-labelledby="movements">
+    <section aria-labelledby="movements" data-simulation={QUETZALCOATLUS.slug}>
       <p className={styles.explanation}>Both recordings use scripted controls. This study has no published policy.</p>
       <div className={styles.sectionHead}>
         <h2 id="movements" tabIndex={-1}>
@@ -108,13 +108,33 @@ function MovementTests() {
           </div>
         </article>
       </div>
+      <div className={styles.modelCredits}>
+        <span>
+          Simulation by Mesozoic Labs · <a href="/licenses/animal-media.txt">Credits and licenses</a>
+        </span>
+        <Link to="/docs/flight-models#run-the-experiment">Run this trial</Link>
+        <a href="https://github.com/mesozoic-labs/mesozoic-labs/tree/main/examples/quetzalcoatlus_northropi">
+          View code on GitHub
+        </a>
+      </div>
     </section>
   );
 }
 
 export default function QuetzalcoatlusPage() {
+  return <QuetzalcoatlusStudy />;
+}
+
+export function QuetzalcoatlusStudy({simulations = false}: {simulations?: boolean}) {
   return (
-    <Layout title={QUETZALCOATLUS.scientificName} description={QUETZALCOATLUS.summary}>
+    <Layout
+      title={simulations ? 'Quetzalcoatlus simulations' : QUETZALCOATLUS.scientificName}
+      description={
+        simulations
+          ? 'Compare a four-second glide with free fall and watch a scripted controller level the wings of Quetzalcoatlus after a bank.'
+          : QUETZALCOATLUS.summary
+      }
+    >
       <main className={styles.page}>
         <AnimalHeader
           animal={QUETZALCOATLUS}
@@ -129,7 +149,27 @@ export default function QuetzalcoatlusPage() {
           alt="A long-necked pterosaur with a pointed bill, a crest and two outstretched wings tapering to narrow tips"
           caption="MuJoCo · Wings extended"
           source={study + 'model.xml'}
-          repositoryNote="no published policy"
+          simulations={simulations}
+          beforeModel={
+            <section className={styles.clipStudy} data-simulation={QUETZALCOATLUS.slug} aria-labelledby="flight">
+              <div className={styles.clipPair}>
+                <FlightRecording study="glide" />
+                <div>
+                  <p className={styles.clipLabel}>Scripted glide · {trial.simulation_seconds} s</p>
+                  <h2 id="flight">How far can it glide?</h2>
+                  <p>
+                    With the wings held out and the leading edges tipped up, the model travels{' '}
+                    {trial.glide.forward_m.toFixed(2)} m while losing {trial.glide.drop_m.toFixed(2)} m of height. What
+                    happens if one wing starts higher than the other?
+                  </p>
+                  <div className={styles.clipActions}>
+                    <Link to={simulationPath(QUETZALCOATLUS) + '#glide'}>Explore results →</Link>
+                    <Link to="/docs/flight-models#compare-the-descents">Compare with free fall</Link>
+                  </div>
+                </div>
+              </div>
+            </section>
+          }
           behaviors={<MovementTests />}
         >
           <dl className={styles.specs}>

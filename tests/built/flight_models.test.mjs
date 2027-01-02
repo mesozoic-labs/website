@@ -5,11 +5,20 @@ import sharp from 'sharp';
 import trial from '../../src/data/studies/quetzalcoatlus_northropi/validation.json' with {type: 'json'};
 
 const page = path => readFileSync(new URL(`../../build/${path}.html`, import.meta.url), 'utf8');
+const route = 'animals/quetzalcoatlus_northropi';
 
 test('the flight guide links the study to its fossils and reports the recorded trial', () => {
   const guide = page('docs/flight-models');
-  const fossil = 'animals/quetzalcoatlus_northropi/fossils';
-  assert.ok(page('animals/quetzalcoatlus_northropi').includes('href="/docs/flight-models#compare-the-descents"'));
+  const fossil = route + '/fossils';
+  const simulations = page(route + '/simulations');
+  assert.ok(simulations.includes('href="/docs/flight-models#compare-the-descents"'));
+  assert.ok(simulations.includes('id="glide"') && simulations.includes('id="bank"'));
+  assert.ok(
+    simulations.includes(
+      'href="https://github.com/mesozoic-labs/mesozoic-labs/tree/main/examples/quetzalcoatlus_northropi"',
+    ),
+  );
+  assert.ok(page(route).includes(`href="/${route}/simulations#glide"`));
   assert.ok(guide.includes(`href="/${fossil}"`));
   assert.ok(page(fossil).includes('href="/docs/flight-models"'));
   assert.ok(trial.passed);
@@ -27,21 +36,27 @@ test('the flight guide links the study to its fossils and reports the recorded t
   }
 });
 
-test('the flight profile and model page use the same local recordings and poster frames', async () => {
-  const profile = page('animals/quetzalcoatlus_northropi');
+test('the flight profile, simulations and model notes use the same local recordings and poster frames', async () => {
+  const profile = page(route);
+  const simulations = page(route + '/simulations');
   const model = 'docs/models/quetzalcoatlus_northropi/anatomical';
-  assert.ok(profile.includes(`href="/${model}"`));
-  assert.ok(page(model).includes('href="/animals/quetzalcoatlus_northropi"'));
-  const [, overview, movements] = profile.split('role="tabpanel"');
-  assert.ok(overview.includes('Anatomical model'));
-  assert.equal(movements.match(/data-status="scripted">Preview<\/span>/g)?.length, 2);
-  assert.doesNotMatch(profile, /data-status="(certified|replicated)"/);
-  assert.match(profile, /\(no published policy\)/, 'Mark the site’s standard repository link as unpublished');
+  for (const html of [profile, simulations]) {
+    assert.ok(html.includes(`href="/${model}"`));
+    assert.ok(html.includes('data-simulation="quetzalcoatlus_northropi"'));
+    assert.ok(html.includes('href="/licenses/animal-media.txt"'));
+  }
+  assert.ok(page(model).includes(`href="/${route}"`));
+  assert.ok(profile.includes('Anatomical model'));
+  assert.doesNotMatch(profile, /id="movements"|data-status=/);
+  assert.equal(simulations.match(/data-status="scripted">Preview<\/span>/g)?.length, 2);
+  assert.doesNotMatch(simulations, /data-status="(certified|replicated)"/);
   for (const recording of ['reference_glide', 'bank_recovery']) {
     const name = 'quetzalcoatlus_northropi_anatomical_' + recording;
     const video = '/videos/' + name + '.mp4';
     const poster = '/img/posters/' + name + '.jpg';
-    for (const html of [movements, page(model)]) {
+    const pages = [simulations, page(model)];
+    if (recording === 'reference_glide') pages.push(profile);
+    for (const html of pages) {
       const player = html.match(/<video\b[^>]*>/g)?.find(tag => tag.includes(`src="${video}"`));
       assert.ok(player, video);
       assert.match(player, /\scontrols\b/);
