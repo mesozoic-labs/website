@@ -1,6 +1,8 @@
+import stegosaurus from '@site/apps/playground/walkers/stegosaurus_stenops/about.json';
+import triceratops from '@site/apps/playground/walkers/triceratops_horridus/about.json';
 import type {Specimen} from './viewer';
 
-const skins = 'https://github.com/mesozoic-labs/mesozoic-skins/tree/0.2.0/';
+const skins = 'https://github.com/mesozoic-labs/mesozoic-skins';
 const smithsonian = 'https://3d.si.edu/object/3d/';
 const cc0 = <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>;
 
@@ -18,6 +20,7 @@ export function Credit({specimen}: {specimen: Specimen}) {
   const mount = specimen === 'hatcher';
   const spike = specimen === 'spike';
   const stego = specimen === 'stegosaurus';
+  const skin = stego ? stegosaurus : triceratops;
   const id = mount
     ? 'triceratops-horridus-marsh-1889:d8c623be-4ebc-11ea-b77f-2e728ce88125'
     : '68adcbc1-84bc-4e3c-9f85-a08c81a5a820';
@@ -32,10 +35,10 @@ export function Credit({specimen}: {specimen: Specimen}) {
         </>
       ) : (
         <>
-          <a href={skins + (stego ? 'stegosaurus_stenops' : 'triceratops_horridus') + '/sculpt'}>
-            Mesozoic Labs · mesozoic-skins 0.2.0
+          <a href={`${skins}/tree/${skin.skinCommit}/${stego ? 'stegosaurus_stenops' : 'triceratops_horridus'}/sculpt`}>
+            Mesozoic Labs · {skin.madeFrom}
           </a>{' '}
-          · <a href="https://github.com/mesozoic-labs/mesozoic-skins/blob/0.2.0/LICENSE">MIT</a>.
+          · <a href={`${skins}/blob/${skin.skinCommit}/LICENSE`}>MIT</a>.
           {stego ? (
             <>
               {' '}

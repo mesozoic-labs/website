@@ -35,7 +35,7 @@ https://github.com/mesozoic-labs/mesozoic-labs/blob/5ebb07424402835bfde1b440c2d0
 Tyrannosaurus rex — r13, with a lighter version of the lab's Blender skin.
 /videos/tyrannosaurus_rex_anatomical_reference_walk.mp4
 https://github.com/mesozoic-labs/mesozoic-labs/blob/5ebb07424402835bfde1b440c2d0681e080c21d7/environments/tyrannosaurus_rex/README.md
-https://github.com/mesozoic-labs/mesozoic-skins/blob/0.2.0/tyrannosaurus_rex/sculpt/README.md
+https://github.com/mesozoic-labs/mesozoic-skins/blob/cd5f240597bde7121b86e50fcf414d47200f0b16/tyrannosaurus_rex/sculpt/README.md
 
 Velociraptor mongoliensis — r7, with a second view of the same footfalls.
 /videos/velociraptor_mongoliensis_anatomical_reference_walk.mp4

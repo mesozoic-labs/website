@@ -64,7 +64,7 @@ Miniflare `5.20261217.1` pins `ws` to `8.23.1`. The npm override applies only to
 | Footfall and anatomy figures | `docs/models/*/img/` | mesozoic-labs, as listed in `scripts/pull-labs-data.mjs` |
 | Text, page layout and other figures | `docs/`, `blog/`, `src/`, `static/img/` | Written here |
 
-Don't edit the generated files by hand. [SOURCES.md](static/img/animals/SOURCES.md) records how each picture was made.
+Don't edit the generated files by hand. [SOURCES.md](static/img/animals/SOURCES.md) records how each picture was made. Link readers to the current sculpt guide on `mesozoic-skins/main`. For a rendered image, recording or 3D export, cite the exact skins commit in the credits and rebuild instructions.
 
 The [flight guide](docs/flight-models.mdx) starts with a snapshot made by running `python -m examples.quetzalcoatlus_northropi.validate` in mesozoic-labs. The current pin predates that example. The [data update](#refresh-the-data-from-mesozoic-labs) automatically adopts its `validation.json` on the first pull from a commit containing the example. From then on, the same checks as for the octopus trials apply.
 

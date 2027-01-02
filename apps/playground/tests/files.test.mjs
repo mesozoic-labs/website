@@ -57,6 +57,10 @@ for (const {id, folder, about, measured} of walkers)
       assert.equal(typeof about[key], 'number', `about.json says nothing about "${key}"`);
     assert.ok(places[about.place], `there is no folder places/${about.place}`);
     assert.match(about.sources, /^https:\/\/github\.com\/mesozoic-labs\//);
+    if (animal) {
+      assert.equal(about.sources, `https://github.com/mesozoic-labs/mesozoic-skins/tree/main/${id}/sculpt`);
+      assert.match(about.skinCommit, /^[0-9a-f]{40}$/, 'Record the exact skins commit used for model.glb');
+    }
     for (const view of [about.view, about.tall])
       for (const key of ['yaw', 'pitch', 'far', 'up', 'ahead']) assert.equal(typeof view[key], 'number', key);
     const {animations, skins, extensionsRequired = []} = parts(`${folder}/model.glb`);
