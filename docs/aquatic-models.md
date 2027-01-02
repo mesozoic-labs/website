@@ -5,7 +5,7 @@ description: Train two free-swimming cephalopods in MuJoCo, inspect their report
 
 # Aquatic models
 
-*Nanaimoteuthis* swims with paired fins. *Keuppia* uses a simulated mantle jet and a tendon-driven arm. Both train as free bodies in still seawater. [Train either animal](#train-the-preliminary-control-tasks) to hold station, swim, follow a direction or recover after a disturbance.
+*Nanaimoteuthis* swims with paired fins. *Keuppia* uses a simulated mantle jet and a tendon-driven arm. Both train as free bodies in still seawater. [Train either animal](#train-a-swimmer) to hold station, swim, follow a direction or recover after a disturbance.
 
 Open a simulation below and press **Play swim** or **Play arm curl** to watch the scripted trial. The dry *Keuppia* trial isolates the arm mechanism. The [open-water model](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/keuppia_levante/OPEN_WATER.md) removes the mount and the deck for training.
 
@@ -72,22 +72,17 @@ MuJoCo 3.10's ellipsoid model supplies the velocity-dependent terms of added mas
 
 A new swimmer can pass its compiled MJCF, body name and controller to `environments.shared.motion.open_water.sample_swimmer(model, root_body, control, seconds)`. Pass `step=solver.step` when using the added-mass solver. The body must contain the moving animal as its subtree and face along local +X. The controller receives `(model, data)` and sets actuator commands each physics step. The returned trace contains poses for replay, and `trace.metrics()` reports displacement, turn angle, depth change and peak simultaneous contacts. Record a neutral control and a fluid-off run alongside the commanded motions. Set tolerances for the new body size and stroke period.
 
-## Train the preliminary control tasks
+<a id="train-the-preliminary-control-tasks" />
 
-Both swimmers have four independent PPO tasks. Each task compares the trained policy with neutral controls. A passing result is experimental and does not earn curriculum certification.
+## Train a swimmer
+
+Choose [*Nanaimoteuthis*](/docs/models/nanaimoteuthis_haggarti/anatomical) or [*Keuppia*](/docs/models/keuppia_levante/anatomical). Both models use PPO. You can [train with GitHub Actions](/docs/getting-started/quick-start#train-with-github-actions) using the same species, embodiment, behavior and step budget as in Colab.
 
 1. Open the [SB3 notebook](https://colab.research.google.com/github/mesozoic-labs/mesozoic-labs/blob/main/notebooks/sb3_training.ipynb). In section 2, set `SPECIES` to `nanaimoteuthis_haggarti` or `keuppia_levante` and `EMBODIMENT` to `anatomical`.
 2. Choose a `BEHAVIOR` from the table below and check `SEED` and `USE_GOOGLE_DRIVE`. Keep `MODE` on `train` and `ALGORITHM` on `ppo`. Set `TOTAL_TIMESTEPS = 5120` for one PPO update. A blank budget requests **11,000,000 steps** for Hold, which can take hours, or 5,120 steps for other behaviors. At 100 decisions per second, each rollout covers 51.2 simulated seconds. The [training guide](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/SB3_TRAINING.md) covers custom budgets and checkpoint evaluation.
-3. Select **Runtime → Run all** to train and display the report. With Drive enabled, look in `MyDrive/mesozoic-labs/logs/<species>/anatomical/ppo_screen/<run_id>/` for the saved policy and measurements.
+3. Select **Runtime → Run all** to train and display the report. Compare the policy with neutral controls on the same starts.
 
-To check the same settings from the repository root before training locally, install the training dependencies and run a preflight.
-
-```bash
-python -m pip install -c constraints.txt -e ".[train]"
-python -m environments.shared.train --species keuppia_levante --embodiment anatomical run --mode preflight --behavior hold --total-timesteps 5120
-```
-
-Change `--mode preflight` to `--mode train` to run one update. The local trainer saves results in `logs/<species>/anatomical/ppo_screen/<run_id>/`.
+The bodies of *Nanaimoteuthis* and *Keuppia* were rebuilt on 23 and 26 December 2026. The trainer refuses checkpoints made with the earlier bodies.
 
 To reopen a completed run, set `MODE = "view"`, paste its absolute directory path into `REPORT_DIR` and select **Run all** again.
 
@@ -105,21 +100,24 @@ The episode plots compare the requested and measured paths in X, Y and Z.
 Use a new policy or a Hold checkpoint of the same species when moving from
 the earlier horizontal-only follow task.
 
-To choose your own output paths, use the swimmer trainer directly. Each command runs one PPO update and needs a fresh directory.
+For one PPO update locally, run either command from the repository root. The [run directory](/docs/getting-started/quick-start#find-your-results) follows the same layout as Colab.
 
 ```bash
-python -m environments.shared.motion.train_marine keuppia_levante --behavior hold --timesteps 5120 --output /tmp/keuppia-hold
-python -m environments.shared.motion.train_marine nanaimoteuthis_haggarti --behavior follow_direction --timesteps 5120 --output /tmp/fin-direction
+python -m pip install -c constraints.txt -e ".[train,viz]"
+python -m environments.shared.train --species keuppia_levante --embodiment anatomical \
+  run --mode train --behavior hold --total-timesteps 5120
+python -m environments.shared.train --species nanaimoteuthis_haggarti --embodiment anatomical \
+  run --mode train --behavior follow_direction --total-timesteps 5120
 ```
 
 Each run compares the policy and neutral controls on the same starts at 2 ms and 1 ms. Begin with `reports/summary.md` and `reports/report.png`. Check `reports/pairs.csv` for timestep disagreements and `reports/episodes.csv` for the first limit each trial crossed. Evaluations measure whole-body water forces and mechanical work by default. For *Keuppia*, work measures what the jet and tendons transfer to the body. It excludes energy carried away by expelled water. See the [swimming task definitions](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/motion/SWIMMING.md) for the criteria.
 
-To check the saved *Keuppia* policy on two more starts, load its checkpoint with zero additional decisions. Only load checkpoints you trust.
+To check the saved *Keuppia* policy on two more starts, load its checkpoint with zero additional decisions. Set `RUN_DIR` to the absolute path of your Hold run. Only load checkpoints you trust.
 
 ```bash
 python -m environments.shared.motion.train_marine keuppia_levante --behavior hold \
-    --checkpoint /tmp/keuppia-hold/hold.zip --timesteps 0 --eval-seeds 9002 8007 \
-    --record-forces --output /tmp/keuppia-check
+    --checkpoint "$RUN_DIR/hold.zip" --timesteps 0 --eval-seeds 9002 8007 \
+    --record-forces
 ```
 
 ### Reproduce the fin steering pilot

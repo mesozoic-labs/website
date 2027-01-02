@@ -59,7 +59,9 @@ The [shared menu](../../src/data/navigation.json), [scene registry](../../src/da
 | `tools/` | The scripts that make the files in `walkers/` and `places/` |
 | `tests/` | The checks |
 
-Each animal folder has one entry in the shared scene registry. The robot is a companion in the land scenes.
+Each animal folder has one entry in the shared scene registry. Its ID matches an anatomical model in
+the [Labs catalog](../../src/data/species.generated.json). Only species with a prepared 3D scene appear
+in the Playground. The robot is a companion in the land scenes.
 
 ## Add an animal, or a finer version of one
 
@@ -83,19 +85,20 @@ The animals are built in [mesozoic-skins](https://github.com/mesozoic-labs/mesoz
 
 For a finer version, change `skin.json`, or take the newer release and update both `madeFrom` and `skinCommit` in `about.json`. Get the full commit with `git rev-parse HEAD` in the skins checkout. Then go on from step 3.
 
-### Reproduce the experimental Quetzalcoatlus glide
+### Reproduce the Quetzalcoatlus glide
 
 The [flight rig](https://github.com/mesozoic-labs/mesozoic-skins/tree/a0e9a5cd9db83ef5c7ac73481c3bf098044c4ab8/quetzalcoatlus_northropi/sculpt)
-uses the same shoulder joints as the [MuJoCo experiment](https://github.com/mesozoic-labs/mesozoic-labs/tree/653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi).
-It is in development. Use matching checkouts of both repositories beside `website`. Build the skin there
-following its guide, keeping `skin.npz` and `textures/` under `mesozoic-skins/build/quetzalcoatlus_northropi/`.
+uses the same shoulder joints as the [MuJoCo model](https://github.com/mesozoic-labs/mesozoic-labs/tree/main/environments/quetzalcoatlus_northropi).
+Check out both repositories beside `website`. Use the Labs commit in [labs-data.json](../../labs-data.json)
+and the skins commit in [about.json](walkers/quetzalcoatlus_northropi/about.json). Build the skin following
+its guide, keeping `skin.npz` and `textures/` under `mesozoic-skins/build/quetzalcoatlus_northropi/`.
 With the training environment activated, run these commands from `apps/playground/`.
 
 ```sh
 animal=quetzalcoatlus_northropi
 build=$(realpath "../../../mesozoic-skins/build/$animal")
-(cd ../../../mesozoic-labs && python -m examples.quetzalcoatlus_northropi.audit --trace "$build/flight.npz")
-node tools/walker.mjs "$animal" "../../../mesozoic-labs/examples/$animal/model.xml" "$build" "$build/flight.npz"
+(cd ../../../mesozoic-labs && python -m environments.quetzalcoatlus_northropi.anatomical.audit --trace "$build/flight.npz")
+node tools/walker.mjs "$animal" "../../../mesozoic-labs/environments/$animal/anatomical/assets/${animal}_anatomical.xml" "$build" "$build/flight.npz"
 npm run pictures -- "$animal"
 ```
 

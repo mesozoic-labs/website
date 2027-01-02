@@ -7,7 +7,7 @@ export interface Animal {
   summary: string;
   image: string;
   models: Species[];
-  /** Habitat of the animal, independent of the medium used for its experiment. */
+  /** Habitat of the animal, independent of the setting of a recorded trial. */
   habitat: 'aerial' | 'marine' | 'terrestrial' | null;
 }
 
@@ -71,8 +71,8 @@ export const KEUPPIA: Animal = {
   name: 'Keuppia',
   scientificName: 'Keuppia levante',
   habitat: 'marine',
-  summary: 'Three tendons curl a simulated robot arm on a tabletop. In the Playground, Keuppia swims in a shallow sea.',
-  image: '/img/animals/keuppia_levante-robot.webp',
+  summary: 'A jet propels Keuppia through open water. A tabletop trial shows how three tendons curl one arm.',
+  image: '/img/animals/keuppia_levante-anatomical.webp',
   models: [],
 };
 
@@ -107,11 +107,12 @@ export const TRICERATOPS: Animal = {
   habitat: 'terrestrial',
 };
 
-const standalone: Animal[] = [KEUPPIA, NANAIMOTEUTHIS, QUETZALCOATLUS, TRICERATOPS, STEGOSAURUS];
+const profiles: Animal[] = [KEUPPIA, NANAIMOTEUTHIS, QUETZALCOATLUS, TRICERATOPS, STEGOSAURUS];
 
-const byProfileSlug = new Map(standalone.map(animal => [animal.slug, animal]));
+const byProfileSlug = new Map(profiles.map(animal => [animal.slug, animal]));
 for (const model of ALL_MODELS) {
-  const existing = byProfileSlug.get(model.species);
+  // The published Stegosaurus profile uses the genus as its URL.
+  const existing = byProfileSlug.get(model.species === 'stegosaurus_stenops' ? STEGOSAURUS.slug : model.species);
   if (existing) {
     existing.models.push(model);
   } else {

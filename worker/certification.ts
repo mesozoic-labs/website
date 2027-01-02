@@ -30,8 +30,9 @@ export async function generateStatus(check = checkReplay) {
     checkedAt: new Date().toISOString(),
     unavailable: assessments.some(row => row.unavailable),
     behaviors: behaviorRows(assessments).map(publicRow),
-    studies: STUDIES.map(({species, habitat, stage, status, validationPassed, guide, title, budget}) => ({
+    studies: STUDIES.map(({species, embodiment, habitat, stage, status, validationPassed, guide, title, budget}) => ({
       species,
+      embodiment,
       habitat,
       stage,
       title,
@@ -39,7 +40,7 @@ export async function generateStatus(check = checkReplay) {
       validationPassed,
       budget,
       guide,
-      action: status === 'experimental' ? 'experiment' : 'review',
+      action: status === 'training' ? 'train' : 'review',
     })),
   };
 }
@@ -51,6 +52,8 @@ export async function certificationFile(request: Request, cache: Cache) {
   // parameters, but never reuse a snapshot across catalog revisions.
   const key = new URL('/certification-status.json', request.url);
   key.searchParams.set('catalog', commit);
+  // Refresh study labels even when the Labs revision is unchanged. Behavior rows remain v1.
+  key.searchParams.set('studies', '2');
   let response = await cache.match(key.href);
   if (!response) {
     const data = await generateStatus();

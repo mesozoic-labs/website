@@ -3,23 +3,27 @@ sidebar_position: 1
 sidebar_label: Anatomical
 title: Quetzalcoatlus northropi (Anatomical)
 pagination_label: Quetzalcoatlus northropi (Anatomical)
-description: Explore the wing geometry, controls and measured glide of the experimental Quetzalcoatlus northropi model in MuJoCo.
+description: Explore the wing geometry, controls and measured glide of the Quetzalcoatlus northropi model in MuJoCo.
 ---
 
 import FlightRecording from '@site/src/components/GlideComparison/FlightRecording';
 import WingPanels from '@site/src/components/GlideComparison/WingPanels';
+import SpeciesCatalog from '@site/src/components/SpeciesCatalog';
+import {requireModel} from '@site/src/data/species';
+
+export const MODEL = requireModel('quetzalcoatlus_northropi', 'anatomical');
 
 # Quetzalcoatlus flight model
 
 A 10 m wingspan gives this giant pterosaur plenty of reach. How much control can it get from a slight change in the tilt of each wing? In the first test, both shoulders hold the same pitch target throughout a glide. In a second test a script continually adjusts the two wings to correct a bank.
 
-[Turn the model](/animals/quetzalcoatlus_northropi) to follow the arms to the wingtips, [watch the flight trials](/animals/quetzalcoatlus_northropi/simulations#glide) or [run the experiment](/docs/flight-models#run-the-experiment) from a source checkout. Both tests start in the air. Both replays use scripted controls. There is no published policy or certification for this study.
+[Turn the model](/animals/quetzalcoatlus_northropi) to follow the arms to the wingtips, [watch the flight trials](/animals/quetzalcoatlus_northropi/simulations#glide) or [run the glide](/docs/flight-models#run-the-glide) from a source checkout. Both tests start in the air. Both replays use scripted controls. There is no published policy or certification for this study.
 
 ## Anatomy
 
 The [type specimen](/animals/quetzalcoatlus_northropi/fossils) preserves a 544 mm left upper arm bone and other parts of one wing. The reconstruction puts the elbow about 540 mm from the shoulder. A long fourth finger runs along the outer part of each wing. The sculpt gives it about 47% of the reach from shoulder to tip. The shape of the head, the trailing edge of the membrane and the distribution of body mass remain uncertain.
 
-The [Blender skin](https://github.com/mesozoic-labs/mesozoic-skins/tree/main/quetzalcoatlus_northropi/sculpt) moves with three rigid bodies in [MuJoCo](https://github.com/mesozoic-labs/mesozoic-labs/blob/982926b23d1f4e94e16f40bc189e369cd0794766/environments/quetzalcoatlus_northropi/anatomical/assets/quetzalcoatlus_northropi_anatomical.xml). The torso carries the head, neck and legs together. Each wing has two hinges at the shoulder, one to raise the tip and one to tilt the leading edge. The elbow, wrist and finger hold a fixed pose during the glide.
+The [Blender skin](https://github.com/mesozoic-labs/mesozoic-skins/tree/main/quetzalcoatlus_northropi/sculpt) moves with three rigid bodies in [MuJoCo](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/quetzalcoatlus_northropi/anatomical/assets/quetzalcoatlus_northropi_anatomical.xml). The torso carries the head, neck and legs together. Each wing has two hinges at the shoulder, one to raise the tip and one to tilt the leading edge. The elbow, wrist and finger hold a fixed pose during the glide.
 
 | Quantity | Value in the model | Basis |
 | --- | --- | --- |
@@ -59,7 +63,7 @@ The upward force of the air peaked at 1,980 N, just above the model’s weight o
 
 **A centimeter changes the result.** Moving just the torso’s center of mass 1 cm toward the bill increased the descent from 6.39 m to 19.81 m. Moving it 1 cm toward the feet instead produced a climb of 3.51 m. The bones cannot locate the living animal’s center of mass to this precision.
 
-The [sensitivity tests](https://github.com/mesozoic-labs/mesozoic-labs/blob/982926b23d1f4e94e16f40bc189e369cd0794766/environments/quetzalcoatlus_northropi/anatomical/assets/audit.json) change one input at a time. In the mass tests all masses and inertias scale together. In the area tests only the factor multiplying the air forces changes. The wings keep their original shape and the script keeps its original settings.
+The [sensitivity tests](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/quetzalcoatlus_northropi/anatomical/assets/audit.json) change one input at a time. In the mass tests all masses and inertias scale together. In the area tests only the factor multiplying the air forces changes. The wings keep their original shape and the script keeps its original settings.
 
 | Mass | Effective area | Forward travel in 4 s | Height change |
 | ---: | ---: | ---: | ---: |
@@ -77,7 +81,7 @@ The heaviest case missed the 10 m descent limit. Using the area of the visible w
 
 <FlightRecording study="bank" />
 
-Start the model tilted to one side. Even a small bank can carry it far off course. Every 50 ms, a [feedback controller](https://github.com/mesozoic-labs/mesozoic-labs/blob/982926b23d1f4e94e16f40bc189e369cd0794766/environments/quetzalcoatlus_northropi/anatomical/audit.py) reads the bank angle, roll rate and sideways speed. It lowers the pitch target of one wing and raises the other. All five starting angles from −5° to +5° completed four seconds with either controller.
+Start the model tilted to one side. Even a small bank can carry it far off course. Every 50 ms, a [feedback controller](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/quetzalcoatlus_northropi/anatomical/audit.py) reads the bank angle, roll rate and sideways speed. It lowers the pitch target of one wing and raises the other. All five starting angles from −5° to +5° completed four seconds with either controller.
 
 **Level wings can hide a change in heading.** From a 5° bank, feedback kept the center of mass within 22 cm of the original line, but the torso ended up pointing 23.22° away from that line. With fixed targets the heading changed by only 0.25°. The controller ignores heading and the air model omits drag along the wingspan. This test measures roll recovery and sideways drift.
 
@@ -90,22 +94,9 @@ Start the model tilted to one side. Even a small bank can carry it far off cours
 
 With a 5° initial bank, feedback reduced the largest bank angle in the last second from 1.81° to 0.13°. The model gave up an extra 0.32 m of height to make the correction. In the last row, a torque of 250 N·m about the forward axis acted on the torso from 1.0 to 1.1 seconds.
 
-## Train a glide policy
-
-Can a trained policy keep the glider closer to its starting line than the feedback controller? In section 2 of the [SB3 notebook in Colab](https://colab.research.google.com/github/mesozoic-labs/mesozoic-labs/blob/main/notebooks/sb3_training.ipynb), set `SPECIES = "quetzalcoatlus_northropi"`, `EMBODIMENT = "anatomical"`, `BEHAVIOR = "glide"`, `ALGORITHM = "ppo"` and `MODE = "train"`. Enter `TOTAL_TIMESTEPS = 800` for one rollout and select **Runtime → Run all**. Use multiples of 800 steps for longer runs. Leaving the budget blank requests [32,000 steps](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/configs/quetzalcoatlus_northropi/anatomical/glide.toml).
-
-For the same short run locally, start in the repository root.
-
-```bash
-python -m pip install -c constraints.txt -e ".[train]"
-python -m environments.shared.train --species quetzalcoatlus_northropi --embodiment anatomical run --mode train --behavior glide --total-timesteps 800
-```
-
-Open `logs/quetzalcoatlus_northropi/anatomical/ppo_screen/<run_id>/evaluation.json` and compare peak drift, final heading and height lost on the five banked starts and the roll disturbance. This is an independent experiment and does not earn curriculum certification.
-
 ## Gymnasium task
 
-The [glide environment](https://github.com/mesozoic-labs/mesozoic-labs/blob/982926b23d1f4e94e16f40bc189e369cd0794766/environments/quetzalcoatlus_northropi/anatomical/env.py) has the registered ID `MesozoicLabs/QuetzalcoatlusNorthropi-Anatomical-v0`. At reset it samples a bank uniformly from −5° to +5°. A positive bank raises the left wing.
+The [GlideEnv](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/quetzalcoatlus_northropi/anatomical/env.py) task has the Gymnasium ID `MesozoicLabs/QuetzalcoatlusNorthropi-Anatomical-v0`. At reset it samples a bank uniformly from −5° to +5°. A positive bank raises the left wing.
 
 | Input or output | Meaning |
 | --- | --- |
@@ -117,9 +108,17 @@ The [glide environment](https://github.com/mesozoic-labs/mesozoic-labs/blob/9829
 
 The reward tracks a center-of-mass velocity of 24 m/s forward, zero sideways and 1.7 m/s down. It is `exp(−cost)`. The cost adds a quarter of the squared velocity error, `10 × (1 − cos(tilt))` for torso tilt, and 0.05 times the sum of squared actions. A torso tilt beyond 45°, forward speed below 15 m/s or altitude at or below zero ends the episode with zero reward. Reaching the time limit truncates the episode.
 
+<a id="train-a-glide-policy" />
+
+## Train a glide
+
+Choose `glide` to train a policy to change the pitch of each wing. Use 800 decisions for one rollout, or leave the budget blank for the full run. Compare the saved policy with fixed wing targets and the feedback controller on the [banked starts](#correcting-a-bank).
+
+<SpeciesCatalog species={MODEL} />
+
 ## Reproduce the checks
 
-From the root of the [flight experiment checkout](https://github.com/mesozoic-labs/mesozoic-labs/tree/982926b23d1f4e94e16f40bc189e369cd0794766), install the base dependencies and run both reports.
+From the root of the [Mesozoic Labs repository](https://github.com/mesozoic-labs/mesozoic-labs/tree/main), install the base dependencies and run both reports.
 
 ```bash
 python -m pip install -c constraints.txt -e .
@@ -130,9 +129,9 @@ python -m environments.quetzalcoatlus_northropi.anatomical.audit
 To try the feedback controller on one banked start, run the following in the same checkout. Replace `level_wings(obs)` with `[0.0, 0.0]` to keep both targets fixed.
 
 ```python
+from environments.quetzalcoatlus_northropi.anatomical.audit import level_wings
 import gymnasium as gym
 import environments
-from environments.quetzalcoatlus_northropi.anatomical.audit import level_wings
 
 with gym.make("MesozoicLabs/QuetzalcoatlusNorthropi-Anatomical-v0") as env:
     obs, info = env.reset(seed=0, options={"bank_deg": 5})
@@ -143,6 +142,14 @@ with gym.make("MesozoicLabs/QuetzalcoatlusNorthropi-Anatomical-v0") as env:
             break
 ```
 
-The [PPO training script](https://github.com/mesozoic-labs/mesozoic-labs/blob/982926b23d1f4e94e16f40bc189e369cd0794766/environments/quetzalcoatlus_northropi/anatomical/train.py) can also score a saved run with `--evaluate` followed by the trusted run directory. See the [anatomy and motion review](https://github.com/mesozoic-labs/mesozoic-labs/blob/982926b23d1f4e94e16f40bc189e369cd0794766/docs/reviews/QUETZALCOATLUS_GLIDE.md) for the evidence and checks behind the reconstruction.
+For one training rollout, install the training dependencies in the same checkout. The [PPO trainer](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/quetzalcoatlus_northropi/anatomical/train.py) writes the scores to `evaluation.json` alongside the policy and observation statistics.
+
+```bash
+python -m pip install -c constraints.txt -e ".[train]"
+python -m environments.shared.train --species quetzalcoatlus_northropi --embodiment anatomical \
+  run --mode train --behavior glide --total-timesteps 800
+```
+
+See the [anatomy and motion review](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/QUETZALCOATLUS_GLIDE.md) for the evidence and checks behind the reconstruction.
 
 Model views and recordings by Mesozoic Labs · [Credits and licenses](/licenses/animal-media.txt)

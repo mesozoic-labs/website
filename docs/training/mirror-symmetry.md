@@ -189,7 +189,7 @@ Arm M, chosen on physics r12 and carried unchanged to r13, keeps mirror-KL PPO.
 No hold has been trained on r13 yet. Hold scores lean, stagger and foot
 pressure from the first step when the physical conditions allow it. It drops
 the width bonus. Recover retains the 140-step delay and the settled width
-target. The critic clock defaults to off across all species and stages.
+target. The critic clock defaults to off across all stages of the land curriculum.
 The notebook skips Hold even when the clock is requested because Arm M has
 no reward tied to elapsed steps.
 

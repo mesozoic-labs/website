@@ -95,7 +95,7 @@ export function Credit({specimen}: {specimen: Specimen}) {
 
 function ReconstructionCredit({specimen}: {specimen: keyof typeof reconstructions}) {
   const {skinCommit, sources, madeFrom} = reconstructions[specimen];
-  const version = specimen === 'quetzalcoatlus' ? `experimental flight rig ${skinCommit.slice(0, 7)}` : madeFrom;
+  const version = specimen === 'quetzalcoatlus' ? `flight rig ${skinCommit.slice(0, 7)}` : madeFrom;
   return (
     <>
       <a href={sources.replace('/tree/main/', `/tree/${skinCommit}/`)}>Mesozoic Labs · {version}</a> ·{' '}

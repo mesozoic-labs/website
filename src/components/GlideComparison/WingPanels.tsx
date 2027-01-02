@@ -2,7 +2,7 @@ import {useId, useState} from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './styles.module.css';
 
-// Distances from examples/quetzalcoatlus_northropi/audit.json, using strip_model in audit.py.
+// Distances from environments/quetzalcoatlus_northropi/anatomical/assets/audit.json, using strip_model in audit.py.
 const views = [
   {
     label: 'Skin only',

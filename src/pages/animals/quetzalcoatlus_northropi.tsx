@@ -16,9 +16,9 @@ import {QUETZALCOATLUS} from '@site/src/data/animals';
 import trial from '@site/src/data/studies/quetzalcoatlus_northropi/validation.json';
 
 // Match the source links to the measurements copied by pull-labs-data.
-const experiment = `${revision.commit}/environments/quetzalcoatlus_northropi/anatomical`;
+const flight = `${revision.commit}/environments/quetzalcoatlus_northropi/anatomical`;
 const repository = 'https://github.com/mesozoic-labs/mesozoic-labs/';
-const study = repository + 'blob/' + experiment + '/assets/';
+const study = repository + 'blob/' + flight + '/';
 const model = '/docs/models/quetzalcoatlus_northropi/anatomical';
 const {src: glide, label: glideLabel} = glideRecording;
 const glideClip = {
@@ -55,13 +55,13 @@ function MovementTests() {
           </>
         }
         caption="Gravity and airflow determine the descent. Both recordings use scripts. The study has no published policy."
-        guide="/docs/flight-models#run-the-experiment"
+        guide="/docs/flight-models#run-the-glide"
         guideLabel="Run this trial"
-        code={repository + 'tree/' + experiment}
+        code={repository + 'tree/' + flight}
         recording={flightSource(glide)}
       />
       <TrialResults
-        source={study + 'validation.json'}
+        source={study + 'assets/validation.json'}
         values={[
           ['Trial duration', trial.simulation_seconds + ' s'],
           ['Forward travel', trial.glide.forward_m.toFixed(2) + ' m'],
@@ -77,6 +77,7 @@ function MovementTests() {
         <nav className={styles.trialLinks} aria-label="Flight comparisons">
           <Link to="#movements">Wing tilt and lift</Link>
           <Link to="#bank">Bank correction</Link>
+          <Link to={model + '#train-a-glide'}>Train a glide</Link>
         </nav>
       </TrialResults>
       <section aria-labelledby="movements">
@@ -149,7 +150,7 @@ function MovementTests() {
               </p>
               <p>
                 <Link to={model + '#correcting-a-bank'}>How the controller works</Link> ·{' '}
-                <a href={study + 'audit.json'}>Bank and disturbance tests</a>
+                <a href={study + 'assets/audit.json'}>Bank and disturbance tests</a>
               </p>
             </div>
           </article>
@@ -186,7 +187,7 @@ export function QuetzalcoatlusStudy({simulations = false}: {simulations?: boolea
           image={QUETZALCOATLUS.image}
           alt="A long-necked pterosaur with a pointed bill, a crest and two outstretched wings tapering to narrow tips"
           caption="MuJoCo · Wings extended"
-          source={study + 'quetzalcoatlus_northropi_anatomical.xml'}
+          source={study + 'assets/quetzalcoatlus_northropi_anatomical.xml'}
           simulations={simulations}
           renderProfile={pose => (
             <ProfileTrial

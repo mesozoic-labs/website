@@ -1,12 +1,16 @@
 ---
 sidebar_position: 1
-sidebar_label: Walking and training
+sidebar_label: Anatomical
 title: Stegosaurus stenops (Anatomical)
 pagination_label: Stegosaurus stenops (Anatomical)
-description: Reproduce the scripted Stegosaurus walk in MuJoCo, check the foot loads and train a policy to adjust the motor torques.
+description: Watch Stegosaurus shift its weight during a scripted MuJoCo walk, check the foot loads and train a policy to adjust the walk.
 ---
 
 import {SimulationPreview} from '@site/src/components/SimulationPreview';
+import SpeciesCatalog from '@site/src/components/SpeciesCatalog';
+import {requireModel} from '@site/src/data/species';
+
+export const MODEL = requireModel('stegosaurus_stenops', 'anatomical');
 
 # Stegosaurus stenops (Anatomical)
 
@@ -16,7 +20,7 @@ How does a **1,560 kg** animal lift a hind foot when the back legs support nearl
 
 <SimulationPreview animal="stegosaurus" />
 
-Follow one foot from landing to landing. Each stride covers **0.46 m in 1.85 seconds**. The right hind foot lands first, followed by the right front, left hind and left front. The script fixes the sequence and timing. You can also [train a walking policy](#train-a-walking-policy) to adjust the motor torques.
+Follow one foot from landing to landing. Each stride covers **0.46 m in 1.85 seconds**. The right hind foot lands first, followed by the right front, left hind and left front. The script fixes the sequence and timing. This replay uses the script alone. You can also [train a walking policy](#train-a-walking-policy) to adjust the motor commands.
 
 [Animal profile](/animals/stegosaurus) · [Fossil record](/animals/stegosaurus/fossils) · [Source model and walking tests](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/stegosaurus_stenops/README.md)
 
@@ -74,15 +78,14 @@ python -m environments.stegosaurus_stenops.anatomical
 
 ## Train a walking policy
 
-Can small changes to the motor commands keep the torso closer to its planned path? Every 50 ms the policy can adjust each of 16 motor torques by up to 5% of its limit. Zero adjustment reproduces the scripted walk. An episode includes one second to settle and four strides on a level floor.
+The `locomote` task gives the policy four strides to follow the planned path of the trunk. Every 50 ms the policy can adjust each of 16 motor torques by up to 5% of its limit. Zero action reproduces the reference walk. Try it with Gymnasium ID `MesozoicLabs/StegosaurusStenops-Anatomical-v0`.
 
-In section 2 of the [SB3 notebook in Colab](https://colab.research.google.com/github/mesozoic-labs/mesozoic-labs/blob/main/notebooks/sb3_training.ipynb), choose `SPECIES = "stegosaurus_stenops"`, `EMBODIMENT = "anatomical"`, `BEHAVIOR = "locomote"`, `ALGORITHM = "ppo"` and `MODE = "train"`. Set `TOTAL_TIMESTEPS = 168` for one rollout and select **Runtime → Run all**. Longer runs use multiples of 168 steps. A blank budget uses the [default of 3,360 steps](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/configs/stegosaurus_stenops/anatomical/walk.toml).
+<SpeciesCatalog species={MODEL} />
 
-To train locally, run these commands from the repository root.
+For one training rollout, run the following from the same checkout. Open `evaluation.json` in the [run directory](/docs/getting-started/quick-start#find-your-results) to check how closely the torso followed the planned path.
 
 ```bash
 python -m pip install -c constraints.txt -e ".[train]"
-python -m environments.shared.train --species stegosaurus_stenops --embodiment anatomical run --mode train --behavior locomote --total-timesteps 168
+python -m environments.shared.train --species stegosaurus_stenops --embodiment anatomical \
+  run --mode train --behavior locomote --total-timesteps 168
 ```
-
-Open `logs/stegosaurus_stenops/anatomical/ppo_screen/<run_id>/` to check whether the policy finished the walk. Compare forward travel, sideways drift and final tracking error with the reference walk. This independent experiment requires no Hold checkpoint and does not earn curriculum certification.

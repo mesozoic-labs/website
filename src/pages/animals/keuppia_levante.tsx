@@ -1,3 +1,4 @@
+import Link from '@docusaurus/Link';
 import type {ReactNode} from 'react';
 import Layout from '@theme/Layout';
 import {profileTitle} from '@site/src/components/AnimalPage/metadata';
@@ -95,6 +96,7 @@ export function KeuppiaStudy({simulations = false}: {simulations?: boolean}) {
                   close the tip came to its starting point after six seconds. It was still moving slightly at that
                   point.
                 </p>
+                <Link to="/docs/models/keuppia_levante/anatomical#train-in-open-water">Train in open water</Link>
               </TrialResults>
             </>
           }

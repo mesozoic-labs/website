@@ -5,12 +5,13 @@ description: Train a land model to stand, recover, walk and follow a direction. 
 
 # Behavior Recipes
 
-Nine land models support hold, recover, locomote and follow direction. Each behavior has a policy and its own gate. Later behaviors can
-reuse certified checkpoints from earlier stages. The [behavior certification board](/collaborate#certification) tracks these stages separately from the independent Stegosaurus walking, [swimming](/docs/aquatic-models#train-the-preliminary-control-tasks) and [gliding](/docs/flight-models) experiments.
+For a first training run, [choose your model and step budget](/docs/getting-started/quick-start#train-a-model-in-google-colab). All models support PPO in the SB3 notebook, [GitHub Actions](/docs/getting-started/quick-start#train-with-github-actions) and the terminal.
+
+This guide covers the **nine models in the land curriculum**. Each behavior has its own policy and a set of tests called a gate. Later behaviors can reuse certified checkpoints from earlier stages. Check the [behavior certification board](/collaborate#certification) for published results and tasks that need review. For tasks with independent evaluations, see the [Stegosaurus walk](/docs/models/stegosaurus_stenops/anatomical#train-a-walking-policy), [open-water swimming](/docs/aquatic-models#train-a-swimmer) and [Quetzalcoatlus glide](/docs/flight-models#train-a-glide).
 
 ## One chain, four deliverables {#one-trunk-one-leaf-per-behavior}
 
-All nine models in this curriculum train in the same order, **Hold → Recover → Locomote → Follow Direction**.
+The curriculum follows one sequence, **Hold → Recover → Locomote → Follow Direction**.
 Each stage must pass its gate before the next can start. Each certified policy
 can be published separately and reused by later stages.
 
@@ -105,7 +106,7 @@ env is reseeded before every evaluation as the locomote node's is, so `best_mode
 the observation noise drawn every step repeats only while the earlier episodes
 of an evaluation last as many steps as before).
 
-All nine models in this curriculum use the six-heading hold test. The earlier
+All nine curriculum models now use the six-heading hold test. The earlier
 [adult Triceratops](/docs/models/triceratops_horridus/anatomical) hold
 (`hold_quality/v2`) used fixed evaluation seeds and chose the checkpoint
 by reward. Older `hold_quality/v1` and `reward_and_length/v1` runs chose by
@@ -118,7 +119,7 @@ together.
 
 ## The stage manifest
 
-Each model declares its graph in `configs/<species>/<embodiment>/stages.toml` under
+Each curriculum model declares its graph in `configs/<species>/<embodiment>/stages.toml` under
 schema `mesozoic.stage-manifest/v2`. Per `[[stages]]` entry:
 
 | Key | Meaning |
@@ -187,7 +188,7 @@ the behavior those nodes were trained from, was renamed to 'locomote' (decision
 D-D82); use 'locomote'`.
 
 New land runs name stage directories by manifest position, `{position:02d}_{id}`.
-All nine models use `01_hold`, `02_recover`, `03_locomote` and `04_follow_direction`.
+The nine curriculum models use `01_hold`, `02_recover`, `03_locomote` and `04_follow_direction`.
 Older runs keep their original directories. Use stage IDs when selecting
 checkpoints. Legacy number `2` still means Locomote, now in third position.
 The file labels keep `stage1`, `stage2` for the
@@ -440,11 +441,11 @@ In the [SB3 notebook](https://colab.research.google.com/github/mesozoic-labs/mes
 choose `SPECIES`, `EMBODIMENT` and `BEHAVIOR` in section 2 and select
 **Runtime → Run all**. The notebook trains the selected behavior and displays a report.
 Select `follow_direction` for changing planar commands on land or a fixed 3D velocity
-for [swimmers](/docs/aquatic-models#train-the-preliminary-control-tasks). Both swimmers
+for [swimmers](/docs/aquatic-models#train-a-swimmer). Both swimmers
 use the `anatomical` embodiment.
 
 To read saved results, select `MODE = "view"` and set `REPORT_DIR` to the absolute path
-of the run directory. New runs for registered models keep the report at
+of the run directory. New curriculum runs keep the report at
 `reports/summary.md` and the inventory at `reports/index.json`. The
 `publication/` folder holds the CSV, manifest and any certified summary.
 Runs with `"report_layout": "run/v1"` in `provenance.json` support
@@ -473,7 +474,7 @@ also shows how to supply lowercase settings in `ADVANCED`.
 | `checkpoint_every` | blank | Save every 100,000 steps by default on staged runs. Set a positive interval to change it. |
 
 `run_id` names a directory under `<LOG_BASE>/<species>/<embodiment>/`.
-Choose `RUN_KIND` in section 2 to place the run in `<algorithm>/` for
+For the land curriculum, choose `RUN_KIND` in section 2 to place the run in `<algorithm>/` for
 certification, `<algorithm>_screen/` for a screen or pilot, or
 `<algorithm>_quick_test/` for a quick test. Leave `TOTAL_TIMESTEPS` blank
 for a quick test. Automatic trunk selection and seed-replicate discovery
@@ -553,7 +554,7 @@ must not be this run — certified nodes of an earlier run come in through
 `trunk_from`, never by pointing `run_id` at that run. `retrain_from` must name
 a node on the chosen behavior's chain.
 
-A session normally trains one behavior. For models with certification stages, select `hold`,
+A session normally trains one behavior. For the land curriculum, select `hold`,
 `recover`, `locomote` and `follow_direction` in successive sessions.
 Leave `TRUNK_FROM` on `"auto"` or set it to the run that certified the
 preceding stage. The trainer resolves the recipe label or stage ID with
@@ -607,8 +608,8 @@ identifies both the gate used during training and the one recorded in the
 verdict. A later judgement may change the gate. Publication checks the
 evidence against the recorded judgement.
 
-**Recover on a hold trunk.** `"recover"` resolves to `recover` on every
-land model:
+**Recover on a hold trunk.** `"recover"` resolves to `recover` for every
+model in the land curriculum.
 
 ```python
 BEHAVIOR = "recover"
@@ -620,7 +621,7 @@ unless `"retrain_from": "hold"` or `RUN_KIND = "quick_test"`), then the recover 
 is frozen from the hold handoff, the recover node trains, the
 frozen panel is rolled, and the `recover_quality/v1` verdict is enforced
 exactly like any other node's. `BEHAVIOR = "hold"` trains the hold node
-alone, on every model. The old
+alone on each curriculum model. The old
 `RUN_RECOVERY_STAGE` switch no longer exists.
 
 **Locomote on a Recover trunk.** Suppose that a run `recover_seed42` certified
@@ -745,8 +746,8 @@ either too. `--load` takes the checkpoint (`.zip` or its stem) and finds its
 VecNormalize sidecar beside it as `<stem>_vecnorm.pkl`; the handoff the
 curriculum promotes is the pair `models/handoff_choice.json` names on a command-tracking node,
 a six-heading hold or a recover node (so pass that pair to `--load`), else
-`robust_best_model`, else `best_model`. Every model
-trains through this one entry point,
+`robust_best_model`, else `best_model`. All curriculum models
+train through the same entry point,
 `python -m environments.shared.train --species <species> --embodiment <embodiment> <subcommand> ...`,
 and both identity flags are required.
 

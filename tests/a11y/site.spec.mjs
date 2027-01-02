@@ -423,6 +423,10 @@ test('Join in opens the next eligible land task and keeps studies usable when th
   const dialog = page.getByRole('dialog', {name: /Recover.*Velociraptor/});
   await expect(dialog.locator('pre')).toContainText('BEHAVIOR = "recover"');
   await expect(dialog.getByRole('link', {name: /Colab/})).toBeVisible();
+  await expect(dialog.getByRole('link', {name: /GitHub Actions/})).toHaveAttribute(
+    'href',
+    '/docs/getting-started/quick-start#train-with-github-actions',
+  );
   await expect(dialog).toContainText('Hold');
   await page.keyboard.press('Escape');
   await page.route(file, route => route.fulfill({status: 503}));
@@ -432,14 +436,14 @@ test('Join in opens the next eligible land task and keeps studies usable when th
   await expect(ready).toContainText('Quetzalcoatlus');
 });
 
-test('Join in keeps experimental and scripted studies distinct from land certifications', async ({page}) => {
+test('Join in separates independent PPO training and scripted trials from certifications', async ({page}) => {
   const snapshot = await generateStatus(async () => null);
   await page.route('**/certification-status.json', route => route.fulfill({json: snapshot}));
   await visit(page, '/collaborate#certification');
   const board = page.getByRole('region', {name: 'Behavior certification board'});
   const habitat = board.getByRole('combobox', {name: 'Habitat'});
   const ready = board.getByRole('list', {name: 'Ready to contribute'});
-  const studies = board.getByRole('region', {name: 'Experimental and scripted studies'});
+  const studies = board.getByRole('region', {name: 'Independent PPO training and scripted trials'});
   const table = board.getByRole('table', {name: 'Certification by model and behavior'});
 
   await habitat.selectOption({label: 'Marine'});
@@ -449,12 +453,20 @@ test('Join in keeps experimental and scripted studies distinct from land certifi
   await ready.getByRole('button', {name: /Keuppia/}).press('Enter');
   const swimmer = page.getByRole('dialog', {name: /Keuppia/});
   await swimmer.getByRole('combobox', {name: 'Behavior'}).selectOption({label: 'Follow direction'});
-  await expect(swimmer).toContainText('Experimental');
+  await expect(swimmer).toContainText('PPO training');
+  await expect(swimmer.getByRole('link', {name: 'Study guide'})).toHaveAttribute(
+    'href',
+    '/docs/models/keuppia_levante/anatomical#train-in-open-water',
+  );
   await expect(swimmer.locator('pre')).toContainText('follow_direction');
   await expect(swimmer.getByRole('link', {name: /Colab/})).toBeVisible();
+  await expect(swimmer.getByRole('link', {name: /GitHub Actions/})).toHaveAttribute(
+    'href',
+    '/docs/getting-started/quick-start#train-with-github-actions',
+  );
   await swimmer.getByRole('combobox', {name: 'Behavior'}).selectOption({label: 'Arm curl'});
   await expect(swimmer).toContainText('Scripted');
-  await expect(swimmer.getByRole('link', {name: /Colab/})).toHaveCount(0);
+  await expect(swimmer.getByRole('link', {name: /Colab|GitHub Actions/})).toHaveCount(0);
   await expectNoOverflow(page);
   await page.keyboard.press('Escape');
 
@@ -465,9 +477,17 @@ test('Join in keeps experimental and scripted studies distinct from land certifi
   const flight = page.getByRole('dialog', {name: /Quetzalcoatlus/});
   await expect(flight.locator('pre')).toContainText('BEHAVIOR = "glide"');
   await expect(flight.locator('pre')).toContainText('TOTAL_TIMESTEPS = 800');
+  await expect(flight.getByRole('link', {name: 'Study guide'})).toHaveAttribute(
+    'href',
+    '/docs/models/quetzalcoatlus_northropi/anatomical#train-a-glide',
+  );
   await expect(flight.getByRole('link', {name: /Colab/})).toBeVisible();
   await flight.getByRole('combobox', {name: 'Behavior'}).selectOption({label: 'Level glide'});
-  await expect(flight).toContainText('Scripted');
+  await expect(flight).toContainText('Scripted trial');
+  await expect(flight.getByRole('link', {name: 'Study guide'})).toHaveAttribute(
+    'href',
+    '/docs/flight-models#run-the-glide',
+  );
   await expect(flight.getByRole('link', {name: /Colab/})).toHaveCount(0);
   await expect(flight.getByRole('link', {name: 'View simulations'})).toHaveAttribute(
     'href',
@@ -486,6 +506,10 @@ test('Join in keeps experimental and scripted studies distinct from land certifi
   const walk = board.getByRole('dialog', {name: /Stegosaurus/});
   await expect(walk.locator('pre')).toContainText('BEHAVIOR = "locomote"');
   await expect(walk.locator('pre')).toContainText('TOTAL_TIMESTEPS = 168');
+  await expect(walk.getByRole('link', {name: 'Study guide'})).toHaveAttribute(
+    'href',
+    '/docs/models/stegosaurus_stenops/anatomical#train-a-walking-policy',
+  );
   await expect(walk.getByRole('link', {name: /Colab/})).toBeVisible();
   await walk.getByRole('combobox', {name: 'Behavior'}).selectOption({label: 'Reference walk'});
   await expect(walk.locator('pre')).toContainText('environments.stegosaurus_stenops.anatomical.validate');

@@ -9,7 +9,6 @@ function specimen(route, files) {
   const species = route.split('/').find(part => files.some(file => file.startsWith(part + '-')));
   const variant = route.endsWith('/robot') ? 'robot' : 'anatomical';
   if (species) {
-    if (species === 'keuppia_levante') return 'keuppia_levante-robot.webp';
     const preferred = species + '-' + variant + '.webp';
     if (files.includes(preferred)) return preferred;
     if (species === 'triceratops_horridus' && route.endsWith('/anatomical')) return 'triceratops-anatomical.webp';

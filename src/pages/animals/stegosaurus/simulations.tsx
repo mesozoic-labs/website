@@ -34,7 +34,10 @@ export default function StegosaurusSimulations() {
           7.05% of samples.{' '}
           <Link to="/docs/models/stegosaurus_stenops/anatomical#measuring-balance">Check the balance measurements</Link>
         </p>
-        <Link to="#simulation">See the scripted walk</Link>
+        <nav className={styles.trialLinks} aria-label="Stegosaurus walking">
+          <Link to="#simulation">See the scripted walk</Link>
+          <Link to="/docs/models/stegosaurus_stenops/anatomical#train-a-walking-policy">Train a walking policy</Link>
+        </nav>
       </TrialResults>
       <ModelFigure
         compact

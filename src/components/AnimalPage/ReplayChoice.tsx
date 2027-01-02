@@ -12,7 +12,7 @@ function revisions(plant: RecordedPlant) {
     .join(' · ');
 }
 
-export function CurrentPlant({plant}: {plant?: PlantContract}) {
+export function CurrentPlant({plant}: {plant?: PlantContract | null}) {
   return (
     <p className={styles.plant}>
       <strong>Current plant</strong>{' '}
@@ -44,7 +44,7 @@ export function ReplayChoice({
   preview?: boolean;
   children: ReactNode | (() => ReactNode);
   recorded?: RecordedPlant;
-  current?: PlantContract;
+  current?: PlantContract | null;
   fromCommit?: boolean;
 }) {
   const [open, setOpen] = useState(false);

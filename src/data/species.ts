@@ -7,6 +7,9 @@
 
 import generatedCatalog from './species.generated.json' with {type: 'json'};
 
+export type TrainingWorkflow = 'curriculum' | 'walk' | 'swim' | 'glide';
+type Gait = 'Bipedal' | 'Quadrupedal' | 'Fin swimming' | 'Jet swimming' | 'Gliding';
+
 export type TrainingBackend = 'stable-baselines3' | 'jax-mjx';
 
 /** Units a deliverable headline metric can carry (species_catalog.HEADLINE_UNITS). */
@@ -184,9 +187,11 @@ export interface Species {
   observationDim: number;
   actionDim: number;
   actuators: number;
-  gait: 'Bipedal' | 'Quadrupedal';
+  gait: Gait;
+  workflow: TrainingWorkflow;
   specialty: string;
   environmentEntrypoint: string;
+  screenBudgets: Record<string, number>;
   trainingNotebooks: string[];
   model: {
     path: string;
@@ -194,7 +199,7 @@ export interface Species {
     nv: number;
     nu: number;
     dynamicMassKg: number;
-    plantContract: PlantContract;
+    plantContract: PlantContract | null;
   };
   successMetrics: SuccessMetric[];
   deliverableMetrics: DeliverableMetric[];
@@ -338,14 +343,13 @@ interface RawDeliverableMetric {
 }
 
 interface RawSpecies {
-  workflow: 'curriculum' | 'walk' | 'swim' | 'glide';
-  screen_budgets: Partial<Record<string, number>>;
   species: string;
   embodiment: string;
   species_display_name: string;
   display_name: string;
   tagline: string;
-  gait: Species['gait'] | 'Jet swimming' | 'Fin swimming' | 'Gliding';
+  gait: Gait;
+  workflow: TrainingWorkflow;
   specialty: string;
   environment: {
     entrypoint: string;
@@ -366,6 +370,7 @@ interface RawSpecies {
       visual: RawPlantLayerContract;
     } | null;
   };
+  screen_budgets: Partial<Record<string, number>>;
   training_notebooks: string[];
   success_metrics: RawSuccessMetric[];
   deliverable_metrics: RawDeliverableMetric[];
@@ -534,9 +539,29 @@ function adaptStage(stage: RawStage): SpeciesStage {
   };
 }
 
+function validBudgets(value: unknown): value is Record<string, number> {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.entries(value).every(([id, steps]) => id.trim() && Number.isSafeInteger(steps) && steps > 0)
+  );
+}
+
 function adaptSpecies(raw: RawSpecies): Species {
-  if (!raw.model.plant_contract || (raw.gait !== 'Bipedal' && raw.gait !== 'Quadrupedal'))
-    throw new Error('Invalid curriculum model: ' + raw.species);
+  const plant = raw.model.plant_contract;
+  const hasStages = raw.stages.length > 0;
+  const staged = raw.workflow === 'curriculum';
+  const budgets = raw.screen_budgets;
+  if (
+    !['curriculum', 'walk', 'swim', 'glide'].includes(raw.workflow) ||
+    staged !== hasStages ||
+    (staged ? !plant : plant !== null) ||
+    !validBudgets(budgets) ||
+    staged !== (Object.keys(budgets).length === 0)
+  ) {
+    throw new Error(`Invalid training configuration for ${raw.species}/${raw.embodiment}`);
+  }
   const historicalResults = raw.historical_results.map(adaptResult);
   return {
     species: raw.species,
@@ -546,7 +571,9 @@ function adaptSpecies(raw: RawSpecies): Species {
     tagline: raw.tagline,
     observationDim: raw.environment.observation_dim,
     actionDim: raw.environment.action_dim,
-    actuators: raw.environment.action_dim,
+    actuators: raw.model.nu,
+    workflow: raw.workflow,
+    screenBudgets: budgets,
     gait: raw.gait,
     specialty: raw.specialty,
     environmentEntrypoint: raw.environment.entrypoint,
@@ -557,17 +584,17 @@ function adaptSpecies(raw: RawSpecies): Species {
       nv: raw.model.nv,
       nu: raw.model.nu,
       dynamicMassKg: raw.model.dynamic_mass_kg,
-      plantContract: {
-        bundleSha256: raw.model.plant_contract.bundle_sha256,
-        sourceClosureSha256: raw.model.plant_contract.source_closure_sha256,
+      plantContract: plant && {
+        bundleSha256: plant.bundle_sha256,
+        sourceClosureSha256: plant.source_closure_sha256,
         policyInterface: {
-          schema: raw.model.plant_contract.policy_interface.schema,
-          revision: raw.model.plant_contract.policy_interface.revision,
-          sha256: raw.model.plant_contract.policy_interface.sha256,
-          observationSchema: raw.model.plant_contract.policy_interface.observation_schema,
+          schema: plant.policy_interface.schema,
+          revision: plant.policy_interface.revision,
+          sha256: plant.policy_interface.sha256,
+          observationSchema: plant.policy_interface.observation_schema,
         },
-        physics: raw.model.plant_contract.physics,
-        visual: raw.model.plant_contract.visual,
+        physics: plant.physics,
+        visual: plant.visual,
       },
     },
     successMetrics: raw.success_metrics.map(adaptSuccessMetric),
@@ -618,30 +645,13 @@ export function headlineFor(result: PublishedResult): {label: string; value: str
   return {label, value: `${formatHeadlineValue(metric)}${provisional}`};
 }
 
-/** Staged models have certification gates and a plant contract. Independent
- * training screens keep their curated profiles and have no certification. */
-export const ALL_MODELS = catalog.models.filter(model => model.workflow === 'curriculum').map(adaptSpecies);
+/** Every model of the catalog, in manifest order (species display order, then embodiment). */
+export const ALL_MODELS: Species[] = catalog.models.map(adaptSpecies);
 
-export const SCREEN_MODELS = catalog.models.flatMap(model => {
-  if (model.workflow === 'curriculum') return [];
-  const budgets: Record<string, number> = {};
-  for (const [stage, steps] of Object.entries(model.screen_budgets)) {
-    if (!stage.trim() || steps === undefined || !Number.isSafeInteger(steps) || steps <= 0)
-      throw new Error('Invalid screen budget for ' + model.species);
-    budgets[stage] = steps;
-  }
-  if (!['walk', 'swim', 'glide'].includes(model.workflow) || model.stages.length || !Object.keys(budgets).length)
-    throw new Error('Invalid training screen for ' + model.species);
-  return [
-    {
-      species: model.species,
-      embodiment: model.embodiment,
-      speciesName: model.species_display_name,
-      workflow: model.workflow,
-      screenBudgets: budgets,
-    },
-  ];
-});
+/** Independent PPO tasks use the same model data as the species pages. */
+export const SCREEN_MODELS = ALL_MODELS.filter(
+  (model): model is Species & {workflow: Exclude<TrainingWorkflow, 'curriculum'>} => model.workflow !== 'curriculum',
+);
 
 /** The model named exactly by its species ID and embodiment; anything else is a build error (decision D-D33). */
 export function requireModel(species: string, embodiment: string): Species {

@@ -44,11 +44,11 @@ The model also completed quarter turns in both directions on a 5 m radius. With 
 From the root of the [Mesozoic Labs repository](https://github.com/mesozoic-labs/mesozoic-labs), run the [scripted controller](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/triceratops_horridus/anatomical/reference/reference_walk.py) on level ground. The viewer needs a display. On macOS, use `mjpython` for the second command.
 
 ```bash
-python -m pip install mujoco==3.10.0 numpy
+python -m pip install -c constraints.txt -e .
 python -m environments.triceratops_horridus.anatomical.reference.reference_walk --course flat
 ```
 
-To try a different experiment, [train the adult to stand](#training-the-adult) or [train the 60 cm robot](/docs/models/triceratops_horridus/robot#training).
+To use reinforcement learning, [train the adult to stand](#training-the-adult) or [train the 60 cm robot](/docs/models/triceratops_horridus/robot#training).
 
 ## Anatomy
 

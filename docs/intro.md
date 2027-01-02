@@ -17,29 +17,29 @@ description: Get started with the open-source Mesozoic Labs project. Set up MuJo
 
 ## What is Mesozoic Labs?
 
-These docs cover the simulation tools behind the [animal collection](/animals). We use articulated MuJoCo models to study how animals walk, swim and control their limbs. In water, a giant finned octopus steers with paired fins. On a dry tabletop, a smaller octopus robot curls one arm with three tendons. Both trials have replays and measurements in [Aquatic models](/docs/aquatic-models).
+These docs cover the simulation tools behind the [animal collection](/animals). We use articulated MuJoCo models to study how animals walk, swim and glide. In water, a giant finned octopus steers with paired fins. On a dry tabletop, a smaller octopus model curls one arm with three tendons. Both trials have replays and measurements in [Aquatic models](/docs/aquatic-models).
 
-Our first [flight experiment](/docs/flight-models) starts a [*Quetzalcoatlus northropi* model](/animals/quetzalcoatlus_northropi) in midair. Compare its glide with a fall from the same height under gravity alone.
+The [flight guide](/docs/flight-models) starts a [*Quetzalcoatlus northropi* model](/animals/quetzalcoatlus_northropi) in midair. Compare its glide with a fall from the same height under gravity alone.
 
 How do we choose the size of a skull or the number of plates along a spine? Explore the [fossil record](/animals/fossil-record) to compare the specimens, the published measurements and the choices behind each model.
 
 ## Key Features
 
 - **Physics-Based Models** - Articulated MuJoCo models inspired by Mesozoic animals
-- **Reinforcement Learning** - PPO and SAC algorithms for training locomotion
-- **Behavior Recipes** - Nine land models train Hold → Recover → Locomote → Follow Direction, as declared in `configs/<species>/<embodiment>/stages.toml`
-- **13 models across 11 species** - Every species has an anatomical model. Compsognathus and Triceratops also have robot models. The [behavior certification board](/collaborate#certification) lists the stages for each model and independent walking, swimming and gliding experiments.
-- **Sim-to-Real Roadmap** - Planned hardware, system-identification, and transfer experiments; not yet validated
+- **13 models across 11 species** - Each animal has an anatomical model. Compsognathus and Triceratops also have robot models.
+- **Training on land, in water and in the air** - Train any model with PPO in [Google Colab](/docs/getting-started/quick-start#train-a-model-in-google-colab) or [GitHub Actions](/docs/getting-started/quick-start#train-with-github-actions).
+- **Behavior Recipes** - Nine models share a four-stage land curriculum with PPO or SAC. Stegosaurus trains to adjust its walk, the two swimmers train in open water and Quetzalcoatlus trains to control a glide.
+- **Sim-to-Real Roadmap** - Planned tests of hardware and the transfer of learned behavior from simulation
 - **Open Source** - Fully open codebase for research and education
 
-The [animal collection](/animals) also includes scripted [Triceratops](/animals/triceratops) and [Stegosaurus](/animals/stegosaurus) studies alongside the [Nanaimoteuthis swimmer](/animals/nanaimoteuthis_haggarti) and [Keuppia tabletop model](/animals/keuppia_levante).
+Compare the footfalls of [Triceratops](/animals/triceratops) and [Stegosaurus](/animals/stegosaurus), or explore how [Nanaimoteuthis](/animals/nanaimoteuthis_haggarti) and [Keuppia](/animals/keuppia_levante) use different controls to swim.
 
 ## Training catalog and published policy results
 
-Each model page lists its dimensions, training stages and test criteria. A preview replay shows a movement in progress. Only verified results count toward certification.
+Each model page lists its dimensions, training tasks and evaluation criteria. A preview replay shows a movement in progress. Only verified results count toward certification.
 
 <details>
-<summary>Browse the nine models with certification stages</summary>
+<summary>Browse all 13 training models</summary>
 
 - [Velociraptor mongoliensis (Anatomical)](/docs/models/velociraptor_mongoliensis/anatomical)
 - [Tyrannosaurus rex (Anatomical)](/docs/models/tyrannosaurus_rex/anatomical)
@@ -50,6 +50,10 @@ Each model page lists its dimensions, training stages and test criteria. A previ
 - [Allosaurus fragilis (Anatomical)](/docs/models/allosaurus_fragilis/anatomical)
 - [Triceratops horridus (Anatomical)](/docs/models/triceratops_horridus/anatomical)
 - [Triceratops horridus (Robot)](/docs/models/triceratops_horridus/robot)
+- [Stegosaurus stenops (Anatomical)](/docs/models/stegosaurus_stenops/anatomical)
+- [Nanaimoteuthis haggarti (Anatomical)](/docs/models/nanaimoteuthis_haggarti/anatomical)
+- [Keuppia levante (Anatomical)](/docs/models/keuppia_levante/anatomical)
+- [Quetzalcoatlus northropi (Anatomical)](/docs/models/quetzalcoatlus_northropi/anatomical)
 
 </details>
 

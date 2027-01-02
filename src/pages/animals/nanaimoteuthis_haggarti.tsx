@@ -1,3 +1,4 @@
+import Link from '@docusaurus/Link';
 import type {ReactNode} from 'react';
 import Layout from '@theme/Layout';
 import {profileTitle} from '@site/src/components/AnimalPage/metadata';
@@ -131,6 +132,9 @@ export function NanaimoteuthisStudy({simulations = false}: {simulations?: boolea
                   animal of this size would probably take longer than two seconds per stroke. The measured speeds apply
                   to the scripted strokes under these conditions.
                 </p>
+                <Link to="/docs/models/nanaimoteuthis_haggarti/anatomical#train-in-open-water">
+                  Train in open water
+                </Link>
               </TrialResults>
             </>
           }

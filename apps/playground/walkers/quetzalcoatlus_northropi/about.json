@@ -9,7 +9,7 @@
   "picture": "Quetzalcoatlus glides above a sandy riverbed with outstretched wings and a long, pointed bill.",
   "sources": "https://github.com/mesozoic-labs/mesozoic-skins/tree/main/quetzalcoatlus_northropi/sculpt",
   "skinCommit": "a0e9a5cd9db83ef5c7ac73481c3bf098044c4ab8",
-  "madeFrom": "mesozoic-skins, experimental flight rig and mesozoic-labs scripted glide",
+  "madeFrom": "mesozoic-skins flight rig and mesozoic-labs scripted glide",
   "sinks": 0,
   "view": {"yaw": 33, "pitch": 11, "far": 15, "up": 15.5, "ahead": 0.24},
   "tall": {"yaw": 69, "pitch": 24, "far": 32, "up": 15.25, "ahead": 0.60},

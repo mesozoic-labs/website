@@ -25,7 +25,7 @@ splay, drift or turn, no actuator held at its limit), and since policy interface
 the six-heading certificate `hold_quality_heading/v1`: the panel is rolled with the whole scene turned -90, -45, 0,
 45, 90 and 180 degrees, and the hold certifies when at least 37 of the 40 seeds are clean at every heading. Its
 observation reads no world heading (projected gravity and the root velocity in the animal's own heading frame), as
-every model's does, and its hold training starts at a small action noise (std 0.10). With that noise on every servo
+the other models in the land curriculum do, and its hold training starts at a small action noise (std 0.10). With that noise on every servo
 command, the statue (the model on its zero action) stands to the end of 40 episodes out of 40. With 0.12 it stands
 through 31 of them and with 0.15 through 7. Velociraptor trains on Stable-Baselines3 only.
 

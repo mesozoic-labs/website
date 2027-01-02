@@ -34,47 +34,51 @@ test('every collection animal has work in its own habitat and only registered de
     snapshot.behaviors.map(b => [b.species, b.embodiment, b.stage]),
     expected,
   );
-  const names = new Set([...ALL_MODELS.map(m => m.speciesName), ...STUDIES.map(s => s.name)]);
+  const names = new Set([...targets(ALL_MODELS).map(({model}) => model.speciesName), ...STUDIES.map(s => s.name)]);
   assert.deepEqual(names, new Set(ANIMAL_COLLECTION.map(a => a.scientificName)));
   for (const study of snapshot.studies) {
-    assert.ok(['experimental', 'scripted'].includes(study.status));
+    assert.ok(['training', 'scripted'].includes(study.status));
     assert.ok(!('passingSeeds' in study));
-    assert.ok(['experiment', 'review'].includes(study.action));
+    assert.equal(study.action, study.status === 'training' ? 'train' : 'review');
+    assert.equal(study.embodiment, 'anatomical');
+    assert.ok(!snapshot.behaviors.some(row => row.species === study.species && row.embodiment === study.embodiment));
   }
   for (const species of ['keuppia_levante', 'nanaimoteuthis_haggarti']) {
     const trials = snapshot.studies.filter(
-      s => s.habitat === 'marine' && s.species === species && s.status === 'experimental',
+      s => s.habitat === 'marine' && s.species === species && s.status === 'training',
     );
     assert.deepEqual(
       trials.map(s => s.stage),
       ['hold', 'locomote', 'follow_direction', 'recover'],
     );
   }
-  const experiments = snapshot.studies.filter(s => s.status === 'experimental');
+  const training = snapshot.studies.filter(s => s.status === 'training');
   assert.deepEqual(
-    experiments.map(s => [s.species, s.stage, s.budget]),
+    training.map(s => [s.species, s.stage, s.budget]),
     SCREEN_MODELS.flatMap(m => Object.entries(m.screenBudgets).map(([stage, budget]) => [m.species, stage, budget])),
   );
   assert.ok(
-    experiments.some(s => s.habitat === 'aerial' && s.species === 'quetzalcoatlus_northropi' && s.stage === 'glide'),
+    training.some(s => s.habitat === 'aerial' && s.species === 'quetzalcoatlus_northropi' && s.stage === 'glide'),
   );
-  assert.ok(
-    experiments.some(s => s.habitat === 'land' && s.species === 'stegosaurus_stenops' && s.stage === 'locomote'),
-  );
+  assert.ok(training.some(s => s.habitat === 'land' && s.species === 'stegosaurus_stenops' && s.stage === 'locomote'));
 });
 
 test('each independent model offers short PPO runs and a separate scripted study', () => {
   const steps = {swim: 5120, glide: 800, walk: 168};
+  const anchors = {swim: 'train-in-open-water', glide: 'train-a-glide', walk: 'train-a-walking-policy'};
   for (const {species, workflow, embodiment} of SCREEN_MODELS) {
     const studies = STUDIES.filter(s => s.species === species);
     assert.equal(new Set(studies.map(s => s.stage)).size, studies.length, species);
     const trial = studies.find(s => s.status === 'scripted');
     assert.ok(trial.command.startsWith('python -m environments.' + species + '.anatomical.validate'));
-    for (const {stage, command} of studies.filter(s => s.status === 'experimental')) {
+    if (workflow === 'glide') assert.equal(trial.guide, '/docs/flight-models#run-the-glide');
+    for (const {stage, command, guide} of studies.filter(s => s.status === 'training')) {
+      assert.equal(guide, `/docs/models/${species}/${embodiment}#${anchors[workflow]}`);
       const lines = command.split('\n');
       assert.ok(lines.includes(`SPECIES = "${species}"`));
       assert.ok(lines.includes(`EMBODIMENT = "${embodiment}"`));
       assert.ok(lines.includes(`BEHAVIOR = "${stage}"`));
+      assert.ok(lines.includes('RUN_KIND = "screen"'));
       assert.ok(lines.includes(`TOTAL_TIMESTEPS = ${steps[workflow]}`));
     }
   }
@@ -115,6 +119,14 @@ test('distinguish missing, review, replication, re-certification and unlocked wo
   assert.equal(evaluate({hold: pass, recover: {verdict: {status: 'unverified'}}})[1].action, null);
 });
 
+test('a release without a current plant contract cannot certify or unlock a task', () => {
+  const missing = {...model, model: {...model.model, plantContract: null}};
+  const [hold, recover] = evaluate({hold: pass}, [missing]);
+  assert.equal(hold.status, 'unknown');
+  assert.equal(hold.action, null);
+  assert.equal(recover.status, 'blocked');
+});
+
 test('a different model cannot unlock a child and non-deliverables never become training tasks', () => {
   const robot = requireModel('triceratops_horridus', 'robot');
   const sibling = {
@@ -152,6 +164,8 @@ test('a partial lookup keeps other reviews. Reject stale, inconsistent or mismat
   );
   const read = data => readStatus(data, ALL_MODELS, snapshot.catalogCommit);
   assert.equal(read(snapshot).unavailable, true);
+  // The browser uses local study labels, so pre-deployment snapshots still supply behavior rows.
+  assert.deepEqual(read({...snapshot, studies: [{status: 'legacy'}]}), read(snapshot));
   assert.equal(read(snapshot).rows.find(r => r.model === model && r.stage.id === 'hold').action, 'review');
   assert.equal(read({...snapshot, catalogCommit: 'stale'}), null);
   assert.equal(read({...snapshot, checkedAt: '2020-01-01T00:00:00Z'}), null);
@@ -177,9 +191,13 @@ test('serve a single cached aggregate, respect HEAD, and do not forward user par
   const stored = new Map();
   const cache = {match: key => stored.get(key)?.clone(), put: (key, value) => stored.set(key, value)};
   const url = 'https://site.test/certification-status.json';
+  const previous = new URL(url);
+  previous.searchParams.set('catalog', (await generateStatus(async () => null)).catalogCommit);
+  stored.set(previous.href, Response.json({studies: [{status: 'legacy'}]}));
   const first = await certificationFile(new Request(url + '?foo=bar'), cache);
   const result = await first.json();
   assert.equal(result.unavailable, false);
+  assert.ok(result.studies.some(study => study.status === 'training'));
   assert.equal(first.headers.get('Cache-Control'), 'public, max-age=900');
   assert.ok(calls.mock.callCount() > 0);
   const total = calls.mock.callCount();
