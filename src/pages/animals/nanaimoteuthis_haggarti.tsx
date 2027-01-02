@@ -4,7 +4,7 @@ import Layout from '@theme/Layout';
 import {profileTitle} from '@site/src/components/AnimalPage/metadata';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
-import {ModelBehaviors} from '@site/src/components/AnimalPage';
+import {ActiveModelBehaviors} from '@site/src/components/AnimalPage';
 import {requireModel} from '@site/src/data/species';
 import {marineStudy, ScriptedReplay} from '@site/src/components/AnimalPage/ScriptedReplay';
 import {Trial, TrialResults} from '@site/src/components/AnimalPage/Trial';
@@ -136,7 +136,7 @@ export function NanaimoteuthisStudy({simulations = false}: {simulations?: boolea
                   Train in open water
                 </Link>
               </TrialResults>
-              <ModelBehaviors
+              <ActiveModelBehaviors
                 model={requireModel('nanaimoteuthis_haggarti', 'anatomical')}
                 heading="Open-water training"
               />

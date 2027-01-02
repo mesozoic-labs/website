@@ -1,4 +1,5 @@
 import {expect, test} from '@playwright/test';
+import {mockCertification} from './certification.mjs';
 
 const marine = '/animals?habitat=marine&sort=za&scenes=1';
 
@@ -33,6 +34,7 @@ test(
 );
 
 test('model version changes keep a separate link to the filtered collection', async ({page}) => {
+  await mockCertification(page);
   await page.route('https://media.mesozoiclabs.com/**', route => route.abort());
   const results = '/animals?habitat=terrestrial&sort=za';
   await page.goto(results);

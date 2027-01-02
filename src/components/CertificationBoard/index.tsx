@@ -1,8 +1,8 @@
-import {type ReactNode, useEffect, useRef, useState} from 'react';
+import {type ReactNode, type SyntheticEvent, useEffect, useRef, useState} from 'react';
 import Link from '@docusaurus/Link';
 import {animalModelImage, simulationPath} from '@site/src/data/animals';
-import {habitatFor, type BehaviorRow} from '../../data/certification';
-import {screenCommand, type Study} from '../../data/studies';
+import {habitatFor, hubSource, type BehaviorRow} from '../../data/certification';
+import {screenCommand, STUDIES, type Study} from '../../data/studies';
 import {DISCUSSIONS, GITHUB} from '@site/src/data/links';
 import {useCertificationBoard} from './useCertificationBoard';
 import styles from './styles.module.css';
@@ -33,12 +33,11 @@ const labels: Record<BehaviorRow['status'], string> = {
 const instructions: Record<BehaviorRow['status'], string> = {
   certified: 'This behavior meets the current certification requirements in simulation.',
   replicate: 'Repeat the training with a different seed to check whether the result holds up.',
-  train: 'The prerequisite is certified. No public result is recorded yet for this next behavior.',
+  train: 'The prerequisite has passed. There is no public result on record for the next behavior.',
   improve: 'Review the previous attempt and try to improve the controller’s performance on the test.',
   recertify: 'An earlier result no longer applies. Check the current model and test before repeating the run.',
-  blocked: 'The prerequisite lacks public certification. Check that behavior first.',
-  preview:
-    'Compare the recording with the current test and report what still needs verification. A replay alone cannot certify a behavior.',
+  blocked: 'The prerequisite still needs a qualifying result. Check that behavior first.',
+  preview: 'Compare the published preview with the current test and report what still needs verification.',
   unknown: 'There is no verified result on this board. Check with the team for unpublished work before starting a run.',
 };
 
@@ -69,9 +68,16 @@ function TaskDialog({
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
+  // Native close events are queued. Clear the selection during the user
+  // action, after restoring focus, so the next press can reopen the same task.
+  function dismiss(event: SyntheticEvent) {
+    event.preventDefault();
+    dialog.current?.close();
+    close();
+  }
   return (
-    <dialog ref={dialog} className={styles.detail} aria-labelledby="behavior-title" onClose={close}>
-      <form method="dialog">
+    <dialog ref={dialog} className={styles.detail} aria-labelledby="behavior-title" onCancel={dismiss} onClose={close}>
+      <form method="dialog" onSubmit={dismiss}>
         <strong>{status}</strong>
         <button type="submit">Close</button>
       </form>
@@ -83,6 +89,7 @@ function TaskDialog({
 
 function BehaviorDetails({row, close}: {row: BehaviorRow; close: () => void}) {
   const {model, stage, status, passingSeeds, action} = row;
+  const source = hubSource(row);
   const swimming = model.workflow === 'swim';
   const canTrain = action !== null && action !== 'review';
   const [screen, setScreen] = useState(swimming && !canTrain);
@@ -124,14 +131,16 @@ function BehaviorDetails({row, close}: {row: BehaviorRow; close: () => void}) {
       </p>
       {swimming && (
         <p>
-          One verified training seed unlocks the next behavior. Replication requires {stage.certificationSeeds} distinct
-          passing seeds. An independent screen cannot unlock a stage.
+          The training catalog records the paired tests for swimming. One verified training seed unlocks the next
+          behavior. Replication requires {stage.certificationSeeds} distinct passing seeds. An independent screen cannot
+          unlock a stage.
         </p>
       )}
       {canTrain && (
         <p>Before training, ask in GitHub Discussions about unpublished work and access to any required checkpoint.</p>
       )}
       <div className={styles.resources}>
+        {source && <a href={source}>Hugging Face record</a>}
         <Link to={path + section + '-' + stage.id}>{status === 'preview' ? 'View preview' : 'View simulations'}</Link>
         <Link to={'/docs/models/' + model.species + '/' + model.embodiment}>Model guide</Link>
         <a href={GITHUB + '/mesozoic-labs/blob/main/' + stage.configPath}>Training settings</a>
@@ -374,7 +383,7 @@ function Task({image, name, title, open}: {image: string; name: string; title: s
 }
 
 export default function CertificationBoard() {
-  const {rows, studies, checkedAt, loading, unavailable} = useCertificationBoard();
+  const {rows, checkedAt, loading, unavailable} = useCertificationBoard();
   const [habitat, setHabitat] = useState('');
   const [selection, select] = useState<string | Study>('');
   const selected = rows.find(row => keyFor(row) === selection);
@@ -382,7 +391,7 @@ export default function CertificationBoard() {
   const visibleRows = rows.filter(row => !habitat || habitat === habitatFor(row.model));
   const tasks = visibleRows.filter((row): row is BehaviorRow & {action: keyof typeof actions} => row.action !== null);
   const groups = new Map<string, Study[]>();
-  for (const study of studies) {
+  for (const study of STUDIES) {
     if (habitat && habitat !== study.habitat) continue;
     const group = groups.get(study.species) ?? [];
     group.push(study);
@@ -394,7 +403,8 @@ export default function CertificationBoard() {
     <section id="certification" tabIndex={-1} aria-labelledby="certification-title" className={styles.board}>
       <h2 id="certification-title">Behavior certification board</h2>
       <p>
-        Choose an animal to find a task. Select a behavior below to see its test and prerequisites. Check with the team
+        Select a behavior to see its test and prerequisites. For land models, we check public Hugging Face records.
+        Swimming certification uses verified results from paired tests in the training catalog. Check with the team
         about unpublished work before training.
       </p>
       <div className={styles.filters}>
@@ -480,9 +490,9 @@ export default function CertificationBoard() {
           <time dateTime={checkedAt}>Checked {checkedAt.slice(0, 16).replace('T', ' ')} UTC</time>
         </div>
       )}
-      {selected && <BehaviorDetails row={selected} close={close} />}
+      {selected && <BehaviorDetails key={keyFor(selected)} row={selected} close={close} />}
       {typeof selection !== 'string' && studyOptions && (
-        <StudyDetails study={selection} options={studyOptions} select={select} close={close} />
+        <StudyDetails key={selection.species} study={selection} options={studyOptions} select={select} close={close} />
       )}
     </section>
   );

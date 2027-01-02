@@ -1,3 +1,4 @@
+import {useContext} from 'react';
 import {useLocation} from '@docusaurus/router';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import useIsBrowser from '@docusaurus/useIsBrowser';
@@ -11,7 +12,10 @@ import {headlineFor, posterFor, type Species, type SpeciesStage} from '@site/src
 import {previewFor} from '@site/src/data/replayPreviews';
 import {catalogDescription, profileTitle} from './metadata';
 import {AnimalHeader} from './AnimalHeader';
+import {BehaviorsActive} from './AnimalTabs';
 import {BehaviorStatus} from './BehaviorStatus';
+import {useCertificationBoard} from '../CertificationBoard/useCertificationBoard';
+import type {BehaviorRow} from '../../data/certification';
 import {StudyRecording} from './MovementStudy';
 import {PublishedReplay, usePublishedReplay} from './PublishedReplay';
 import type {Replay} from './replays';
@@ -21,13 +25,24 @@ import styles from './styles.module.css';
 
 const REPO = 'https://github.com/mesozoic-labs/mesozoic-labs';
 
+// Subscribe only when the simulation page or legacy movement tab is visible.
+export function ActiveModelBehaviors({model, heading}: {model: Species; heading?: string}) {
+  const active = useContext(BehaviorsActive);
+  const {rows, loading} = useCertificationBoard(active);
+  // Marine results are also available from the bundled training catalog.
+  const pending = loading && model.workflow !== 'swim';
+  return <ModelBehaviors model={model} heading={heading} rows={pending ? undefined : rows} />;
+}
+
 export function ModelBehaviors({
   model,
+  rows,
   heading = 'Training goals and replays',
   id = 'movements',
   summary = false,
 }: {
   model: Species;
+  rows: BehaviorRow[] | undefined;
   heading?: string;
   id?: string;
   summary?: boolean;
@@ -42,10 +57,10 @@ export function ModelBehaviors({
 
   return (
     <section aria-labelledby={id}>
-      {!summary && id === 'movements' && (
+      {!summary && !swimming && id === 'movements' && (
         <p className={styles.explanation}>
-          Trained behaviors come from reinforcement learning. Scripted references follow preset instructions. Ready
-          means the model passed certification in simulation. Preview means the behavior is still under study.
+          Ready means a public Hugging Face record confirms certification for this model in simulation. Preview means we
+          could not confirm it. Recordings can show earlier models or scripted movements.
         </p>
       )}
       {summary ? (
@@ -64,8 +79,9 @@ export function ModelBehaviors({
           </div>
           {swimming ? (
             <p className={styles.explanation}>
-              One verified pass unlocks the next behavior. To confirm replication, repeat the test with a different
-              training seed. <Link to="/collaborate#certification">Check the certification board</Link>
+              Ready means the training catalog confirms certification in paired swimming tests. One verified pass
+              unlocks the next behavior. To confirm replication, repeat the test with a different training seed.{' '}
+              <Link to="/collaborate#certification">Check the certification board</Link>
             </p>
           ) : (
             <CurrentPlant plant={model.model.plantContract} />
@@ -74,7 +90,14 @@ export function ModelBehaviors({
       )}
       <div className={styles.behaviors}>
         {model.stages.map(stage => (
-          <Behavior key={stage.id} model={model} stage={stage} id={id} summary={summary} />
+          <Behavior
+            key={stage.id}
+            model={model}
+            stage={stage}
+            id={id}
+            summary={summary}
+            row={rows?.find(row => row.model === model && row.stage.id === stage.id)}
+          />
         ))}
       </div>
       {summary && (
@@ -115,7 +138,19 @@ const movements: Record<string, string> = {
   follow_direction: 'Following directions',
 };
 
-function Behavior({model, stage, id, summary}: {model: Species; stage: SpeciesStage; id: string; summary: boolean}) {
+function Behavior({
+  model,
+  stage,
+  id,
+  summary,
+  row,
+}: {
+  model: Species;
+  stage: SpeciesStage;
+  id: string;
+  summary: boolean;
+  row: BehaviorRow | undefined;
+}) {
   const release = usePublishedReplay(model, stage);
   const study = INTERPRETATIONS[model.species];
   const label = studyLabel(study, model.embodiment, stage.id);
@@ -128,7 +163,7 @@ function Behavior({model, stage, id, summary}: {model: Species; stage: SpeciesSt
   const title = model.workflow === 'swim' ? stage.title : (movements[stage.id] ?? label?.title ?? stage.title);
   const context = title + ' · ' + model.name;
   const titleId = id + '-' + stage.id;
-  const status = <BehaviorStatus model={model} stage={stage} release={release} />;
+  const status = stage.deliverable ? <BehaviorStatus row={row} /> : <BehaviorStatus status="training" />;
   const replays = (
     <BehaviorReplays model={model} stage={stage} label={label} context={context} release={release} summary={summary} />
   );
@@ -294,7 +329,7 @@ function SpeciesSpread({animal, simulations}: {animal: Animal; simulations: bool
           animal={animal}
           simulations={simulations}
           model={model}
-          behaviors={<ModelBehaviors model={model} />}
+          behaviors={<ActiveModelBehaviors model={model} />}
           speciesId={model.species}
           classification={study?.classification ?? model.gait}
           collection={

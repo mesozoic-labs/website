@@ -1,5 +1,4 @@
 import {useContext, useEffect, useId, useState} from 'react';
-import {huggingFaceRepository} from '@site/src/data/animals';
 import type {Species, SpeciesStage} from '@site/src/data/species';
 import {usesPublishedReplay} from '../../data/certification';
 import {BehaviorsActive} from './AnimalTabs';
@@ -8,7 +7,7 @@ import {ReplayChoice} from './ReplayChoice';
 import {loadReplay, type Replay} from './replays';
 import styles from './replays.module.css';
 
-// The badge and the player must use the same snapshot of latest.json.
+// The media manifest only supplies the recording and its description.
 // AnimalTabs remounts this panel on every visit and model change.
 export function usePublishedReplay(model: Species, stage: SpeciesStage) {
   const enabled = useContext(BehaviorsActive) && usesPublishedReplay(model) && stage.deliverable;
@@ -48,7 +47,6 @@ export function PublishedReplay({
   const descriptionId = useId();
   const [view, setView] = useState<'clean' | 'dashboard'>('clean');
   const src = release[view];
-  const folder = huggingFaceRepository(model.species) + '/tree/main/' + stage.id;
   return (
     <ReplayChoice
       title="Watch replay"
@@ -84,9 +82,6 @@ export function PublishedReplay({
               source: src,
             }}
           />
-          <a className={styles.hub} href={folder}>
-            {stage.title} on Hugging Face<span className="sr-only"> for {model.name}</span>
-          </a>
         </>
       )}
     </ReplayChoice>
