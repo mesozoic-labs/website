@@ -1,6 +1,6 @@
 {
   "mujoco_version": "3.10.0",
-  "model_sha256": "b0049094b904633746cef05a44d01f7c17615dfc1d0f2a81b7c56cfb493a45e7",
+  "model_sha256": "6e4828c1bf953cefb56b3f3c0b51546497291e9a1b4271feade853ed323c57d8",
   "visual_sha256": {
     "surfaces.xml": "5707907b1729954d84e017acddb83c4cea91cd6540c91f390ab5f0d1013f49eb",
     "visual/body.skn": "400b3d4a7a62e4ddd87d2ab640a531949a5cf32285c50da06dae8f967197adf8",
@@ -17,7 +17,7 @@
   "medium_sha256": "e46bc82071a6c6ca8816c69cd599ed4db1e5e38c0bdd1130977550301eeb9f1f",
   "stroke_program_sha256": "c7f0c816dde09065754019f79c2cd4770e1bbdbd73a049aa59baa6d6844c2cfa",
   "hydrodynamics_sha256": "d4cbbe1ec7065e413e05ad4b9b7044094efe4d8f5f6cdc61f4c0564ade590a98",
-  "physics_sha256": "2811f242130d97ac6a74b1fcb679ab6efdc0d3eba931b142bf77841dd6e1a92b",
+  "physics_sha256": "de0c94a68a6fba04a7f82920b6ab17779adb7c4d10b458afb0bafd2e3c1ce1da",
   "net_weight_fraction": 0.0005,
   "medium": {
     "density_kg_m3": 1025.0,

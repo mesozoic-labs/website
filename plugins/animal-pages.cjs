@@ -14,7 +14,8 @@ module.exports = function animalPages({siteDir}) {
       const catalog = JSON.parse(catalogJson);
       const existingPages = new Set(profiles);
       const species = new Set(catalog.models.map(model => model.species));
-      return [...species].filter(slug => !existingPages.has(slug + '.tsx'));
+      // The catalog's binomial address redirects to the existing Stegosaurus profile.
+      return [...species].filter(slug => slug !== 'stegosaurus_stenops' && !existingPages.has(slug + '.tsx'));
     },
     contentLoaded({content, actions}) {
       for (const slug of content) {

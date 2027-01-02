@@ -11,7 +11,8 @@ const walks = {
   stegosaurus: '/videos/stegosaurus_stenops_anatomical_reference_walk.mp4',
 };
 const land = catalog.models.filter(
-  model => model.embodiment === 'anatomical' && model.species !== 'triceratops_horridus',
+  model =>
+    model.workflow === 'curriculum' && model.embodiment === 'anatomical' && model.species !== 'triceratops_horridus',
 );
 const balanceTrial =
   'https://media.mesozoiclabs.com/replays/compsognathus_longipes/anatomical/ppo/hold/6eb08e88306817077efc6bda7fae30995351d8b0d20b2f5fceb63eeaad219160/clean.mp4';
@@ -159,7 +160,7 @@ test('Quetzalcoatlus features the same glide on both pages and keeps the bank co
   assert.deepEqual(recordings(simulations), [glide, bank]);
   assert.match(simulations, /id="glide"[\s\S]*?<noscript><video\b/);
   assert.deepEqual(checkClosedChoices(simulations.replace(/<noscript>[\s\S]*?<\/noscript>/g, ''), file), [bank]);
-  assert.ok(simulations.includes('href="/docs/flight-models#run-the-experiment"'));
+  assert.ok(simulations.includes('href="/docs/flight-models#run-the-glide"'));
   assert.ok(
     simulations.includes(
       'href="https://github.com/mesozoic-labs/website/blob/fe7439ec7770eaddbf7ce40d008c3a1fd5b0272d/static' +

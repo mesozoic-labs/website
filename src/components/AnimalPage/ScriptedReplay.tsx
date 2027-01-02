@@ -10,7 +10,7 @@ import page from './styles.module.css';
 
 // The sync script copies both the GIF and the measurements from this revision.
 export function marineStudy(animal: Animal, view: 'tree' | 'blob' = 'blob') {
-  return `${GITHUB}/mesozoic-labs/${view}/${revision.commit}/examples/${animal.slug}/`;
+  return `${GITHUB}/mesozoic-labs/${view}/${revision.commit}/environments/${animal.slug}/anatomical/`;
 }
 
 interface ScriptedReplayProps {

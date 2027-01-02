@@ -80,7 +80,7 @@ for (const [name, species] of [
     await preview.getByRole('link', {name: 'Run this walk'}).click();
     await expect(page).toHaveURL('/docs/models/' + species + '/anatomical#run-the-simulation');
     await expect(page.locator('#run-the-simulation')).toBeInViewport();
-    await expect(page.locator('main')).toContainText('python -m examples.' + species);
+    await expect(page.locator('main')).toContainText('python -m environments.' + species + '.anatomical');
     await expect(walk).toHaveCount(1);
     await expect(preview.locator('video[autoplay]')).toHaveCount(0);
     await start(page, name + ' walking on level ground', walk, true);

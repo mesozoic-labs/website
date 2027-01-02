@@ -7,6 +7,8 @@ description: Run Soft Actor-Critic (SAC) training on the Velociraptor model. Set
 
 Soft Actor-Critic (SAC) is an off-policy algorithm that optimizes a stochastic policy with entropy regularization.
 
+SAC is available for the nine models in the land curriculum. For Stegosaurus, both swimmers and Quetzalcoatlus, use [PPO](/docs/training/ppo).
+
 ## Overview
 
 SAC is known for:
@@ -55,7 +57,7 @@ python -m environments.shared.train --species velociraptor_mongoliensis --embodi
 
 ## SAC Hyperparameters
 
-Use the `[sac]` table in each model's
+Use the `[sac]` table in each curriculum model's
 [stage configuration](hyperparameters.md#config-files) for the learning rate,
 replay buffer size and update schedule. Follow Direction inherits this table
 from Locomote. See [SAC parameters](hyperparameters.md#sac-parameters) for
@@ -65,8 +67,7 @@ the individual fields.
 
 The default `curriculum --algorithm sac` run trains Hold → Recover → Locomote →
 Follow Direction. Use `--target hold`, `--target recover` or `--target locomote`
-to stop after that stage. All nine land models support SAC throughout the
-curriculum. T. rex Recover inherits Hold’s experimental SAC settings, which
+to stop after that stage. All four stages support SAC. T. rex Recover inherits Hold’s experimental SAC settings, which
 still need validation in a full training run.
 
 Use `--trunk-from` with an earlier SAC run directory for the same species

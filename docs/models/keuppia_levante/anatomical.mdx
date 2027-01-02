@@ -1,0 +1,40 @@
+---
+sidebar_position: 1
+sidebar_label: Anatomical
+title: Keuppia levante (Anatomical)
+pagination_label: Keuppia levante (Anatomical)
+description: Train a small octopus to swim with a mantle jet and compare the arm controls with a dry tabletop trial.
+---
+
+import SpeciesCatalog from '@site/src/components/SpeciesCatalog';
+import {requireModel} from '@site/src/data/species';
+
+export const MODEL = requireModel('keuppia_levante', 'anatomical');
+
+# Keuppia levante (Anatomical)
+
+How does a small octopus hold position when it has no fins? In this model a jet at the mantle pushes the animal through the water. Three tendons let it bend one arm. The other seven move passively.
+
+[Animal profile](/animals/keuppia_levante) · [Fossil record](/animals/keuppia_levante/fossils) · [Arm trial](/animals/keuppia_levante/simulations#replay)
+
+## From the tabletop to open water
+
+The arm trial keeps the body fixed on a dry deck. One cable shortened by **2.93 mm** and the unloaded tip moved **123.6 mm**. [Reproduce the curl](/docs/aquatic-models#how-the-small-arm-curls) to see how the return depends on the friction of the deck.
+
+For training, the [swimmer loader](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/keuppia_levante/OPEN_WATER.md) removes the deck and frees the mantle before compiling the model. Every 10 ms the policy chooses three components of jet thrust and one arm command. The three jet components share a 15 mN force limit. How much thrust the animal needs to hover depends on the assumed buoyancy.
+
+## Train in open water
+
+Use `MesozoicLabs/KeuppiaLevante-Anatomical-v0` in Gymnasium. Pass `behavior="hold"` to `gym.make` for station keeping. With no behavior specified, Gymnasium starts the `locomote` task.
+
+<SpeciesCatalog species={MODEL} />
+
+## Run one update locally
+
+From the repository root, train for 5,120 decisions. Open `reports/summary.md` in the [run directory](/docs/getting-started/quick-start#find-your-results) to compare the policy with neutral controls. The [swimming guide](/docs/aquatic-models#train-a-swimmer) explains each task and how to repeat the evaluation.
+
+```bash
+python -m pip install -c constraints.txt -e ".[train,viz]"
+python -m environments.shared.train --species keuppia_levante --embodiment anatomical \
+  run --mode train --behavior hold --total-timesteps 5120
+```

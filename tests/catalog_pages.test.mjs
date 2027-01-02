@@ -33,9 +33,9 @@ for (const {species, embodiment, display_name: name} of CATALOG.models) {
   });
 }
 
-test('all land models follow the checkpoint sequence described in the training guides', () => {
+test('all curriculum models follow the checkpoint sequence described in the training guides', () => {
   const order = ['hold', 'recover', 'locomote', 'follow_direction'];
-  for (const {species, embodiment, stages} of CATALOG.models) {
+  for (const {species, embodiment, stages} of CATALOG.models.filter(m => m.workflow === 'curriculum')) {
     assert.deepEqual(
       stages.map(stage => [stage.id, stage.warm_start_from]),
       order.map((id, i) => [id, order[i - 1] ?? null]),

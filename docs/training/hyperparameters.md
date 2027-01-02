@@ -5,12 +5,18 @@ description: Tune PPO and SAC settings for each training stage. Adjust learning 
 
 # Hyperparameters
 
-Guide to tuning hyperparameters for training experiments.
+The [Quick Start](/docs/getting-started/quick-start#train-a-model-in-google-colab) lists the starting behavior and rollout budget for each model.
 
 ## Config Files
 
-Each land model has a directory under `configs/<species>/<embodiment>/`.
-Its `stages.toml` manifest lists the stage files, recipe labels and parent
+Every model keeps its training settings in `configs/<species>/<embodiment>/`.
+Look for `walk.toml` for Stegosaurus, `swim.toml` for each swimmer and
+`glide.toml` for the original Quetzalcoatlus glide. That task defaults to 32,000 steps.
+The [four aerial behaviors](/docs/flight-models#train-aerial-behaviors) default to one
+800-step rollout each, set in [aerial_config.py](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/motion/aerial_config.py).
+
+The rest of this guide covers the nine models in the land curriculum.
+Each model’s `stages.toml` manifest lists the stage files, recipe labels and parent
 checkpoints. Follow the `warm_start_from` links to find the stages needed for a
 target. See [The stage manifest](recipes.md#the-stage-manifest) for the schema
 and how stage IDs, recipe labels and legacy numbers resolve.
@@ -22,7 +28,7 @@ and how stage IDs, recipe labels and legacy numbers resolve.
 | `locomote.toml` | `locomote` | Recover | Cruise or stand on one command per episode |
 | `follow_direction.toml` | `follow` | Locomote | Change speed and heading, stop and restart |
 
-Every model also has a `behaviors/` directory for behavior recipes. The two
+Each curriculum model also has a `behaviors/` directory for behavior recipes. The two
 Compsognathus models include `recovery_calibration.json`. Without a registered
 reference, Recover measures the selected certified Hold policy before training.
 Models with `recover_defaults = true` inherit the experimental schedule and
@@ -196,7 +202,7 @@ alive_bonus = 1.0                      # hold.toml:14
   a same-stage resume continues from it (PPO and SAC alike). A stage with
   `[commands]` refuses the forward-velocity ramp keys `ramp_start_value` and
   `ramp_timesteps`.
-- **The locomote stage.** Every model's locomote stage draws one request at reset and holds it
+- **The locomote stage.** The locomote stage in the land curriculum draws one request at reset and holds it
   for the whole episode: a forward cruise at `speed_range` along a heading up
   to `initial_heading_offset_max` off the spawn heading, or, with
   `stop_probability` 0.15, an exactly zero command for the whole episode. The

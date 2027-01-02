@@ -62,7 +62,9 @@ for (const [animal, species] of [
       const code = page.getByRole('link', {name: /View code on GitHub/});
       await expect(code).toHaveAttribute(
         'href',
-        'https://github.com/mesozoic-labs/mesozoic-labs/tree/main/examples/' + species,
+        'https://github.com/mesozoic-labs/mesozoic-labs/tree/main/environments/' +
+          species +
+          (animal === 'triceratops' ? '/anatomical/reference' : '/anatomical'),
       );
       await code.click();
       await page.locator('main a[href="/robot"]').first().click();

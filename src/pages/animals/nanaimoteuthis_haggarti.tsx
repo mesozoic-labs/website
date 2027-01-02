@@ -1,3 +1,4 @@
+import Link from '@docusaurus/Link';
 import type {ReactNode} from 'react';
 import Layout from '@theme/Layout';
 import {profileTitle} from '@site/src/components/AnimalPage/metadata';
@@ -71,7 +72,7 @@ export function NanaimoteuthisStudy({simulations = false}: {simulations?: boolea
           image={NANAIMOTEUTHIS.image}
           alt="A long, smooth body with a fin on each side, a dark eye and eight trailing arms joined by a folded web"
           caption="MuJoCo · Neutral swimming pose"
-          source={study + 'model.xml'}
+          source={study + 'assets/nanaimoteuthis_haggarti_anatomical.xml'}
           behaviors={
             <>
               <Trial
@@ -88,7 +89,7 @@ export function NanaimoteuthisStudy({simulations = false}: {simulations?: boolea
                 recording={study + 'swim.gif'}
               />
               <TrialResults
-                source={study + 'validation.json'}
+                source={study + 'assets/validation.json'}
                 values={[
                   ['Strokes per swim', String(trial.cycle_count)],
                   ['Time per stroke', `${trial.stroke_period_s} s`],
@@ -131,6 +132,9 @@ export function NanaimoteuthisStudy({simulations = false}: {simulations?: boolea
                   animal of this size would probably take longer than two seconds per stroke. The measured speeds apply
                   to the scripted strokes under these conditions.
                 </p>
+                <Link to="/docs/models/nanaimoteuthis_haggarti/anatomical#train-in-open-water">
+                  Train in open water
+                </Link>
               </TrialResults>
             </>
           }

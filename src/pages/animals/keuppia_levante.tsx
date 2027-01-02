@@ -1,3 +1,4 @@
+import Link from '@docusaurus/Link';
 import type {ReactNode} from 'react';
 import Layout from '@theme/Layout';
 import {profileTitle} from '@site/src/components/AnimalPage/metadata';
@@ -60,7 +61,7 @@ export function KeuppiaStudy({simulations = false}: {simulations?: boolean}) {
           alt="An octopus with a long, rounded body and a yellow eye. Eight tapered arms spread out around its head, one of them pointing straight ahead."
           caption="MuJoCo · Neutral arm pose"
           sourceLabel="Robot simulation source"
-          source={study + 'model.xml'}
+          source={study + 'assets/keuppia_levante_anatomical.xml'}
           behaviors={
             <>
               <Trial
@@ -77,7 +78,7 @@ export function KeuppiaStudy({simulations = false}: {simulations?: boolean}) {
                 recording={study + 'arm.gif'}
               />
               <TrialResults
-                source={study + 'validation.json'}
+                source={study + 'assets/validation.json'}
                 values={[
                   ['First line shortening', `${(measurements.line_A_shortening_m * 1000).toFixed(2)} mm`],
                   ['Tip travel from rest', `${(measurements.tip_displacement_m * 1000).toFixed(1)} mm`],
@@ -95,6 +96,7 @@ export function KeuppiaStudy({simulations = false}: {simulations?: boolean}) {
                   close the tip came to its starting point after six seconds. It was still moving slightly at that
                   point.
                 </p>
+                <Link to="/docs/models/keuppia_levante/anatomical#train-in-open-water">Train in open water</Link>
               </TrialResults>
             </>
           }

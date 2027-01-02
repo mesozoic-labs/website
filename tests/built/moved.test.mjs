@@ -1,6 +1,6 @@
 // Links to Playground navigate to a different Worker on the same domain.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import scenes from '../../src/data/scenes.json' with {type: 'json'};
 import {load} from '../load-typescript.mjs';
@@ -103,5 +103,23 @@ test('published fossil addresses redirect directly to their canonical, indexed a
     const canonical = 'https://mesozoiclabs.com' + to;
     assert.ok(sitemap.includes(`<loc>${canonical}</loc>`), to);
     assert.ok(built(to.slice(1) + '.html').includes(`rel="canonical" href="${canonical}"`), to);
+  }
+});
+
+test('the catalog and earlier Keuppia media URLs lead to the published files', () => {
+  const leads = redirectLookup(built('_redirects'));
+  for (const suffix of ['', '/fossils', '/simulations']) {
+    const target = '/animals/stegosaurus' + suffix;
+    assert.deepEqual(leads('/animals/stegosaurus_stenops' + suffix), [target, '301']);
+    assert.ok(built(target.slice(1) + '.html').includes('Stegosaurus'));
+  }
+  assert.ok(!built('sitemap.xml').includes('/animals/stegosaurus_stenops'));
+  for (const path of [
+    'img/animals/keuppia_levante-robot.webp',
+    ...['.mp4', '-dark.mp4', '.webp'].map(suffix => 'videos/turntables/keuppia_levante-robot' + suffix),
+  ]) {
+    const target = path.replace('-robot', '-anatomical');
+    assert.deepEqual(leads('/' + path), ['/' + target, '301']);
+    assert.ok(existsSync(new URL('../../build/' + target, import.meta.url)));
   }
 });

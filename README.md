@@ -54,29 +54,29 @@ Miniflare `5.20261217.1` pins `ws` to `8.23.1`. The npm override applies only to
 
 | What | Where it is here | Where it comes from |
 |---|---|---|
-| Model facts, stages and pass criteria | `src/data/species.generated.json` | The species catalog of mesozoic-labs |
+| Model facts, stage criteria and PPO screen budgets | `src/data/species.generated.json` | The species catalog of mesozoic-labs |
 | Published clean and dashboard replays | [Public replay reader](src/components/AnimalPage/replays.ts) | The approved release on Cloudflare R2 and Hugging Face |
 | Training videos and their first frames | `static/videos/*_ppo_*.mp4`, `static/img/posters/` | mesozoic-labs |
 | Walk videos | `static/videos/*_reference_walk.mp4`, `static/img/posters/` | The `render_review` scripts of mesozoic-labs |
 | Rotating views and cards | `static/videos/turntables/`, `static/img/animals/` | `render_turntables.py` in mesozoic-labs |
 | Pictures of the front page and of shared links | `static/img/front/`, `static/img/share/` | Rendered from the robot's CAD files, its simulation model and the animals of mesozoic-skins, [see below](#replace-a-picture-on-the-front-page) and [SOURCES.md](static/img/front/SOURCES.md) |
-| Octopus trials and Quetzalcoatlus glide | `src/data/studies/` | `examples/` in mesozoic-labs |
+| Octopus trials and Quetzalcoatlus glide | `src/data/studies/` | `environments/<species>/anatomical/` in mesozoic-labs |
 | Footfall and anatomy figures | `docs/models/*/img/` | mesozoic-labs, as listed in `scripts/pull-labs-data.mjs` |
 | Text, page layout and other figures | `docs/`, `blog/`, `src/`, `static/img/` | Written here |
 
 Don't edit the generated files by hand. [SOURCES.md](static/img/animals/SOURCES.md) records how each picture was made. Link readers to the current sculpt guide on `mesozoic-skins/main`. For a rendered image, recording or 3D export, cite the exact skins commit in the credits and rebuild instructions.
 
-The [data update](#refresh-the-data-from-mesozoic-labs) checks the [flight guide](docs/flight-models.mdx)'s `validation.json` alongside the two octopus trials. To reproduce the glide, run `python -m examples.quetzalcoatlus_northropi.validate` in mesozoic-labs at the revision in `labs-data.json`.
+The [data update](#refresh-the-data-from-mesozoic-labs) checks the [flight guide](docs/flight-models.mdx)'s `validation.json` alongside the two octopus trials. To reproduce the glide, run `python -m environments.quetzalcoatlus_northropi.anatomical.validate` in mesozoic-labs at the revision in `labs-data.json`.
 
 ### Hugging Face links
 
-Each training model links to its species repository from **Simulations**, or from the separate Triceratops training page. [`huggingFaceRepository`](src/data/animals.ts) follows the [Labs publisher](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/hub.py) naming convention for anatomical PPO. Use the full species ID even for a short page address. For example, `/animals/triceratops` uses `triceratops_horridus` and links to `mesozoic-labs/triceratops-horridus-anatomical-ppo`.
+Each model with a staged curriculum links to its species repository from **Simulations**, or from the separate Triceratops training page. [`huggingFaceRepository`](src/data/animals.ts) follows the [Labs publisher](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/hub.py) naming convention for anatomical PPO. Use the full species ID even for a short page address. For example, `/animals/triceratops` uses `triceratops_horridus` and links to `mesozoic-labs/triceratops-horridus-anatomical-ppo`.
 
-The scripted octopus, Quetzalcoatlus and Stegosaurus studies link directly to the lab’s published examples on GitHub. Verify new repository links without signing in before adding them. The site needs no access token.
+For octopuses, Quetzalcoatlus and Stegosaurus, link to the species package in `environments/<species>/` on GitHub. Verify new repository links without signing in before adding them. The site needs no access token.
 
 ### Featured simulations
 
-Use [Trial and TrialResults](src/components/AnimalPage/Trial.tsx) at the top of each species’ **Simulations** page. Show one playable experiment, its guide, code and credits, then four measurements with a source. Explain any difference between the recording and the measured run. Keep [catalog measurements](src/components/AnimalPage/trialReadings.ts) tied to the featured revision. Additional experiments, model comparisons and training results follow the measurements.
+Use [Trial and TrialResults](src/components/AnimalPage/Trial.tsx) at the top of each species’ **Simulations** page. Show one playable animal simulation, its guide, code and credits, then four measurements with a source. Explain any difference between the recording and the measured run. Keep [catalog measurements](src/components/AnimalPage/trialReadings.ts) tied to the featured revision. Additional trials, model comparisons and training results follow the measurements.
 
 Animal profiles prefer a reviewed [skin reconstruction](src/components/FossilStudy/ProfileStudy.tsx). A species without a published skin keeps its MuJoCo turntable. An unavailable poster falls back to the simulation model. Inspect in 3D loads the mesh on demand, so the poster still works without WebGL.
 
@@ -91,11 +91,21 @@ ffmpeg -ss 4.04 -i static/videos/stegosaurus_stenops_anatomical_reference_walk.m
 
 Every animal in the collection has a profile, one cited fossil record and a simulations page. [CatalogClip](src/components/AnimalPage/CatalogClip.tsx) features five scripted walks and the Compsognathus standing trial. [ScriptedReplay](src/components/AnimalPage/ScriptedReplay.tsx) loads marine trials only on request. [FlightRecording](src/components/GlideComparison/FlightRecording.tsx) shares the scripted glide and bank correction between the Quetzalcoatlus pages and the model guide. Keep the selected episode, caption, duration, plant revision, source links, [media credits](static/licenses/animal-media.txt) and [render notes](static/img/animals/SOURCES.md) in sync. Cite fossil measurements in the species’ own `fossils.mdx` and distinguish reconstruction choices from preserved evidence.
 
-The trained Triceratops standing preview uses one immutable public episode. Update its [release folder](src/components/AnimalPage/interpretation.ts), measurements and source link together. Only the release reader on the Triceratops **Simulations** page or in **Movement tests** on the training model reports the current publication status.
+The trained Triceratops standing preview uses one immutable public episode. Update its [release folder](src/components/AnimalPage/interpretation.ts), measurements and source link together. The Triceratops **Simulations** page, **Movement tests** and the board below use the release reader to check publication status.
+
+### Behavior certification board
+
+[Join in](https://mesozoiclabs.com/collaborate#certification) lists opportunities across land, marine and aerial species. The [Worker](worker/certification.ts) generates [certification-status.json](https://mesozoiclabs.com/certification-status.json) on demand and caches it at the edge for 15 minutes, or one minute after a partial check. Open the page again after that interval to see newly published releases. Changes to model requirements and archived trials arrive with the [model data update](.github/workflows/labs-data.yml).
+
+- `behaviors` has one row per catalog deliverable. The [same rules as the simulation badges](src/data/certification.ts) check public anatomical PPO releases and verified catalog results. Robot models use only their own catalog evidence. Unknown seed counts are null. The board has no access to private jobs or checkpoints.
+- **Ready to contribute** offers reviews of compatible previews, replication of provisional results, improvements after verified failures and recertification of retired passes. A missing next stage can appear when its parent has public certification for the same model. Check with the team about checkpoint access and work in progress. A missing first stage or a failed lookup alone never creates a training request.
+- `studies` covers independent PPO training and scripted checks. Independent training tasks and their default budgets come from `workflow` and `screen_budgets` in the version 7 catalog. [studies.ts](src/data/studies.ts) supplies short notebook runs, scripted checks and guide links. The site reads recorded measurements from the synced validation files. Passing a scripted check does not certify a policy. [Coverage tests](tests/certification.test.mjs) flag a collection animal missing from the board.
+
+Run `npm run build` and `npm run serve` for a local preview. The build generates `build/certification-status.json` with the same code. To refresh that snapshot alone, run `node scripts/certification-status.mjs` after the build. Only public metadata is requested. Offline builds still show the catalog and studies. A mismatched catalog revision or a snapshot older than a day suppresses live recommendations.
 
 ### Published replays
 
-The manual publishing workflow selects one episode for each behavior and publishes both views to R2 and Hugging Face. Opening a training model’s **Simulations** page or the legacy Triceratops **Movement tests** requests the public `latest.json` for each anatomical PPO deliverable (`hold`, `recover`, `locomote`, `follow_direction`). For example, the Tyrannosaurus walk uses
+The manual publishing workflow selects one episode for each behavior and publishes both views to R2 and Hugging Face. Opening the **Simulations** page of a model with a staged curriculum or the legacy Triceratops **Movement tests** requests the public `latest.json` for each anatomical PPO deliverable (`hold`, `recover`, `locomote`, `follow_direction`). For example, the Tyrannosaurus walk uses
 
 ```text
 https://media.mesozoiclabs.com/replays/tyrannosaurus_rex/anatomical/ppo/locomote/latest.json
@@ -113,7 +123,7 @@ The badge and player share one response per behavior. Training Ops verifies the 
 - `status: "preview"` always shows **Preview**, including reconstructed dashboards and previews where every original test passed.
 - `status: "certified"` means one passing training seed. `status: "replicated"` means at least two. **Ready** requires positive integer counts in `certification.passing_seeds` and `certification.required_seeds`, enough passing seeds for both the release and current catalog, and matching physics and policy interface revisions. A visual-only change is compatible.
 - A playable release with a missing or inconsistent verdict shows **Preview**. Replaying a video, reading its description or pooling results from other releases cannot establish certification.
-- Without a valid replay response the page falls back to the catalog's verified results and local recordings. Robots and scripted studies never request anatomical releases.
+- Without a valid replay response the page falls back to the catalog's verified results and local recordings. Robots and models with PPO screens only never request anatomical releases.
 
 #### Describe a silent recording
 
@@ -127,7 +137,7 @@ Each nonempty field from the manifest takes precedence over the corresponding si
 
 Each animal opens on **Overview**. **Behaviors** lists the model’s movements and any recordings under each one. Back and reload restore the tab for that visit and leave all recordings closed. **Ready** means a verified result meets the current model’s certification requirements for that behavior. The other behaviors show **Preview** with a short reason. Scripted trials always show **Preview**.
 
-The plant is the simulated body and its controls. Each training model shows its current physics, policy interface and visual revisions. Each replay shows only the revisions documented for the recording. An older physics or policy interface revision gets an **Older plant** label. A visual change alone does not affect compatibility.
+The plant is the simulated body and its controls. Each curriculum model shows its current physics, policy interface and visual revisions. Walk, swim and glide pages show independent PPO budgets and evaluation metrics. Each replay shows only the revisions documented for the recording. An older physics or policy interface revision gets an **Older plant** label. A visual change alone does not affect compatibility.
 
 To share a trial before a model is ready, include a public, silent MP4 in `static/videos/` with a unique name starting with `preview-`. Add one entry to the `replayPreviews` array in [src/data/replayPreviews.ts](src/data/replayPreviews.ts) in the same pull request. For example, a walking trial might use
 
@@ -148,6 +158,8 @@ Previews are public, including on the branch. This website-only option leaves th
 ### Refresh the data from mesozoic-labs
 
 The catalog, training videos, trials and model figures are committed here, so building the site never needs mesozoic-labs. `labs-data.json` records the source commit. It can stay the same across many upstream commits when the files we use are unchanged. The `--check` option compares the files with the recorded commit. Run the update to check for newer data.
+
+New snapshots require catalog schema 7. The importer reads `workflow` and `screen_budgets` alongside stages, and takes the trial records from `environments/<species>/anatomical/assets/validation.json`. It checks the schema and reads every required file before changing the site. You can still verify a recorded schema 6 snapshot with `--check` against its original source layout.
 
 **Model data from mesozoic-labs** checks upstream `main` daily at 05:23 UTC. You can also run it from the Actions tab on `main`. The workflow opens a pull request when the copied files or their source need updating. It leaves an open `labs-data` pull request alone so you can edit the guides on that branch. Review the training order, prerequisites and pass criteria before merging. The next run picks up any further changes.
 

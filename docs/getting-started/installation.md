@@ -49,7 +49,7 @@ python -m environments.velociraptor_mongoliensis.scripts.view_model --embodiment
 
 ## Google Colab
 
-The [SB3 training notebook](https://colab.research.google.com/github/mesozoic-labs/mesozoic-labs/blob/main/notebooks/sb3_training.ipynb) installs its own dependencies. Choose `SPECIES`, `EMBODIMENT` and `BEHAVIOR` in section 2, then select **Runtime → Run all**. The same steps apply to registered models and [free swimmers](/docs/aquatic-models#train-the-preliminary-control-tasks).
+The [SB3 training notebook](https://colab.research.google.com/github/mesozoic-labs/mesozoic-labs/blob/main/notebooks/sb3_training.ipynb) installs its own dependencies. Choose `SPECIES`, `EMBODIMENT` and `BEHAVIOR` in section 2, then select **Runtime → Run all**. The [training table](/docs/getting-started/quick-start#train-a-model-in-google-colab) lists the first behavior and step budget for every model. You can also [train with GitHub Actions](/docs/getting-started/quick-start#train-with-github-actions) without a local installation.
 
 The setup cell checks out `REPO_REF` (a branch, tag or commit) into
 `/content/mesozoic-labs`. It fetches the root files and the `environments`,
@@ -60,14 +60,14 @@ PyTorch installation and checks the pinned dependency versions.
 Setup renders a test frame with EGL on a GPU runtime or OSMesa on a CPU.
 If EGL fails, setup tries OSMesa. Check the result before training if you
 need video. Rendering failures can leave replays missing even when training,
-evaluation and figures succeed. Select `MODE = "repair"` to retry
+evaluation and figures succeed. For a land curriculum run, select `MODE = "repair"` to retry
 missing replays while the result bundle is still open. Passing the target
 stage seals the bundle. See the [training guide](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/SB3_TRAINING.md)
 for repair and how to reopen a saved report with `MODE = "view"`.
 
 The [Drive summary notebook](https://colab.research.google.com/github/mesozoic-labs/mesozoic-labs/blob/main/notebooks/google_drive_summary.ipynb)
 compares audited training bundles and includes offline judgements from the repository ledger.
-Runs without a verified bundle appear in the audit only.
+It lists the PPO evaluations for Stegosaurus, the swimmers and Quetzalcoatlus separately from curriculum results.
 
 ## Dependencies
 

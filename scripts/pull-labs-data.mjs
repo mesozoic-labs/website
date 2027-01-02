@@ -17,10 +17,6 @@ const RECORD = join(SITE, 'labs-data.json');
 const CATALOG = 'src/data/species.generated.json';
 /** The other copies: their path here, then their path in mesozoic-labs. */
 const FILES = [
-  ['src/data/studies/keuppia_levante/arm.gif', 'examples/keuppia_levante/arm.gif'],
-  ['src/data/studies/keuppia_levante/validation.json', 'examples/keuppia_levante/validation.json'],
-  ['src/data/studies/nanaimoteuthis_haggarti/swim.gif', 'examples/nanaimoteuthis_haggarti/swim.gif'],
-  ['src/data/studies/nanaimoteuthis_haggarti/validation.json', 'examples/nanaimoteuthis_haggarti/validation.json'],
   ['docs/models/allosaurus_fragilis/img/footfalls.png', 'environments/allosaurus_fragilis/data/footfalls.png'],
   ['docs/models/triceratops_horridus/img/anatomy.png', 'docs/reviews/triceratops_horridus_2026_12/anatomy.png'],
   ['docs/models/triceratops_horridus/img/footfalls.png', 'docs/reviews/triceratops_horridus_2026_12/footfalls.png'],
@@ -35,6 +31,39 @@ const FILES = [
     'docs/reviews/velociraptor_mongoliensis_2026_12/footfalls.png',
   ],
 ];
+
+/** New imports require schema 7. An older recorded snapshot can still be verified in place. */
+function readCatalog(content, allowLegacy) {
+  const catalog = JSON.parse(content);
+  const version = catalog.schema_version;
+  if (version !== 7 && !(allowLegacy && version === 6))
+    throw new Error(`Unsupported species catalog schema ${version}. Expected schema 7.`);
+  if (!Array.isArray(catalog.models) || !catalog.models.length)
+    throw new Error('The species catalog contains no models.');
+  for (const model of catalog.models) {
+    if (!Array.isArray(model.stages)) throw new Error('Missing model stages in the species catalog.');
+    if (version === 7) {
+      if (!['curriculum', 'swim', 'walk', 'glide'].includes(model.workflow))
+        throw new Error(`Unsupported training workflow: ${model.workflow}`);
+      const curriculum = model.workflow === 'curriculum';
+      const hasStages = model.stages.length > 0;
+      if (curriculum !== hasStages) throw new Error(`Stages disagree with the ${model.workflow} workflow.`);
+      const budgets = model.screen_budgets;
+      if (
+        !budgets ||
+        typeof budgets !== 'object' ||
+        Array.isArray(budgets) ||
+        (Object.keys(budgets).length === 0) !== curriculum ||
+        Object.entries(budgets).some(([id, steps]) => !id.trim() || !Number.isSafeInteger(steps) || steps < 1)
+      )
+        throw new Error(`Invalid screen budgets for the ${model.workflow} workflow.`);
+      const plant = model.model?.plant_contract;
+      if (curriculum ? !plant : plant !== null)
+        throw new Error(`Invalid plant contract for the ${model.workflow} workflow.`);
+    }
+  }
+  return catalog;
+}
 
 /** The videos and posters a catalog names: their path here, then their path in mesozoic-labs. */
 function media(catalog) {
@@ -71,16 +100,26 @@ function main() {
   const commit = options.check ? recorded : git('rev-parse', 'HEAD').toString().trim();
 
   /** What a commit holds, and what is different here. */
-  const compare = commit => {
-    const read = path => git('cat-file', 'blob', `${commit}:${path}`),
-      catalog = read('media/species.generated.json');
-    const files = new Map([[CATALOG, catalog]]);
-    for (const [here, there] of [...media(JSON.parse(catalog)), ...FILES]) files.set(here, read(there));
+  const compare = (commit, allowLegacy = false) => {
+    const read = path => git('cat-file', 'blob', `${commit}:${path}`);
+    const content = read('media/species.generated.json');
+    const catalog = readCatalog(content, allowLegacy);
+    const files = new Map([[CATALOG, content]]);
+    for (const [here, there] of [...media(catalog), ...FILES]) files.set(here, read(there));
 
-    // Older pins predate flight. Every commit with the example must include its validation record.
-    const flight = 'examples/quetzalcoatlus_northropi';
-    if (git('ls-tree', '--name-only', commit, '--', flight).length) {
-      files.set('src/data/studies/quetzalcoatlus_northropi/validation.json', read(`${flight}/validation.json`));
+    const legacy = catalog.schema_version === 6;
+    for (const [species, replay] of [
+      ['keuppia_levante', 'arm.gif'],
+      ['nanaimoteuthis_haggarti', 'swim.gif'],
+      ['quetzalcoatlus_northropi', null],
+    ]) {
+      const source = legacy ? `examples/${species}` : `environments/${species}/anatomical`;
+      // Early schema 6 pins predate flight.
+      if (legacy && !replay && !git('ls-tree', '--name-only', commit, '--', source).length) continue;
+      const target = `src/data/studies/${species}`;
+      const validation = legacy ? 'validation.json' : 'assets/validation.json';
+      files.set(`${target}/validation.json`, read(`${source}/${validation}`));
+      if (replay) files.set(`${target}/${replay}`, read(`${source}/${replay}`));
     }
 
     const changed = [...files].filter(([path, content]) => {
@@ -97,7 +136,7 @@ function main() {
     };
   };
   // Read everything before writing anything, so a missing file leaves the site as it was.
-  const {files, changed, dropped, list} = compare(commit);
+  const {files, changed, dropped, list} = compare(commit, options.check);
 
   if (options.check) {
     if (list.length) throw new Error(`These files differ from mesozoic-labs at ${commit}:\n  ${list.join('\n  ')}`);
@@ -107,8 +146,8 @@ function main() {
   // The files can be right while the recorded commit is wrong, or gone from mesozoic-labs.
   const fits = commit => {
     try {
-      const previous = compare(commit);
-      // Adopt the new source even if the first glide snapshot already matches.
+      const previous = compare(commit, true);
+      // A pin that covers fewer files cannot verify the complete snapshot.
       return previous.files.size === files.size && !previous.list.length;
     } catch {
       return false;

@@ -24,7 +24,7 @@ How does a **5,936 kg** model take a step while keeping three feet on the ground
 
 <p id="walk-description">For three seconds the adult stands without motor torque. A script then drives 16 leg motors. In the final 14.8 seconds the model travels 3.58 m at 0.243 m/s. It makes 24 landings and keeps weight on at least three feet throughout.</p>
 
-[Animal profile](/animals/triceratops) · [Fossil record](/animals/triceratops/fossils) · [Walking tests and measurements](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/triceratops_horridus/README.md)
+[Animal profile](/animals/triceratops) · [Fossil record](/animals/triceratops/fossils) · [Walking tests and measurements](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/triceratops_horridus/anatomical/reference/README.md)
 
 <details>
 <summary>Compare footfalls, strides and terrain tests</summary>
@@ -33,22 +33,22 @@ The bars light up when a foot carries more than 1% of the body weight. In a long
 
 ![The forefeet land 0.88 m apart and the hind feet 0.70 m apart over 48 landings. The feet leave the ground one at a time. Each hind foot carries up to about half the body weight.](./img/footfalls.png)
 
-The [level controller](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/triceratops_horridus/reference_walk.py) has one pace and a 0.60 m stride. It cannot follow variable speed commands. The [proportions review](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/TRICERATOPS_ADULT_PROPORTIONS_2026_12.md) estimates a natural walk at about 0.6 m/s (0.35–1.0 m/s) with 1.65 m strides (1.4–2.4 m). The published trials do not test that gait.
+The [level controller](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/triceratops_horridus/anatomical/reference/reference_walk.py) has one pace and a 0.60 m stride. It cannot follow variable speed commands. The [proportions review](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/TRICERATOPS_ADULT_PROPORTIONS_2026_12.md) estimates a natural walk at about 0.6 m/s (0.35–1.0 m/s) with 1.65 m strides (1.4–2.4 m). The published trials do not test that gait.
 
-The model also completed quarter turns in both directions on a 5 m radius. With the ground shape supplied in advance, the [terrain controller](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/triceratops_horridus/terrain_walk.py) handled 8° slopes up and down and mounds up to 6 cm high. The level controller lost the sequence of footfalls on those mounds.
+The model also completed quarter turns in both directions on a 5 m radius. With the ground shape supplied in advance, the [terrain controller](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/triceratops_horridus/anatomical/reference/terrain_walk.py) handled 8° slopes up and down and mounds up to 6 cm high. The level controller lost the sequence of footfalls on those mounds.
 
 </details>
 
 ## Run the simulation
 
-From the root of the [Mesozoic Labs repository](https://github.com/mesozoic-labs/mesozoic-labs), run the [scripted controller](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/triceratops_horridus/reference_walk.py) on level ground. The viewer needs a display. On macOS, use `mjpython` for the second command.
+From the root of the [Mesozoic Labs repository](https://github.com/mesozoic-labs/mesozoic-labs), run the [scripted controller](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/triceratops_horridus/anatomical/reference/reference_walk.py) on level ground. The viewer needs a display. On macOS, use `mjpython` for the second command.
 
 ```bash
-python -m pip install mujoco==3.10.0 numpy
-python -m examples.triceratops_horridus.reference_walk --course flat
+python -m pip install -c constraints.txt -e .
+python -m environments.triceratops_horridus.anatomical.reference.reference_walk --course flat
 ```
 
-To try a different experiment, [train the adult to stand](#training-the-adult) or [train the 60 cm robot](/docs/models/triceratops_horridus/robot#training).
+To use reinforcement learning, [train the adult to stand](#training-the-adult) or [train the 60 cm robot](/docs/models/triceratops_horridus/robot#training).
 
 ## Anatomy
 

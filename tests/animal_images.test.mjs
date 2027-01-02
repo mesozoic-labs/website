@@ -10,7 +10,9 @@ import {ALL_MODELS} from './catalog.mjs';
 import {load, readSource} from './load-typescript.mjs';
 
 const STATIC = new URL('../static/', import.meta.url);
-const {ANIMALS, animalModelImage} = load('data/animals.ts', {'./species': {ALL_MODELS}});
+const {ANIMALS, ANIMAL_COLLECTION, STEGOSAURUS, animalModelImage} = load('data/animals.ts', {
+  './species.ts': {ALL_MODELS},
+});
 const TURNTABLE = readSource('components/AnimalPage/Turntable.tsx');
 const PAGE = readSource('components/AnimalPage/index.tsx');
 
@@ -65,11 +67,22 @@ test('every model and collection entry has its light and dark rotating views', (
   }
 });
 
+test('the collection has one profile per species and keeps the Stegosaurus address', () => {
+  assert.equal(ANIMAL_COLLECTION.length, new Set(ALL_MODELS.map(model => model.species)).size);
+  assert.deepEqual(
+    Array.from(ANIMAL_COLLECTION, animal => animal.scientificName.toLowerCase()).sort(),
+    [...new Set(ALL_MODELS.map(model => model.speciesName.toLowerCase()))].sort(),
+  );
+  assert.equal(STEGOSAURUS.slug, 'stegosaurus');
+  assert.equal(STEGOSAURUS.models[0].species, 'stegosaurus_stenops');
+  assert.ok(!ANIMALS.some(animal => animal.slug === 'stegosaurus_stenops'));
+});
+
 test('every animal of the collection has its image', () => {
   // The animal collection includes both generated training models and standalone studies.
   const species = new Set(ALL_MODELS.map(model => model.species));
   assert.deepEqual(
-    new Set(ANIMALS.filter(animal => animal.models.length).map(animal => animal.slug)),
+    new Set(ANIMALS.flatMap(animal => animal.models.map(model => model.species))),
     species,
     "the animals with models in src/data/animals.ts are not the catalog's species: " +
       'give each species of configs/species_manifest.toml an ANIMALS entry',
@@ -94,7 +107,7 @@ test('both cephalopods appear in the marine collection with their simulation set
 test('registering a model preserves a marine animal’s profile and habitat', () => {
   const registered = {species: 'keuppia_levante', speciesName: 'Keuppia levante', embodiment: 'robot'};
   const unknown = {species: 'unclassified_species', speciesName: 'Unclassified species', embodiment: 'anatomical'};
-  const {ANIMALS: collection} = load('data/animals.ts', {'./species': {ALL_MODELS: [registered, unknown]}});
+  const {ANIMALS: collection} = load('data/animals.ts', {'./species.ts': {ALL_MODELS: [registered, unknown]}});
   const keuppia = collection.filter(animal => animal.slug === registered.species);
   assert.equal(keuppia.length, 1);
   assert.equal(keuppia[0].habitat, 'marine');
@@ -110,7 +123,7 @@ test('a standalone animal page keeps its route when its first model enters the c
   await mkdir(data, {recursive: true});
   await mkdir(pages, {recursive: true});
   await writeFile(join(pages, 'keuppia_levante.tsx'), '');
-  const species = ['keuppia_levante', 'unclassified_species', 'unclassified_species'];
+  const species = ['keuppia_levante', 'stegosaurus_stenops', 'unclassified_species', 'unclassified_species'];
   await writeFile(join(data, 'species.generated.json'), JSON.stringify({models: species.map(species => ({species}))}));
 
   const plugin = animalPages({siteDir});

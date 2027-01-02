@@ -1,12 +1,16 @@
 ---
 sidebar_position: 1
-sidebar_label: Scripted walk
+sidebar_label: Anatomical
 title: Stegosaurus stenops (Anatomical)
-pagination_label: Stegosaurus stenops (Scripted walk)
-description: Watch Stegosaurus shift its weight during a scripted MuJoCo walk, check the measured foot loads and run the balance tests from source.
+pagination_label: Stegosaurus stenops (Anatomical)
+description: Watch Stegosaurus shift its weight during a scripted MuJoCo walk, check the foot loads and train a policy to adjust the walk.
 ---
 
 import {SimulationPreview} from '@site/src/components/SimulationPreview';
+import SpeciesCatalog from '@site/src/components/SpeciesCatalog';
+import {requireModel} from '@site/src/data/species';
+
+export const MODEL = requireModel('stegosaurus_stenops', 'anatomical');
 
 # Stegosaurus stenops (Anatomical)
 
@@ -16,9 +20,9 @@ How does a **1,560 kg** animal lift a hind foot when the back legs support nearl
 
 <SimulationPreview animal="stegosaurus" />
 
-Follow one foot from landing to landing. Each stride covers **0.46 m in 1.85 seconds**. The right hind foot lands first, followed by the right front, left hind and left front. The script fixes the sequence and timing. This model has no reinforcement learning task or trained policy.
+Follow one foot from landing to landing. Each stride covers **0.46 m in 1.85 seconds**. The right hind foot lands first, followed by the right front, left hind and left front. The script fixes the sequence and timing. This replay uses the script alone. You can also [train a walking policy](#train-a-walking-policy) to adjust the motor commands.
 
-[Animal profile](/animals/stegosaurus) · [Fossil record](/animals/stegosaurus/fossils) · [Source model and walking tests](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/stegosaurus_stenops/README.md)
+[Animal profile](/animals/stegosaurus) · [Fossil record](/animals/stegosaurus/fossils) · [Source model and walking tests](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/stegosaurus_stenops/README.md)
 
 ## Measuring balance
 
@@ -38,13 +42,13 @@ The margin for balance gets very small. During the measured walk, the point dire
 
 MuJoCo advances the model 500 times a second. The lab samples it 100 times a second and counts a foot as loaded above 1% of body weight. A new landing requires the foot to have cleared the ground by more than 5 mm. This avoids counting a brief transfer of weight as another step.
 
-To measure the area of support, the lab includes every contact point carrying more than 1 newton. Even a lightly loaded foot can extend this area. [Validation code](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/stegosaurus_stenops/validate.py) · [Recorded measurements](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/stegosaurus_stenops/validation.json)
+To measure the area of support, the lab includes every contact point carrying more than 1 newton. Even a lightly loaded foot can extend this area. [Validation code](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/stegosaurus_stenops/anatomical/validate.py) · [Recorded measurements](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/stegosaurus_stenops/anatomical/assets/validation.json)
 
 </details>
 
 ## How the model moves
 
-The [walking controller](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/stegosaurus_stenops/walk.py) chooses where to plant each foot, calculates the joint angles and sends torque commands to four motors per leg. Springs and damping control eight unpowered joints in the neck and tail. The simulation omits individual muscles and collisions between body parts.
+The [walking controller](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/stegosaurus_stenops/anatomical/walk.py) chooses where to plant each foot, calculates the joint angles and sends torque commands to four motors per leg. Springs and damping control eight unpowered joints in the neck and tail. The simulation omits individual muscles and collisions between body parts.
 
 The [Playground animation](https://mesozoiclabs.com/play/stegosaurus/) uses a longer 1.15 m stride at about 0.58 m/s. Foreleg reach and possible stegosaur tracks inform that estimate. No known trackway can be confidently assigned to *Stegosaurus*. The scripted walk tests a slower gait on level ground.
 
@@ -63,13 +67,25 @@ From the root of the [Mesozoic Labs repository](https://github.com/mesozoic-labs
 
 ```bash
 python -m pip install -c constraints.txt -e .
-python -m examples.stegosaurus_stenops.validate --walk-seconds 60
+python -m environments.stegosaurus_stenops.anatomical.validate --walk-seconds 60
 ```
 
 With a desktop display, open the walk in MuJoCo. Add `--stand` to inspect the resting pose. Press Escape to close the viewer.
 
 ```bash
-python -m examples.stegosaurus_stenops
+python -m environments.stegosaurus_stenops.anatomical
 ```
 
-To train a policy, start with the [adult Triceratops balance task](/docs/models/triceratops_horridus/anatomical#training-the-adult).
+## Train a walking policy
+
+The `locomote` task gives the policy four strides to follow the planned path of the trunk. Every 50 ms the policy can adjust each of 16 motor torques by up to 5% of its limit. Zero action reproduces the reference walk. Try it with Gymnasium ID `MesozoicLabs/StegosaurusStenops-Anatomical-v0`.
+
+<SpeciesCatalog species={MODEL} />
+
+For one training rollout, run the following from the same checkout. Open `evaluation.json` in the [run directory](/docs/getting-started/quick-start#find-your-results) to check how closely the torso followed the planned path.
+
+```bash
+python -m pip install -c constraints.txt -e ".[train]"
+python -m environments.shared.train --species stegosaurus_stenops --embodiment anatomical \
+  run --mode train --behavior locomote --total-timesteps 168
+```

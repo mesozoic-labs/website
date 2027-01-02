@@ -27,7 +27,12 @@ function adapt(edit = () => {}) {
 }
 
 const catalogTables = data =>
-  load('components/SpeciesCatalog/index.tsx', {react, 'react/jsx-runtime': jsx, '@site/src/data/species': data});
+  load('components/SpeciesCatalog/index.tsx', {
+    react,
+    'react/jsx-runtime': jsx,
+    '@site/src/data/species': data,
+    '@docusaurus/Link': {default: ({to, children}) => createElement('a', {href: to}, children)},
+  });
 
 function animalPage(data, slug, previews = []) {
   const styles = {default: new Proxy({}, {get: (_, name) => name})};
@@ -37,6 +42,7 @@ function animalPage(data, slug, previews = []) {
     'react/jsx-runtime': jsx,
     '@docusaurus/Link': tag('a'),
     './styles.module.css': styles,
+    '../../data/certification': load('data/certification.ts'),
     './movement.module.css': styles,
   };
   const nothing = {default: () => null};
@@ -50,7 +56,7 @@ function animalPage(data, slug, previews = []) {
     '@theme/Layout': tag('div'),
     '@site/src/components/SharePreview': nothing,
     '@site/src/components/SpeciesVideoSection/descriptions': load('components/SpeciesVideoSection/descriptions.ts'),
-    '@site/src/data/animals': load('data/animals.ts', {'./species': data}),
+    '@site/src/data/animals': load('data/animals.ts', {'./species.ts': data}),
     '@site/src/data/siteRepository': load('data/siteRepository.ts'),
     '@site/src/data/species': data,
     '@site/src/data/replayPreviews': previewData,
@@ -91,6 +97,27 @@ test('the adapter refuses a catalog of another schema version', () => {
       }),
     /schema_version must be/,
   );
+});
+
+test('independent tasks are a subset of the full model catalog and require valid budgets', () => {
+  const {ALL_MODELS, SCREEN_MODELS} = adapt();
+  assert.deepEqual(
+    ALL_MODELS.map(model => model.species),
+    CATALOG.models.map(model => model.species),
+  );
+  assert.deepEqual(
+    SCREEN_MODELS.map(model => ({...model.screenBudgets})),
+    CATALOG.models.filter(model => model.workflow !== 'curriculum').map(model => model.screen_budgets),
+  );
+  for (const budgets of [{}, {glide: 0}, {glide: 2.5}, {glide: null}]) {
+    assert.throws(
+      () =>
+        adapt((_, find) => {
+          find('quetzalcoatlus_northropi').screen_budgets = budgets;
+        }),
+      /Invalid training configuration/,
+    );
+  }
 });
 
 test('each Raw type of the adapter declares exactly the fields the catalog has', () => {
@@ -313,6 +340,7 @@ test('the published group takes precedence over catalog history and must fit the
   };
   const {BehaviorStatus} = load('components/AnimalPage/BehaviorStatus.tsx', {
     'react/jsx-runtime': jsx,
+    '../../data/certification': load('data/certification.ts'),
     './movement.module.css': {default: {}},
   });
   const badge = release => renderToStaticMarkup(createElement(BehaviorStatus, {model, stage, release}));
@@ -395,4 +423,52 @@ test('replay plant labels use the recording and keep visual changes separate fro
   assert.match(partial, /Older plant/);
   assert.doesNotMatch(partial, /Policy interface r|Visual r/);
   assert.doesNotMatch(replay(undefined), /Physics r|Policy interface r|Visual r/);
+});
+
+test('walk, swim and glide pages show independent PPO budgets and measurements', () => {
+  const data = adapt();
+  const Catalog = catalogTables(data).default;
+  const screens = CATALOG.models.filter(row => row.workflow !== 'curriculum');
+  assert.deepEqual(new Set(screens.map(row => row.workflow)), new Set(['walk', 'swim', 'glide']));
+  for (const row of screens) {
+    const species = data.requireModel(row.species, row.embodiment);
+    assert.equal(species.workflow, row.workflow);
+    assert.equal(species.model.plantContract, null);
+    assert.deepEqual(species.screenBudgets, row.screen_budgets);
+    const html = renderToStaticMarkup(createElement(Catalog, {species}));
+    for (const [id, steps] of Object.entries(row.screen_budgets)) {
+      assert.ok(html.includes(`<code>${id}</code></th><td>${steps.toLocaleString('en-US')}</td>`), row.species);
+    }
+    assert.ok(html.includes(row.success_metrics[0].definition));
+    assert.match(html, /Google Colab/);
+    assert.match(html, /GitHub Actions/);
+    assert.doesNotMatch(html, /Plant contract revisions|Current curriculum configuration|Published run summaries/);
+  }
+  const keuppia = data.requireModel('keuppia_levante', 'anatomical');
+  const html = renderToStaticMarkup(createElement(Catalog, {species: keuppia}));
+  assert.match(html, /Action dimension<\/th><td>4<\/td>/);
+  assert.match(html, /Actuators<\/th><td>6<\/td>/);
+  assert.match(html, /0\.186 kg/);
+});
+
+test('inconsistent training metadata fails the build before it can mislabel a model', () => {
+  for (const change of [
+    {workflow: 'unknown'},
+    {workflow: 'curriculum'},
+    {screen_budgets: {}},
+    {screen_budgets: {glide: 0}},
+    {screen_budgets: {glide: '32000'}},
+  ]) {
+    assert.throws(
+      () => adapt((_, find) => Object.assign(find('quetzalcoatlus_northropi'), change)),
+      /Invalid training configuration for quetzalcoatlus_northropi/,
+    );
+  }
+  assert.throws(
+    () =>
+      adapt((_, find) => {
+        find('tyrannosaurus_rex').model.plant_contract = null;
+      }),
+    /Invalid training configuration for tyrannosaurus_rex/,
+  );
 });

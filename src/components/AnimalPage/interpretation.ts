@@ -57,7 +57,7 @@ export const adultWalk = {
   plant: {physics_revision: 2}, // Website film commits 9c7fcbb and aa17928
   poster: '/img/posters/triceratops_horridus_anatomical_reference_walk.webp',
   caption: 'Adult anatomical model · Scripted reference walk · Real-time playback',
-  controllerPath: 'examples/triceratops_horridus/reference_walk.py',
+  controllerPath: 'environments/triceratops_horridus/anatomical/reference/reference_walk.py',
 };
 
 // An immutable episode chosen for teaching. The live catalog independently

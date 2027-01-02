@@ -5,9 +5,9 @@ description: Train two free-swimming cephalopods in MuJoCo, inspect their report
 
 # Aquatic models
 
-*Nanaimoteuthis* swims with paired fins. *Keuppia* uses a simulated mantle jet and a tendon-driven arm. Both train as free bodies in still seawater. [Train either animal](#train-the-preliminary-control-tasks) to hold station, swim, follow a direction or recover after a disturbance.
+*Nanaimoteuthis* swims with paired fins. *Keuppia* uses a simulated mantle jet and a tendon-driven arm. Both train as free bodies in still seawater. [Train either animal](#train-a-swimmer) to hold station, swim, follow a direction or recover after a disturbance.
 
-Open a simulation below and press **Play swim** or **Play arm curl** to watch the scripted trial. The dry *Keuppia* trial isolates the arm mechanism. The [open-water model](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/keuppia_levante/OPEN_WATER.md) removes the mount and the deck for training.
+Open a simulation below and press **Play swim** or **Play arm curl** to watch the scripted trial. The dry *Keuppia* trial isolates the arm mechanism. The [open-water model](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/keuppia_levante/OPEN_WATER.md) removes the mount and the deck for training.
 
 | Model | What the trial measures | Simulation |
 | --- | --- | --- |
@@ -20,16 +20,16 @@ From the repository root, install the core dependencies and run both validators.
 
 ```bash
 python -m pip install -c constraints.txt -e .
-python -m examples.nanaimoteuthis_haggarti.validate --output swim.json --trajectory swim.npz
-python -m examples.keuppia_levante.validate --json arm.json
+python -m environments.nanaimoteuthis_haggarti.anatomical.validate --output swim.json --trajectory swim.npz
+python -m environments.keuppia_levante.anatomical.validate --json arm.json
 ```
 
 To render your own GIFs, install the visualization dependencies. These commands use EGL for offscreen rendering on Linux. On a desktop with a working MuJoCo OpenGL backend, you can omit `MUJOCO_GL=egl`.
 
 ```bash
 python -m pip install -c constraints.txt -e ".[viz]"
-MUJOCO_GL=egl python -m examples.nanaimoteuthis_haggarti.render --trajectory swim.npz --output swim.gif
-MUJOCO_GL=egl python -m examples.keuppia_levante.render --output arm.gif
+MUJOCO_GL=egl python -m environments.nanaimoteuthis_haggarti.anatomical.render --trajectory swim.npz --output swim.gif
+MUJOCO_GL=egl python -m environments.keuppia_levante.anatomical.render --output arm.gif
 ```
 
 ## How the giant swimmer turns
@@ -43,7 +43,7 @@ Four actuators flap and pitch the two fins. The eight arms trail passively. Equa
 | Left turn | 2.141 m | +0.405 m | +11.03° | 0.130 m |
 | Right turn | 2.141 m | −0.405 m | −11.03° | 0.130 m |
 
-The swimmer sinks with still fins. Two more trials use neutral buoyancy. With still fins the animal stays at rest. With straight strokes and water forces disabled its center of mass shifts at most 0.62 mm. Contacts are switched off for every part of this model, so neighboring arms can pass through each other. Rerun the validator with `--timestep-factor 0.25` for the 1 ms check. Straight travel then measures 2.538 m and the two turns reach ±11.05°. [Recorded swim validation and input hashes](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/nanaimoteuthis_haggarti/validation.json)
+The swimmer sinks with still fins. Two more trials use neutral buoyancy. With still fins the animal stays at rest. With straight strokes and water forces disabled its center of mass shifts at most 0.62 mm. Contacts are switched off for every part of this model, so neighboring arms can pass through each other. Rerun the validator with `--timestep-factor 0.25` for the 1 ms check. Straight travel then measures 2.538 m and the two turns reach ±11.05°. [Recorded swim validation and input hashes](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/nanaimoteuthis_haggarti/anatomical/assets/validation.json)
 
 Ikegami and colleagues identified *Nanaimoteuthis* as a long-bodied finned octopus from the shape of its fossil lower jaws. They used the proportions of living relatives to estimate total length. No other part of the body has been found. The length of 8 m is a choice within the published estimate. The mantle, head, fins, arms and web follow living finned octopuses, which glide with the arms together and the web folded around them. The model keeps that pose. The visible web, the central row of suckers and the paired filaments called *cirri* have no mass and feel no water. Without the web the model weighs 3.2 t, and the estimate for the whole animal is 4.2 t. The two-second stroke is a choice too, and probably far too fast. Small living finned octopuses take 3 to 9 seconds for a stroke when they cruise, and an animal of this size would probably be slower still. [Proportions review](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/NANAIMOTEUTHIS_PROPORTIONS_2026_12.md) · [Ikegami et al., *Science* (2026)](https://doi.org/10.1126/science.aea6285)
 
@@ -51,7 +51,7 @@ Ikegami and colleagues identified *Nanaimoteuthis* as a long-bodied finned octop
 
 The model takes its lengths from the *Keuppia* holotype. It measures 112 mm from the back of the body to the eyes, and its arms are about 188 mm long from the mouth. The fossil is pressed flat, so the width of the body is an estimate and its height a choice. This fossil and a second one show two rows of circular suckers. Their number and sizes in the model are estimates, and their rims and recessed centers follow the bending arms. The pupils and the funnel follow living octopuses, and the skin color is chosen. Three simulated cables run through guides spaced around the center of the forward arm. They end about 14 cm beyond its first joint and leave the last 3.5 cm free. An off-center pull bends that arm while the other seven arms respond passively to gravity and the deck. [Proportions review](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/KEUPPIA_PROPORTIONS_2026_12.md) · [Fuchs, Bracchi and Weis, *Palaeontology* (2009)](https://doi.org/10.1111/j.1475-4983.2008.00828.x)
 
-During the six-second dry trial a 0.376 N pull shortened one cable by **2.93 mm** and moved the unloaded tip **123.6 mm**. A pull on the opposite pair followed by release brought the tip within **1.73 mm** of its starting point. MuJoCo's default soft contacts let the loaded arm creep across the deck, so that figure is the 6-second reading of a tip still moving about 1 mm/s. With near-rigid Coulomb friction the arm stops about 2.4 mm from its start and stays there. The result depends on the friction of the deck, which has a coefficient of 0.5. Of the coefficients tried from 0.26 to 1.00, those from 0.43 to 0.58 and from 0.78 up bring the tip back within 10 mm. With the others it is still up to 26 mm away after six seconds. The trial measures a fixed-base mechanism. Testing a physical arm would also require characterizing cable stretch, friction and actuator response. [Recorded arm validation](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/keuppia_levante/validation.json)
+During the six-second dry trial a 0.376 N pull shortened one cable by **2.93 mm** and moved the unloaded tip **123.6 mm**. A pull on the opposite pair followed by release brought the tip within **1.73 mm** of its starting point. MuJoCo's default soft contacts let the loaded arm creep across the deck, so that figure is the 6-second reading of a tip still moving about 1 mm/s. With near-rigid Coulomb friction the arm stops about 2.4 mm from its start and stays there. The result depends on the friction of the deck, which has a coefficient of 0.5. Of the coefficients tried from 0.26 to 1.00, those from 0.43 to 0.58 and from 0.78 up bring the tip back within 10 mm. With the others it is still up to 26 mm away after six seconds. The trial measures a fixed-base mechanism. Testing a physical arm would also require characterizing cable stretch, friction and actuator response. [Recorded arm validation](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/keuppia_levante/anatomical/assets/validation.json)
 
 ## Add another marine animal
 
@@ -66,19 +66,23 @@ Choose the scene and measurements for the behavior you want to test.
 | Open-water swimming | Free body in the water preset with clearance from terrain | Center-of-mass travel, heading, vertical excursion, contacts |
 | Crossing a shoreline | A water surface and a model that varies buoyancy and fluid forces with the immersed part of each link | Depth, submerged volume and load transferred to land |
 
-For fully submerged models, include `../shared/still_seawater.xml` from an MJCF in `examples/<species>/`. The preset applies a uniform density of 1,025 kg/m³, dynamic viscosity of 0.00105 Pa·s and zero current throughout the scene. *Nanaimoteuthis* offsets 99.95% of each link's weight at its center of mass. This leaves 15.5 N of net weight and no passive righting torque. The load is a design choice based on the fins' lift capacity. For a species with known displaced volume and center of buoyancy, apply the buoyant force there. The uniform medium is suitable for comparing prescribed strokes. Resolving fin wakes or flow at the surface calls for a different fluid model.
+For fully submerged models, include `../../../shared/motion/still_seawater.xml` from an MJCF in `environments/<species>/anatomical/assets/`. The preset applies a uniform density of 1,025 kg/m³, dynamic viscosity of 0.00105 Pa·s and zero current throughout the scene. *Nanaimoteuthis* offsets 99.95% of each link's weight at its center of mass. This leaves 15.5 N of net weight and no passive righting torque. The load is a design choice based on the fins' lift capacity. For a species with known displaced volume and center of buoyancy, apply the buoyant force there. The uniform medium is suitable for comparing prescribed strokes. Resolving fin wakes or flow at the surface calls for a different fluid model.
 
-MuJoCo 3.10's ellipsoid model supplies the velocity-dependent terms of added mass. The [swimmer solver](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/shared/hydrodynamics.py) also accounts for the water that accelerates with each moving segment, including roughly 295 kg broadside on each 77 kg fin. It recomputes the water inertia and the forces from the moving frames at every physics step. Load this swimmer with `model = load_swimmer()` and use `solver = AddedMass(model)`, `solver.step(data)` and `solver.forward(data)` for the complete calculation. The XML alone retains the neutral reference. [Cephalopod physics review](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/CEPHALOPOD_PHYSICS_REVIEW_2026_12.md) · [Shared water preset and measurements](https://github.com/mesozoic-labs/mesozoic-labs/tree/main/examples/shared#add-another-fully-submerged-animal) · [MuJoCo fluid forces](https://mujoco.readthedocs.io/en/3.10.0/computation/fluid.html)
+MuJoCo 3.10's ellipsoid model supplies the velocity-dependent terms of added mass. The [swimmer solver](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/motion/hydrodynamics.py) also accounts for the water that accelerates with each moving segment, including roughly 295 kg broadside on each 77 kg fin. It recomputes the water inertia and the forces from the moving frames at every physics step. Load this swimmer with `model = load_swimmer()` and use `solver = AddedMass(model)`, `solver.step(data)` and `solver.forward(data)` for the complete calculation. The XML alone retains the neutral reference. [Cephalopod physics review](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/CEPHALOPOD_PHYSICS_REVIEW_2026_12.md) · [Shared water preset and measurements](https://github.com/mesozoic-labs/mesozoic-labs/tree/main/environments/shared/motion#add-another-fully-submerged-animal) · [MuJoCo fluid forces](https://mujoco.readthedocs.io/en/3.10.0/computation/fluid.html)
 
-A new swimmer can pass its compiled MJCF, body name and controller to `examples.shared.open_water.sample_swimmer(model, root_body, control, seconds)`. Pass `step=solver.step` when using the added-mass solver. The body must contain the moving animal as its subtree and face along local +X. The controller receives `(model, data)` and sets actuator commands each physics step. The returned trace contains poses for replay, and `trace.metrics()` reports displacement, turn angle, depth change and peak simultaneous contacts. Record a neutral control and a fluid-off run alongside the commanded motions. Set tolerances for the new body size and stroke period.
+A new swimmer can pass its compiled MJCF, body name and controller to `environments.shared.motion.open_water.sample_swimmer(model, root_body, control, seconds)`. Pass `step=solver.step` when using the added-mass solver. The body must contain the moving animal as its subtree and face along local +X. The controller receives `(model, data)` and sets actuator commands each physics step. The returned trace contains poses for replay, and `trace.metrics()` reports displacement, turn angle, depth change and peak simultaneous contacts. Record a neutral control and a fluid-off run alongside the commanded motions. Set tolerances for the new body size and stroke period.
 
-## Train the preliminary control tasks
+<a id="train-the-preliminary-control-tasks" />
+
+## Train a swimmer
+
+Choose [*Nanaimoteuthis*](/docs/models/nanaimoteuthis_haggarti/anatomical) or [*Keuppia*](/docs/models/keuppia_levante/anatomical). Both models use PPO. You can [train with GitHub Actions](/docs/getting-started/quick-start#train-with-github-actions) using the same species, embodiment, behavior and step budget as in Colab.
 
 1. Open the [SB3 notebook](https://colab.research.google.com/github/mesozoic-labs/mesozoic-labs/blob/main/notebooks/sb3_training.ipynb). In section 2, set `SPECIES` to `nanaimoteuthis_haggarti` or `keuppia_levante` and `EMBODIMENT` to `anatomical`.
 2. Choose a `BEHAVIOR` from the table below and check `SEED` and `USE_GOOGLE_DRIVE`. Keep `MODE` on `train` and `ALGORITHM` on `ppo`. Set `TOTAL_TIMESTEPS = 5120` for one PPO update. A blank budget requests **11,000,000 steps** for Hold, which can take hours, or 5,120 steps for other behaviors. At 100 decisions per second, each rollout covers 51.2 simulated seconds. The [training guide](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/SB3_TRAINING.md) covers custom budgets and checkpoint evaluation.
-3. Select **Runtime → Run all** to train and display the report. These results are experimental.
+3. Select **Runtime → Run all** to train and display the report. Compare the policy with neutral controls on the same starts.
 
-The bodies of *Nanaimoteuthis* and *Keuppia* were rebuilt on 23 and 26 December 2026. No policy has been trained on either of them yet, and nobody has shown that one can learn these tasks with them. The trainer refuses checkpoints made with the earlier bodies.
+The bodies of *Nanaimoteuthis* and *Keuppia* were rebuilt on 23 and 26 December 2026. The trainer refuses checkpoints made with the earlier bodies.
 
 To reopen a completed run, set `MODE = "view"`, paste its absolute directory path into `REPORT_DIR` and select **Run all** again.
 
@@ -96,22 +100,24 @@ The episode plots compare the requested and measured paths in X, Y and Z.
 Use a new policy or a Hold checkpoint of the same species when moving from
 the earlier horizontal-only follow task.
 
-To try one PPO update locally, run these examples from the repository root. Use fresh output directories. The command line uses the same default budgets as the notebook.
+For one PPO update locally, run either command from the repository root. The [run directory](/docs/getting-started/quick-start#find-your-results) follows the same layout as Colab.
 
 ```bash
-python -m pip install -c constraints.txt -e ".[train]"
-python -m examples.shared.train_marine keuppia_levante --behavior hold --timesteps 5120 --output /tmp/keuppia-hold
-python -m examples.shared.train_marine nanaimoteuthis_haggarti --behavior follow_direction --timesteps 5120 --output /tmp/fin-direction
+python -m pip install -c constraints.txt -e ".[train,viz]"
+python -m environments.shared.train --species keuppia_levante --embodiment anatomical \
+  run --mode train --behavior hold --total-timesteps 5120
+python -m environments.shared.train --species nanaimoteuthis_haggarti --embodiment anatomical \
+  run --mode train --behavior follow_direction --total-timesteps 5120
 ```
 
-Each run compares the policy and neutral controls on the same starts at 2 ms and 1 ms. Begin with `reports/summary.md` and `reports/report.png`. Check `reports/pairs.csv` for timestep disagreements and `reports/episodes.csv` for the first limit each trial crossed. Evaluations measure whole-body water forces and mechanical work by default. For *Keuppia*, work measures what the jet and tendons transfer to the body. It excludes energy carried away by expelled water. See the [swimming task definitions](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/shared/SWIMMING.md) for the criteria.
+Each run compares the policy and neutral controls on the same starts at 2 ms and 1 ms. Begin with `reports/summary.md` and `reports/report.png`. Check `reports/pairs.csv` for timestep disagreements and `reports/episodes.csv` for the first limit each trial crossed. Evaluations measure whole-body water forces and mechanical work by default. For *Keuppia*, work measures what the jet and tendons transfer to the body. It excludes energy carried away by expelled water. See the [swimming task definitions](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/motion/SWIMMING.md) for the criteria.
 
-To check the saved *Keuppia* policy on two more starts, load its checkpoint with zero additional decisions. Only load checkpoints you trust.
+To check the saved *Keuppia* policy on two more starts, load its checkpoint with zero additional decisions. Set `RUN_DIR` to the absolute path of your Hold run. Only load checkpoints you trust.
 
 ```bash
-python -m examples.shared.train_marine keuppia_levante --behavior hold \
-    --checkpoint /tmp/keuppia-hold/hold.zip --timesteps 0 --eval-seeds 9002 8007 \
-    --record-forces --output /tmp/keuppia-check
+python -m environments.shared.motion.train_marine keuppia_levante --behavior hold \
+    --checkpoint "$RUN_DIR/hold.zip" --timesteps 0 --eval-seeds 9002 8007 \
+    --record-forces
 ```
 
 ### Reproduce the fin steering pilot
@@ -119,5 +125,5 @@ python -m examples.shared.train_marine keuppia_levante --behavior hold \
 The earlier *Nanaimoteuthis* pilot uses a single steering action. Its fins keep driving forward even at zero steering. The pilot tests a turn against a one-second yaw disturbance on 60 combinations of target, starting bearing and disturbance. Its scripted controller passed all 60 cases with the present body. The [original PPO study](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/CEPHALOPOD_PHYSICS_REVIEW_2026_12.md#14-ppo-with-the-distilled-tasks) used an earlier model.
 
 ```bash
-python -m examples.shared.train_marine nanaimoteuthis_haggarti --behavior heading_pilot --seed 0 --timesteps 65536
+python -m environments.shared.motion.train_marine nanaimoteuthis_haggarti --behavior heading_pilot --seed 0 --timesteps 65536
 ```

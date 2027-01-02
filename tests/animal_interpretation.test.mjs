@@ -43,7 +43,7 @@ test('a species label shown on a robot page drops its reference recording of the
 });
 
 test('every model shows each stage’s generated pass criteria unchanged', () => {
-  for (const raw of CATALOG.models) {
+  for (const raw of CATALOG.models.filter(model => model.workflow === 'curriculum')) {
     const model = requireModel(raw.species, raw.embodiment);
     for (const stage of raw.stages) {
       assert.equal(model.stages.find(row => row.id === stage.id).passCriteria, stage.pass_criteria, stage.config_path);

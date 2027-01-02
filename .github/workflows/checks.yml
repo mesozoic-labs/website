@@ -53,7 +53,7 @@ jobs:
             while IFS= read -r -d '' path; do
               case "$path" in
                 .github/*|apps/playground/public/_redirects|apps/playground/walkers/*/about.json|\
-                src/data/navigation.json|src/data/scenes.json|src/colorMode.js|src/css/mesozoic.css|\
+                src/data/navigation.json|src/data/scenes.json|src/data/species.generated.json|src/colorMode.js|src/css/mesozoic.css|\
                 src/components/CookieConsent/consent.ts|src/components/CookieConsent/headScript.ts|\
                 static/img/mesozoic-labs.svg|static/img/cookie.svg|static/favicon.ico|static/apple-touch-icon.png)
                   website=true

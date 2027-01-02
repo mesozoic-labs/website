@@ -21,6 +21,9 @@ test('the aerial training guide connects the four tasks to their trainer and the
   const repo = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/';
   for (const href of [
     repo + 'shared/motion/train_aerial.py',
+    'https://colab.research.google.com/github/mesozoic-labs/mesozoic-labs/blob/main/notebooks/sb3_training.ipynb',
+    'https://colab.research.google.com/github/mesozoic-labs/mesozoic-labs/blob/main/notebooks/aerial_training.ipynb',
+    'https://github.com/mesozoic-labs/mesozoic-labs/actions/workflows/train.yml',
     'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/deploy/colab/README.md#train-a-glider',
     'https://github.com/mesozoic-labs/mesozoic-labs/actions/workflows/train-aerial.yml',
     'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/deploy/batch/README.md#run-a-glider',
@@ -42,9 +45,9 @@ test('the flight guide links the study to its fossils and reports the recorded t
   assert.ok(simulations.includes('href="/docs/flight-models#compare-the-descents"'));
   assert.ok(simulations.includes('id="glide"') && simulations.includes('id="bank"'));
   const repo = 'https://github.com/mesozoic-labs/mesozoic-labs';
-  const study = `${labs.commit}/examples/quetzalcoatlus_northropi`;
+  const study = `${labs.commit}/environments/quetzalcoatlus_northropi/anatomical`;
   assert.ok(simulations.includes(`href="${repo}/tree/${study}"`));
-  assert.ok(simulations.includes(`href="${repo}/blob/${study}/validation.json"`));
+  assert.ok(simulations.includes(`href="${repo}/blob/${study}/assets/validation.json"`));
   assert.ok(page(route).includes(`href="/${route}/simulations#measurements"`));
   assert.ok(guide.includes(`href="/${fossil}"`));
   assert.ok(page(fossil).includes('href="/docs/flight-models"'));
