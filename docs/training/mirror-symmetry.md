@@ -1,5 +1,6 @@
 ---
 sidebar_position: 4
+description: Set up PPO training with mirror symmetry for T. rex and Velociraptor. Compare the balance tests and settings for each model.
 ---
 
 # Mirror Symmetry

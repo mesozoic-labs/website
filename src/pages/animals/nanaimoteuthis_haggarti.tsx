@@ -1,5 +1,6 @@
 import type {ReactNode} from 'react';
 import Layout from '@theme/Layout';
+import {profileTitle} from '@site/src/components/AnimalPage/metadata';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
 import {BehaviorStatus} from '@site/src/components/AnimalPage/BehaviorStatus';
@@ -48,11 +49,11 @@ export function NanaimoteuthisStudy({simulations = false}: {simulations?: boolea
   );
   return (
     <Layout
-      title={simulations ? 'Nanaimoteuthis simulations' : NANAIMOTEUTHIS.scientificName}
+      title={simulations ? 'Nanaimoteuthis simulations' : profileTitle(NANAIMOTEUTHIS)}
       description={
         simulations
           ? 'Compare four scripted fin trials in MuJoCo to see how a reconstructed Nanaimoteuthis moves and turns in simulated seawater.'
-          : NANAIMOTEUTHIS.summary
+          : 'Explore an 8 m reconstruction of Nanaimoteuthis in 3D. See what its fossil jaws reveal, how the body was inferred and how the model steers with two fins.'
       }
     >
       <main className={styles.page}>

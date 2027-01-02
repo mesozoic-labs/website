@@ -1,5 +1,6 @@
 ---
 sidebar_position: 2
+description: Run Soft Actor-Critic (SAC) training on the Velociraptor model. Set the replay buffer size and reuse saved checkpoints between stages.
 ---
 
 # SAC Training

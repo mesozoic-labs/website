@@ -1,5 +1,6 @@
 ---
 sidebar_position: 1
+description: Train a Velociraptor with Proximal Policy Optimization (PPO) in Stable-Baselines3. Run one stage or start the full training sequence.
 ---
 
 # PPO Training

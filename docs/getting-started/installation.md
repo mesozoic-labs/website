@@ -1,5 +1,6 @@
 ---
 sidebar_position: 1
+description: Install Mesozoic Labs with Python 3.11 or newer, choose the tools for training or rendering and check your setup with the Velociraptor model.
 ---
 
 # Installation

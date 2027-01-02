@@ -1,5 +1,6 @@
 ---
 sidebar_position: 3
+description: Tune PPO and SAC settings for each training stage. Adjust learning rates from the command line and troubleshoot balance and walking trials.
 ---
 
 # Hyperparameters

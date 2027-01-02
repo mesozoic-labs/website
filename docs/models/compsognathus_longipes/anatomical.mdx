@@ -3,6 +3,7 @@ sidebar_position: 1
 sidebar_label: Anatomical
 title: Compsognathus longipes (Anatomical)
 pagination_label: Compsognathus longipes (Anatomical)
+description: Train the Compsognathus model to stand in MuJoCo. See how the ten-second balance test checks toe contact and drift.
 ---
 
 import SpeciesCatalog from '@site/src/components/SpeciesCatalog';
@@ -13,6 +14,8 @@ export const MODEL = requireModel('compsognathus_longipes', 'anatomical');
 # Compsognathus longipes (Anatomical)
 
 The anatomical proxy has a 1.0 kg assumed mass, 14 actuators, a long articulated tail, and 51 state observations (the last three are the Phase C body-relative command segment, zero under `command_mode = "none"`). Since policy interface r4 none of them reads the world heading: the policy sees the direction of gravity in its own body frame and its velocity relative to the way it faces, so turning the whole scene changes nothing it observes. Since policy interface r7 (decision D-D59) the scene holds no target and the observation no target direction or distance.
+
+[See the fossil measurements behind the proportions](/animals/compsognathus_longipes/fossils) or [watch the balance trial](/animals/compsognathus_longipes/simulations).
 
 The reconstructed French-specimen proportions give a 95 mm femur, 114 mm tibia, 70 mm metatarsus and 87 mm skull. The MTP joint carries three loaded toes, and a short medial hallux sits above the floor. Bounded joint torque represents active muscle action. A passive digital flexor spanning ankle and MTP stores energy as it stretches and returns it during recoil. The settled mass projection lies 30.5 mm inside the two-foot support boundary and 20.9 mm outside either individual footprint. [Anatomical review and model comparison](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/compsognathus_longipes/ANATOMY_AND_BALANCE.md)
 

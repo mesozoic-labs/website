@@ -1,5 +1,6 @@
 ---
 sidebar_position: 2
+description: Run a scripted octopus trial in MuJoCo, train a Velociraptor locally or try the Mesozoic Labs training notebook in Google Colab.
 ---
 
 # Quick Start

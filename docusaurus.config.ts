@@ -3,6 +3,7 @@ import {crc32} from 'node:zlib';
 import {themes as prismThemes, type PrismTheme} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import {scenes} from './apps/playground/src/scenes';
 import {consentHeadScript, measurementIdFor} from './src/components/CookieConsent/headScript';
 import {DISCUSSIONS, GITHUB, PLAYGROUND} from './src/data/links';
 import navigation from './src/data/navigation.json';
@@ -89,11 +90,21 @@ const config: Config = {
     [
       'classic',
       {
+        sitemap: {
+          async createSitemapItems({defaultCreateSitemapItems, ...params}) {
+            const pages = await defaultCreateSitemapItems(params);
+            // Playground has its own Worker and keeps trailing slashes. Its first scene is canonical at /play/.
+            return [...pages, ...scenes.map(({canonical}) => ({url: canonical}))];
+          },
+        },
         docs: {
           sidebarPath: './sidebars.ts',
           editUrl,
         },
         blog: {
+          blogTitle: 'Robotics and simulation blog',
+          blogDescription:
+            'Follow the Mesozoic Labs team as we train dinosaur models in MuJoCo, measure balance and work toward a walking Triceratops robot.',
           showReadingTime: true,
           feedOptions: {
             type: ['rss', 'atom'],

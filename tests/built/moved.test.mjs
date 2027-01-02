@@ -85,6 +85,7 @@ test('published fossil addresses redirect directly to their canonical, indexed a
     'dibothrosuchus_elaphros',
     'keuppia_levante',
     'nanaimoteuthis_haggarti',
+    'quetzalcoatlus_northropi',
     'stegosaurus_stenops',
     'triceratops_horridus',
     'tyrannosaurus_rex',

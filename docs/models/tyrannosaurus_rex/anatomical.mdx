@@ -3,6 +3,7 @@ sidebar_position: 1
 sidebar_label: Anatomical
 title: Tyrannosaurus rex (Anatomical)
 pagination_label: Tyrannosaurus rex (Anatomical)
+description: Run a Tyrannosaurus rex walk in MuJoCo at 21% scale. Check foot loads and walking speed, then set up training for balance and recovery.
 ---
 
 import useBaseUrl from '@docusaurus/useBaseUrl';
@@ -15,6 +16,8 @@ export const MODEL = requireModel('tyrannosaurus_rex', 'anatomical');
 # T-Rex Model
 
 This 85.6 kg simulation models an adult *Tyrannosaurus rex* the size of “Sue” (FMNH PR 2081) at 21% scale. In its standing pose the hip is 0.625 m above the floor. The animal is 2.556 m long from snout to tail tip, which is 12.17 m at life size. A broad posterior skull, two-fingered forelimbs and tapering tail follow the simulated skeleton. Each foot rests on a plantar pad and three independently hinged toes. The smaller first digit sits above the floor.
+
+[Inspect the life-size T. rex reconstruction](/animals/tyrannosaurus_rex) or [watch the scaled model walk](/animals/tyrannosaurus_rex/simulations).
 
 Since policy interface r14 the T-Rex's observation reads no world heading: the policy sees the direction of gravity in its own body frame and its velocity relative to the way it faces, so turning the whole scene changes nothing it observes. Since policy interface r17 (decision D-D59) it reads no prey either, as the prey has left the scene. T-Rex trains on Stable-Baselines3 only.
 

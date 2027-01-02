@@ -1,5 +1,6 @@
 ---
 sidebar_position: 1
+description: Use the Mesozoic Labs Python API to load a dinosaur model in Gymnasium, train it with Stable-Baselines3 and measure its gait.
 ---
 
 # API Overview

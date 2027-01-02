@@ -4,6 +4,7 @@ import useIsBrowser from '@docusaurus/useIsBrowser';
 import {INTERPRETATIONS} from './interpretation';
 import Link from '@docusaurus/Link';
 import {fossilPath, simulationPath, type Animal} from '@site/src/data/animals';
+import {Breadcrumbs} from '../SearchMetadata';
 import {useCollectionSearch} from './useCollectionSearch';
 import page from './styles.module.css';
 import styles from '../FossilIndex/styles.module.css';
@@ -80,8 +81,18 @@ export function SpeciesHeading({animal, active}: {animal: Animal; active: Sectio
       : active === 'fossils'
         ? animal.scientificName + ' fossil record'
         : animal.name;
+  // Filters and selected model versions are temporary. Keep the public trail stable.
+  const profile = '/animals/' + animal.slug;
+  const trail: [string, string][] = [['Animal collection', '/animals']];
+  if (active === 'fossils') {
+    trail.push(['All fossil records', '/animals/fossil-record'], [title, fossilPath(animal)]);
+  } else {
+    trail.push([animal.scientificName, profile]);
+    if (active === 'simulations') trail.push(['Simulations', simulationPath(animal)]);
+  }
   return (
     <>
+      <Breadcrumbs items={trail} />
       <div className={page.breadcrumb}>
         <Link to={'/animals' + search}>{search ? 'Back to results' : 'Animal collection'}</Link>
         {!search && active !== 'fossils' && (animal.habitat === 'marine' || animal.habitat === 'aerial') && (

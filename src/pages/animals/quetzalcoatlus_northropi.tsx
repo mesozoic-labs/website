@@ -2,6 +2,7 @@ import Link from '@docusaurus/Link';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import Layout from '@theme/Layout';
 import revision from '@site/labs-data.json';
+import {profileTitle} from '@site/src/components/AnimalPage/metadata';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
 import {BehaviorStatus} from '@site/src/components/AnimalPage/BehaviorStatus';
@@ -165,11 +166,11 @@ export default function QuetzalcoatlusPage() {
 export function QuetzalcoatlusStudy({simulations = false}: {simulations?: boolean}) {
   return (
     <Layout
-      title={simulations ? 'Quetzalcoatlus simulations' : QUETZALCOATLUS.scientificName}
+      title={simulations ? 'Quetzalcoatlus simulations' : profileTitle(QUETZALCOATLUS)}
       description={
         simulations
           ? 'Compare a four-second glide with free fall and watch a scripted controller level the wings of Quetzalcoatlus after a bank.'
-          : QUETZALCOATLUS.summary
+          : 'Inspect a Quetzalcoatlus reconstruction with a 10 m wingspan in 3D. See how a single long finger supports the wing and watch the model glide.'
       }
     >
       <main className={styles.page}>

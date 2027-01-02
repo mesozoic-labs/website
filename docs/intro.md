@@ -1,6 +1,7 @@
 ---
 sidebar_position: 1
 slug: /
+description: Get started with the open-source Mesozoic Labs project. Set up MuJoCo, explore animal and robot models and choose a behavior to train.
 ---
 
 # Welcome to Mesozoic Labs
