@@ -470,6 +470,8 @@ test('Join in separates independent PPO training and scripted trials from certif
     '/docs/getting-started/quick-start#train-with-github-actions',
   );
   await page.keyboard.press('Escape');
+  // Native dialog close events are queued. Wait for the board to clear its selection.
+  await expect(board.locator('dialog')).toHaveCount(0);
   await table.getByRole('button', {name: /Keuppia.*Recover/}).press('Enter');
   await expect(swimmer).toContainText('Blocked');
   await expect(swimmer.locator('pre')).toContainText('BEHAVIOR = "recover"');
@@ -478,6 +480,7 @@ test('Join in separates independent PPO training and scripted trials from certif
   await expectNoOverflow(page);
   await page.keyboard.press('Escape');
 
+  await expect(board.locator('dialog')).toHaveCount(0);
   await habitat.selectOption({label: 'Aerial'});
   await expect(table).not.toBeVisible();
   await expect(studies).not.toContainText('Keuppia');
@@ -514,6 +517,7 @@ test('Join in separates independent PPO training and scripted trials from certif
     /quetzalcoatlus_northropi\/simulations/,
   );
   await flight.getByRole('button', {name: 'Close'}).press('Enter');
+  await expect(board.locator('dialog')).toHaveCount(0);
 
   await habitat.selectOption({label: 'Land'});
   await expect(table.getByRole('button', {name: /Velociraptor.*Hold/})).toBeVisible();

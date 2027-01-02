@@ -480,9 +480,9 @@ export default function CertificationBoard() {
           <time dateTime={checkedAt}>Checked {checkedAt.slice(0, 16).replace('T', ' ')} UTC</time>
         </div>
       )}
-      {selected && <BehaviorDetails row={selected} close={close} />}
+      {selected && <BehaviorDetails key={keyFor(selected)} row={selected} close={close} />}
       {typeof selection !== 'string' && studyOptions && (
-        <StudyDetails study={selection} options={studyOptions} select={select} close={close} />
+        <StudyDetails key={selection.species} study={selection} options={studyOptions} select={select} close={close} />
       )}
     </section>
   );
