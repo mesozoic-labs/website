@@ -20,6 +20,8 @@ The [README](README.md#versions) explains how to make a new version.
 
 ### Changed
 
+- The [training guides](https://mesozoiclabs.com/docs/training/recipes) and all nine land model tables now show which checkpoint to use at each step. Train Hold, Recover, Locomote and Follow Direction in that order. The site checks for new model data daily.
+
 - Each animal’s **Simulations** page opens with a playable trial, links to the guide and code, and four measurements with a source. Additional experiments and training results follow.
 
 - Triceratops and Stegosaurus now link each fossil record to a playable simulation, the code for the walk and the robot project. The Triceratops results compare adult and robot training side by side. With consent, we count walk links, featured video starts and clicks to the two engineering repositories.

@@ -47,9 +47,9 @@ python -m environments.shared.train --species velociraptor_mongoliensis --embodi
 python -m environments.shared.train --species velociraptor_mongoliensis --embodiment anatomical \
   curriculum --algorithm sac
 
-# Reuse an earlier SAC run's certified hold; train locomote in a fresh directory
+# Train through Locomote and look for certified Hold and Recover stages in sibling runs
 python -m environments.shared.train --species velociraptor_mongoliensis --embodiment anatomical \
-  curriculum --algorithm sac --trunk-from logs/<earlier_run> --output-dir logs/<new_run>
+  curriculum --algorithm sac --target locomote --trunk-from auto
 ```
 
 ## SAC Hyperparameters
@@ -62,13 +62,15 @@ the individual fields.
 
 ## Curriculum and Recipes
 
-The default `curriculum --algorithm sac` run trains Hold and then Locomote.
-Add `--target follow` for Follow Direction. For the separate Recover branch,
-every land model except the T. rex supports SAC. The T. rex requires PPO.
+The default `curriculum --algorithm sac` run trains Hold → Recover → Locomote →
+Follow Direction. Use `--target hold`, `--target recover` or `--target locomote`
+to stop after that stage. All nine land models support SAC throughout the
+curriculum. T. rex Recover inherits Hold’s experimental SAC settings, which
+still need validation in a full training run.
 
-Reuse a certified SAC checkpoint from the same species and embodiment with
-`--trunk-from`. Each stage needs its parent's checkpoint and VecNormalize
-statistics. See [Behavior Recipes](recipes.md#on-the-command-line) for
+Use `--trunk-from` with an earlier SAC run directory for the same species
+and embodiment. Each later stage needs its parent’s certified checkpoint and
+VecNormalize statistics. See [Behavior Recipes](recipes.md#on-the-command-line) for
 target selection, training a single stage and reusing earlier runs.
 
 Every stage holds the statistics of the observation's last three inputs, the

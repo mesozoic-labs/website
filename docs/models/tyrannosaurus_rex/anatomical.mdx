@@ -51,16 +51,13 @@ recover, locomote and follow, each of them a behavior to train:
    number, addressed by id) — the same task plus scheduled external pushes
    (143.7 N for 0.20 s on the current plant, derived from the plant's own
    mass and stance geometry), warm-started from the certified hold
-   checkpoint. Only a disturbance can certify *active* balance control; the
-   `recover_quality/v1` gate judges per-shove recovery against frozen null
-   baselines. It was frozen on 2026-08-28 with measured thresholds; the
-   verdict comes from the stage directory's `gate_resolution.json`, written
-   by `freeze_recovery_gate.py`.
-3. **`locomote`** (recipe `locomote`; `warm_start_from = "hold"`, historical
-   stage 2) — forward walking/running. Its edge is declared `hold` today;
-   the plan is to re-declare it as `recover` by a manifest edit once a
-   recover run passes the frozen gate (plan assumption A2) — nothing
-   re-parents it on its own.
+   checkpoint. The trainer [measures a reference posture](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/tyrannosaurus_rex/RECOVERY_CALIBRATION.md)
+   from Hold when no registered profile is available. It freezes the posture
+   limits and control results before training. The `recover_quality/v1` gate
+   scores recovery after each push. Recover inherits Hold’s experimental SAC settings.
+3. **`locomote`** (recipe `locomote`, `warm_start_from = "recover"`, historical
+   stage 2) — train forward walking or running from the certified Recover
+   checkpoint. The trainer stops if Recover fails.
 4. **`follow_direction`** (recipe `follow`; `warm_start_from = "locomote"`; no
    legacy number, addressed by id) — continues the locomote checkpoint on flat
    ground under changing commands. See
@@ -152,18 +149,16 @@ python -m environments.tyrannosaurus_rex.scripts.audit_motion --mode walk --seco
 # Train the hold node using its current TOML-configured budget
 python -m environments.shared.train --species tyrannosaurus_rex --embodiment anatomical train --stage 1
 
-# The advancing stages (hold, locomote) in manifest order
+# Train Hold, Recover, Locomote and Follow Direction, stopping if a stage fails
 python -m environments.shared.train --species tyrannosaurus_rex --embodiment anatomical curriculum --algorithm ppo
 
-# Reuse an earlier run's certified hold; train locomote in a fresh directory
+# Train through Locomote, reusing compatible Hold and Recover checkpoints when available
 python -m environments.shared.train --species tyrannosaurus_rex --embodiment anatomical curriculum --algorithm ppo \
-  --trunk-from logs/<earlier_run> --output-dir logs/<new_run>
+  --target locomote --trunk-from auto
 
-# The recover node, entering from a certified hold handoff (PPO-only): the pair
-# 01_hold/models/handoff_choice.json names
-python -m environments.shared.train --species tyrannosaurus_rex --embodiment anatomical train --stage recover \
-  --algorithm ppo --load logs/<run>/01_hold/models/<handoff>.zip \
-  --load-mode initialize_next_stage
+# Stop after Recover, reusing a compatible certified Hold when available
+python -m environments.shared.train --species tyrannosaurus_rex --embodiment anatomical curriculum --algorithm ppo \
+  --target recover --trunk-from auto
 ```
 
 See [Behavior Recipes](/docs/training/recipes) for the notebook workflow.

@@ -77,8 +77,7 @@ function main() {
     const files = new Map([[CATALOG, catalog]]);
     for (const [here, there] of [...media(JSON.parse(catalog)), ...FILES]) files.set(here, read(there));
 
-    // The existing site pin predates the flight example. As soon as the example
-    // is present, its validation record is required like the two swimming trials.
+    // Older pins predate flight. Every commit with the example must include its validation record.
     const flight = 'examples/quetzalcoatlus_northropi';
     if (git('ls-tree', '--name-only', commit, '--', flight).length) {
       files.set('src/data/studies/quetzalcoatlus_northropi/validation.json', read(`${flight}/validation.json`));

@@ -47,9 +47,9 @@ python -m environments.shared.train --species velociraptor_mongoliensis --embodi
 python -m environments.shared.train --species velociraptor_mongoliensis --embodiment anatomical \
   curriculum --algorithm ppo
 
-# Reuse an earlier run's certified hold; train locomote in a fresh directory
+# Train through Locomote and look for certified Hold and Recover stages in sibling runs
 python -m environments.shared.train --species velociraptor_mongoliensis --embodiment anatomical \
-  curriculum --algorithm ppo --trunk-from logs/<earlier_run> --output-dir logs/<new_run>
+  curriculum --algorithm ppo --target locomote --trunk-from auto
 ```
 
 ## PPO Hyperparameters
@@ -62,11 +62,9 @@ for the rollout size, clipping range and other optimizer settings.
 
 ## Curriculum and Recipes
 
-The default `curriculum --algorithm ppo` run trains Hold and then Locomote.
-Add `--target follow` to continue from a certified Locomote checkpoint and
-train changes of speed and heading. The independent Recover branch starts
-from certified Hold on every land model. Use the notebook or
-`run --behavior recover --trunk-from HOLD_RUN_ID` for that branch.
+The default `curriculum --algorithm ppo` run trains Hold → Recover → Locomote →
+Follow Direction. Use `--target hold`, `--target recover` or `--target locomote`
+to stop after that stage.
 
 Each stage writes a verdict in `gate_verdict.json`. The next stage needs a
 certified parent checkpoint and its VecNormalize statistics. See

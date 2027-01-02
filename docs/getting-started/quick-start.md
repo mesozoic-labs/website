@@ -34,7 +34,7 @@ With `TOTAL_TIMESTEPS` blank, a full Hold run requests **11,000,000 steps** for 
 
 For a short check on a [swimmer](/docs/aquatic-models#train-the-preliminary-control-tasks), set `TOTAL_TIMESTEPS = 5120`. For a land animal, leave the budget blank and choose `RUN_KIND = "quick_test"`. Then select **Runtime → Run all**. The notebook installs dependencies, trains the model and displays a report.
 
-For a land model, start with `hold`. In a later session, train `locomote` using the certified Hold checkpoint. Use a passed Locomote checkpoint for `follow_direction`. See [Behavior Recipes](/docs/training/recipes) for recovery, command tracking and checkpoint reuse.
+For a land model, train one behavior per session. Start with `hold`, then choose `recover`, `locomote` and `follow_direction` in order. Each later stage needs the previous stage’s certified checkpoint and normalization statistics. Leave `TRUNK_FROM = "auto"` to find compatible runs. See [Behavior Recipes](/docs/training/recipes) for checkpoint reuse.
 
 ## Train a land animal locally
 
@@ -63,8 +63,9 @@ python -m environments.shared.train --species velociraptor_mongoliensis --embodi
   curriculum --algorithm ppo --target hold
 ```
 
-Omit `--target hold` to train Hold and then Locomote. Use `--target follow`
-to add changes of speed and heading. Each stage writes `gate_verdict.json`.
+Omit `--target hold` to run the full curriculum in one command. The trainer
+advances from Hold to Recover, Locomote and Follow Direction. Use
+`--target locomote` to stop after walking. Each stage writes `gate_verdict.json`.
 The next stage starts only if its parent passes.
 
 The [model page](/docs/models/velociraptor_mongoliensis/anatomical) lists the

@@ -135,14 +135,15 @@ Use `mesozoic.stage-manifest/v2` for every model. To update a v1 manifest,
 declare each stage's `warm_start_from` dependency and mark the stages that
 publish policies with `deliverable = true`. Preserve the numbered stage IDs.
 
-Create `configs/<species>/<embodiment>/stages.toml` declaring the model's recipe graph:
-one `[[stages]]` entry per node, in an order where every parent precedes its
-children. The committed Velociraptor manifest begins with these two nodes:
+Create `configs/<species>/<embodiment>/stages.toml` with one entry per stage.
+Every land model trains Hold → Recover → Locomote → Follow Direction.
+Each stage after Hold starts from the preceding stage’s certified checkpoint.
+The Velociraptor manifest shows how to declare the full sequence.
 
 ```toml
 schema = "mesozoic.stage-manifest/v2"
 
-[[stages]]                       # quiet stance; gate reward-cleared by the statue (plan §4.8)
+[[stages]]
 id = "hold"
 config = "hold.toml"
 legacy_number = 1
@@ -150,30 +151,36 @@ recipe = "hold"
 deliverable = true
 
 [[stages]]
+id = "recover"
+config = "recover.toml"
+warm_start_from = "hold"
+recipe = "recover"
+deliverable = true
+
+[[stages]]
 id = "locomote"
 config = "locomote.toml"
 legacy_number = 2
-warm_start_from = "hold"
+warm_start_from = "recover"
 recipe = "locomote"
+deliverable = true
+
+[[stages]]
+id = "follow_direction"
+config = "follow_direction.toml"
+warm_start_from = "locomote"
+recipe = "follow"
 deliverable = true
 ```
 
-Per entry: `id` must match `^[a-z][a-z0-9_]*$` (`hold`, `recover`,
-`locomote` and `behavior` are reserved; `stance`, `recovery` and `locomotion`,
-their ids until decision D-D82, are refused naming the new ones; and a numbered reserved
-id must declare its `legacy_number`); `config` is the stage TOML filename;
-`legacy_number` is one of the historical numbers (1 for `hold`, 2 for
-`locomote`; 3, the removed hunt's `behavior`, stays reserved), absent on an
-id-only stage; `warm_start_from` names an **earlier** entry (a self or forward
-reference is fatal); `deliverable = true` marks every node whose certified
-checkpoint is a published policy (a v2 manifest with no deliverable is fatal);
-and `recipe` is the behavior label (`hold`, `recover`, `locomote`, `follow`),
-equal to a stage id only when it resolves to that stage (a label naming another
-stage's id is fatal). Every committed manifest also declares `follow_direction`
-(recipe `follow`, `warm_start_from = "locomote"`) and `recover` (recipe
-`recover`, `warm_start_from = "hold"`), both without a legacy number, and the
-repository's tests require all four stages of every registered model. `hold`
-labels the hold node alone on every model (decisions D-D35, D-D38 and D-D82).
+The repository tests require all four stages for each registered model.
+
+- Use an `id` matching `^[a-z][a-z0-9_]*$`. The IDs `hold`, `recover`, `locomote` and `behavior` are reserved. Decision D-D82 retired `stance`, `recovery` and `locomotion`.
+- Set `config` to the stage’s TOML filename. Each `warm_start_from` must name an earlier entry.
+- Keep `legacy_number = 1` for Hold and `legacy_number = 2` for Locomote, even though Locomote now runs third. Number 3 stays reserved for the removed hunt. Refer to `recover` and `follow_direction` by ID alone.
+- Use `deliverable = true` for each stage that publishes its certified checkpoint. A v2 manifest needs at least one deliverable.
+- Set `recipe` to the behavior label. A label can match a stage ID only when it resolves to that stage. The `hold` label trains Hold alone (decisions D-D35, D-D38 and D-D82).
+
 `stand`, the hold
 label until D-D38, and `stance`, until D-D82, are refused at load, naming `hold`;
 `walk`, the locomote label until D-D82, naming `locomote`; and `hunt`, removed
@@ -184,7 +191,7 @@ manifest drives training and publication.
 
 Create the TOML configs the manifest names, one per training stage, under
 `configs/<species>/<embodiment>/`, each named by its stage with no number
-(`hold.toml`, `locomote.toml`, ...). The hold stage's
+(`hold.toml`, `recover.toml`, `locomote.toml` and `follow_direction.toml`). The hold stage's
 `hold.toml`:
 
 ```toml
@@ -289,8 +296,7 @@ verification_status = "unverified"
 
 The id is the spelling that survives renumbering; a legacy integer resolves
 through the stage manifest's `legacy_number` mapping, and naming one stage
-both ways is rejected as a duplicate. A stage without a legacy number
-(`recover`) is reachable only by id.
+both ways is rejected as a duplicate. Use the ID for `recover` and `follow_direction`, which have no legacy number.
 
 Do not copy observation, action, or compiled-model dimensions into the
 manifest. The generator derives those values from the environment and MJCF,
