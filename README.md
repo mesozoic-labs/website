@@ -151,7 +151,9 @@ By default, enable **Settings → Actions → General → Allow GitHub Actions t
 
 To start checks automatically, [register a private GitHub App](https://docs.github.com/apps/creating-github-apps/registering-a-github-app/registering-a-github-app) for the organization. Disable webhooks and install it on `mesozoic-labs/website` only. Grant **Contents** read access and **Pull requests** read and write access. Under **Settings → Secrets and variables → Actions** in the repository, save its private key as the secret `LABS_SYNC_APP_PRIVATE_KEY`, then set the variable `LABS_SYNC_APP_CLIENT_ID` to its client ID. The workflow pushes the branch with the built-in token and uses the App only to open the pull request. Remove the variable to return to manual approval of checks.
 
-To do the same by hand, with mesozoic-labs checked out next to this repository:
+Run **Model data from mesozoic-labs** on `main` from the Actions tab to test the App. Under **update**, **Verify GitHub App access** requests a short-lived token with the two repository permissions, even when no files changed. If GitHub skips that step on a manual run, check that you saved the client ID as a repository variable.
+
+To refresh the data locally, check out mesozoic-labs next to this repository.
 
 ```sh
 git -C ../mesozoic-labs pull              # an old copy of it would bring old data back

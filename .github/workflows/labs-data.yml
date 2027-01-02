@@ -79,9 +79,11 @@ jobs:
           git push --force-with-lease="refs/heads/labs-data:$previous" origin labs-data
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
-      # With an App, the pull_request checks can start without an approval click.
-      - name: Get a token for opening the pull request
-        if: steps.update.outputs.changed == 'true' && vars.LABS_SYNC_APP_CLIENT_ID != ''
+      # A manual run can test the installation even when the website is already current.
+      - name: Verify GitHub App access
+        if: >-
+          vars.LABS_SYNC_APP_CLIENT_ID != '' &&
+          (steps.update.outputs.changed == 'true' || github.event_name == 'workflow_dispatch')
         id: app
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
