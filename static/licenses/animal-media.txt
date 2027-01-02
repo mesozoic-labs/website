@@ -46,7 +46,7 @@ The website crops the poster stills to leave space for playback controls.
 /videos/triceratops_horridus_anatomical_reference_walk.mp4
 /videos/stegosaurus_stenops_anatomical_reference_walk.mp4
 https://github.com/mesozoic-labs/mesozoic-labs/tree/5ebb07424402835bfde1b440c2d0681e080c21d7/examples/triceratops_horridus
-https://github.com/mesozoic-labs/mesozoic-labs/tree/5ebb07424402835bfde1b440c2d0681e080c21d7/examples/stegosaurus_stenops
+https://github.com/mesozoic-labs/mesozoic-labs/tree/daf4bb432f191d758e73cb0b1a01b855933cbed7/examples/stegosaurus_stenops
 
 Scripted octopus trials
 -----------------------

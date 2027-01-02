@@ -68,11 +68,11 @@ export function AnimalHeader({
     return (
       <>
         <SpeciesHeading animal={animal} active={simulations ? 'simulations' : 'profile'} />
-        {versions}
+        {!simulations && versions}
         {simulations ? (
           <>
             <BehaviorsActive.Provider key={model?.embodiment} value={hydrated}>
-              {model && <CatalogClip animal={animal} model={model} />}
+              {model && <CatalogClip animal={animal} model={model} tools={versions} />}
               {behaviors}
             </BehaviorsActive.Provider>
             {repository}

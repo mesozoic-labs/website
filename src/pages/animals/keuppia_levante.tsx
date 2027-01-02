@@ -1,15 +1,17 @@
-import Heading from '@theme/Heading';
 import Layout from '@theme/Layout';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
 import {BehaviorStatus} from '@site/src/components/AnimalPage/BehaviorStatus';
 import {marineStudy, ScriptedReplay} from '@site/src/components/AnimalPage/ScriptedReplay';
+import {Trial, TrialResults} from '@site/src/components/AnimalPage/Trial';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
 import {KEUPPIA} from '@site/src/data/animals';
 import replay from '@site/src/data/studies/keuppia_levante/arm.gif';
 import measurements from '@site/src/data/studies/keuppia_levante/validation.json';
 
 const study = marineStudy(KEUPPIA);
+const caption =
+  'The ring follows the tip. The readout shows tension in each line and distance from the resting position.';
 
 export default function KeuppiaPage() {
   return <KeuppiaStudy />;
@@ -22,10 +24,11 @@ export function KeuppiaStudy({simulations = false}: {simulations?: boolean}) {
       clip="arm"
       simulations={simulations}
       src={replay}
+      seconds={measurements.simulation_seconds}
       width={832}
       height={365}
       alt="Two synchronized tabletop views show the marked arm tip curling sideways and returning after release."
-      caption="The ring follows the tip. The readout shows tension in each line and distance from the resting position."
+      caption={caption}
     />
   );
   return (
@@ -54,35 +57,41 @@ export function KeuppiaStudy({simulations = false}: {simulations?: boolean}) {
           caption="MuJoCo · Neutral arm pose"
           source={study + 'model.xml'}
           behaviors={
-            <section aria-labelledby="replay">
-              <div className={styles.sectionHead}>
-                <Heading as="h2" id="replay">
-                  Curling and releasing the arm
-                </Heading>
-                <a href={study + 'validation.json'}>Recorded measurements</a>
-              </div>
-              {player}
-              <BehaviorStatus status="scripted" />
-              <p className={styles.measureText}>
-                The animal lived in the sea. This six-second engineering trial fixes the model’s body to a dry deck. One
-                line pulls with 0.376 N of tension. The other two pull the tip back before all three lines relax. The
-                lines end 3.5 cm before the tip of the arm, so the tip bends freely.
-              </p>
-              <dl className={styles.specs}>
-                <div>
-                  <dt>Tip travel from rest</dt>
-                  <dd>{(measurements.tip_displacement_m * 1000).toFixed(1)} mm</dd>
-                </div>
-                <div>
-                  <dt>Shortening of the first line</dt>
-                  <dd>{(measurements.line_A_shortening_m * 1000).toFixed(2)} mm</dd>
-                </div>
-                <div>
-                  <dt>Tip offset after release</dt>
-                  <dd>{(measurements.tip_return_error_m * 1000).toFixed(2)} mm</dd>
-                </div>
-              </dl>
-            </section>
+            <>
+              <Trial
+                slug={KEUPPIA.slug}
+                id="replay"
+                heading="Curling one arm"
+                label="Scripted tabletop trial · MuJoCo"
+                player={player}
+                description="A 0.376 N pull on one tendon curls the robot arm. The other two tendons pull the tip back before all three relax. Watch how far the tip moves as the first line shortens."
+                caption={caption}
+                guide="/docs/aquatic-models#reproduce-the-trials"
+                guideLabel="Run this trial"
+                code={marineStudy(KEUPPIA, 'tree')}
+                recording={study + 'arm.gif'}
+              />
+              <TrialResults
+                source={study + 'validation.json'}
+                values={[
+                  ['First line shortening', `${(measurements.line_A_shortening_m * 1000).toFixed(2)} mm`],
+                  ['Tip travel from rest', `${(measurements.tip_displacement_m * 1000).toFixed(1)} mm`],
+                  [
+                    'Travel ÷ shortening',
+                    `${(measurements.tip_displacement_m / measurements.line_A_shortening_m).toFixed(1)}×`,
+                  ],
+                  ['Tip offset after release', `${(measurements.tip_return_error_m * 1000).toFixed(2)} mm`],
+                ]}
+              >
+                <BehaviorStatus status="scripted" />
+                <p className={styles.measureText}>
+                  Keuppia lived in the sea. To isolate the arm mechanism, this trial fixes the model’s body to a dry
+                  deck. The tendons end 3.5 cm short of the tip, leaving it free to bend. The final offset measures how
+                  close the tip came to its starting point after six seconds. It was still moving slightly at that
+                  point.
+                </p>
+              </TrialResults>
+            </>
           }
         >
           <AnatomyDetail

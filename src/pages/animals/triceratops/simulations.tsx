@@ -2,7 +2,9 @@ import Link from '@docusaurus/Link';
 import {ModelBehaviors} from '@site/src/components/AnimalPage';
 import {ModelFigure, ModelRepository} from '@site/src/components/AnimalPage/AnimalHeader';
 import {BehaviorsActive} from '@site/src/components/AnimalPage/AnimalTabs';
-import {Measurements, SpeciesPage} from '@site/src/components/AnimalPage/SpeciesPage';
+import {TrialResults} from '@site/src/components/AnimalPage/Trial';
+import {WalkStudy, StandingStudy} from '@site/src/components/SimulationPreview';
+import {SpeciesPage} from '@site/src/components/AnimalPage/SpeciesPage';
 import RobotVersions from '@site/src/components/RobotVersions';
 import SharePreview from '@site/src/components/SharePreview';
 import TriceratopsScale from '@site/src/components/TriceratopsScale';
@@ -22,23 +24,29 @@ export default function TriceratopsSimulations() {
       description="Watch the Triceratops MuJoCo walk and a trained controller’s balance trial. Compare the adult model with two robot designs and check training results."
     >
       <SharePreview page="triceratops" />
-      <div className={styles.sectionHead}>
-        <h2>What did the walk show?</h2>
-        <a href={anatomicalStudy}>Walking trials and measurements</a>
-      </div>
-      <Measurements
+      <WalkStudy animal="triceratops" />
+      <TrialResults
+        source="/docs/models/triceratops_horridus/anatomical#walk-description"
         values={[
           ['Model mass', '5,936 kg'],
           ['Walking speed', '0.243 m/s'],
           ['Distance', '3.58 m'],
           ['Foot landings', '24'],
         ]}
-      />
-      <p className={styles.measureText}>
-        During the last 14.8 seconds of the scripted walk, at least three feet carried weight at all times. The script
-        sets the pace. It shows one way this body can move, but cannot tell us how fast a living Triceratops usually
-        walked.
-      </p>
+      >
+        <p className={styles.measureText}>
+          During the last 14.8 seconds of the scripted walk, at least three feet carried weight at all times. The script
+          sets the pace. It shows one way this body can move, but cannot tell us how fast a living Triceratops usually
+          walked.
+        </p>
+        <nav className={styles.trialLinks} aria-label="Training models">
+          <Link to="#standing-trial">Balance trial</Link>
+          <Link to="#movements">Adult tests</Link>
+          <Link to="#robot-movements">Robot tests</Link>
+          <Link to="#robot-heading">Robot design</Link>
+        </nav>
+      </TrialResults>
+      <StandingStudy />
       <ModelFigure
         compact
         name="Triceratops"
@@ -52,12 +60,12 @@ export default function TriceratopsSimulations() {
         sourceLabel="Anatomy and walking tests"
       />
       <div className={styles.sectionHead}>
-        <h2>What can the trained models do?</h2>
+        <h2>Training goals and replays</h2>
         <Link to="#scale-comparison">Compare sizes</Link>
       </div>
       <p className={styles.measureText}>
-        We train the adult and the robot separately using reinforcement learning. Ready means a controller passed
-        certification in simulation. A scripted walk can show how the body moves without passing a training test.
+        We train the adult and robot separately using reinforcement learning. Ready means the controller passed
+        certification in simulation. Preview means the behavior is still under study.
       </p>
       <div className={styles.results}>
         <BehaviorsActive.Provider value={true}>

@@ -126,7 +126,7 @@ export function FossilStudy({animal}: {animal: Pilot}) {
           <>
             <p>
               We used the distance between Hatcher’s joints to model the legs of a 5,936 kg Triceratops. In our scripted
-              walk, three feet support the body as the fourth lifts. That pattern inspired our 60 cm robot design.
+              walk, three feet support the body as the fourth lifts.
             </p>
             <p>
               Hatcher combines bones from several animals. When the Smithsonian{' '}

@@ -127,6 +127,45 @@ async function audit(page) {
   expect(findings).toEqual([]);
 }
 
+// Exercise every published simulation, including species added to the collection later.
+for (const path of pages.filter(path => /^\/animals\/[^/]+\/simulations$/.test(path))) {
+  test('trial layout ' + path, async ({page, viewport}) => {
+    await visit(page, path);
+    await page.evaluate(() => document.fonts.ready);
+    const trial = page.locator('main section[data-simulation]').first();
+    const play = trial.getByRole('button', {name: /^Play /});
+    await expect(play).toBeVisible();
+    await expect(trial.locator('a[href^="/docs/"]').first()).toBeVisible();
+    await expect(trial.getByRole('link', {name: 'View code on GitHub'})).toHaveAttribute(
+      'href',
+      /^https:\/\/github.com\//,
+    );
+    await expect(trial.getByRole('link', {name: 'Credits and licenses'})).toBeVisible();
+    await expect(trial.getByRole('link', {name: /^Original recording/})).toBeVisible();
+
+    const results = page.locator('main section[data-simulation] + section');
+    await expect(results).toHaveAccessibleName('Trial measurements');
+    await expect(results.getByRole('link', {name: 'Source of trial measurements'})).toBeVisible();
+    const readings = results.locator('dl > div');
+    await expect(readings).toHaveCount(4);
+    const rows = await readings.evaluateAll(items => items.map(item => item.getBoundingClientRect().top));
+    expect(new Set(rows).size).toBe(viewport.width <= 784 ? 2 : 1);
+
+    const cover = await play.boundingBox();
+    const note = await trial.locator('p').first().boundingBox();
+    const title = await trial.getByRole('heading', {level: 2}).boundingBox();
+    expect(cover.width / cover.height).toBeCloseTo(1.6, 2);
+    expect(cover.y).toBeGreaterThanOrEqual(title.y + title.height);
+    expect(cover.y - title.y - title.height).toBeLessThan(25);
+    if (viewport.width <= 784) {
+      expect(note.y).toBeGreaterThanOrEqual(cover.y + cover.height);
+    } else {
+      expect(note.x).toBeGreaterThanOrEqual(cover.x + cover.width);
+    }
+    await expectNoOverflow(page);
+  });
+}
+
 for (const path of [
   ...pages,
   '/animals?habitat=marine&sort=za',
