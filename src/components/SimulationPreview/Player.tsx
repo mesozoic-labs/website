@@ -4,7 +4,7 @@ import {pauseOtherRecordings} from '../AnimalPage/MovementStudy';
 import styles from './styles.module.css';
 
 type Props = {
-  clip: 'walk' | 'balance' | 'dashboard';
+  clip: 'walk' | 'balance' | 'dashboard' | 'glide';
   src: string;
   poster: string;
   label: string;

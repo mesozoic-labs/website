@@ -7,7 +7,7 @@
   "facts": "10 m wingspan",
   "known": "Loop based on a four-second simulation.",
   "picture": "Quetzalcoatlus glides above a sandy riverbed with outstretched wings and a long, pointed bill.",
-  "sources": "https://github.com/mesozoic-labs/mesozoic-skins/tree/main/quetzalcoatlus_northropi/sculpt",
+  "sources": "https://github.com/mesozoic-labs/mesozoic-skins/tree/a0e9a5cd9db83ef5c7ac73481c3bf098044c4ab8/quetzalcoatlus_northropi/sculpt",
   "madeFrom": "mesozoic-skins, experimental flight rig and mesozoic-labs scripted glide",
   "sinks": 0,
   "view": {"yaw": 33, "pitch": 11, "far": 15, "up": 15.5, "ahead": 0.24},

@@ -4,6 +4,7 @@ import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {GITHUB} from '@site/src/data/links';
 import {siteFile} from '@site/src/data/siteRepository';
 import {adultWalk, standingTrial} from '../AnimalPage/interpretation';
+import {Trial} from '../AnimalPage/Trial';
 import {Player} from './Player';
 import styles from './styles.module.css';
 
@@ -50,7 +51,7 @@ export function ProfileWalk({animal, children}: {animal: Animal; children: (play
   );
 }
 
-function Walk({animal, results}: {animal: Animal; results?: boolean}) {
+function Walk({animal}: {animal: Animal}) {
   const clip = study[animal];
   const description = useId();
   return (
@@ -68,12 +69,6 @@ function Walk({animal, results}: {animal: Animal; results?: boolean}) {
         <h3>Walking on level ground</h3>
         <p id={description}>{clip.caption}</p>
         <div className={styles.links}>
-          {results && (
-            <>
-              <Link to={'/docs/models/' + clip.species + '/anatomical#run-the-simulation'}>Run this walk</Link>
-              <a href={GITHUB + '/mesozoic-labs/tree/main/examples/' + clip.species}>View code on GitHub</a>
-            </>
-          )}
           <a href={siteFile('/static' + clip.path)}>
             Original recording<span className="sr-only"> of {clip.name} walking</span>
           </a>
@@ -134,42 +129,69 @@ function StandingTrial() {
   );
 }
 
-function ResultsIntro({animal}: {animal: Animal}) {
+// Model guides retain their compact previews. Species pages present
+// the measurements of the main experiment before additional recordings.
+export function WalkStudy({animal}: {animal: Animal}) {
+  const clip = study[animal];
+  const description = useId();
   const trike = animal === 'triceratops';
   return (
-    <header className={styles.intro}>
-      <div className={styles.heading}>
-        <h2 id="simulation">{trike ? 'Walking and balance' : 'A scripted walk'}</h2>
-        {trike && (
-          <nav aria-label="Training models">
-            <Link to="#movements">Adult tests</Link>
-            <Link to="#robot-movements">Robot tests</Link>
-            <Link to="#robot-heading">Robot design</Link>
-          </nav>
-        )}
-      </div>
-      {trike ? (
-        <p>
-          The adult kept at least three feet down during its scripted walk. For the <Link to="/robot">60 cm robot</Link>
-          , we’ll test two motors on a bench before building a leg.
-        </p>
-      ) : (
-        <p>
-          The model walked nearly 14 m in 56 seconds. We also test how weight shifts between four feet in our{' '}
-          <Link to="/robot">Triceratops robot simulation</Link>.
-        </p>
-      )}
-    </header>
+    <Trial
+      slug={animal}
+      heading="Walking on level ground"
+      player={
+        <Player
+          clip="walk"
+          src={clip.path}
+          poster={clip.poster}
+          duration={clip.duration}
+          label={clip.name + ' walking on level ground'}
+          descriptionId={description}
+        />
+      }
+      label="Scripted walk · MuJoCo"
+      description={clip.caption}
+      descriptionId={description}
+      caption={
+        trike ? (
+          <>
+            Compare the adult’s footfalls with the gait of our simulated <Link to="/robot">60 cm robot</Link>.
+          </>
+        ) : (
+          <>
+            Compare how the feet share the load in our <Link to="/robot">Triceratops robot simulation</Link>.
+          </>
+        )
+      }
+      guide={'/docs/models/' + clip.species + '/anatomical#run-the-simulation'}
+      guideLabel="Run this walk"
+      code={GITHUB + '/mesozoic-labs/tree/main/examples/' + clip.species}
+      recording={siteFile('/static' + clip.path)}
+      recordingLabel={
+        <>
+          Original recording<span className="sr-only"> of {clip.name} walking</span>
+        </>
+      }
+    />
   );
 }
 
-export function SimulationPreview({animal, heading, results}: {animal: Animal; heading?: string; results?: boolean}) {
+export function StandingStudy() {
+  return (
+    <div className={styles.preview} data-simulation="triceratops">
+      <div className={styles.single}>
+        <StandingTrial />
+      </div>
+    </div>
+  );
+}
+
+export function SimulationPreview({animal, heading}: {animal: Animal; heading?: string}) {
   const {collectAnchor} = useBrokenLinks();
-  if (heading || results) collectAnchor('simulation');
+  if (heading) collectAnchor('simulation');
   const trike = animal === 'triceratops';
   return (
     <div className={styles.preview} data-simulation={animal}>
-      {results && <ResultsIntro animal={animal} />}
       {heading && (
         <div className={styles.heading}>
           <h2 id="simulation">{heading}</h2>
@@ -177,7 +199,7 @@ export function SimulationPreview({animal, heading, results}: {animal: Animal; h
         </div>
       )}
       <div className={trike ? styles.pair : styles.single}>
-        <Walk animal={animal} results={results} />
+        <Walk animal={animal} />
         {trike && <StandingTrial />}
       </div>
     </div>

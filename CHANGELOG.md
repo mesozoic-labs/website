@@ -20,6 +20,8 @@ The [README](README.md#versions) explains how to make a new version.
 
 ### Changed
 
+- Each animal’s **Simulations** page opens with a playable trial, links to the guide and code, and four measurements with a source. Additional experiments and training results follow.
+
 - Triceratops and Stegosaurus now link each fossil record to a playable simulation, the code for the walk and the robot project. The Triceratops results compare adult and robot training side by side. With consent, we count walk links, featured video starts and clicks to the two engineering repositories.
 
 - Behavior badges update with the published replay when you reopen Behaviors. Ready requires a verified release for the current physics and controls, or a verified catalog result when no release is available.

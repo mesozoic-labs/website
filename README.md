@@ -76,6 +76,8 @@ The scripted octopus, Quetzalcoatlus and Stegosaurus studies link directly to th
 
 ### Featured simulations
 
+Use [Trial and TrialResults](src/components/AnimalPage/Trial.tsx) at the top of each species’ **Simulations** page. Show one playable experiment, its guide, code and credits, then four measurements with a source. Explain any difference between the recording and the measured run. Keep [catalog measurements](src/components/AnimalPage/trialReadings.ts) tied to the featured revision. Additional experiments, model comparisons and training results follow the measurements.
+
 [SimulationPreview](src/components/SimulationPreview) shares the walks across the Triceratops and Stegosaurus profiles, simulation pages and anatomical model guides. The animal profiles can play a walk in the reconstruction viewer. Training results, the MuJoCo turntables and robot designs live under the animal’s **Simulations** link. The shared [species navigation](src/components/AnimalPage/SpeciesNav.tsx) forwards old study fragments and keeps the selected model when moving between pages. The walk posters are stills from the lab’s scripted reference walks. They omit the measurement overlays to leave space for playback controls. Playback shows the full recording. To regenerate the stills from the project root, run
 
 ```bash

@@ -8,6 +8,8 @@ import {siteFile} from '@site/src/data/siteRepository';
 import {Player} from '../SimulationPreview/Player';
 import video from '../SimulationPreview/styles.module.css';
 import {studyLabel, INTERPRETATIONS} from './interpretation';
+import {Trial, TrialResults} from './Trial';
+import {trialReadings} from './trialReadings';
 import {useModelQuery} from './SpeciesNav';
 import styles from './styles.module.css';
 
@@ -23,8 +25,6 @@ const durations: Record<string, string> = {
 // description in the corresponding release. The current badge is independent.
 const hold =
   'https://media.mesozoiclabs.com/replays/compsognathus_longipes/anatomical/ppo/hold/6eb08e88306817077efc6bda7fae30995351d8b0d20b2f5fceb63eeaad219160/';
-const episode =
-  'https://huggingface.co/mesozoic-labs/compsognathus-longipes-anatomical-ppo/blob/f0e728e4ac036633fcd1a5c5876e5d23195bec39/hold/README.md';
 
 function recording(animal: Animal, model: Species) {
   const slug = animal.slug;
@@ -36,12 +36,12 @@ function recording(animal: Animal, model: Species) {
       poster: hold + 'poster.webp',
       duration: '0:10',
       label: animal.name + ' standing and balancing',
-      title: 'Balancing on two feet',
-      caption: 'Controller trained with PPO · Standing test',
+      title: 'Standing and balance',
+      caption: 'Walking is still a training goal for both models.',
       revision: 4,
       description:
-        'The trained model ends this ten-second standing trial 0.16 cm from its starting point. The test has since changed.',
-      source: episode,
+        'Watch the feet and tail as the trained controller keeps the body balanced. This ten-second trial used an earlier standing test.',
+      source: hold + 'clean.mp4',
       code: 'environments/compsognathus_longipes',
       guide: 'training',
     };
@@ -55,8 +55,8 @@ function recording(animal: Animal, model: Species) {
     poster: walk.poster ?? posterFor(walk.path),
     duration: durations[slug],
     label: animal.name + ' walking on level ground',
-    title: study.title,
-    caption: walk.caption.replace('Scripted reference walk · ', ''),
+    title: 'Walking on level ground',
+    caption: undefined,
     revision: walk.plant?.physics_revision,
     description: study.description,
     source: siteFile('/static' + walk.path),
@@ -65,7 +65,17 @@ function recording(animal: Animal, model: Species) {
   };
 }
 
-export function CatalogClip({animal, model, children}: {animal: Animal; model: Species; children?: ReactNode}) {
+export function CatalogClip({
+  animal,
+  model,
+  children,
+  tools,
+}: {
+  animal: Animal;
+  model: Species;
+  children?: ReactNode;
+  tools?: ReactNode;
+}) {
   const name = useId();
   const {collectAnchor} = useBrokenLinks();
   const query = useModelQuery(animal);
@@ -78,8 +88,9 @@ export function CatalogClip({animal, model, children}: {animal: Animal; model: S
           Explore movement tests →
         </Link>
       </>
-    ) : null;
-  collectAnchor('simulation');
+    ) : (
+      <>{tools}</>
+    );
   const walk = clip.clip === 'walk';
   const earlier =
     clip.revision && model.model.plantContract && clip.revision < model.model.plantContract.physics.revision;
@@ -96,6 +107,7 @@ export function CatalogClip({animal, model, children}: {animal: Animal; model: S
     poster: clip.poster,
   };
   if (children) {
+    collectAnchor('simulation');
     return (
       <div className={video.profileWalk} id="simulation" data-simulation={animal.slug}>
         <Player
@@ -119,33 +131,28 @@ export function CatalogClip({animal, model, children}: {animal: Animal; model: S
       </div>
     );
   }
+  const readings = trialReadings[animal.slug];
   return (
-    <section className={styles.clipStudy} data-simulation={animal.slug} aria-labelledby="simulation">
-      <h2 id="simulation">{clip.title}</h2>
-      <div className={styles.clipPair}>
-        <Player {...shared} />
-        <div>
-          <p className={styles.clipLabel}>
-            {walk ? 'Scripted walk' : 'Trained preview'} · {revision}
-          </p>
-          <p id={description}>{clip.description}</p>
-          <p className={styles.meta}>{clip.caption}</p>
-          <div className={styles.clipActions}>
-            <Link to={'/docs/models/' + animal.slug + '/anatomical#' + clip.guide}>
-              {walk ? 'Walk and model notes' : 'Train this model'}
-            </Link>
-            <a href={GITHUB + '/mesozoic-labs/' + (walk ? 'blob' : 'tree') + '/main/' + clip.code}>
-              View code on GitHub
-            </a>
-          </div>
-        </div>
-      </div>
-      <div className={styles.caption}>
-        <span>
-          Mesozoic Labs · <a href="/licenses/animal-media.txt">Credits and licenses</a>
-        </span>
-        <a href={clip.source}>{walk ? 'Original recording' : 'Published episode and measurements'}</a>
-      </div>
-    </section>
+    <>
+      <Trial
+        slug={animal.slug}
+        heading={clip.title}
+        tools={tools}
+        player={<Player {...shared} />}
+        label={(walk ? 'Scripted walk' : 'Trained preview · PPO') + ' · ' + revision}
+        description={clip.description}
+        descriptionId={description}
+        caption={clip.caption}
+        guide={'/docs/models/' + animal.slug + '/anatomical#' + clip.guide}
+        guideLabel={walk ? 'Walk and model notes' : 'Train this model'}
+        code={GITHUB + '/mesozoic-labs/' + (walk ? 'blob' : 'tree') + '/main/' + clip.code}
+        recording={clip.source}
+      />
+      {readings && (
+        <TrialResults source={readings.source} values={readings.values}>
+          <p className={styles.measureText}>{readings.note}</p>
+        </TrialResults>
+      )}
+    </>
   );
 }

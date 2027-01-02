@@ -85,8 +85,8 @@ For a finer version, change `skin.json`, or take the newer release and write its
 
 ### Reproduce the experimental Quetzalcoatlus glide
 
-The [flight rig](https://github.com/mesozoic-labs/mesozoic-skins/tree/main/quetzalcoatlus_northropi/sculpt)
-uses the same shoulder joints as the [MuJoCo experiment](https://github.com/mesozoic-labs/mesozoic-labs/tree/main/examples/quetzalcoatlus_northropi).
+The [flight rig](https://github.com/mesozoic-labs/mesozoic-skins/tree/a0e9a5cd9db83ef5c7ac73481c3bf098044c4ab8/quetzalcoatlus_northropi/sculpt)
+uses the same shoulder joints as the [MuJoCo experiment](https://github.com/mesozoic-labs/mesozoic-labs/tree/653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi).
 It is in development. Use matching checkouts of both repositories beside `website`. Build the skin there
 following its guide, keeping `skin.npz` and `textures/` under `mesozoic-skins/build/quetzalcoatlus_northropi/`.
 With the training environment activated, run these commands from `apps/playground/`.

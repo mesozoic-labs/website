@@ -357,20 +357,54 @@
 .modelCredits { margin-block: .5rem 1.25rem; font-size: .875rem; }
 .modelCredits a { text-decoration: underline; }
 .clipStudy { margin-bottom: 2rem; }
-.clipStudy h2 { margin-bottom: 1.25rem; }
+.trialHeading {
+  margin: 0 0 1rem;
+  font-size: clamp(1.375rem, 7vw, 1.625rem);
+  text-wrap: balance;
+}
+@media (min-width: 46rem) {
+  .trialHeading { font-size: clamp(1.625rem, 2.6vw, 2rem); }
+}
+.clipPair .versions { margin: .75rem 0 0; }
+.clipPair .versions a { font-size: .9375rem; }
+.trialLinks { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.trialLinks a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: .9375rem;
+  font-weight: var(--ml-action-weight);
+  text-decoration: underline;
+}
+.trialResults { margin-bottom: 2rem; }
+.trialResults .sectionHead { align-items: center; margin-bottom: .625rem; }
+.trialResults .sectionHead a { display: inline-flex; align-items: center; min-height: 44px; }
+.trialResults .readings { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.trialResults > p { max-width: 76ch; line-height: 1.65; }
+@media (max-width: 49rem) {
+  .trialResults .readings { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 30rem) {
+  .trialResults .sectionHead h2 { font-size: clamp(1.25rem, 6.25vw, 1.5rem); }
+  .trialLinks { display: grid; grid-template-columns: 1fr 1fr; }
+  .trialLinks a { font-size: .875rem; }
+  .clipPair .versions { gap: .5rem; }
+  .clipPair .versions a { padding-inline: .625rem; font-size: .875rem; }
+}
 .clipPair {
   display: grid;
   grid-template-columns: minmax(0,1.5fr) minmax(0,1fr);
   gap: 1.25rem clamp(1.25rem,3vw,2.25rem);
   align-items: center;
 }
+.clipPair > :first-child { align-self: start; }
 /* The original frames include measurements along both edges. */
-.clipPair video[aria-hidden] { object-fit: contain; object-position: center; }
+.clipStudy .clipPair video[aria-hidden] { object-fit: contain; object-position: center; }
 .clipPair .clipActions { margin-bottom: 0; }
 .clipPair p { margin: 0 0 .625rem; }
 .clipLabel { font-weight: 600; }
 .clipLabel::before { content: ''; display: inline-block; width: 1.5rem; height: 3px; margin: 0 .625rem .25em 0; background: var(--museum-orange); }
-@media (max-width: 46rem) {
+@media (max-width: 49rem) {
   .clipPair { grid-template-columns: 1fr; }
   .clipActions { gap: .25rem .875rem; font-size: .875rem; }
   .clipActions > span { order: 1; flex-basis: 100%; }

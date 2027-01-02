@@ -133,7 +133,7 @@ export const INTERPRETATIONS: Record<string, Interpretation> = {
       locomote: {
         title: 'Place each foot',
         description:
-          'Watch the two long toes land as the sickle claw stays raised. The two views show the same walk. The force readings under them track the transfer of weight through 38 alternating touchdowns in the final 12 seconds.',
+          'Watch the two long toes land as the sickle claw stays raised. The two views show the same walk. The force readings show the weight shifting from one foot to the other.',
         referenceRecording: {
           path: '/videos/velociraptor_mongoliensis_anatomical_reference_walk.mp4',
           plant: {physics_revision: 7}, // Website film and matching catalog in 0a014ee
@@ -163,7 +163,7 @@ export const INTERPRETATIONS: Record<string, Interpretation> = {
       locomote: {
         title: 'Follow the weight from foot to foot',
         description:
-          'The two views show the same walk. The force readings under the feet track the transfer of weight through 29 alternating touchdowns in the final 12 seconds.',
+          'Watch the tail counterbalance the head as the model steps forward. The two views show the same walk. The force readings show when each foot takes the load.',
         referenceRecording: {
           path: '/videos/tyrannosaurus_rex_anatomical_reference_walk.mp4',
           plant: {physics_revision: 13}, // Website film commit 5cd9fa6

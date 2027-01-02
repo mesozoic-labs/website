@@ -4,10 +4,20 @@ import {posterFor} from '@site/src/data/species';
 import trial from '@site/src/data/studies/quetzalcoatlus_northropi/validation.json';
 
 const end = trial.glide.samples[trial.glide.samples.length - 1];
+// Keep the profile, guide and results linked to the same archived films.
+const filmRevision = 'fe7439ec7770eaddbf7ce40d008c3a1fd5b0272d';
+export const glideRecording = {
+  src: '/videos/quetzalcoatlus_northropi_anatomical_reference_glide.mp4',
+  label: 'Quetzalcoatlus gliding in still air',
+};
+export function flightSource(path: string) {
+  return siteFile('/static' + path, filmRevision);
+}
+
 const recordings = {
   glide: {
-    src: '/videos/quetzalcoatlus_northropi_anatomical_reference_glide.mp4',
-    label: 'Silent video of Quetzalcoatlus gliding in still air',
+    src: glideRecording.src,
+    label: 'Silent video of ' + glideRecording.label,
     caption: `The camera follows the model as it descends with both wings extended. The display tracks time, forward distance and altitude. After ${end.time_s} seconds it has traveled ${end.forward_m.toFixed(2)} m and descended from 100 m to ${end.altitude_m.toFixed(2)} m.`,
   },
   bank: {
@@ -26,7 +36,7 @@ export default function FlightRecording({study}: {study: keyof typeof recordings
         ...recording,
         clip: study,
         poster: posterFor(recording.src),
-        source: siteFile('/static' + recording.src),
+        source: flightSource(recording.src),
       }}
     />
   );
