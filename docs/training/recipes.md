@@ -12,7 +12,7 @@ pages link here instead of re-explaining it.
 
 For experimental tasks, see [open-water training](/docs/aquatic-models#train-the-preliminary-control-tasks)
 for both cephalopods or [aerial training](/docs/flight-models#train-aerial-behaviors)
-for *Quetzalcoatlus*. The flight tasks use a separate notebook. Each can start from scratch.
+for *Quetzalcoatlus*. Choose the behavior in the SB3 notebook or compare both controllers in the aerial notebook. Each task can start from scratch.
 
 ## One chain, four deliverables {#one-trunk-one-leaf-per-behavior}
 

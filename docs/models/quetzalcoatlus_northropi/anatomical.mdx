@@ -41,7 +41,7 @@ To reproduce the images and recordings, use the [original Blender skin](https://
 
 In the reference glide, each wing starts 0.20 m from the centerline. The force acts one quarter of the way back from the leading edge at the panel’s center of area along the span. The wide base of the wing puts that point closer to the shoulder than to the tip. Dividing the wing into narrower strips lets each part meet the air at its own speed as the wing rotates. Even with eight strips the wing still moves as one rigid body.
 
-At each 2 ms step, the [air model](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/shared/aerodynamics.py) calculates the velocity of each point relative to still air. It considers motion along the wing chord and perpendicular to the panel. Lift acts at right angles to that motion and drag opposes it. Both forces scale with the local speed squared, the area of the panel and the air density of 1.225 kg/m³.
+At each 2 ms step, the [air model](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/motion/aerodynamics.py) calculates the velocity of each point relative to still air. It considers motion along the wing chord and perpendicular to the panel. Lift acts at right angles to that motion and drag opposes it. Both forces scale with the local speed squared, the area of the panel and the air density of 1.225 kg/m³.
 
 The chosen lift slope near zero angle of attack is 5 per radian. The model limits the normal coefficient to 1.2 and uses a profile drag coefficient of 0.04 and an induced drag factor of 0.03. These assumptions describe a shallow glide. The calculation omits body drag, wake interactions and membrane flex. Loading just the XML omits the air forces altogether.
 
@@ -92,9 +92,9 @@ With a 5° initial bank, feedback reduced the largest bank angle in the last sec
 
 ## Gymnasium task
 
-The original [GlideEnv](https://github.com/mesozoic-labs/mesozoic-labs/blob/653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi/env.py) runs directly from source and has no registered Gymnasium ID. At reset it samples a bank uniformly from −5° to +5°. A positive bank raises the left wing.
+The original [GlideEnv](https://github.com/mesozoic-labs/mesozoic-labs/blob/653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi/env.py) runs directly from the checkout used for the recordings. Current releases register the baseline as `MesozoicLabs/QuetzalcoatlusNorthropi-Anatomical-v0`. At reset it samples a bank uniformly from −5° to +5°. A positive bank raises the left wing.
 
-The inputs and reward below describe the recorded bank test. The four [aerial training tasks](/docs/flight-models#train-aerial-behaviors) use a separate [AerialEnv](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/shared/aerial.py). It keeps both pitch controls and adds three errors to the observation, for 21 values in all. The errors measure airspeed, descent rate and course relative to the command.
+The inputs and reward below describe the recorded bank test. The four [aerial training tasks](/docs/flight-models#train-aerial-behaviors) use a separate [AerialEnv](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/motion/aerial.py). It keeps both pitch controls and adds three errors to the observation, for 21 values in all. The errors measure airspeed, descent rate and course relative to the command.
 
 | Input or output | Meaning |
 | --- | --- |

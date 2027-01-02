@@ -18,9 +18,9 @@ test('the aerial training guide connects the four tasks to their trainer and the
   ]) {
     assert.ok(page(from).includes('href="/docs/flight-models#train-aerial-behaviors"'), from);
   }
-  const repo = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/';
+  const repo = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/';
   for (const href of [
-    repo + 'shared/train_aerial.py',
+    repo + 'shared/motion/train_aerial.py',
     'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/deploy/colab/README.md#train-a-glider',
     'https://github.com/mesozoic-labs/mesozoic-labs/actions/workflows/train-aerial.yml',
     'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/deploy/batch/README.md#run-a-glider',
