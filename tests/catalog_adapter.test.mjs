@@ -54,6 +54,11 @@ function animalPage(data, slug, previews = []) {
     '@site/src/data/siteRepository': load('data/siteRepository.ts'),
     '@site/src/data/species': data,
     '@site/src/data/replayPreviews': previewData,
+    './metadata': load('components/AnimalPage/metadata.ts', {
+      '@site/src/data/profileSkins': load('data/profileSkins.ts', {
+        './fossil-cards.json': {default: JSON.parse(readSource('data/fossil-cards.json'))},
+      }),
+    }),
     './BehaviorStatus': load('components/AnimalPage/BehaviorStatus.tsx', shared),
     './PublishedReplay': {
       usePublishedReplay: () => null,

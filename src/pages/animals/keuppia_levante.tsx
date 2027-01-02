@@ -1,5 +1,6 @@
 import type {ReactNode} from 'react';
 import Layout from '@theme/Layout';
+import {profileTitle} from '@site/src/components/AnimalPage/metadata';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
 import {BehaviorStatus} from '@site/src/components/AnimalPage/BehaviorStatus';
@@ -36,11 +37,11 @@ export function KeuppiaStudy({simulations = false}: {simulations?: boolean}) {
   );
   return (
     <Layout
-      title={simulations ? 'Keuppia simulations' : KEUPPIA.scientificName}
+      title={simulations ? 'Keuppia simulations' : profileTitle(KEUPPIA)}
       description={
         simulations
           ? 'Watch a simulated Keuppia arm curl on a dry tabletop and compare tendon shortening with the distance its tip moves.'
-          : KEUPPIA.summary
+          : 'Inspect Keuppia, a Cretaceous octopus, in 3D. See which details survived in limestone and watch a robot arm inspired by the fossil curl in simulation.'
       }
     >
       <main className={styles.page}>

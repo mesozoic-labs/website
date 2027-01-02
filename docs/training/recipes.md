@@ -1,5 +1,6 @@
 ---
 sidebar_position: 0
+description: Train a land model to stand, recover, walk and follow a direction. Learn when to reuse a saved checkpoint and how to check each stage.
 ---
 
 # Behavior Recipes

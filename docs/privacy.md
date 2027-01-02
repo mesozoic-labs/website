@@ -1,6 +1,7 @@
 ---
 sidebar_position: 99
 title: Privacy Policy
+description: See what Mesozoic Labs collects when you accept Google Analytics and how to change your cookie settings for the website and Playground.
 ---
 
 # Privacy Policy

@@ -3,6 +3,7 @@ import {HtmlClassNameProvider} from '@docusaurus/theme-common';
 import Layout from '@theme/Layout';
 import {button, Caption, Hero, link, Numbers, page, Shot, Ways} from '@site/src/components/FrontPage';
 import {FeaturedAnimals} from '@site/src/components/AnimalPage/AnimalGrid';
+import {SiteIdentity} from '@site/src/components/SearchMetadata';
 import SharePreview from '@site/src/components/SharePreview';
 import {BUILD_GUIDE, HELP_WANTED, playgroundFor} from '@site/src/data/links';
 
@@ -13,6 +14,7 @@ export default function Home() {
         title="Open-Source Triceratops Robot"
         description="We’re building a walking Triceratops robot, 60 cm tall and open source. See the design of its hind leg, what comes next, and where help is needed."
       >
+        <SiteIdentity />
         <SharePreview page="home" />
         <main className={page}>
           <Hero

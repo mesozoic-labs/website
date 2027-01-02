@@ -1,0 +1,18 @@
+announcement:
+  label: Announcements
+  description: Read about the launch of Mesozoic Labs and the goals of the open-source robotics project.
+dinosaurs:
+  label: Dinosaurs
+  description: Follow experiments with dinosaur models, from reconstructing a body in MuJoCo to teaching it to stand.
+reinforcement-learning:
+  label: Reinforcement learning
+  description: See how the team trains balance policies and checks whether a model has learned to stand on both feet.
+research:
+  label: Research
+  description: Explore the measurements behind the lab’s balance tests and the problems they revealed in simulated animals.
+robotics:
+  label: Robotics
+  description: Follow the open-source robotics project from simulated animal movement toward a walking Triceratops robot.
+simulation:
+  label: Simulation
+  description: Learn how contact sensors, foot placement and body shape affect standing trials in MuJoCo.

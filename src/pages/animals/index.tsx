@@ -42,7 +42,7 @@ export default function Animals(): React.JSX.Element {
   if (sort === 'za') animals.reverse();
   return (
     <Layout
-      title="Animals"
+      title="Mesozoic animals, 3D models and simulations"
       description="Explore how Mesozoic animals glide, swim and walk through anatomical models, robot designs and movement tests."
     >
       <main className={styles.page}>

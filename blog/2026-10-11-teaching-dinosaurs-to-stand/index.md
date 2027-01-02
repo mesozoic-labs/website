@@ -1,7 +1,7 @@
 ---
 slug: teaching-dinosaurs-to-stand
 title: "Teaching Dinosaurs to Stand: What Eleven Weeks of Balance Work Taught Us"
-description: "From late July to mid-October 2026 most of our effort went into one skill: a standing policy we could trust. What the simulated bodies, the measurements and the rewards taught us, with the figures behind each lesson."
+description: A T. rex passed a balance test on one leg. See how eleven weeks of MuJoCo trials changed the way we measure standing and train dinosaur models.
 authors: [mesozoic]
 tags: [research, reinforcement-learning, simulation, robotics, dinosaurs]
 image: ./social-card.png

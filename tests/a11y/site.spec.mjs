@@ -1580,3 +1580,30 @@ test('readers can still see the specimen when 3D is unavailable', async ({page})
   await expect(page.getByRole('img', {name: /Stegosaurus tail spike/})).toBeVisible();
   await expect(page.getByRole('link', {name: /USNM V6531/})).toBeVisible();
 });
+
+test(
+  'following species tabs replaces the title, canonical URL and breadcrumb trail',
+  {tag: '@safari'},
+  async ({page}) => {
+    const path = '/animals/tyrannosaurus_rex';
+    await visit(page, path + '/fossils?utm_source=research');
+    const site = 'https://mesozoiclabs.com';
+    const nav = page.getByRole('navigation', {name: 'Tyrannosaurus pages'});
+    for (const [tab, suffix, title] of [
+      ['Fossil record', '/fossils', 'Tyrannosaurus rex fossils'],
+      ['Animal profile', '', 'Tyrannosaurus rex 3D reconstruction'],
+      ['Simulations', '/simulations', 'Tyrannosaurus simulations'],
+    ]) {
+      const link = nav.getByRole('link', {name: tab});
+      if (suffix !== '/fossils') await link.click();
+      await expect(link).toHaveAttribute('aria-current', 'page');
+      await expect(page).toHaveTitle(title + ' | Mesozoic Labs');
+      const url = site + path + suffix;
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', url);
+      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', url);
+      const trail = page.locator('head script[type="application/ld+json"]');
+      await expect(trail).toHaveCount(1);
+      await expect.poll(async () => JSON.parse(await trail.textContent()).itemListElement.at(-1).item).toBe(url);
+    }
+  },
+);

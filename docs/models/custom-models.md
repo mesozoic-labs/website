@@ -1,5 +1,6 @@
 ---
 sidebar_position: 99
+description: Add a land animal to Mesozoic Labs. Define its joints in MuJoCo, create a Gymnasium environment and configure its training stages.
 ---
 
 # Custom Models

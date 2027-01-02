@@ -1,5 +1,6 @@
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
+import {Breadcrumbs} from '@site/src/components/SearchMetadata';
 import {Credit} from '@site/src/components/FossilStudy/Credits';
 import {CollectionNav} from '@site/src/components/FossilIndex/CollectionNav';
 import styles from '@site/src/components/FossilIndex/styles.module.css';
@@ -20,9 +21,15 @@ const questions: Record<string, string> = {
 export default function FossilRecord() {
   return (
     <Layout
-      title="Fossil record"
+      title="Fossil records and animal reconstructions"
       description="Explore Triceratops, Stegosaurus and other Mesozoic animals through museum specimens, published measurements and the reconstructions behind our simulations."
     >
+      <Breadcrumbs
+        items={[
+          ['Animal collection', '/animals'],
+          ['Fossil record', '/animals/fossil-record'],
+        ]}
+      />
       <main className={styles.page}>
         <header>
           <h1>Fossil record</h1>

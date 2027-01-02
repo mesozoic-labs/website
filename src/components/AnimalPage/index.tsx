@@ -9,6 +9,7 @@ import {ANIMALS, animalModelImage, fossilPath, type Animal} from '@site/src/data
 import {siteFile} from '@site/src/data/siteRepository';
 import {headlineFor, posterFor, type Species, type SpeciesStage} from '@site/src/data/species';
 import {previewFor} from '@site/src/data/replayPreviews';
+import {catalogDescription, profileTitle} from './metadata';
 import {AnimalHeader} from './AnimalHeader';
 import {BehaviorStatus} from './BehaviorStatus';
 import {StudyRecording} from './MovementStudy';
@@ -265,18 +266,12 @@ function SpeciesSpread({animal, simulations}: {animal: Animal; simulations: bool
   const title =
     animal.slug === 'triceratops_horridus'
       ? `${animal.name} · ${isRobot ? 'Robot' : 'Anatomical'} movement tests`
-      : animal.scientificName;
+      : profileTitle(animal);
 
   return (
     <Layout
       title={simulations ? animal.name + ' simulations' : title}
-      description={
-        simulations
-          ? 'Explore ' +
-            animal.name +
-            ' in MuJoCo. Check the movement tests, training status, model settings and source code.'
-          : animal.summary
-      }
+      description={catalogDescription(animal, simulations)}
     >
       {!simulations && animal.slug === 'brachiosaurus_altithorax' && <SharePreview page="brachiosaurus" />}
       <main className={styles.page}>
