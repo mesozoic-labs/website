@@ -1,3 +1,4 @@
+import Link from '@docusaurus/Link';
 import React from 'react';
 import {
   backendLabel,
@@ -111,8 +112,8 @@ export function SpeciesSpecifications({species}: {species: Species}): React.JSX.
     <>
       <h2>Generated specifications</h2>
       <p>
-        These values are generated from the environment and compiled MJCF model. “Dynamic mass” is a simulator property,
-        not an anatomical weight estimate.
+        These values come from the environment and compiled MJCF model. Dynamic mass measures the moving parts of the
+        simulation.
       </p>
       <table aria-label="Generated specifications">
         <tbody>
@@ -125,8 +126,12 @@ export function SpeciesSpecifications({species}: {species: Species}): React.JSX.
             <td>{species.observationDim}</td>
           </tr>
           <tr>
-            <th scope="row">Action dimension / actuators</th>
+            <th scope="row">Action dimension</th>
             <td>{species.actionDim}</td>
+          </tr>
+          <tr>
+            <th scope="row">Actuators</th>
+            <td>{species.actuators}</td>
           </tr>
           <tr>
             <th scope="row">Generalized coordinates (nq)</th>
@@ -138,15 +143,17 @@ export function SpeciesSpecifications({species}: {species: Species}): React.JSX.
           </tr>
           <tr>
             <th scope="row">Compiled dynamic model mass</th>
-            <td>{species.model.dynamicMassKg.toFixed(1)} kg</td>
+            <td>{species.model.dynamicMassKg.toFixed(species.model.dynamicMassKg < 1 ? 3 : 1)} kg</td>
           </tr>
-          <tr>
-            <th scope="row">Plant contract revisions</th>
-            <td>
-              Policy r{plant.policyInterface.revision} · physics r{plant.physics.revision} · visual r
-              {plant.visual.revision}
-            </td>
-          </tr>
+          {plant && (
+            <tr>
+              <th scope="row">Plant contract revisions</th>
+              <td>
+                Policy r{plant.policyInterface.revision} · physics r{plant.physics.revision} · visual r
+                {plant.visual.revision}
+              </td>
+            </tr>
+          )}
           <tr>
             <th scope="row">Model</th>
             <td>
@@ -159,11 +166,58 @@ export function SpeciesSpecifications({species}: {species: Species}): React.JSX.
   );
 }
 
+function TrainingLinks({species}: {species: Species}) {
+  return (
+    <p>
+      Choose <code>{species.species}</code> and <code>{species.embodiment}</code> in{' '}
+      <Link to="/docs/getting-started/quick-start#train-a-model-in-google-colab">Google Colab</Link> or{' '}
+      <Link to="/docs/getting-started/quick-start#train-with-github-actions">GitHub Actions</Link>.
+    </p>
+  );
+}
+
+function ScreenTraining({species}: {species: Species}) {
+  const metric = successMetricForBackend(species, 'stable-baselines3');
+  return (
+    <>
+      <h2>PPO training</h2>
+      <TrainingLinks species={species} />
+      <p>Each behavior trains independently. Leave the step count blank to use the default.</p>
+      <table aria-label="PPO training budgets">
+        <thead>
+          <tr>
+            <th scope="col">Behavior</th>
+            <th scope="col">Default timesteps</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Object.entries(species.screenBudgets).map(([id, steps]) => (
+            <tr key={id}>
+              <th scope="row">
+                <code>{id}</code>
+              </th>
+              <td>{steps.toLocaleString('en-US')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h3>{metric.label}</h3>
+      <p>{metric.definition}</p>
+      <p>
+        The trainer saves the evaluation in <code>ppo_screen</code>. These runs do not count toward curriculum
+        certification.
+      </p>
+    </>
+  );
+}
+
 export function SpeciesStages({species}: {species: Species}): React.JSX.Element {
+  if (species.workflow !== 'curriculum') return <ScreenTraining species={species} />;
   const headings = new Map<string, string>(species.stages.map(stage => [stage.id, stageHeading(stage)]));
   return (
     <>
       <h2>Current curriculum configuration</h2>
+      <TrainingLinks species={species} />
       <p>
         These budgets and pass criteria come from the current training settings and may differ from earlier runs. A
         stage can exhaust its budget without passing. The recipe identifies the behavior being trained. The warm-start
@@ -234,8 +288,8 @@ export function PublishedResults({species}: {species: Species}): React.JSX.Eleme
     <>
       <h2>Published run summaries</h2>
       <p>
-        These are historical experiment records. A result is not evidence for the current model revision unless its
-        provenance is explicitly marked current and verified.
+        These records describe earlier training runs. Look for “Current model” and “verified” together to identify
+        results that apply to this model revision.
       </p>
       {species.historicalResults.length === 0 && <p>No run summary has been published for this model.</p>}
       {species.historicalResults.map(result => (
@@ -322,7 +376,9 @@ export default function SpeciesCatalog({species}: {species: Species}): React.JSX
     <>
       <SpeciesSpecifications species={species} />
       <SpeciesStages species={species} />
-      <PublishedResults species={species} />
+      {(species.workflow === 'curriculum' || species.historicalResults.length > 0) && (
+        <PublishedResults species={species} />
+      )}
     </>
   );
 }

@@ -160,7 +160,7 @@ test('Quetzalcoatlus features the same glide on both pages and keeps the bank co
   assert.deepEqual(recordings(simulations), [glide, bank]);
   assert.match(simulations, /id="glide"[\s\S]*?<noscript><video\b/);
   assert.deepEqual(checkClosedChoices(simulations.replace(/<noscript>[\s\S]*?<\/noscript>/g, ''), file), [bank]);
-  assert.ok(simulations.includes('href="/docs/flight-models#run-the-experiment"'));
+  assert.ok(simulations.includes('href="/docs/flight-models#run-the-glide"'));
   assert.ok(
     simulations.includes(
       'href="https://github.com/mesozoic-labs/website/blob/fe7439ec7770eaddbf7ce40d008c3a1fd5b0272d/static' +

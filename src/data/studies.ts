@@ -1,5 +1,4 @@
-// These models have public experiments outside the land curriculum.
-// Their scripts and independent training screens have no certification gate.
+// Independent PPO training and scripted trials have no curriculum certification gate.
 import {SCREEN_MODELS} from './species.ts';
 import {ANIMAL_COLLECTION, KEUPPIA, NANAIMOTEUTHIS, QUETZALCOATLUS, STEGOSAURUS, type Animal} from './animals.ts';
 import fin from './studies/nanaimoteuthis_haggarti/validation.json' with {type: 'json'};
@@ -8,13 +7,14 @@ import flight from './studies/quetzalcoatlus_northropi/validation.json' with {ty
 
 export interface Study {
   species: string;
+  embodiment: string;
   profile: string;
   name: string;
   image: string;
   habitat: 'land' | 'marine' | 'aerial';
   stage: string;
   title: string;
-  status: 'experimental' | 'scripted';
+  status: 'training' | 'scripted';
   task: string;
   guide: string;
   source: string;
@@ -25,10 +25,11 @@ export interface Study {
 
 const environments = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/';
 
-function model(animal: Animal, species = animal.slug) {
+function model(animal: Animal, species = animal.slug, embodiment = 'anatomical') {
   if (!animal.habitat) throw new Error('Missing study habitat for ' + species);
   return {
     species,
+    embodiment,
     profile: animal.slug,
     name: animal.scientificName,
     image: animal.image,
@@ -41,9 +42,9 @@ function model(animal: Animal, species = animal.slug) {
 // holding station is 11 million steps, much longer than one update.
 const rollout = {walk: 168, glide: 800, swim: 5120};
 const guides = {
-  walk: '/docs/models/stegosaurus_stenops/anatomical#train-a-walking-policy',
-  glide: '/docs/models/quetzalcoatlus_northropi/anatomical#train-a-glide-policy',
-  swim: '/docs/aquatic-models#train-the-preliminary-control-tasks',
+  walk: 'train-a-walking-policy',
+  glide: 'train-a-glide',
+  swim: 'train-in-open-water',
 };
 const descriptions: Record<string, [string, string]> = {
   'swim/hold': [
@@ -66,8 +67,10 @@ const descriptions: Record<string, [string, string]> = {
   ],
 };
 
-const screens = SCREEN_MODELS.flatMap(({species, speciesName, embodiment, workflow, screenBudgets}) => {
-  const animal = ANIMAL_COLLECTION.find(entry => entry.scientificName === speciesName);
+const screens = SCREEN_MODELS.flatMap(({species, embodiment, workflow, screenBudgets}) => {
+  const animal = ANIMAL_COLLECTION.find(entry =>
+    entry.models.some(model => model.species === species && model.embodiment === embodiment),
+  );
   if (!animal) throw new Error('Missing animal profile for ' + species);
   return Object.entries(screenBudgets).map(([stage, budget]): Study => {
     const [title, task] = descriptions[workflow + '/' + stage] ?? [
@@ -75,22 +78,23 @@ const screens = SCREEN_MODELS.flatMap(({species, speciesName, embodiment, workfl
       'Compare the trained policy with the reference controls.',
     ];
     return {
-      ...model(animal, species),
+      ...model(animal, species, embodiment),
       stage,
       title,
       budget,
-      status: 'experimental',
+      status: 'training',
       task:
         workflow === 'swim'
           ? task + ' Compare the policy with neutral controls at both time steps in reports/summary.md.'
           : task,
-      guide: guides[workflow],
+      guide: `/docs/models/${species}/${embodiment}#${guides[workflow]}`,
       command: [
         'SPECIES = "' + species + '"',
         'EMBODIMENT = "' + embodiment + '"',
         'BEHAVIOR = "' + stage + '"',
         'MODE = "train"',
         'ALGORITHM = "ppo"',
+        'RUN_KIND = "screen"',
         'TOTAL_TIMESTEPS = ' + rollout[workflow],
       ].join('\n'),
     };
@@ -110,7 +114,7 @@ export const STUDIES: Study[] = [
       ' m of height in ' +
       flight.simulation_seconds +
       ' seconds. How much height did the wings save?',
-    guide: '/docs/flight-models#run-the-experiment',
+    guide: '/docs/flight-models#run-the-glide',
     validationPassed: flight.passed,
     command: 'python -m environments.quetzalcoatlus_northropi.anatomical.validate --json glide.json',
   },
@@ -149,7 +153,7 @@ export const STUDIES: Study[] = [
     title: 'Reference walk',
     status: 'scripted',
     task: 'Reproduce the 60-second walk. Check the footfall order and measure how close the center of mass comes to the edge of support.',
-    guide: '/docs/models/stegosaurus_stenops/anatomical#measuring-balance',
+    guide: '/docs/models/stegosaurus_stenops/anatomical#run-the-simulation',
     command: 'python -m environments.stegosaurus_stenops.anatomical.validate --walk-seconds 60',
   },
 ];

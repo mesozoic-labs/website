@@ -1,0 +1,40 @@
+---
+sidebar_position: 1
+sidebar_label: Anatomical
+title: Nanaimoteuthis haggarti (Anatomical)
+pagination_label: Nanaimoteuthis haggarti (Anatomical)
+description: Steer a giant finned octopus in still water, compare six-stroke trials and train a policy to hold position.
+---
+
+import SpeciesCatalog from '@site/src/components/SpeciesCatalog';
+import {requireModel} from '@site/src/data/species';
+
+export const MODEL = requireModel('nanaimoteuthis_haggarti', 'anatomical');
+
+# Nanaimoteuthis haggarti (Anatomical)
+
+Can a swimmer turn without changing how far its fins flap? In this model, both fins sweep through the same angle. The animal turns by changing how much one blade twists during each stroke.
+
+[Animal profile](/animals/nanaimoteuthis_haggarti) · [Fossil record](/animals/nanaimoteuthis_haggarti/fossils) · [Fin trials](/animals/nanaimoteuthis_haggarti/simulations#replay)
+
+## From fossil jaws to moving fins
+
+Only the lower jaws are known. The reconstruction scales up the proportions of living finned octopuses. It measures 7.98 m in the neutral pose. Four actuators flap and pitch the fins while the eight arms trail behind. With the fins still, the animal slowly sinks.
+
+In the [scripted trials](/docs/aquatic-models#how-the-giant-swimmer-turns), six equal strokes moved the animal **2.542 m forward**. Reducing the pitch amplitude of the left fin to one quarter turned the mantle **11.03° left** and moved the whole animal 0.405 m to the left of its starting line. The [model notes](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/nanaimoteuthis_haggarti/README.md) explain how the lab measures the two effects separately.
+
+## Train in open water
+
+Use `MesozoicLabs/NanaimoteuthisHaggarti-Anatomical-v0` in Gymnasium. Pass `behavior="hold"` to `gym.make` for station keeping. With no behavior specified, Gymnasium starts the `locomote` task.
+
+<SpeciesCatalog species={MODEL} />
+
+## Run one update locally
+
+From the repository root, train for 5,120 decisions. Open `reports/summary.md` in the [run directory](/docs/getting-started/quick-start#find-your-results) to compare the policy with neutral controls. The [swimming guide](/docs/aquatic-models#train-a-swimmer) explains each task and how to repeat the evaluation.
+
+```bash
+python -m pip install -c constraints.txt -e ".[train,viz]"
+python -m environments.shared.train --species nanaimoteuthis_haggarti --embodiment anatomical \
+  run --mode train --behavior hold --total-timesteps 5120
+```

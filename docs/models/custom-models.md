@@ -1,21 +1,24 @@
 ---
 sidebar_position: 99
-description: Add a land animal to Mesozoic Labs. Define its joints in MuJoCo, create a Gymnasium environment and configure its training stages.
+description: Register a land, marine or aerial model in Mesozoic Labs and configure its training workflow.
 ---
 
 # Custom Models
 
-For a free swimmer or a seafloor crawler, start with the [aquatic model guide](/docs/aquatic-models#add-another-marine-animal). It covers the shared water preset, buoyancy, contact geometry, controllers and measurements. The scripted swimming and arm trials live under `environments/<species>/anatomical/`.
+Start with a species and an embodiment. Use `anatomical` for animal proportions or `robot` for a buildable robot. Give each pair an entry in `configs/species_manifest.toml` and set its `workflow` to match the task.
 
-For a gliding animal, see [Flight models](/docs/flight-models#add-another-glider). The *Quetzalcoatlus* example uses a standalone MuJoCo trial to test the forces on the wings.
-
-The instructions below cover adding a land animal to the Gymnasium training catalog.
+| Workflow | What to build | Configuration under `configs/<species>/<embodiment>/` |
+| --- | --- | --- |
+| `curriculum` | [Four stages on land](#stage-manifest) | `stages.toml` and one file per stage |
+| `walk` | [Adjustments to a scripted walk](/docs/models/stegosaurus_stenops/anatomical#train-a-walking-policy) | `walk.toml` |
+| `swim` | [Free swimming](/docs/aquatic-models#add-another-marine-animal) | `swim.toml` |
+| `glide` | [Wing pitch control](/docs/flight-models#add-another-glider) | `glide.toml` |
 
 ## Architecture Overview
 
-A registered model is a species and an embodiment (`anatomical`, the animal-proportioned
-model, or `robot`, a buildable robot of the species). Each species in
-the training catalog follows the same structure, with one folder per embodiment:
+Keep each model under `environments/<species>/<embodiment>/`. Put the MuJoCo model in `assets/<species>_<embodiment>.xml`. Shared motion code for water, flight and walking lives in `environments/shared/motion/`. Test the model with the [shared training command](/docs/getting-started/quick-start#train-a-model-locally) and add it to the species choices in the SB3 notebook and the [training workflow](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/.github/workflows/train.yml).
+
+The instructions below cover the land curriculum. The species base class holds the shared behavior of its anatomical and robot models.
 
 ```
 environments/<species>/
@@ -32,14 +35,7 @@ environments/<species>/
     └── test_<embodiment>_env.py  # Environment tests
 ```
 
-You also need a stage manifest and TOML config files under
-`configs/<species>/<embodiment>/` for each training stage (see
-[Stage manifest](#stage-manifest) below). Each registered training model must also
-have an entry in `configs/species_manifest.toml`; the generated public catalog
-and its CI drift check use that manifest as their source of truth. Every registered model
-trains through the shared CLI,
-`python -m environments.shared.train --species <species> --embodiment <embodiment> ...`;
-there is no per-species training script.
+Add the [stage manifest](#stage-manifest) and training settings under `configs/<species>/<embodiment>/`. The [species manifest](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/configs/species_manifest.toml) determines the order and membership of the public catalog.
 
 ## MuJoCo XML Format
 
@@ -132,12 +128,12 @@ manifest table names, `environments.custom_dino.anatomical.env:CustomDinoAnatomi
 
 ## Stage Manifest
 
-Use `mesozoic.stage-manifest/v2` for every model. To update a v1 manifest,
+Use `mesozoic.stage-manifest/v2` for each curriculum model. To update a v1 manifest,
 declare each stage's `warm_start_from` dependency and mark the stages that
 publish policies with `deliverable = true`. Preserve the numbered stage IDs.
 
 Create `configs/<species>/<embodiment>/stages.toml` with one entry per stage.
-Every land model trains Hold → Recover → Locomote → Follow Direction.
+The land curriculum trains Hold → Recover → Locomote → Follow Direction.
 Each stage after Hold starts from the preceding stage’s certified checkpoint.
 The Velociraptor manifest shows how to declare the full sequence.
 
@@ -174,7 +170,7 @@ recipe = "follow"
 deliverable = true
 ```
 
-The repository tests require all four stages for each registered model.
+The repository tests require all four stages for each curriculum model.
 
 - Use an `id` matching `^[a-z][a-z0-9_]*$`. The IDs `hold`, `recover`, `locomote` and `behavior` are reserved. Decision D-D82 retired `stance`, `recovery` and `locomotion`.
 - Set `config` to the stage’s TOML filename. Each `warm_start_from` must name an earlier entry.

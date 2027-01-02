@@ -32,6 +32,39 @@ const FILES = [
   ],
 ];
 
+/** New imports require schema 7. An older recorded snapshot can still be verified in place. */
+function readCatalog(content, allowLegacy) {
+  const catalog = JSON.parse(content);
+  const version = catalog.schema_version;
+  if (version !== 7 && !(allowLegacy && version === 6))
+    throw new Error(`Unsupported species catalog schema ${version}. Expected schema 7.`);
+  if (!Array.isArray(catalog.models) || !catalog.models.length)
+    throw new Error('The species catalog contains no models.');
+  for (const model of catalog.models) {
+    if (!Array.isArray(model.stages)) throw new Error('Missing model stages in the species catalog.');
+    if (version === 7) {
+      if (!['curriculum', 'swim', 'walk', 'glide'].includes(model.workflow))
+        throw new Error(`Unsupported training workflow: ${model.workflow}`);
+      const curriculum = model.workflow === 'curriculum';
+      const hasStages = model.stages.length > 0;
+      if (curriculum !== hasStages) throw new Error(`Stages disagree with the ${model.workflow} workflow.`);
+      const budgets = model.screen_budgets;
+      if (
+        !budgets ||
+        typeof budgets !== 'object' ||
+        Array.isArray(budgets) ||
+        (Object.keys(budgets).length === 0) !== curriculum ||
+        Object.entries(budgets).some(([id, steps]) => !id.trim() || !Number.isSafeInteger(steps) || steps < 1)
+      )
+        throw new Error(`Invalid screen budgets for the ${model.workflow} workflow.`);
+      const plant = model.model?.plant_contract;
+      if (curriculum ? !plant : plant !== null)
+        throw new Error(`Invalid plant contract for the ${model.workflow} workflow.`);
+    }
+  }
+  return catalog;
+}
+
 /** The videos and posters a catalog names: their path here, then their path in mesozoic-labs. */
 function media(catalog) {
   const videos = catalog.models
@@ -67,25 +100,26 @@ function main() {
   const commit = options.check ? recorded : git('rev-parse', 'HEAD').toString().trim();
 
   /** What a commit holds, and what is different here. */
-  const compare = commit => {
+  const compare = (commit, allowLegacy = false) => {
     const read = path => git('cat-file', 'blob', `${commit}:${path}`);
-    const data = read('media/species.generated.json');
-    const catalog = JSON.parse(data);
-    const files = new Map([[CATALOG, data]]);
+    const content = read('media/species.generated.json');
+    const catalog = readCatalog(content, allowLegacy);
+    const files = new Map([[CATALOG, content]]);
     for (const [here, there] of [...media(catalog), ...FILES]) files.set(here, read(there));
 
-    // Catalog v7 moved the studies into anatomical environments. Older pins may predate flight.
-    const migrated = catalog.schema_version >= 7;
-    const study = (species, animation) => {
-      const source = migrated ? `environments/${species}/anatomical` : `examples/${species}`;
+    const legacy = catalog.schema_version === 6;
+    for (const [species, replay] of [
+      ['keuppia_levante', 'arm.gif'],
+      ['nanaimoteuthis_haggarti', 'swim.gif'],
+      ['quetzalcoatlus_northropi', null],
+    ]) {
+      const source = legacy ? `examples/${species}` : `environments/${species}/anatomical`;
+      // Early schema 6 pins predate flight.
+      if (legacy && !replay && !git('ls-tree', '--name-only', commit, '--', source).length) continue;
       const target = `src/data/studies/${species}`;
-      files.set(`${target}/validation.json`, read(`${source}/${migrated ? 'assets/' : ''}validation.json`));
-      if (animation) files.set(`${target}/${animation}`, read(`${source}/${animation}`));
-    };
-    study('keuppia_levante', 'arm.gif');
-    study('nanaimoteuthis_haggarti', 'swim.gif');
-    if (migrated || git('ls-tree', '--name-only', commit, '--', 'examples/quetzalcoatlus_northropi').length) {
-      study('quetzalcoatlus_northropi');
+      const validation = legacy ? 'validation.json' : 'assets/validation.json';
+      files.set(`${target}/validation.json`, read(`${source}/${validation}`));
+      if (replay) files.set(`${target}/${replay}`, read(`${source}/${replay}`));
     }
 
     const changed = [...files].filter(([path, content]) => {
@@ -102,7 +136,7 @@ function main() {
     };
   };
   // Read everything before writing anything, so a missing file leaves the site as it was.
-  const {files, changed, dropped, list} = compare(commit);
+  const {files, changed, dropped, list} = compare(commit, options.check);
 
   if (options.check) {
     if (list.length) throw new Error(`These files differ from mesozoic-labs at ${commit}:\n  ${list.join('\n  ')}`);
@@ -112,8 +146,8 @@ function main() {
   // The files can be right while the recorded commit is wrong, or gone from mesozoic-labs.
   const fits = commit => {
     try {
-      const previous = compare(commit);
-      // Adopt the new source even if the first glide snapshot already matches.
+      const previous = compare(commit, true);
+      // A pin that covers fewer files cannot verify the complete snapshot.
       return previous.files.size === files.size && !previous.list.length;
     } catch {
       return false;

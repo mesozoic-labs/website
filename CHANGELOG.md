@@ -12,6 +12,8 @@ The [README](README.md#versions) explains how to make a new version.
 
 ### Added
 
+- Train any of the 13 models across 11 species in [Google Colab or GitHub Actions](https://mesozoiclabs.com/docs/getting-started/quick-start#train-a-model-in-google-colab). Each model page lists its training settings, including the Stegosaurus walk, both cephalopod swims and the Quetzalcoatlus glide.
+
 - [Join in](https://mesozoiclabs.com/collaborate#certification) now shows which land behaviors have public certification and how to help test walks, swims and glides. Filter by habitat, open a task or download the generated status file.
 - Turn [*Quetzalcoatlus northropi*](https://mesozoiclabs.com/animals/quetzalcoatlus_northropi) to see how its long fingers support the wings. Watch a [scripted glide and bank recovery](https://mesozoiclabs.com/animals/quetzalcoatlus_northropi/simulations), [compare the descent with free fall](https://mesozoiclabs.com/docs/flight-models) and follow the pterosaur in the [Playground](https://mesozoiclabs.com/play/quetzalcoatlus/).
 - Published replays appear under the matching behavior. Switch between the clean recording and its dashboard, check the recorded plant, or open that behavior on Hugging Face.
@@ -21,9 +23,9 @@ The [README](README.md#versions) explains how to make a new version.
 
 ### Changed
 
-- The [training guides](https://mesozoiclabs.com/docs/training/recipes) and all nine land model tables now show which checkpoint to use at each step. Train Hold, Recover, Locomote and Follow Direction in that order. The site checks for new model data daily.
+- The [training guides](https://mesozoiclabs.com/docs/training/recipes) and the nine land curriculum model tables now show which checkpoint to use at each step. Train Hold, Recover, Locomote and Follow Direction in that order. The site checks for new model data daily.
 
-- Each animal’s **Simulations** page opens with a playable trial, links to the guide and code, and four measurements with a source. Additional experiments and training results follow.
+- Each animal’s **Simulations** page opens with a playable trial, links to the guide and code, and four measurements with a source. Additional trials and training results follow.
 
 - Triceratops and Stegosaurus now link each fossil record to a playable simulation, the code for the walk and the robot project. The Triceratops results compare adult and robot training side by side. With consent, we count walk links, featured video starts and clicks to the two engineering repositories.
 

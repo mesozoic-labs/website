@@ -10,7 +10,7 @@ import styles from './styles.module.css';
 const notebook =
   'https://colab.research.google.com/github/mesozoic-labs/mesozoic-labs/blob/main/notebooks/sb3_training.ipynb';
 const habitats = {land: 'Land', marine: 'Marine', aerial: 'Aerial'};
-const studyLabels = {experimental: 'Experimental', scripted: 'Scripted'};
+const studyLabels = {training: 'PPO training', scripted: 'Scripted trial'};
 const studyActions: Record<string, string> = {
   keuppia_levante: 'Test jet propulsion',
   nanaimoteuthis_haggarti: 'Test fin swimming',
@@ -129,10 +129,21 @@ function BehaviorDetails({row, close}: {row: BehaviorRow; close: () => void}) {
             SPECIES = "{model.species}"{'\n'}EMBODIMENT = "{model.embodiment}"{'\n'}BEHAVIOR = "{stage.id}"{'\n'}
             RUN_KIND = "certify"
           </pre>
-          <a href={notebook}>Open training notebook in Colab</a>
+          <div className={styles.resources}>
+            <TrainingLinks />
+          </div>
         </>
       )}
     </TaskDialog>
+  );
+}
+
+function TrainingLinks() {
+  return (
+    <>
+      <a href={notebook}>Open training notebook in Colab</a>
+      <Link to="/docs/getting-started/quick-start#train-with-github-actions">Train with GitHub Actions</Link>
+    </>
   );
 }
 
@@ -147,7 +158,7 @@ function StudyDetails({
   select: (study: Study) => void;
   close: () => void;
 }) {
-  const inNotebook = study.status === 'experimental';
+  const inNotebook = study.status === 'training';
   return (
     <TaskDialog status={studyLabels[study.status] + ' · ' + habitats[study.habitat]} title={study.name} close={close}>
       {options.length > 1 ? (
@@ -173,10 +184,8 @@ function StudyDetails({
           {study.validationPassed !== undefined && (
             <strong>Recorded checks {study.validationPassed ? 'passed' : 'failed'}. </strong>
           )}
-          {study.status === 'experimental'
-            ? 'This is an exploratory training task.'
-            : 'This movement follows a script.'}{' '}
-          It does not count toward certification.
+          {inNotebook ? 'This policy is evaluated independently.' : 'This movement follows a script.'} It does not count
+          toward certification.
         </p>
         {inNotebook ? (
           <p>
@@ -189,7 +198,7 @@ function StudyDetails({
         <pre>{study.command}</pre>
       </div>
       <div className={styles.resources}>
-        {inNotebook && <a href={notebook}>Open training notebook in Colab</a>}
+        {inNotebook && <TrainingLinks />}
         <Link to={simulationPath({slug: study.profile})}>View simulations</Link>
         <Link to={study.guide}>Study guide</Link>
         <a href={study.source}>Source</a>
@@ -392,9 +401,9 @@ export default function CertificationBoard() {
       {showLand && <CertificationMatrix rows={rows} select={select} />}
       {groups.size > 0 && (
         <section className={styles.studies} aria-labelledby="study-title">
-          <h3 id="study-title">Experimental and scripted studies</h3>
+          <h3 id="study-title">Independent PPO training and scripted trials</h3>
           <p>
-            Try an independent experiment or reproduce a scripted trial. These tasks have no certification requirements.
+            Train a policy for one behavior or repeat a scripted trial. These tasks have no certification requirements.
           </p>
           {Array.from(groups.values(), group => (
             <div key={group[0].species} className={styles.group}>

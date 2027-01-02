@@ -1,11 +1,11 @@
 ---
 sidebar_position: 1
-description: Use the Mesozoic Labs Python API to load a dinosaur model in Gymnasium, train it with Stable-Baselines3 and measure its gait.
+description: Use the Mesozoic Labs Python API to load an animal model in Gymnasium, train it with Stable-Baselines3 and inspect its movement.
 ---
 
 # API Overview
 
-Gymnasium registers 13 models across 11 species. Nine land models follow a four-stage curriculum. Stegosaurus walking, [cephalopod swimming](/docs/aquatic-models) and [Quetzalcoatlus gliding](/docs/flight-models) have independent training tasks.
+Use Gymnasium to load any of the 13 models. The [Quick Start](/docs/getting-started/quick-start) covers training from a terminal, Google Colab and GitHub Actions. See [Aquatic models](/docs/aquatic-models) for the swimming controls and [Flight models](/docs/flight-models#try-the-controls) to adjust wing pitch.
 
 ## Gymnasium Registration
 
@@ -38,7 +38,11 @@ Available environment IDs:
 - `MesozoicLabs/QuetzalcoatlusNorthropi-Anatomical-v0` - Quetzalcoatlus northropi (Anatomical)
 
 `import environments` registers every model in `configs/species_manifest.toml`.
-Each class is `<Species><Embodiment>Env` in `environments.<species>.<embodiment>.env`.
+For the nine models in the land curriculum, each class is
+`<Species><Embodiment>Env` in `environments.<species>.<embodiment>.env`,
+a subclass of `<Species>Env` in `environments.<species>.base_env`.
+Stegosaurus, both swimmers and Quetzalcoatlus use task-specific environments.
+Use the registered ID with `gym.make` in either case.
 
 ## Velociraptor Environment
 
@@ -78,8 +82,8 @@ obs, reward, terminated, truncated, info = env.step(action)
 
 ### Observation and Action Spaces
 
-Every registered land model's observation reads no world heading and no target. It is, in
-order: the joint positions and velocities, the direction of gravity in the root
+The nine models in the land curriculum omit world heading and target information.
+Their observations contain, in order, the joint positions and velocities, the direction of gravity in the root
 body's frame, the root's gyro, the root's linear velocity in its
 gravity-aligned heading frame, its accelerometer, the foot-contact channels and
 the 3-wide command last (zeros unless a command is drawn). The root is the
@@ -161,7 +165,9 @@ model.save("velociraptor_mongoliensis_anatomical_hold")
 ```
 
 The shared training CLI requires `--species` and `--embodiment`. Run it from the
-repository root. By default, `curriculum` trains Hold → Recover → Locomote →
+repository root. The [`run` subcommand](/docs/getting-started/quick-start#train-a-model-locally) works for all models and uses the same settings as the training notebook.
+
+For the nine models in the land curriculum, `curriculum` trains Hold → Recover → Locomote →
 Follow Direction. Each stage loads its own TOML settings and must pass before
 the next stage starts. Use `--target locomote` to stop after walking.
 

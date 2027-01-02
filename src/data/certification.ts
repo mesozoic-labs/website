@@ -77,6 +77,7 @@ export function releaseStatus(model: Species, stage: SpeciesStage, release: Repl
   const {verdict, plant} = release;
   if (verdict.status === 'unverified') return verdict;
   const current = model.model.plantContract;
+  if (!current) return {status: 'unverified'};
   // A visual revision can change the rendering without changing the policy.
   if (
     !plant ||

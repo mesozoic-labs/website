@@ -177,8 +177,7 @@ test('the collection and fossil index lead to matching profiles and records in b
     assert.ok(mainContent(route + '/simulations').includes(`id="${anchor}"`), route);
     if (!['/animals/triceratops', '/animals/stegosaurus'].includes(route)) {
       const slug = route.split('/').at(-1);
-      const model = slug === 'keuppia_levante' ? 'robot' : 'anatomical';
-      const image = `/img/animals/${slug}-${model}.webp`;
+      const image = `/img/animals/${slug}-anatomical.webp`;
       assert.ok(record.includes(`src="${image}"`), referenceRoute);
       assert.ok(record.includes('href="/licenses/animal-media.txt"'), referenceRoute);
       assert.ok(readFileSync(new URL(image.slice(1), build)).length > 0, image);

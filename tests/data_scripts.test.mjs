@@ -39,11 +39,20 @@ test('the recorded data commit is empty or a full commit ID', () => {
 test('pull-labs-data copies the recorded commit and notices edited copies', async t => {
   const catalog = (...names) =>
     JSON.stringify({
-      models: [{stages: [{video: null}, ...names.map(name => ({video: {path: `/videos/${name}.mp4`}}))]}],
+      schema_version: 7,
+      models: [
+        {
+          workflow: 'curriculum',
+          model: {plant_contract: {}},
+          screen_budgets: {},
+          stages: [{video: null}, ...names.map(name => ({video: {path: `/videos/${name}.mp4`}}))],
+        },
+        {workflow: 'walk', model: {plant_contract: null}, stages: [], screen_budgets: {locomote: 3360}},
+        {workflow: 'glide', model: {plant_contract: null}, stages: [], screen_budgets: {glide: 32000}},
+        {workflow: 'swim', model: {plant_contract: null}, stages: [], screen_budgets: {hold: 11000000}},
+      ],
     });
   const {root, run} = site(t, 'pull-labs-data.mjs', {
-    'labs-data.json': '{"commit": null}',
-    'src/data/species.generated.json': catalog('old'),
     'static/videos/old.mp4': 'old',
     'static/videos/walk.mp4': 'made here',
   });
@@ -64,8 +73,11 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
       ],
       {encoding: 'utf8'},
     ).trim();
+  const glide = 'src/data/studies/quetzalcoatlus_northropi/validation.json';
+  const trial = 'environments/quetzalcoatlus_northropi/anatomical/assets/validation.json';
+  const legacyCatalog = JSON.stringify({schema_version: 6, models: [{stages: []}]});
   write(labs, {
-    'media/species.generated.json': catalog('new'),
+    'media/species.generated.json': legacyCatalog,
     'media/videos/new.mp4': 'video',
     'media/posters/new.jpg': 'poster',
     'examples/keuppia_levante/validation.json': '{}',
@@ -82,8 +94,48 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
   });
   git('init', '--quiet');
   git('add', '.');
-  git('commit', '--quiet', '--message', 'Data');
+  git('commit', '--quiet', '--message', 'Schema 6 before flight');
   const here = path => readFileSync(join(root, path), 'utf8');
+  const pin = () => JSON.parse(here('labs-data.json')).commit;
+
+  // A pinned legacy checkout remains verifiable, but cannot overwrite the current site's format.
+  write(root, {
+    'src/data/species.generated.json': legacyCatalog,
+    'labs-data.json': JSON.stringify({commit: git('rev-parse', 'HEAD')}),
+    'src/data/studies/keuppia_levante/arm.gif': 'arm',
+    'src/data/studies/keuppia_levante/validation.json': '{}',
+    'src/data/studies/nanaimoteuthis_haggarti/swim.gif': 'swim',
+    'src/data/studies/nanaimoteuthis_haggarti/validation.json': '{}',
+    'docs/models/allosaurus_fragilis/img/footfalls.png': 'steps',
+    'docs/models/triceratops_horridus/img/anatomy.png': 'horns',
+    'docs/models/triceratops_horridus/img/footfalls.png': 'steps',
+    'docs/models/tyrannosaurus_rex/img/anatomy.png': 'legs',
+    'docs/models/tyrannosaurus_rex/img/footfalls.png': 'steps',
+    'docs/models/velociraptor_mongoliensis/img/anatomy.png': 'wings',
+    'docs/models/velociraptor_mongoliensis/img/footfalls.png': 'steps',
+  });
+  assert.equal((await run('--check', '--from', labs)).code, 0);
+  assert.match((await run('--from', labs)).output, /Unsupported species catalog schema 6/);
+  write(labs, {'examples/quetzalcoatlus_northropi/validation.json': 'legacy glide'});
+  git('add', '.');
+  git('commit', '--quiet', '--message', 'Schema 6 with flight');
+  write(root, {'labs-data.json': JSON.stringify({commit: git('rev-parse', 'HEAD')})});
+  assert.equal((await run('--check', '--from', labs)).code, 1);
+  write(root, {[glide]: 'legacy glide'});
+  assert.equal((await run('--check', '--from', labs)).code, 0);
+
+  // Schema 7 must use the new files, even if older copies happen to remain in the checkout.
+  write(root, {'src/data/species.generated.json': catalog('old'), 'labs-data.json': '{"commit": null}'});
+  write(labs, {
+    'media/species.generated.json': catalog('new'),
+    'environments/keuppia_levante/anatomical/assets/validation.json': 'arm trial',
+    'environments/keuppia_levante/anatomical/arm.gif': 'new arm',
+    'environments/nanaimoteuthis_haggarti/anatomical/assets/validation.json': 'swim trial',
+    'environments/nanaimoteuthis_haggarti/anatomical/swim.gif': 'new swim',
+    [trial]: 'first glide',
+  });
+  git('add', '.');
+  git('commit', '--quiet', '--message', 'Schema 7');
 
   assert.match((await run()).output, /is not a checkout of mesozoic-labs/);
   write(labs, {'media/videos/new.mp4': 'an edit nobody committed'});
@@ -93,21 +145,25 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
   assert.equal(here('src/data/species.generated.json'), catalog('new'));
   assert.equal(here('static/videos/new.mp4'), 'video');
   assert.equal(here('static/img/posters/new.jpg'), 'poster');
-  assert.equal(here('src/data/studies/keuppia_levante/arm.gif'), 'arm');
+  assert.equal(here('src/data/studies/keuppia_levante/arm.gif'), 'new arm');
+  assert.equal(here('src/data/studies/keuppia_levante/validation.json'), 'arm trial');
+  assert.equal(here('src/data/studies/nanaimoteuthis_haggarti/swim.gif'), 'new swim');
+  assert.equal(here('src/data/studies/nanaimoteuthis_haggarti/validation.json'), 'swim trial');
+  assert.equal(here(glide), 'first glide');
   assert.equal(here('docs/models/triceratops_horridus/img/anatomy.png'), 'horns');
   assert.equal(here('docs/models/tyrannosaurus_rex/img/anatomy.png'), 'legs');
   assert.equal(here('docs/models/velociraptor_mongoliensis/img/anatomy.png'), 'wings');
-  assert.equal(JSON.parse(here('labs-data.json')).commit, git('rev-parse', 'HEAD'));
+  assert.equal(pin(), git('rev-parse', 'HEAD'));
   assert.ok(!existsSync(join(root, 'static/videos/old.mp4')), 'a video that left the catalog must go');
   assert.equal(here('static/videos/walk.mp4'), 'made here');
 
-  write(labs, {'media/posters/new.jpg': 'a sharper poster'});
+  write(labs, {'media/posters/new.jpg': 'a sharper poster', 'media/videos/new.mp4': 'video'});
   git('commit', '--quiet', '--all', '--message', 'Poster');
   const next = await run('--from', labs);
   assert.equal(next.code, 0);
   assert.doesNotMatch(next.output, /git pull/, 'this checkout follows the recorded commit');
   assert.equal(here('static/img/posters/new.jpg'), 'a sharper poster');
-  assert.equal(JSON.parse(here('labs-data.json')).commit, git('rev-parse', 'HEAD'));
+  assert.equal(pin(), git('rev-parse', 'HEAD'));
 
   assert.equal((await run('--check', '--from', labs)).code, 0);
   assert.match((await run('--from', labs)).output, /Nothing changed/);
@@ -124,23 +180,43 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
   const moved = await run('--from', labs);
   assert.equal(moved.code, 0);
   assert.match(moved.output, /doesn't include f{40}[^]*git pull/);
-  assert.equal(JSON.parse(here('labs-data.json')).commit, git('rev-parse', 'HEAD'));
+  assert.equal(pin(), git('rev-parse', 'HEAD'));
 
-  // The first pin with a flight model must take over even if the snapshot is identical.
-  const glide = 'src/data/studies/quetzalcoatlus_northropi/validation.json';
-  const trial = 'examples/quetzalcoatlus_northropi/validation.json';
-  write(root, {[glide]: 'first glide'});
-  write(labs, {[trial]: 'first glide'});
-  git('add', trial);
-  git('commit', '--quiet', '--message', 'Add flight trial');
-  assert.equal((await run('--from', labs)).code, 0);
-  assert.equal(JSON.parse(here('labs-data.json')).commit, git('rev-parse', 'HEAD'));
   write(root, {[glide]: 'uncommitted edit'});
   assert.equal((await run('--check', '--from', labs)).code, 1);
   write(labs, {[trial]: 'second glide'});
   git('commit', '--quiet', '--all', '--message', 'Update flight trial');
   assert.equal((await run('--from', labs)).code, 0);
   assert.equal(here(glide), 'second glide');
+
+  // Unsupported schemas, unknown workflows and missing study records leave the last good copy intact.
+  const lastGood = pin();
+  for (const [change, expected] of [
+    [{models: [{workflow: 'walk', stages: [], screen_budgets: {locomote: 3360}}]}, /Invalid plant contract/],
+    [{models: [{workflow: 'walk', stages: [], screen_budgets: {'': 3360}}]}, /Invalid screen budgets/],
+    [{schema_version: 8}, /Unsupported species catalog schema 8/],
+    [{models: [{workflow: 'unknown', stages: []}]}, /Unsupported training workflow/],
+    [{models: [{workflow: 'glide', stages: [{video: null}]}]}, /Stages disagree/],
+    [{models: [{workflow: 'walk', stages: [], screen_budgets: {locomote: 0}}]}, /Invalid screen budgets/],
+  ]) {
+    write(labs, {'media/species.generated.json': JSON.stringify({...JSON.parse(catalog('new')), ...change})});
+    git('commit', '--quiet', '--all', '--message', 'Incompatible input');
+    const bad = await run('--from', labs);
+    assert.equal(bad.code, 1);
+    assert.match(bad.output, expected);
+    assert.equal(pin(), lastGood);
+    assert.equal(here('src/data/species.generated.json'), catalog('new'));
+    assert.equal(here('static/videos/new.mp4'), 'video');
+  }
+  write(labs, {'media/species.generated.json': catalog('new'), 'media/videos/new.mp4': 'replacement'});
+  git('rm', '--quiet', trial);
+  git('commit', '--quiet', '--all', '--message', 'Missing study');
+  const missing = await run('--from', labs);
+  assert.equal(missing.code, 1);
+  assert.match(missing.output, /quetzalcoatlus_northropi\/anatomical\/assets\/validation\.json/);
+  assert.equal(pin(), lastGood);
+  assert.equal(here(glide), 'second glide');
+  assert.equal(here('static/videos/new.mp4'), 'video');
 
   // A catalog that names a missing video must change nothing here.
   write(root, {'src/data/species.generated.json': catalog()});
@@ -156,33 +232,4 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
     0,
     '--check compares with the recorded commit, not with the newest',
   );
-
-  // Catalog v7 moves the studies, even if old example files are still present.
-  write(labs, {
-    'media/species.generated.json': JSON.stringify({schema_version: 7, ...JSON.parse(catalog('new'))}),
-    'environments/keuppia_levante/anatomical/assets/validation.json': 'arm test',
-    'environments/keuppia_levante/anatomical/arm.gif': 'new arm',
-    'environments/nanaimoteuthis_haggarti/anatomical/assets/validation.json': 'swim test',
-    'environments/nanaimoteuthis_haggarti/anatomical/swim.gif': 'new swim',
-  });
-  git('add', '.');
-  git('commit', '--quiet', '--message', 'Move marine studies into environments');
-  const missingFlight = await run('--from', labs);
-  assert.equal(missingFlight.code, 1);
-  assert.match(missingFlight.output, /quetzalcoatlus_northropi\/anatomical\/assets\/validation\.json/);
-  assert.equal(here(glide), 'second glide');
-  assert.equal((await run('--check', '--from', labs)).code, 0);
-
-  write(labs, {'environments/quetzalcoatlus_northropi/anatomical/assets/validation.json': 'new glide'});
-  git('add', '.');
-  git('commit', '--quiet', '--message', 'Move flight study into environments');
-  const migrated = await run('--from', labs);
-  assert.equal(migrated.code, 0, migrated.output);
-  assert.equal(here('src/data/studies/keuppia_levante/validation.json'), 'arm test');
-  assert.equal(here('src/data/studies/keuppia_levante/arm.gif'), 'new arm');
-  assert.equal(here('src/data/studies/nanaimoteuthis_haggarti/validation.json'), 'swim test');
-  assert.equal(here('src/data/studies/nanaimoteuthis_haggarti/swim.gif'), 'new swim');
-  assert.equal(here(glide), 'new glide');
-  assert.equal((await run('--check', '--from', labs)).code, 0);
-  assert.match((await run('--from', labs)).output, /Nothing changed/);
 });

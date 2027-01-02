@@ -159,6 +159,18 @@ test('the first visit stays small', () => {
   }
 });
 
+test('each animal scene matches its anatomical model in the Labs catalog', () => {
+  const {models} = read('../../src/data/species.generated.json');
+  for (const animal of animals) {
+    const {id, about} = animal;
+    const model = models.find(entry => entry.species === id && entry.embodiment === 'anatomical');
+    assert.ok(model, `Missing anatomical model for ${id}`);
+    assert.equal(about.species, model.species_display_name);
+    assert.equal(swims(animal), model.workflow === 'swim', id);
+    assert.equal(Boolean(about.flightHeight), model.workflow === 'glide', id);
+  }
+});
+
 test('each animal folder has one stable scene URL, independent of its display name', () => {
   assert.deepEqual(scenes.map(scene => scene.id).sort(), animals.map(animal => animal.id).sort());
   assert.equal(new Set(scenes.map(scene => scene.address)).size, scenes.length);
