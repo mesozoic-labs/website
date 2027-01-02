@@ -1,32 +1,35 @@
-import type {Species, SpeciesStage} from '@site/src/data/species';
-import type {Replay} from './replays';
-import {catalogStatus, releaseStatus, labels} from '../../data/certification';
+import {hubSource, labels, type BehaviorRow} from '../../data/certification';
 import styles from './movement.module.css';
+import replayStyles from './replays.module.css';
 
-type StatusProps = {status: 'scripted'} | {model: Species; stage: SpeciesStage; release: Replay | null | undefined};
+type StatusProps = {status: 'scripted' | 'training'} | {row: BehaviorRow | undefined};
 
 export function BehaviorStatus(props: StatusProps) {
-  if ('model' in props && props.release === undefined) {
-    return (
-      <div className={styles.status} aria-busy="true">
-        <small>Checking release…</small>
-      </div>
-    );
-  }
-  const {status, note} =
-    'status' in props
-      ? {status: props.status, note: 'This movement follows a script. Only trained behaviors can earn certification.'}
-      : props.release
-        ? releaseStatus(props.model, props.stage, props.release)
-        : catalogStatus(props.model, props.stage);
-  const ready = status === 'certified' || status === 'replicated';
+  const row = 'row' in props ? props.row : undefined;
+  const loading = 'row' in props && !row;
+  const status = 'status' in props ? props.status : (row?.evidence.status ?? 'unverified');
+  const note =
+    status === 'scripted'
+      ? 'This movement follows a script. Only trained behaviors can earn certification.'
+      : row?.evidence.note;
+  const source = row && hubSource(row);
+  const ready = row?.status === 'certified';
   return (
-    <div className={styles.status}>
+    <div className={styles.status} aria-busy={loading || undefined}>
       <span className={ready ? styles.ready : styles.preview} data-status={status}>
         {ready ? 'Ready' : 'Preview'}
       </span>
-      <small>{labels[status]}</small>
+      <small>{loading ? 'Checking Hugging Face…' : labels[status]}</small>
       {note && <small>{note}</small>}
+      {source && (
+        <a
+          className={replayStyles.hub}
+          href={source}
+          aria-label={'Hugging Face record for ' + row.model.name + ' · ' + row.stage.title}
+        >
+          Hugging Face record
+        </a>
+      )}
     </div>
   );
 }

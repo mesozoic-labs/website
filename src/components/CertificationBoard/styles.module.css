@@ -149,7 +149,7 @@
   background: transparent;
   font-weight: 400;
 }
-.matrix button:is([data-state='replicate'], [data-state='improve'], [data-state='recertify'], [data-state='train']) {
+.matrix button:is([data-state='replicate'], [data-state='recertify'], [data-state='train']) {
   color: var(--ml-ink);
   background: var(--museum-orange);
 }

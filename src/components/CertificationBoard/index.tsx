@@ -1,8 +1,8 @@
 import {type ReactNode, useEffect, useRef, useState} from 'react';
 import Link from '@docusaurus/Link';
 import {animalModelImage, simulationPath} from '@site/src/data/animals';
-import type {BehaviorRow} from '../../data/certification';
-import type {Study} from '../../data/studies';
+import {hubSource, type BehaviorRow} from '../../data/certification';
+import {STUDIES, type Study} from '../../data/studies';
 import {DISCUSSIONS, GITHUB} from '@site/src/data/links';
 import {useCertificationBoard} from './useCertificationBoard';
 import styles from './styles.module.css';
@@ -22,7 +22,6 @@ const labels: Record<BehaviorRow['status'], string> = {
   certified: 'Certified',
   replicate: 'Needs replication',
   train: 'Ready to train',
-  improve: 'Needs improvement',
   recertify: 'Needs recertification',
   blocked: 'Blocked',
   preview: 'Preview only',
@@ -32,12 +31,10 @@ const labels: Record<BehaviorRow['status'], string> = {
 const instructions: Record<BehaviorRow['status'], string> = {
   certified: 'This behavior meets the current certification requirements in simulation.',
   replicate: 'Repeat the training with a different seed to check whether the result holds up.',
-  train: 'The prerequisite is certified. No public result is recorded yet for this next behavior.',
-  improve: 'Review the previous attempt and try to improve the controller’s performance on the test.',
+  train: 'The prerequisite is certified. We found no public Hugging Face result for this next behavior.',
   recertify: 'An earlier result no longer applies. Check the current model and test before repeating the run.',
   blocked: 'The prerequisite lacks public certification. Check that behavior first.',
-  preview:
-    'Compare the recording with the current test and report what still needs verification. A replay alone cannot certify a behavior.',
+  preview: 'Compare the published preview with the current test and report what still needs verification.',
   unknown: 'There is no verified result on this board. Check with the team for unpublished work before starting a run.',
 };
 
@@ -45,7 +42,6 @@ const actions = {
   review: 'Review',
   replicate: 'Replicate',
   train: 'Train',
-  improve: 'Improve',
   recertify: 'Recertify',
 };
 
@@ -82,6 +78,7 @@ function TaskDialog({
 
 function BehaviorDetails({row, close}: {row: BehaviorRow; close: () => void}) {
   const {model, stage, status, passingSeeds, action} = row;
+  const source = hubSource(row);
   const prerequisite = model.stages.find(s => s.id === stage.warmStartFrom);
   // Triceratops shows both models on one page. Its version query selects hardware sizes.
   const path = simulationPath({slug: model.species});
@@ -117,6 +114,7 @@ function BehaviorDetails({row, close}: {row: BehaviorRow; close: () => void}) {
         <p>Before training, ask in GitHub Discussions about unpublished work and access to any required checkpoint.</p>
       )}
       <div className={styles.resources}>
+        {source && <a href={source}>Hugging Face record</a>}
         <Link to={path + section + '-' + stage.id}>{status === 'preview' ? 'View preview' : 'View simulations'}</Link>
         <Link to={'/docs/models/' + model.species + '/' + model.embodiment}>Model guide</Link>
         <a href={GITHUB + '/mesozoic-labs/blob/main/' + stage.configPath}>Training settings</a>
@@ -326,7 +324,7 @@ function Task({image, name, title, open}: {image: string; name: string; title: s
 }
 
 export default function CertificationBoard() {
-  const {rows, studies, checkedAt, loading, unavailable} = useCertificationBoard();
+  const {rows, checkedAt, loading, unavailable} = useCertificationBoard();
   const [habitat, setHabitat] = useState('');
   const [selection, select] = useState<string | Study>('');
   const selected = rows.find(row => keyFor(row) === selection);
@@ -335,7 +333,7 @@ export default function CertificationBoard() {
     (row): row is BehaviorRow & {action: keyof typeof actions} => showLand && row.action !== null,
   );
   const groups = new Map<string, Study[]>();
-  for (const study of studies) {
+  for (const study of STUDIES) {
     if (habitat && habitat !== study.habitat) continue;
     const group = groups.get(study.species) ?? [];
     group.push(study);
@@ -347,8 +345,8 @@ export default function CertificationBoard() {
     <section id="certification" tabIndex={-1} aria-labelledby="certification-title" className={styles.board}>
       <h2 id="certification-title">Behavior certification board</h2>
       <p>
-        Choose an animal to find a task. Select a behavior below to see its test and prerequisites. Check with the team
-        about unpublished work before training.
+        Select a behavior to see its test and prerequisites. We check public Hugging Face records for certification.
+        Check with the team about unpublished work before training.
       </p>
       <div className={styles.filters}>
         <h3 id="ready-to-contribute">Ready to contribute</h3>

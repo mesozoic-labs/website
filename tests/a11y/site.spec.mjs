@@ -4,6 +4,7 @@ import {createRequire} from 'node:module';
 import {test, expect} from '@playwright/test';
 import sharp from 'sharp';
 import {generateStatus} from '../../worker/certification.ts';
+import {mockCertification, statusFile} from './certification.mjs';
 
 const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 const {models} = createRequire(import.meta.url)('../../src/data/species.generated.json');
@@ -16,6 +17,7 @@ const cors = {'Access-Control-Allow-Origin': '*'};
 
 // Keep all scans independent of live releases. Tests can override individual pointers.
 test.beforeEach(async ({page}) => {
+  await mockCertification(page);
   await page.route(media + '**', route => route.fulfill({status: 404, headers: cors}));
   await page.route(media + 'compsognathus_longipes/anatomical/ppo/hold/*/poster.webp', route =>
     route.fulfill({headers: cors, path: 'static/img/animals/compsognathus_longipes-anatomical.webp'}),
@@ -356,19 +358,26 @@ test('the project menu opens the robot and contribution pages at the top', {tag:
   await expect(page.locator('#contact a[href^="mailto:"]')).toBeInViewport();
 });
 
+const raptor = models.find(m => m.species === 'velociraptor_mongoliensis' && m.embodiment === 'anatomical');
+const contract = raptor.model.plant_contract;
+const raptorPlant = {
+  physics_revision: contract.physics.revision,
+  policy_interface_revision: contract.policy_interface.revision,
+  visual_revision: contract.visual.revision,
+};
+const hubRevision = 'a'.repeat(40);
+const hubTree = 'https://huggingface.co/mesozoic-labs/velociraptor-mongoliensis-anatomical-ppo/tree/' + hubRevision;
+
+function holdSnapshot(verdict, plant = raptorPlant) {
+  return generateStatus(async (model, stage) => {
+    if (model.species !== raptor.species || model.embodiment !== raptor.embodiment) return null;
+    return stage.id === 'hold' ? {verdict, plant, hubRevision, gateKind: stage.gateKind} : {hubRevision};
+  });
+}
+
 test('Join in separates preview reviews from training and filters the certification board', async ({page}) => {
-  const species = 'velociraptor_mongoliensis';
-  const {model, stages} = models.find(entry => entry.species === species && entry.embodiment === 'anatomical');
-  const {physics, policy_interface, visual} = model.plant_contract;
-  const plant = {
-    physics_revision: physics.revision,
-    policy_interface_revision: policy_interface.revision,
-    visual_revision: visual.revision,
-  };
-  const snapshot = await generateStatus(async (slug, embodiment, stage) =>
-    slug === species && embodiment === 'anatomical' && stage === 'hold' ? {verdict: {status: 'preview'}, plant} : null,
-  );
-  await page.route('**/certification-status.json', route => route.fulfill({json: snapshot}));
+  const snapshot = await holdSnapshot({status: 'preview'});
+  await page.route(statusFile, route => route.fulfill({json: snapshot}));
   await visit(page, '/collaborate');
   await page.getByRole('link', {name: 'Explore behaviors'}).press('Enter');
   await expect(page).toHaveURL('/collaborate#certification');
@@ -381,9 +390,10 @@ test('Join in separates preview reviews from training and filters the certificat
     'href',
     /velociraptor_mongoliensis\/simulations.*#movements-hold$/,
   );
+  await expect(dialog.getByRole('link', {name: /Hugging Face record/})).toHaveAttribute('href', hubTree + '/hold');
   await expect(dialog.getByRole('link', {name: /Colab/})).toHaveCount(0);
   await dialog.locator('summary').press('Enter');
-  await expect(dialog.locator('details p')).toHaveText(stages.find(stage => stage.id === 'hold').pass_criteria);
+  await expect(dialog.locator('details p')).toHaveText(raptor.stages.find(stage => stage.id === 'hold').pass_criteria);
   await expectNoOverflow(page);
   await audit(page);
   await page.keyboard.press('Escape');
@@ -405,23 +415,15 @@ test('Join in separates preview reviews from training and filters the certificat
 test('Join in opens the next eligible land task and keeps studies usable when the file is unavailable', async ({
   page,
 }) => {
-  const species = 'velociraptor_mongoliensis';
-  const {physics, policy_interface, visual} = models.find(entry => entry.species === species).model.plant_contract;
-  const plant = {
-    physics_revision: physics.revision,
-    policy_interface_revision: policy_interface.revision,
-    visual_revision: visual.revision,
-  };
-  const snapshot = await generateStatus(async (slug, kind, id) =>
-    slug === species && id === 'hold' ? {plant, verdict: {status: 'replicated', passingSeeds: 2}} : null,
-  );
-  const file = '**/certification-status.json';
-  await page.route(file, route => route.fulfill({json: snapshot}));
+  const snapshot = await holdSnapshot({status: 'replicated', passingSeeds: 2});
+  await page.route(statusFile, route => route.fulfill({json: snapshot}));
   await visit(page, '/collaborate');
   const ready = page.getByRole('list', {name: 'Ready to contribute'});
   await ready.getByRole('button', {name: /Train Recover.*Velociraptor/}).press('Enter');
   const dialog = page.getByRole('dialog', {name: /Recover.*Velociraptor/});
   await expect(dialog.locator('pre')).toContainText('BEHAVIOR = "recover"');
+  // The prerequisite exists, but the requested behavior has no folder yet.
+  await expect(dialog.getByRole('link', {name: /Hugging Face record/})).toHaveAttribute('href', hubTree);
   await expect(dialog.getByRole('link', {name: /Colab/})).toBeVisible();
   await expect(dialog.getByRole('link', {name: /GitHub Actions/})).toHaveAttribute(
     'href',
@@ -429,7 +431,7 @@ test('Join in opens the next eligible land task and keeps studies usable when th
   );
   await expect(dialog).toContainText('Hold');
   await page.keyboard.press('Escape');
-  await page.route(file, route => route.fulfill({status: 503}));
+  await page.route(statusFile, route => route.fulfill({status: 503}));
   await page.reload();
   await expect(page.getByText(/Some land results are unavailable/)).toBeVisible();
   await expect(ready).not.toContainText('Train Recover');
@@ -437,8 +439,6 @@ test('Join in opens the next eligible land task and keeps studies usable when th
 });
 
 test('Join in separates independent PPO training and scripted trials from certifications', async ({page}) => {
-  const snapshot = await generateStatus(async () => null);
-  await page.route('**/certification-status.json', route => route.fulfill({json: snapshot}));
   await visit(page, '/collaborate#certification');
   const board = page.getByRole('region', {name: 'Behavior certification board'});
   const habitat = board.getByRole('combobox', {name: 'Habitat'});
@@ -1023,10 +1023,8 @@ test('choose Tyrannosaurus, read its behaviors and open its walking replay', asy
   const rex = models.find(model => model.species === 'tyrannosaurus_rex' && model.embodiment === 'anatomical');
   await expect(cards).toHaveCount(rex.stages.length);
   await expect(cards.getByText(/^(Ready|Preview)$/)).toHaveCount(rex.stages.length);
-  if (!rex.historical_results.length) {
-    await expect(cards.getByText('Preview', {exact: true})).toHaveCount(rex.stages.length);
-    await expect(cards.getByText('No certification on record', {exact: true})).toHaveCount(rex.stages.length);
-  }
+  await expect(cards.getByText('Preview', {exact: true})).toHaveCount(rex.stages.length);
+  await expect(cards.locator('[data-status="missing"]')).toHaveCount(rex.stages.length);
   await expectClosedRecordings(studies);
   await expectNoOverflow(page);
   await audit(page);
@@ -1134,8 +1132,7 @@ test('published walking replay pairs both views without replacing the archive or
   await expect(video).toHaveAttribute('src', source + 'dashboard.mp4');
   await expect(video).toHaveAccessibleDescription(/takes three steps.*Speed reaches 1 m\/s/);
   await expect(published.locator('a[href="' + source + 'dashboard.mp4"]')).toBeVisible();
-  const hub = 'https://huggingface.co/mesozoic-labs/tyrannosaurus-rex-anatomical-ppo/tree/main/locomote';
-  await expect(published.locator('a[href="' + hub + '"]')).toBeVisible();
+  await expect(published.locator('a[href^="https://huggingface.co/"]')).toHaveCount(0);
   await expectNoOverflow(page);
   await audit(page);
   await behaviors.hover();
@@ -1170,47 +1167,64 @@ test('published walking replay pairs both views without replacing the archive or
   await expect(video).not.toHaveAccessibleDescription(/takes three steps/);
 });
 
-test('standing badge and recording follow the same release on each Simulations visit', async ({page}) => {
-  const species = 'velociraptor_mongoliensis';
-  const {model} = models.find(entry => entry.species === species && entry.embodiment === 'anatomical');
-  const {physics, policy_interface, visual} = model.plant_contract;
-  const plant = {
-    physics_revision: physics.revision,
-    policy_interface_revision: policy_interface.revision,
-    visual_revision: visual.revision,
+test('Simulations reads certification from the Hub snapshot independently of the replay', async ({page}) => {
+  const base = media + raptor.species + '/anatomical/ppo/hold/';
+  const manifest = {
+    ...replay(raptor.species, 'hold', 'b'.repeat(64), raptorPlant),
+    status: 'replicated',
+    certification: {passing_seeds: 2, required_seeds: 2},
   };
-  const base = media + species + '/anatomical/ppo/hold/';
-  let manifest;
-  let requests = 0;
+  let snapshot = await generateStatus(async () => null);
+  let lookups = 0;
+  let recordings = 0;
+  await page.route(statusFile, route => {
+    lookups++;
+    return route.fulfill({json: snapshot});
+  });
   await page.route(base + 'latest.json', route => {
-    requests++;
+    recordings++;
     return route.fulfill({headers: cors, json: manifest});
   });
-  await visit(page, '/animals/' + species);
-  const nav = await expectSpeciesPages(page, species, 'Animal profile');
-  const behaviors = nav.getByRole('link', {name: 'Simulations'});
+  await visit(page, '/animals/' + raptor.species);
+  const nav = await expectSpeciesPages(page, raptor.species, 'Animal profile');
+  const simulations = nav.getByRole('link', {name: 'Simulations'});
   const standing = page.getByRole('article', {name: 'Standing', exact: true});
   const badge = standing.locator('[data-status]');
+  const record = standing.getByRole('link', {name: /Hugging Face record/});
   const summary = standing.locator('summary').filter({hasText: 'Published PPO'});
-  const verified = {status: 'replicated', certification: {passing_seeds: 2, required_seeds: 2}};
-  async function show(id, metadata, status) {
-    manifest = {...replay(species, 'hold', id.repeat(64), plant), ...metadata};
-    await behaviors.press('Enter');
-    await expect(summary).toBeVisible();
+
+  // A playable recording can claim a successful group even when the Hub has no record.
+  await simulations.press('Enter');
+  await expect(summary).toBeVisible();
+  await expect(badge).toHaveAttribute('data-status', 'missing');
+  await expect(badge).toHaveText('Preview');
+  await expect(record).toHaveCount(0);
+  await expectClosedRecordings(standing);
+  await summary.press('Enter');
+  await expect(standing.locator('details[open] video')).toHaveAttribute('src', base + manifest.videos.clean);
+
+  // A new visit must refresh the badge even if the recording has not changed.
+  async function revisit(verdict, status, plant = raptorPlant) {
+    await nav.getByRole('link', {name: 'Animal profile'}).press('Enter');
+    await expectSpeciesPages(page, raptor.species, 'Animal profile');
+    snapshot = await holdSnapshot(verdict, plant);
+    await simulations.press('Enter');
     await expect(badge).toHaveAttribute('data-status', status);
     await expect(badge).toHaveText(status === 'replicated' ? 'Ready' : 'Preview');
-    await expectClosedRecordings(standing);
-    await summary.press('Enter');
-    await expect(standing.locator('details[open] video')).toHaveAttribute('src', base + manifest.videos.clean);
-    await nav.getByRole('link', {name: 'Animal profile'}).press('Enter');
-    await expectSpeciesPages(page, species, 'Animal profile');
+    await expect(record).toHaveAttribute('href', hubTree + '/hold');
+    if (status !== 'replicated') await expect(summary).toBeVisible();
   }
+  await revisit({status: 'preview'}, 'preview');
+  await revisit({status: 'certified', passingSeeds: 1}, 'provisional');
+  const verified = {status: 'replicated', passingSeeds: 2};
+  await revisit(verified, 'historical', {...raptorPlant, physics_revision: raptorPlant.physics_revision - 1});
 
-  await show('a', {status: 'preview', description: '2 of 2 training seeds passed the original test.'}, 'preview');
-  await show('b', verified, 'replicated');
-  await show('c', {...verified, plant: {...plant, physics_revision: physics.revision - 1}}, 'historical');
-  await show('d', {...verified, certification: {passing_seeds: 1, required_seeds: 2}}, 'unverified');
-  expect(requests).toBe(4);
+  // Current Hub evidence can establish Ready even when no R2 video is available.
+  await page.unroute(base + 'latest.json');
+  await revisit(verified, 'replicated');
+  await expect(summary).toHaveCount(0);
+  expect(recordings).toBe(4);
+  expect(lookups).toBe(5);
 });
 
 test('switching to the robot neither requests nor reuses anatomical releases', async ({page}) => {
@@ -1461,6 +1475,11 @@ test('a failed marine replay links to the original recording', async ({page}) =>
 
 test('Triceratops simulations distinguish the two training models', async ({page}) => {
   const path = '/animals/triceratops/simulations';
+  let lookups = 0;
+  await page.route(statusFile, route => {
+    lookups++;
+    return route.fallback();
+  });
   await visit(page, path);
   const hub = page.getByRole('link', {name: /Hugging Face repository for Triceratops horridus/});
   const repository = 'https://huggingface.co/mesozoic-labs/triceratops-horridus-anatomical-ppo';
@@ -1469,7 +1488,10 @@ test('Triceratops simulations distinguish the two training models', async ({page
   const main = page.getByRole('main');
   const studies = main.locator('section[aria-labelledby="movements"], section[aria-labelledby="robot-movements"]');
   const variants = models.filter(model => model.species === 'triceratops_horridus');
-  await expect(studies.getByRole('article')).toHaveCount(variants.flatMap(model => model.stages).length);
+  const stages = variants.flatMap(model => model.stages);
+  await expect(studies.getByRole('article')).toHaveCount(stages.length);
+  await expect(studies.locator('[data-status="missing"]')).toHaveCount(stages.length);
+  expect(lookups).toBe(1);
   await expectClosedRecordings(studies);
   await expectNoOverflow(page);
   for (const model of ['anatomical', 'robot']) {

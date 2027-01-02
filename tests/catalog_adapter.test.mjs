@@ -8,6 +8,7 @@ import {createRequire} from 'node:module';
 import * as react from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import ts from 'typescript';
+import * as certification from '../src/data/certification.ts';
 import {CATALOG} from './catalog.mjs';
 import {load, readSource} from './load-typescript.mjs';
 
@@ -34,7 +35,7 @@ const catalogTables = data =>
     '@docusaurus/Link': {default: ({to, children}) => createElement('a', {href: to}, children)},
   });
 
-function animalPage(data, slug, previews = []) {
+function animalPage(data, slug, previews = [], board = {rows: [], loading: true}) {
   const styles = {default: new Proxy({}, {get: (_, name) => name})};
   const tag = name => ({default: ({to, children}) => createElement(name, {href: to}, children)});
   const shared = {
@@ -42,8 +43,9 @@ function animalPage(data, slug, previews = []) {
     'react/jsx-runtime': jsx,
     '@docusaurus/Link': tag('a'),
     './styles.module.css': styles,
-    '../../data/certification': load('data/certification.ts'),
+    '../../data/certification': certification,
     './movement.module.css': styles,
+    './replays.module.css': styles,
   };
   const nothing = {default: () => null};
   const previewData = load('data/replayPreviews.ts');
@@ -65,13 +67,15 @@ function animalPage(data, slug, previews = []) {
         './fossil-cards.json': {default: JSON.parse(readSource('data/fossil-cards.json'))},
       }),
     }),
+    '../CertificationBoard/useCertificationBoard': {useCertificationBoard: () => board},
+    './AnimalTabs': {BehaviorsActive: react.createContext(true)},
     './BehaviorStatus': load('components/AnimalPage/BehaviorStatus.tsx', shared),
     './PublishedReplay': {
       usePublishedReplay: () => null,
       PublishedReplay: () => assert.fail('Static profiles must not request published media'),
     },
     './AnimalHeader': {AnimalHeader: ({children, behaviors}) => createElement('div', null, children, behaviors)},
-    './ReplayChoice': load('components/AnimalPage/ReplayChoice.tsx', {...shared, './replays.module.css': styles}),
+    './ReplayChoice': load('components/AnimalPage/ReplayChoice.tsx', shared),
     './BrachiosaurusEvidence': nothing,
     './interpretation': load('components/AnimalPage/interpretation.ts'),
     './MovementStudy': load('components/AnimalPage/MovementStudy.tsx', {
@@ -261,111 +265,70 @@ test('an animal page names stages and results by the catalog’s own identity', 
   assert.doesNotMatch(ADAPTER, /maxAverageForwardVelocity/);
 });
 
-test('the Behaviors tab separates certified, provisional and unsuccessful results by stage', () => {
-  function render(records) {
-    const data = adapt((_, find) => {
-      find('tyrannosaurus_rex').historical_results = records;
-    });
-    const html = animalPage(data, 'tyrannosaurus_rex');
-    assert.equal(
-      (html.match(/>Ready<\/span>/g) ?? []).length,
-      (html.match(/data-status="(certified|replicated)"/g) ?? []).length,
-    );
-    return [...html.matchAll(/<article[^>]*><div><p class="label">([^<]+)<\/p>.*?data-status="([^"]+)"/g)].map(
-      match => [match[1], match[2]],
-    );
-  }
-  const current = structuredClone(RESULTS[1]);
-  Object.assign(current.provenance, {model_revision_status: 'current', verification_status: 'verified'});
-  const statuses = records => Object.fromEntries(render(records));
-  assert.equal(statuses([]).Hold, 'missing');
-  assert.equal(statuses([current]).Hold, 'provisional');
-  assert.equal(statuses([current]).Locomote, 'uncertified');
-  assert.equal(statuses([current]).Recover, 'missing');
-  assert.equal(statuses([current, current]).Hold, 'provisional', 'never pool seeds across bundles');
-
-  const complete = structuredClone(current);
-  Object.assign(
-    complete.deliverables.find(row => row.id === 'hold'),
-    {
-      replication_count: 2,
-      certification_status: 'replicated',
-      replicated: true,
-      provisional: false,
-    },
-  );
-  Object.assign(
-    complete.deliverables.find(row => row.id === 'locomote'),
-    {
-      certification_status: 'certified',
-      certified: true,
-      panel_passed: true,
-      provisional: false,
-    },
-  );
-  complete.stages.find(row => row.id === 'locomote').stage_passed = true;
-  assert.equal(statuses([current, complete]).Hold, 'replicated');
-  assert.equal(statuses([current, complete]).Locomote, 'certified');
-  complete.provenance.verification_status = 'unverified';
-  assert.equal(statuses([complete]).Hold, 'unverified');
-  complete.provenance.model_revision_status = 'historical';
-  assert.equal(statuses([complete]).Hold, 'historical');
-  const retired = structuredClone(RESULTS[0]);
-  retired.provenance = current.provenance;
-  assert.equal(statuses([retired]).Locomote, 'historical');
-});
-
-test('the published group takes precedence over catalog history and must fit the current behavior', () => {
-  const complete = structuredClone(RESULTS[1]);
-  Object.assign(complete.provenance, {model_revision_status: 'current', verification_status: 'verified'});
-  Object.assign(
-    complete.deliverables.find(row => row.id === 'hold'),
-    {
-      replication_count: 2,
-      certification_status: 'replicated',
-      replicated: true,
-      provisional: false,
-    },
-  );
+test('catalog history cannot supply certification while the Hub check is pending or unavailable', () => {
   const data = adapt((_, find) => {
+    const complete = structuredClone(RESULTS[1]);
+    Object.assign(complete.provenance, {model_revision_status: 'current', verification_status: 'verified'});
+    Object.assign(
+      complete.deliverables.find(row => row.id === 'hold'),
+      {
+        replication_count: 2,
+        certification_status: 'replicated',
+        replicated: true,
+        provisional: false,
+      },
+    );
     find('tyrannosaurus_rex').historical_results = [complete];
   });
-  const model = data.requireModel('tyrannosaurus_rex', 'anatomical');
-  const stage = model.stages.find(row => row.id === 'hold');
-  const {physics, policyInterface, visual} = model.model.plantContract;
-  const plant = {
-    physics_revision: physics.revision,
-    policy_interface_revision: policyInterface.revision,
-    visual_revision: visual.revision,
-  };
-  const {BehaviorStatus} = load('components/AnimalPage/BehaviorStatus.tsx', {
-    'react/jsx-runtime': jsx,
-    '../../data/certification': load('data/certification.ts'),
-    './movement.module.css': {default: {}},
-  });
-  const badge = release => renderToStaticMarkup(createElement(BehaviorStatus, {model, stage, release}));
-  const verified = {verdict: {status: 'replicated', passingSeeds: 2}, plant};
-  assert.match(badge(null), />Ready</, 'missing replay falls back to verified catalog evidence');
-  assert.doesNotMatch(badge(undefined), />Ready</, 'do not flash a stale badge during loading');
-  for (const status of ['preview', 'unverified']) {
-    assert.match(badge({verdict: {status}, plant}), />Preview</);
-  }
-  assert.match(badge({...verified, plant: {...plant, visual_revision: visual.revision + 1}}), />Ready</);
-  for (const key of ['physics_revision', 'policy_interface_revision']) {
-    assert.match(badge({...verified, plant: {...plant, [key]: plant[key] + 1}}), /data-status="historical">Preview</);
-  }
-  const single = {verdict: {status: 'certified', passingSeeds: 1}, plant};
-  assert.match(badge(single), /data-status="provisional">Preview<.*1 of 2 training seeds/);
-  assert.match(
-    renderToStaticMarkup(
-      createElement(BehaviorStatus, {
-        model,
-        stage: {...stage, certificationSeeds: 1},
-        release: single,
-      }),
-    ),
-    /data-status="certified">Ready</,
+  const pending = animalPage(data, 'tyrannosaurus_rex');
+  assert.match(pending, /Checking Hugging Face/);
+  assert.doesNotMatch(pending, />Ready</);
+  const rows = certification.behaviorRows(
+    certification.targets(data.ALL_MODELS).map(target => certification.assess(target, undefined)),
   );
+  const offline = animalPage(data, 'tyrannosaurus_rex', [], {loading: false, rows});
+  assert.match(offline, /Published run/);
+  assert.match(offline, /data-status="unverified">Preview</);
+  assert.doesNotMatch(offline, />Ready<|>Hugging Face record</);
+});
+
+test('simulation badges follow the board for each model and behavior even without any replay', () => {
+  const data = adapt();
+  const model = data.requireModel('tyrannosaurus_rex', 'anatomical');
+  const revision = 'abcd0123'.repeat(5);
+  function render(passingSeeds) {
+    const assessments = certification.targets(data.ALL_MODELS).map(target => {
+      const {physics, policyInterface} = target.model.model.plantContract;
+      const plant = {physics_revision: physics.revision, policy_interface_revision: policyInterface.revision};
+      if (target.model === model && target.stage.id === 'hold') {
+        const verdict = {status: passingSeeds === 2 ? 'replicated' : 'certified', passingSeeds};
+        return certification.assess(target, {hubRevision: revision, gateKind: target.stage.gateKind, plant, verdict});
+      }
+      // A preview at the same stage of another species must never mask this model's release.
+      return certification.assess(target, {hubRevision: revision, plant, verdict: {status: 'preview'}});
+    });
+    const snapshot = {
+      schema: certification.schema,
+      source: certification.source,
+      catalogCommit: 'catalog',
+      unavailable: false,
+      checkedAt: new Date().toISOString(),
+      behaviors: certification.behaviorRows(assessments).map(certification.publicRow),
+    };
+    const board = certification.readStatus(snapshot, data.ALL_MODELS, 'catalog');
+    assert.ok(board);
+    return animalPage(data, model.species, [], {...board, loading: false});
+  }
+  const ready = render(2);
+  assert.equal((ready.match(/>Ready<\/span>/g) ?? []).length, 1);
+  assert.match(ready, /data-status="replicated">Ready</);
+  assert.match(ready, /data-status="preview">Preview</);
+  const source = 'https://huggingface.co/mesozoic-labs/tyrannosaurus-rex-anatomical-ppo/tree/' + revision;
+  for (const stage of model.stages) assert.ok(ready.includes('href="' + source + '/' + stage.id + '"'));
+  assert.doesNotMatch(ready, /tree\/main/);
+  const partial = render(1);
+  assert.match(partial, /data-status="provisional">Preview<.*1 of 2 training seeds/);
+  assert.doesNotMatch(partial, />Ready</);
 });
 
 test('preview recordings are opt-in, marked before playback and independent of certification', () => {
@@ -384,7 +347,7 @@ test('preview recordings are opt-in, marked before playback and independent of c
   assert.match(choice[1], /<summary>.*?Preview · Not ready yet.*?<\/summary>/);
   assert.ok(choice[1].includes(preview.description));
   assert.match(choice[1], /Plant revision unknown/);
-  assert.match(html, /data-status="missing">Preview<\/span>/);
+  assert.match(html, /data-status="unverified">Preview<\/span>/);
   assert.ok(choice[1].includes('src="' + preview.path + '"'));
   // The scripted clip lives above the training results in the full page.
   // This isolated training panel links back to it without embedding it twice.

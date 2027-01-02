@@ -70,6 +70,7 @@ export interface SpeciesStage {
   recipe: string | null;
   /** Distinct-seed runs a deliverable needs before it stops being provisional (plan §4.5, D-B9; default 1). */
   certificationSeeds: number;
+  gateKind: string;
   passCriteria: string;
   video: SpeciesVideo | null;
 }
@@ -504,6 +505,10 @@ function adaptResult(result: RawResult): PublishedResult {
 }
 
 function adaptStage(stage: RawStage): SpeciesStage {
+  const gateKind = stage.advancement_gate.gate_kind;
+  if (typeof gateKind !== 'string' || !gateKind.trim()) {
+    throw new Error(`Generated catalog is missing a gate kind for ${stage.config_path}`);
+  }
   if (typeof stage.pass_criteria !== 'string' || !stage.pass_criteria.trim()) {
     throw new Error(`Generated catalog is missing pass criteria for ${stage.config_path}`);
   }
@@ -521,6 +526,7 @@ function adaptStage(stage: RawStage): SpeciesStage {
     warmStartFrom: stage.warm_start_from,
     recipe: stage.recipe,
     certificationSeeds: stage.certification_seeds,
+    gateKind,
     passCriteria: stage.pass_criteria,
     video:
       stage.video === null
