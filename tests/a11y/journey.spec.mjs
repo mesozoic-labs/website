@@ -123,10 +123,6 @@ for (const [animal, clip, anchor, button] of [
     const expected = [[walk ? 'fossil_walk_click' : 'fossil_trial_click', {animal}]];
     expect(await events(page)).toMatchObject(expected);
     const player = page.locator('[data-simulation="' + animal + '"]');
-    if (clip === 'glide') {
-      await player.getByRole('article', {name: 'Gliding'}).locator('summary').click();
-      await expect(player.locator('video[data-clip="glide"]')).toBeVisible();
-    }
     for (let i = 0; i < 2; i++) {
       if (button) {
         await player.getByRole('button', {name: button}).click();
@@ -136,6 +132,13 @@ for (const [animal, clip, anchor, button] of [
         await player.locator(`video[data-clip="${clip}"]`).dispatchEvent('playing', {bubbles: false});
       }
     }
-    await expect.poll(() => events(page)).toMatchObject([...expected, ['simulation_play', {animal, clip}]]);
+    expected.push(['simulation_play', {animal, clip}]);
+    await expect.poll(() => events(page)).toMatchObject(expected);
+    if (clip === 'glide') {
+      const bank = page.getByRole('article', {name: 'Correcting a bank'});
+      await bank.locator('summary').click();
+      await bank.locator('video[data-clip="bank"]').dispatchEvent('playing', {bubbles: false});
+      await expect.poll(() => events(page)).toMatchObject([...expected, ['simulation_play', {animal, clip: 'bank'}]]);
+    }
   });
 }

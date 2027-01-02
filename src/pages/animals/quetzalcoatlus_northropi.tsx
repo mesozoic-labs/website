@@ -4,14 +4,18 @@ import Layout from '@theme/Layout';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
 import {BehaviorStatus} from '@site/src/components/AnimalPage/BehaviorStatus';
-import {CurrentPlant, ReplayChoice} from '@site/src/components/AnimalPage/ReplayChoice';
+import {ReplayChoice} from '@site/src/components/AnimalPage/ReplayChoice';
+import {Trial, TrialResults} from '@site/src/components/AnimalPage/Trial';
+import {Player} from '@site/src/components/SimulationPreview/Player';
+import {posterFor} from '@site/src/data/species';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
-import FlightRecording from '@site/src/components/GlideComparison/FlightRecording';
+import FlightRecording, {flightSource, glideRecording} from '@site/src/components/GlideComparison/FlightRecording';
 import {QUETZALCOATLUS, simulationPath} from '@site/src/data/animals';
 import trial from '@site/src/data/studies/quetzalcoatlus_northropi/validation.json';
 
 const study = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/quetzalcoatlus_northropi/';
 const model = '/docs/models/quetzalcoatlus_northropi/anatomical';
+const {src: glide, label: glideLabel} = glideRecording;
 const trials = [
   {label: 'Glide', result: trial.glide},
   {label: 'Level wing targets', result: trial.neutral},
@@ -20,104 +24,136 @@ const trials = [
 
 function MovementTests() {
   const links = useBrokenLinks();
-  for (const id of ['movements', 'glide', 'bank']) links.collectAnchor(id);
+  for (const id of ['movements', 'bank']) links.collectAnchor(id);
+  const pitch = ((trial.glide.incidence_rad * 180) / Math.PI).toFixed(1);
+  const player = (
+    <Player
+      clip="glide"
+      src={glide}
+      poster={posterFor(glide)}
+      label={glideLabel}
+      duration={'0:' + String(trial.simulation_seconds).padStart(2, '0')}
+      descriptionId="glide-description"
+    />
+  );
   return (
-    <section aria-labelledby="movements" data-simulation={QUETZALCOATLUS.slug}>
-      <p className={styles.explanation}>Both recordings use scripted controls. This study has no published policy.</p>
-      <div className={styles.sectionHead}>
-        <h2 id="movements" tabIndex={-1}>
-          Flight in still air
-        </h2>
-        <Link to={model}>Anatomy and control settings</Link>
-      </div>
-      <CurrentPlant />
-      <div className={styles.behaviors}>
-        <article className={styles.behavior} aria-labelledby="glide">
-          <div>
-            <h3 id="glide">Gliding</h3>
-            <BehaviorStatus status="scripted" />
-          </div>
-          <div>
-            <p>
-              At the start the model is {trial.glide.samples[0].altitude_m} m up and moving forward at{' '}
-              {trial.initial_speed_m_s} m/s. The script asks both shoulders to tilt the front edges of the wings up by
-              4.6°. Gravity and the forces on the outstretched wings determine the flight path.
-            </p>
-            <ReplayChoice title="Watch gliding" subtitle="Scripted reference" context={QUETZALCOATLUS.scientificName}>
-              <FlightRecording study="glide" />
-            </ReplayChoice>
-            <table className={styles.trialTable}>
-              <caption>Travel of the center of mass in {trial.simulation_seconds} seconds</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Trial</th>
-                  <th scope="col">Forward (m)</th>
-                  <th scope="col">Drop (m)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {trials.map(({label, result}) => (
-                  <tr key={label}>
-                    <th scope="row">{label}</th>
-                    <td>{result.forward_m.toFixed(2)}</td>
-                    <td>{result.drop_m.toFixed(2)}</td>
+    <>
+      <Trial
+        slug={QUETZALCOATLUS.slug}
+        id="glide"
+        heading="Gliding in still air"
+        label="Scripted glide · MuJoCo"
+        player={player}
+        descriptionId="glide-description"
+        description={
+          <>
+            The model starts {trial.glide.samples[0].altitude_m} m above the ground, moving forward at{' '}
+            {trial.initial_speed_m_s} m/s. The script aims for an upward tilt of {pitch}° at the leading edge of each
+            wing. Watch the altitude fall as the model glides forward without flapping.
+          </>
+        }
+        caption="Gravity and airflow determine the descent. Both recordings use scripts. The study has no published policy."
+        guide="/docs/flight-models#run-the-experiment"
+        guideLabel="Run this trial"
+        code="https://github.com/mesozoic-labs/mesozoic-labs/tree/main/examples/quetzalcoatlus_northropi"
+        recording={flightSource(glide)}
+      />
+      <TrialResults
+        source="https://github.com/mesozoic-labs/mesozoic-labs/blob/653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi/validation.json"
+        values={[
+          ['Trial duration', trial.simulation_seconds + ' s'],
+          ['Forward travel', trial.glide.forward_m.toFixed(2) + ' m'],
+          ['Height lost', trial.glide.drop_m.toFixed(2) + ' m'],
+          ['Final altitude', trial.glide.samples[trial.glide.samples.length - 1].altitude_m.toFixed(2) + ' m'],
+        ]}
+      >
+        <p className={styles.measureText}>
+          With the same starting speed and wing commands, the model lost{' '}
+          {(trial.vacuum.drop_m - trial.glide.drop_m).toFixed(2)} m more height under gravity alone.{' '}
+          <Link to="/docs/flight-models#compare-the-descents">Compare both descents over time</Link>
+        </p>
+        <nav className={styles.trialLinks} aria-label="Flight comparisons">
+          <Link to="#movements">Wing tilt and lift</Link>
+          <Link to="#bank">Bank correction</Link>
+        </nav>
+      </TrialResults>
+      <section aria-labelledby="movements">
+        <div className={styles.sectionHead}>
+          <h2 id="movements" tabIndex={-1}>
+            What changes the flight path?
+          </h2>
+          <Link to={model}>Anatomy and control settings</Link>
+        </div>
+        <div className={styles.behaviors}>
+          <article className={styles.behavior} aria-labelledby="tilt">
+            <div>
+              <h3 id="tilt">Wing tilt and lift</h3>
+              <BehaviorStatus status="scripted" />
+            </div>
+            <div>
+              <p>
+                Each trial starts at the same height and speed. The second script sets the tilt targets to zero. The
+                third uses the original tilt targets in a vacuum, where the wings produce no lift or drag.
+              </p>
+              <table className={styles.trialTable}>
+                <caption>Travel of the center of mass in {trial.simulation_seconds} seconds</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Trial</th>
+                    <th scope="col">Forward (m)</th>
+                    <th scope="col">Drop (m)</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-            <p>
-              With level wing targets the model travels farther but loses{' '}
-              {(trial.neutral.drop_m - trial.glide.drop_m).toFixed(2)} m more height. Without air it falls under gravity
-              alone. The result depends on balance. Moving the torso’s center of mass just 1 cm toward the bill
-              increases the drop to 19.81 m.
-            </p>
-            <p>
-              <Link to="/docs/flight-models#compare-the-descents">Compare both descents over time</Link> ·{' '}
-              <Link to={model + '#changing-the-assumptions'}>Mass and wing area tests</Link> ·{' '}
-              <a href={study + 'validation.json'}>Recorded measurements</a>
-            </p>
-          </div>
-        </article>
-        <article className={styles.behavior} aria-labelledby="bank">
-          <div>
-            <h3 id="bank">Correcting a bank</h3>
-            <BehaviorStatus status="scripted" />
-          </div>
-          <div>
-            <p>
-              Start with the left wing 5° higher than level. With the same commands on both sides the model drifts 5.05
-              m off course in four seconds. A second script checks the tilt, roll rate and sideways speed 20 times a
-              second. It raises the pitch of one wing while lowering the other.
-            </p>
-            <ReplayChoice
-              title="Watch bank correction"
-              subtitle="Fixed targets and feedback"
-              context={QUETZALCOATLUS.scientificName}
-            >
-              <FlightRecording study="bank" />
-            </ReplayChoice>
-            <p>
-              The correction keeps the model within 22 cm of its original line, at a cost of 32 cm of extra descent.{' '}
-              <strong>The body still turns.</strong> By the end, the bill points 23° away from the original direction.
-              The script levels the wings but leaves the heading uncontrolled.
-            </p>
-            <p>
-              <Link to={model + '#correcting-a-bank'}>How the controller works</Link> ·{' '}
-              <a href={study + 'audit.json'}>Bank and disturbance tests</a>
-            </p>
-          </div>
-        </article>
-      </div>
-      <div className={styles.modelCredits}>
-        <span>
-          Simulation by Mesozoic Labs · <a href="/licenses/animal-media.txt">Credits and licenses</a>
-        </span>
-        <Link to="/docs/flight-models#run-the-experiment">Run this trial</Link>
-        <a href="https://github.com/mesozoic-labs/mesozoic-labs/tree/main/examples/quetzalcoatlus_northropi">
-          View code on GitHub
-        </a>
-      </div>
-    </section>
+                </thead>
+                <tbody>
+                  {trials.map(({label, result}) => (
+                    <tr key={label}>
+                      <th scope="row">{label}</th>
+                      <td>{result.forward_m.toFixed(2)}</td>
+                      <td>{result.drop_m.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p>
+                With level wing targets the model travels farther but loses{' '}
+                {(trial.neutral.drop_m - trial.glide.drop_m).toFixed(2)} m more height. The result also depends on
+                balance. Moving the torso’s center of mass just 1 cm toward the bill increases the drop to 19.81 m.{' '}
+                <Link to={model + '#changing-the-assumptions'}>Mass and wing area tests</Link>
+              </p>
+            </div>
+          </article>
+          <article className={styles.behavior} aria-labelledby="bank" data-simulation={QUETZALCOATLUS.slug}>
+            <div>
+              <h3 id="bank">Correcting a bank</h3>
+              <BehaviorStatus status="scripted" />
+            </div>
+            <div>
+              <p>
+                Start with the left wing 5° higher than level. With the same commands on both sides the model drifts
+                5.05 m off course in four seconds. A second script checks the tilt, roll rate and sideways speed 20
+                times a second. It raises the pitch of one wing while lowering the other.
+              </p>
+              <ReplayChoice
+                title="Watch bank correction"
+                subtitle="Fixed targets and feedback"
+                context={QUETZALCOATLUS.scientificName}
+              >
+                <FlightRecording study="bank" />
+              </ReplayChoice>
+              <p>
+                The correction keeps the model within 22 cm of its original line, at a cost of 32 cm of extra descent.{' '}
+                <strong>The body still turns.</strong> By the end, the bill points 23° away from the original direction.
+                The script levels the wings but leaves the heading uncontrolled.
+              </p>
+              <p>
+                <Link to={model + '#correcting-a-bank'}>How the controller works</Link> ·{' '}
+                <a href={study + 'audit.json'}>Bank and disturbance tests</a>
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </>
   );
 }
 

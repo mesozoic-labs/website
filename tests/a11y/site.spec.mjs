@@ -246,20 +246,31 @@ test('choose the aerial study and open both scripted flight recordings', async (
   await expect(page).toHaveURL(route + '/simulations');
   await expectSpeciesPages(page, slug, 'Simulations');
   await expectClosedRecordings(panel);
-  for (const [name, clip, recording] of [
-    ['Gliding', 'glide', 'reference_glide'],
-    ['Correcting a bank', 'bank', 'bank_recovery'],
-  ]) {
-    const study = panel.getByRole('article', {name, exact: true});
-    await expect(study.getByText('Scripted study')).toBeVisible();
-    await study.locator('summary').press('Enter');
-    await expect(panel.locator('details[open]')).toHaveCount(1);
-    const player = study.locator('details[open] video[controls]');
-    await expect(player).toBeVisible();
-    await expect(player).toHaveAttribute('data-clip', clip);
-    await expect(player).toHaveAttribute('src', `/videos/${slug}_anatomical_${recording}.mp4`);
-    await expectNoOverflow(page);
-  }
+  const glide = panel.locator('video[data-clip="glide"]');
+  await expect(glide).toHaveAttribute('preload', 'none');
+  await expect(glide).not.toHaveAttribute('src');
+  await expect(panel.getByRole('heading', {name: 'Gliding in still air'})).toBeVisible();
+  const supported = await glide.evaluate(el => el.canPlayType('video/mp4; codecs="avc1.64001F"'));
+  await panel.getByRole('button', {name: 'Play Quetzalcoatlus gliding in still air'}).press('Enter');
+  await expect(glide).toHaveAccessibleName('Quetzalcoatlus gliding in still air (silent video)');
+  await expect(glide).toHaveAttribute('src', `/videos/${slug}_anatomical_reference_glide.mp4`);
+  await expect(glide).toHaveJSProperty('controls', true);
+  if (supported) await expect.poll(() => glide.evaluate(el => el.currentTime)).toBeGreaterThan(0);
+  await expect(panel.locator('details[open]')).toHaveCount(0);
+  await expect(panel.getByRole('region', {name: 'Trial measurements'})).toContainText('95.15 m');
+  await expectNoOverflow(page);
+
+  await panel.getByRole('link', {name: 'Bank correction', exact: true}).click();
+  await expect(panel.locator('#bank')).toBeInViewport();
+  const bank = panel.getByRole('article', {name: 'Correcting a bank', exact: true});
+  await expect(bank.getByText('Scripted study')).toBeVisible();
+  await bank.locator('summary').press('Enter');
+  await expect(panel.locator('details[open]')).toHaveCount(1);
+  const video = bank.locator('details[open] video[controls]');
+  await expect(video).toBeVisible();
+  await expect(video).toHaveAttribute('data-clip', 'bank');
+  await expect(video).toHaveAttribute('src', `/videos/${slug}_anatomical_bank_recovery.mp4`);
+  await expectNoOverflow(page);
   await audit(page);
   await page.reload();
   await expectSpeciesPages(page, slug, 'Simulations');
