@@ -70,8 +70,17 @@ test('every collection animal has work in its own habitat and only registered de
       Object.entries(m.screenBudgets).map(([stage, budget]) => [m.species, stage, budget]),
     ),
   );
-  assert.ok(
-    training.some(s => s.habitat === 'aerial' && s.species === 'quetzalcoatlus_northropi' && s.stage === 'glide'),
+  assert.deepEqual(
+    training
+      .filter(s => s.habitat === 'aerial' && s.species === 'quetzalcoatlus_northropi')
+      .map(s => [s.stage, s.budget]),
+    [
+      ['glide', 32000],
+      ['hold', 800],
+      ['recover', 800],
+      ['locomote', 800],
+      ['follow_direction', 800],
+    ],
   );
   assert.ok(training.some(s => s.habitat === 'land' && s.species === 'stegosaurus_stenops' && s.stage === 'locomote'));
 });
@@ -86,8 +95,13 @@ test('standalone walk and flight models offer short PPO runs and a separate scri
     const trial = studies.find(s => s.status === 'scripted');
     assert.ok(trial.command.startsWith('python -m environments.' + species + '.anatomical.validate'));
     if (workflow === 'glide') assert.equal(trial.guide, '/docs/flight-models#run-the-glide');
-    for (const {stage, command, guide} of studies.filter(s => s.status === 'training')) {
-      assert.equal(guide, `/docs/models/${species}/${embodiment}#${anchors[workflow]}`);
+    for (const {stage, command, guide, task} of studies.filter(s => s.status === 'training')) {
+      if (workflow === 'glide' && stage !== 'glide') {
+        assert.equal(guide, '/docs/flight-models#train-aerial-behaviors');
+        assert.match(task, /4\.6°.*evaluation\.json/);
+      } else {
+        assert.equal(guide, `/docs/models/${species}/${embodiment}#${anchors[workflow]}`);
+      }
       const lines = command.split('\n');
       assert.ok(lines.includes(`SPECIES = "${species}"`));
       assert.ok(lines.includes(`EMBODIMENT = "${embodiment}"`));

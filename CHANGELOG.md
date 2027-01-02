@@ -12,6 +12,8 @@ The [README](README.md#versions) explains how to make a new version.
 
 ### Added
 
+- [Train four experimental gliding behaviors](https://mesozoiclabs.com/docs/flight-models#train-aerial-behaviors) with *Quetzalcoatlus*. Compare a policy with fixed wing settings, then check whether the model actually turns.
+
 - Train any of the 13 models across 11 species in [Google Colab or GitHub Actions](https://mesozoiclabs.com/docs/getting-started/quick-start#train-a-model-in-google-colab). Each model page lists its training settings, including the Stegosaurus walk, both cephalopod swims and the Quetzalcoatlus glide.
 
 - [Join in](https://mesozoiclabs.com/collaborate#certification) now shows which land behaviors have public certification and how to help test walks, swims and glides. Filter by habitat, open a task or download the generated status file.

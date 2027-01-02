@@ -68,6 +68,19 @@ const descriptions: Record<string, [string, string]> = {
     'Glide',
     'Train a glide policy and compare its sideways drift from a five-degree bank with the feedback controller.',
   ],
+  'glide/hold': ['Hold', 'Keep the wings level and settle into a steady descent at an airspeed of 24 m/s.'],
+  'glide/recover': [
+    'Recover',
+    'Restore a steady glide after starting with one wing raised or receiving a brief roll disturbance.',
+  ],
+  'glide/locomote': [
+    'Locomote',
+    'Match airspeeds from 23.5 to 24.5 m/s while limiting energy loss per meter traveled.',
+  ],
+  'glide/follow_direction': [
+    'Follow direction',
+    'Steer the flight path up to 2° left or right. Check both the direction of travel and the sideslip angle.',
+  ],
 };
 
 export function screenCommand(model: Species, stage: string) {
@@ -99,14 +112,17 @@ const screens = SCREEN_MODELS.flatMap(entry => {
       stage.replaceAll('_', ' '),
       'Compare the trained policy with the reference controls.',
     ];
+    const aerial = workflow === 'glide' && stage !== 'glide';
     return {
       ...model(animal, species, embodiment),
       stage,
       title,
       budget,
       status: 'training',
-      task,
-      guide: `/docs/models/${species}/${embodiment}#${guides[workflow]}`,
+      task: aerial ? task + ' Compare the policy with fixed 4.6° wing targets in evaluation.json.' : task,
+      guide: aerial
+        ? '/docs/flight-models#train-aerial-behaviors'
+        : `/docs/models/${species}/${embodiment}#${guides[workflow]}`,
       command: screenCommand(entry, stage),
     };
   });

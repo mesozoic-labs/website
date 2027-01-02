@@ -15,7 +15,7 @@ function studyLabel(study: Study) {
   return study.habitat === 'land' ? 'Walking PPO screen' : 'Flight PPO screen';
 }
 const studyActions: Record<string, string> = {
-  quetzalcoatlus_northropi: 'Test bank recovery',
+  quetzalcoatlus_northropi: 'Train a gliding controller',
   stegosaurus_stenops: 'Train a walking controller',
 };
 

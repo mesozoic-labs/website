@@ -11,7 +11,9 @@ The [Quick Start](/docs/getting-started/quick-start#train-a-model-in-google-cola
 
 Every model keeps its training settings in `configs/<species>/<embodiment>/`.
 Look for `walk.toml` for Stegosaurus, `swim.toml` for each swimmer and
-`glide.toml` for Quetzalcoatlus.
+`glide.toml` for the original Quetzalcoatlus glide. That task defaults to 32,000 steps.
+The [four aerial behaviors](/docs/flight-models#train-aerial-behaviors) default to one
+800-step rollout each, set in [aerial_config.py](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/motion/aerial_config.py).
 
 The rest of this guide covers the nine models in the land curriculum.
 Each model’s `stages.toml` manifest lists the stage files, recipe labels and parent

@@ -1,6 +1,6 @@
 ---
 title: Flight models
-description: Compare a four-second Quetzalcoatlus northropi glide with free fall and train wing controls in MuJoCo.
+description: Compare a four-second Quetzalcoatlus northropi glide with free fall, then train a policy to balance, recover, control speed or turn.
 ---
 
 import GlideComparison from '@site/src/components/GlideComparison';
@@ -60,6 +60,65 @@ Set `bank_deg` to 5 to begin with one wing higher than the other. Compare the fi
 ## Train a glide
 
 Choose `quetzalcoatlus_northropi`, `anatomical` and `glide` in [Google Colab](/docs/getting-started/quick-start#train-a-model-in-google-colab) or [GitHub Actions](/docs/getting-started/quick-start#train-with-github-actions). The [model page](/docs/models/quetzalcoatlus_northropi/anatomical#gymnasium-task) explains how the policy adjusts each wing and how to score its flight.
+
+## Train aerial behaviors
+
+Can a policy steer the [Quetzalcoatlus model](/animals/quetzalcoatlus_northropi) by changing only the pitch of the left and right wings? Each trial starts aloft and lasts up to four seconds in still air. All four tasks target a descent of 1.7 m/s. Takeoff, powered flight and landing are outside the experiment.
+
+1. **Hold** (`hold`) starts within 1° of level. The goal is to maintain trim, a steady descent with level wings.
+2. **Recover** (`recover`) tests whether the policy can restore trim after a roll upset. The model starts banked by up to 5° or receives 250 N·m of torque for 0.1 seconds, one second into the glide.
+3. **Locomote** (`locomote`) asks for an airspeed of 23.5–24.5 m/s while limiting energy loss per meter traveled.
+4. **Follow Direction** (`follow_direction`) adds a course up to 2° left or right of the starting direction. The requested speed and course stay fixed throughout the trial.
+
+Each task can start from scratch. A warm start uses the task immediately above it in this list. The original `glide` task and these four experiments save policies and evaluation results. None awards certification. The [land training recipes](/docs/training/recipes) have separate checkpoint requirements.
+
+### Use the notebook
+
+In the [SB3 training notebook](https://colab.research.google.com/github/mesozoic-labs/mesozoic-labs/blob/main/notebooks/sb3_training.ipynb), select `quetzalcoatlus_northropi`, `anatomical` and PPO. Set `BEHAVIOR` to one of the four tasks above and `TOTAL_TIMESTEPS` to `800` for a first run. Use `glide` for the original task.
+
+To compare the policy with fixed wing settings, open the [aerial notebook in Colab](https://colab.research.google.com/github/mesozoic-labs/mesozoic-labs/blob/main/notebooks/aerial_training.ipynb) or follow the [local training instructions](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/quetzalcoatlus_northropi/README.md#train-the-aerial-behaviors).
+
+1. Select **Run all** to try Hold with the defaults of 800 steps and seed 0. Section 4 compares both controllers.
+2. For another task, change `BEHAVIOR` in section 2. Leave `PARENT_DIR` blank or supply a trusted run from the preceding task. Rerun sections 2–4.
+3. To score a saved run again, set `MODE = "evaluate"`, point `RUN_DIR` to its trusted directory and clear `PARENT_DIR`.
+
+For persistent storage, select `USE_GOOGLE_DRIVE` before training. The notebook saves to `MyDrive/mesozoic-labs/logs/quetzalcoatlus_northropi/anatomical/ppo_screen`. Otherwise, download your results before the Colab runtime ends.
+
+### Launch from a terminal or GitHub
+
+- The [Google Colab CLI](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/deploy/colab/README.md#train-a-glider) previews a run without allocating a runtime. Adding `--submit` requests a session and requires Drive access.
+- In [Train a model](https://github.com/mesozoic-labs/mesozoic-labs/actions/workflows/train.yml), select the same model and behavior. Leave the swimming controls at their defaults. Use `preflight` to check the settings before choosing `train`.
+- In [Train aerial PPO](https://github.com/mesozoic-labs/mesozoic-labs/actions/workflows/train-aerial.yml), select **Run workflow** to train a single task. Enable `curriculum` to train the sequence from Hold through the chosen behavior. Download the checkpoint folders and comparison table from the completed run.
+- The [Google Cloud Batch guide](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/deploy/batch/README.md#run-a-glider) covers billed CPU jobs and verified Cloud Storage results.
+
+### Train locally
+
+Run the [PPO trainer](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/motion/train_aerial.py) from the root of the Mesozoic Labs repository. Try Hold first, then start Recover from the saved Hold run.
+
+```bash
+python -m pip install -c constraints.txt -e ".[train]"
+python -m environments.shared.motion.train_aerial quetzalcoatlus_northropi \
+  --behavior hold --steps 800 --seed 0 --output logs/quetzalcoatlus_northropi/anatomical/ppo_screen/hold
+python -m environments.shared.motion.train_aerial quetzalcoatlus_northropi \
+  --behavior recover --steps 800 --seed 0 --output logs/quetzalcoatlus_northropi/anatomical/ppo_screen/recover \
+  --warm-start logs/quetzalcoatlus_northropi/anatomical/ppo_screen/hold
+```
+
+Use a new output directory and a positive multiple of 800 steps. At 20 decisions per second, 800 steps cover ten full glides if none ends early. That short run checks the setup. A warm start reuses policy weights and observation statistics from a trusted run with a fresh optimizer. Omit `--warm-start` to train independently.
+
+### Compare the results
+
+In `evaluation.json`, compare `policy` and `scripted` on the same starts. The script holds **both wing targets at 4.6°** for all four tasks. The separate `neutral` trial above uses 0°.
+
+Check how many trials finished. The `summary.settled` count includes only completed trials that stayed within the [tracking limits](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/motion/README.md#score-a-glide) throughout the final half second. This diagnostic carries no certification. Compare mean returns only within the same task.
+
+Read height loss alongside airspeed. Slowing down can make the descent look better. For turns, check **track** and **sideslip** separately. Track measures the direction of travel over the ground. Sideslip measures sideways motion through the air relative to the body. In the [scripted bank correction](/animals/quetzalcoatlus_northropi/simulations#bank), the bill turns 23° while the model travels almost straight.
+
+To repeat the evaluation without training or changing the saved files, load a run you trust.
+
+```bash
+python -m environments.shared.motion.train_aerial --evaluate logs/quetzalcoatlus_northropi/anatomical/ppo_screen/recover
+```
 
 ## How the wings carry weight
 

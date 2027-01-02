@@ -78,6 +78,7 @@ function MovementTests() {
           <Link to="#movements">Wing tilt and lift</Link>
           <Link to="#bank">Bank correction</Link>
           <Link to={model + '#train-a-glide'}>Train a glide</Link>
+          <Link to="/docs/flight-models#train-aerial-behaviors">Train aerial behaviors</Link>
         </nav>
       </TrialResults>
       <section aria-labelledby="movements">

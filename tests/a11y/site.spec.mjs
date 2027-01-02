@@ -508,12 +508,20 @@ test('Join in separates independent PPO training and scripted trials from certif
     '/docs/models/quetzalcoatlus_northropi/anatomical#train-a-glide',
   );
   await expect(flight.getByRole('link', {name: /Colab/})).toBeVisible();
+  const flightChoice = flight.getByRole('combobox', {name: 'Behavior'});
+  await expect(flightChoice.getByRole('option')).toHaveCount(6);
   for (const behavior of ['hold', 'recover', 'locomote', 'follow_direction']) {
-    await flight.getByRole('combobox', {name: 'Behavior'}).selectOption(behavior);
+    await flightChoice.selectOption(behavior);
     await expect(flight.locator('pre')).toContainText(`BEHAVIOR = "${behavior}"`);
     await expect(flight.locator('pre')).toContainText('RUN_KIND = "screen"');
+    await expect(flight.locator('pre')).toContainText('TOTAL_TIMESTEPS = 800');
+    await expect(flight).toContainText('4.6°');
+    await expect(flight.getByRole('link', {name: 'Study guide'})).toHaveAttribute(
+      'href',
+      '/docs/flight-models#train-aerial-behaviors',
+    );
   }
-  await flight.getByRole('combobox', {name: 'Behavior'}).selectOption({label: 'Level glide'});
+  await flightChoice.selectOption({label: 'Level glide'});
   await expect(flight).toContainText('Scripted trial');
   await expect(flight.getByRole('link', {name: 'Study guide'})).toHaveAttribute(
     'href',

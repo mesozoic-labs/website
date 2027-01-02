@@ -114,6 +114,8 @@ The reward tracks a center-of-mass velocity of 24 m/s forward, zero sideways and
 
 Choose `glide` to train a policy to change the pitch of each wing. Use 800 decisions for one rollout, or leave the budget blank for the full run. Compare the saved policy with fixed wing targets and the feedback controller on the [banked starts](#correcting-a-bank).
 
+The four [aerial training tasks](/docs/flight-models#train-aerial-behaviors) use [AerialEnv](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/motion/aerial.py). It keeps both pitch controls and adds three errors to the observation, for 21 values in all. The errors measure airspeed, descent rate and course relative to the command. Each of these tasks defaults to one 800-step rollout.
+
 <SpeciesCatalog species={MODEL} />
 
 ## Reproduce the checks

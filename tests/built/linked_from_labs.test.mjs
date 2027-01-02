@@ -72,7 +72,16 @@ test('every catalog model links to both training guides and their launchers', ()
 
 test('the flight and swimming guides preserve bookmarks to the renamed sections', () => {
   for (const [path, anchors] of [
-    ['flight-models', ['run-the-glide', 'run-the-experiment', 'try-the-controls', 'try-the-experimental-controls']],
+    [
+      'flight-models',
+      [
+        'run-the-glide',
+        'run-the-experiment',
+        'try-the-controls',
+        'try-the-experimental-controls',
+        'train-aerial-behaviors',
+      ],
+    ],
     ['models/quetzalcoatlus_northropi/anatomical', ['train-a-glide-policy', 'train-a-glide']],
     ['aquatic-models', ['train-a-swimmer', 'train-the-preliminary-control-tasks']],
   ]) {

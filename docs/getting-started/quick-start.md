@@ -33,8 +33,11 @@ The *Nanaimoteuthis* trial tests fin propulsion and turning in still water. The 
 | Hold position with fins | `nanaimoteuthis_haggarti` | `hold` | 11,000,000 | 5,120 |
 | Hold position with a jet | `keuppia_levante` | `hold` | 11,000,000 | 5,120 |
 | Control a glide | `quetzalcoatlus_northropi` | `glide` | 32,000 | 800 |
+| Hold a steady descent | `quetzalcoatlus_northropi` | `hold` | 800 | 800 |
 
 For [Stegosaurus](/docs/models/stegosaurus_stenops/anatomical) and [Quetzalcoatlus](/docs/models/quetzalcoatlus_northropi/anatomical), use `preflight` or `train`. Choose a positive multiple of 168 steps for walking or 800 for gliding.
+
+For [aerial training](/docs/flight-models#train-aerial-behaviors), choose `hold`, `recover`, `locomote` or `follow_direction`. Each task defaults to 800 steps. You can start any task independently or transfer from the preceding one. Aerial runs are experimental and have no certification gate.
 
 For [swimming certification](/docs/aquatic-models#train-for-certification), keep `RUN_KIND = "certify"`. Train `hold`, `recover`, `locomote` and `follow_direction` in that order. After Hold, leave `TRUNK_FROM = "auto"` to find the previous stage’s verified run. For a short, independent test of any swimming behavior, select `RUN_KIND = "screen"` and 5,120 steps. Screens cannot unlock later stages.
 

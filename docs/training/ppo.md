@@ -7,7 +7,7 @@ description: Train a Velociraptor with Proximal Policy Optimization (PPO) in Sta
 
 Proximal Policy Optimization (PPO) is a policy gradient method for reinforcement learning.
 
-Train any of the 13 models in [Google Colab](/docs/getting-started/quick-start#train-a-model-in-google-colab), [GitHub Actions](/docs/getting-started/quick-start#train-with-github-actions) or [a terminal](/docs/getting-started/quick-start#train-a-model-locally). Start with `hold` for the land curriculum and the two swimmers, `locomote` for Stegosaurus or `glide` for Quetzalcoatlus.
+Train any of the 13 models in [Google Colab](/docs/getting-started/quick-start#train-a-model-in-google-colab), [GitHub Actions](/docs/getting-started/quick-start#train-with-github-actions) or [a terminal](/docs/getting-started/quick-start#train-a-model-locally). Start with `hold` for the land curriculum and the two swimmers or `locomote` for Stegosaurus. For Quetzalcoatlus, choose `glide` for the original bank test or `hold` for the first of [four aerial behaviors](/docs/flight-models#train-aerial-behaviors).
 
 The examples below use Velociraptor to show how PPO works in the land curriculum.
 
