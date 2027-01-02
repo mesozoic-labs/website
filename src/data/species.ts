@@ -5,7 +5,7 @@
  * (`anatomical` or `robot`) and never by an alias (decision D-D33).
  */
 
-import generatedCatalog from './species.generated.json';
+import generatedCatalog from './species.generated.json' with {type: 'json'};
 
 export type TrainingBackend = 'stable-baselines3' | 'jax-mjx';
 

@@ -37,6 +37,7 @@ function animalPage(data, slug, previews = []) {
     'react/jsx-runtime': jsx,
     '@docusaurus/Link': tag('a'),
     './styles.module.css': styles,
+    '../../data/certification': load('data/certification.ts'),
     './movement.module.css': styles,
   };
   const nothing = {default: () => null};
@@ -50,7 +51,7 @@ function animalPage(data, slug, previews = []) {
     '@theme/Layout': tag('div'),
     '@site/src/components/SharePreview': nothing,
     '@site/src/components/SpeciesVideoSection/descriptions': load('components/SpeciesVideoSection/descriptions.ts'),
-    '@site/src/data/animals': load('data/animals.ts', {'./species': data}),
+    '@site/src/data/animals': load('data/animals.ts', {'./species.ts': data}),
     '@site/src/data/siteRepository': load('data/siteRepository.ts'),
     '@site/src/data/species': data,
     '@site/src/data/replayPreviews': previewData,
@@ -313,6 +314,7 @@ test('the published group takes precedence over catalog history and must fit the
   };
   const {BehaviorStatus} = load('components/AnimalPage/BehaviorStatus.tsx', {
     'react/jsx-runtime': jsx,
+    '../../data/certification': load('data/certification.ts'),
     './movement.module.css': {default: {}},
   });
   const badge = release => renderToStaticMarkup(createElement(BehaviorStatus, {model, stage, release}));

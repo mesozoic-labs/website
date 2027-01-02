@@ -91,7 +91,17 @@ ffmpeg -ss 4.04 -i static/videos/stegosaurus_stenops_anatomical_reference_walk.m
 
 Every animal in the collection has a profile, one cited fossil record and a simulations page. [CatalogClip](src/components/AnimalPage/CatalogClip.tsx) features five scripted walks and the Compsognathus standing trial. [ScriptedReplay](src/components/AnimalPage/ScriptedReplay.tsx) loads marine trials only on request. [FlightRecording](src/components/GlideComparison/FlightRecording.tsx) shares the scripted glide and bank correction between the Quetzalcoatlus pages and the model guide. Keep the selected episode, caption, duration, plant revision, source links, [media credits](static/licenses/animal-media.txt) and [render notes](static/img/animals/SOURCES.md) in sync. Cite fossil measurements in the species’ own `fossils.mdx` and distinguish reconstruction choices from preserved evidence.
 
-The trained Triceratops standing preview uses one immutable public episode. Update its [release folder](src/components/AnimalPage/interpretation.ts), measurements and source link together. Only the release reader on the Triceratops **Simulations** page or in **Movement tests** on the training model reports the current publication status.
+The trained Triceratops standing preview uses one immutable public episode. Update its [release folder](src/components/AnimalPage/interpretation.ts), measurements and source link together. The Triceratops **Simulations** page, **Movement tests** and the board below use the release reader to check publication status.
+
+### Behavior certification board
+
+[Join in](https://mesozoiclabs.com/collaborate#certification) lists opportunities across land, marine and aerial species. The [Worker](worker/certification.ts) generates [certification-status.json](https://mesozoiclabs.com/certification-status.json) on demand and caches it at the edge for 15 minutes, or one minute after a partial check. Open the page again after that interval to see newly published releases. Changes to model requirements and archived trials arrive with the [model data update](.github/workflows/labs-data.yml).
+
+- `behaviors` has one row per catalog deliverable. The [same rules as the simulation badges](src/data/certification.ts) check public anatomical PPO releases and verified catalog results. Robot models use only their own catalog evidence. Unknown seed counts are null. The board has no access to private jobs or checkpoints.
+- **Ready to contribute** offers reviews of compatible previews, replication of provisional results, improvements after verified failures and recertification of retired passes. A missing next stage can appear when its parent has public certification for the same model. Check with the team about checkpoint access and work in progress. A missing first stage or a failed lookup alone never creates a training request.
+- `studies` covers independent experiments and scripted checks. Add tasks in [studies.ts](src/data/studies.ts) with their model guide, source and reproduction steps. The site reads recorded measurements from the synced validation files. Passing a scripted check does not certify a policy. [Coverage tests](tests/certification.test.mjs) flag a collection animal missing from the board.
+
+Run `npm run build` and `npm run serve` for a local preview. The build generates `build/certification-status.json` with the same code. To refresh that snapshot alone, run `node scripts/certification-status.mjs` after the build. Only public metadata is requested. Offline builds still show the catalog and studies. A mismatched catalog revision or a snapshot older than a day suppresses live recommendations.
 
 ### Published replays
 

@@ -10,7 +10,7 @@ import {ALL_MODELS} from './catalog.mjs';
 import {load, readSource} from './load-typescript.mjs';
 
 const STATIC = new URL('../static/', import.meta.url);
-const {ANIMALS, animalModelImage} = load('data/animals.ts', {'./species': {ALL_MODELS}});
+const {ANIMALS, animalModelImage} = load('data/animals.ts', {'./species.ts': {ALL_MODELS}});
 const TURNTABLE = readSource('components/AnimalPage/Turntable.tsx');
 const PAGE = readSource('components/AnimalPage/index.tsx');
 
@@ -94,7 +94,7 @@ test('both cephalopods appear in the marine collection with their simulation set
 test('registering a model preserves a marine animal’s profile and habitat', () => {
   const registered = {species: 'keuppia_levante', speciesName: 'Keuppia levante', embodiment: 'robot'};
   const unknown = {species: 'unclassified_species', speciesName: 'Unclassified species', embodiment: 'anatomical'};
-  const {ANIMALS: collection} = load('data/animals.ts', {'./species': {ALL_MODELS: [registered, unknown]}});
+  const {ANIMALS: collection} = load('data/animals.ts', {'./species.ts': {ALL_MODELS: [registered, unknown]}});
   const keuppia = collection.filter(animal => animal.slug === registered.species);
   assert.equal(keuppia.length, 1);
   assert.equal(keuppia[0].habitat, 'marine');

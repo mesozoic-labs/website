@@ -3,6 +3,7 @@ import {readdirSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {test, expect} from '@playwright/test';
 import sharp from 'sharp';
+import {generateStatus} from '../../worker/certification.ts';
 
 const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 const {models} = createRequire(import.meta.url)('../../src/data/species.generated.json');
@@ -353,6 +354,130 @@ test('the project menu opens the robot and contribution pages at the top', {tag:
   await main.getByRole('link', {name: 'Contact the team'}).press('Enter');
   await expect(page).toHaveURL('/collaborate#contact');
   await expect(page.locator('#contact a[href^="mailto:"]')).toBeInViewport();
+});
+
+test('Join in separates preview reviews from training and filters the certification board', async ({page}) => {
+  const species = 'velociraptor_mongoliensis';
+  const {model, stages} = models.find(entry => entry.species === species && entry.embodiment === 'anatomical');
+  const {physics, policy_interface, visual} = model.plant_contract;
+  const plant = {
+    physics_revision: physics.revision,
+    policy_interface_revision: policy_interface.revision,
+    visual_revision: visual.revision,
+  };
+  const snapshot = await generateStatus(async (slug, embodiment, stage) =>
+    slug === species && embodiment === 'anatomical' && stage === 'hold' ? {verdict: {status: 'preview'}, plant} : null,
+  );
+  await page.route('**/certification-status.json', route => route.fulfill({json: snapshot}));
+  await visit(page, '/collaborate');
+  await page.getByRole('link', {name: 'Explore behaviors'}).press('Enter');
+  await expect(page).toHaveURL('/collaborate#certification');
+  const board = page.getByRole('region', {name: 'Behavior certification board'});
+  await expect(board.getByRole('heading', {name: 'Ready to contribute'})).toBeVisible();
+  const review = board.getByRole('button', {name: /Review Hold replay.*Velociraptor/});
+  await review.press('Enter');
+  const dialog = page.getByRole('dialog', {name: /Hold.*Velociraptor/});
+  await expect(dialog.getByRole('link', {name: 'View preview'})).toHaveAttribute(
+    'href',
+    /velociraptor_mongoliensis\/simulations.*#movements-hold$/,
+  );
+  await expect(dialog.getByRole('link', {name: /Colab/})).toHaveCount(0);
+  await dialog.locator('summary').press('Enter');
+  await expect(dialog.locator('details p')).toHaveText(stages.find(stage => stage.id === 'hold').pass_criteria);
+  await expectNoOverflow(page);
+  await audit(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await expect(review).toBeFocused();
+
+  const table = board.getByRole('table');
+  await board.getByRole('combobox', {name: 'Status'}).selectOption('preview');
+  await expect(table.getByRole('button')).toHaveCount(1);
+  await expect(table.getByRole('button')).toHaveAccessibleName(/Velociraptor.*Hold.*Preview only/);
+  await board.getByRole('combobox', {name: 'Model'}).selectOption('robot');
+  await expect(board.getByText(/No matching behaviors/)).toBeVisible();
+  await board.getByRole('combobox', {name: 'Status'}).selectOption('');
+  await expect(table.getByRole('button', {name: /Triceratops.*Robot.*Hold/})).toBeVisible();
+  await expect(table.getByRole('button', {name: /Anatomical/})).toHaveCount(0);
+  await expectNoOverflow(page);
+});
+
+test('Join in opens the next eligible land task and keeps studies usable when the file is unavailable', async ({
+  page,
+}) => {
+  const species = 'velociraptor_mongoliensis';
+  const {physics, policy_interface, visual} = models.find(entry => entry.species === species).model.plant_contract;
+  const plant = {
+    physics_revision: physics.revision,
+    policy_interface_revision: policy_interface.revision,
+    visual_revision: visual.revision,
+  };
+  const snapshot = await generateStatus(async (slug, kind, id) =>
+    slug === species && id === 'hold' ? {plant, verdict: {status: 'replicated', passingSeeds: 2}} : null,
+  );
+  const file = '**/certification-status.json';
+  await page.route(file, route => route.fulfill({json: snapshot}));
+  await visit(page, '/collaborate');
+  const ready = page.getByRole('list', {name: 'Ready to contribute'});
+  await ready.getByRole('button', {name: /Train Recover.*Velociraptor/}).press('Enter');
+  const dialog = page.getByRole('dialog', {name: /Recover.*Velociraptor/});
+  await expect(dialog.locator('pre')).toContainText('BEHAVIOR = "recover"');
+  await expect(dialog.getByRole('link', {name: /Colab/})).toBeVisible();
+  await expect(dialog).toContainText('Hold');
+  await page.keyboard.press('Escape');
+  await page.route(file, route => route.fulfill({status: 503}));
+  await page.reload();
+  await expect(page.getByText(/Some land results are unavailable/)).toBeVisible();
+  await expect(ready).not.toContainText('Train Recover');
+  await expect(ready).toContainText('Quetzalcoatlus');
+});
+
+test('Join in keeps experimental and scripted studies distinct from land certifications', async ({page}) => {
+  const snapshot = await generateStatus(async () => null);
+  await page.route('**/certification-status.json', route => route.fulfill({json: snapshot}));
+  await visit(page, '/collaborate#certification');
+  const board = page.getByRole('region', {name: 'Behavior certification board'});
+  const habitat = board.getByRole('combobox', {name: 'Habitat'});
+  const ready = board.getByRole('list', {name: 'Ready to contribute'});
+  const studies = board.getByRole('region', {name: 'Experimental and scripted studies'});
+  const table = board.getByRole('table', {name: 'Certification by model and behavior'});
+
+  await habitat.selectOption({label: 'Marine'});
+  await expect(table).not.toBeVisible();
+  await expect(ready).toContainText('Nanaimoteuthis');
+  await expect(ready).not.toContainText('Quetzalcoatlus');
+  await ready.getByRole('button', {name: /Keuppia/}).press('Enter');
+  const swimmer = page.getByRole('dialog', {name: /Keuppia/});
+  await swimmer.getByRole('combobox', {name: 'Behavior'}).selectOption({label: 'Follow direction'});
+  await expect(swimmer).toContainText('Experimental');
+  await expect(swimmer.locator('pre')).toContainText('follow_direction');
+  await expect(swimmer.getByRole('link', {name: /Colab/})).toBeVisible();
+  await swimmer.getByRole('combobox', {name: 'Behavior'}).selectOption({label: 'Arm curl'});
+  await expect(swimmer).toContainText('Scripted');
+  await expect(swimmer.getByRole('link', {name: /Colab/})).toHaveCount(0);
+  await expectNoOverflow(page);
+  await page.keyboard.press('Escape');
+
+  await habitat.selectOption({label: 'Aerial'});
+  await expect(table).not.toBeVisible();
+  await expect(studies).not.toContainText('Keuppia');
+  await ready.getByRole('button', {name: /Quetzalcoatlus/}).press('Enter');
+  const flight = page.getByRole('dialog', {name: /Quetzalcoatlus/});
+  await expect(flight.locator('pre')).toContainText('glide-pilot');
+  await flight.getByRole('combobox', {name: 'Behavior'}).selectOption({label: 'Level glide'});
+  await expect(flight).toContainText('Scripted');
+  await expect(flight.getByRole('link', {name: /Colab/})).toHaveCount(0);
+  await expect(flight.getByRole('link', {name: 'View simulations'})).toHaveAttribute(
+    'href',
+    /quetzalcoatlus_northropi\/simulations/,
+  );
+  await flight.getByRole('button', {name: 'Close'}).press('Enter');
+
+  await habitat.selectOption({label: 'Land'});
+  await expect(table.getByRole('button', {name: /Velociraptor.*Hold/})).toBeVisible();
+  await expect(studies.getByRole('button', {name: /Stegosaurus.*walk/i})).toBeVisible();
+  await expect(ready).not.toContainText('Nanaimoteuthis');
+  await expectNoOverflow(page);
 });
 
 test('filters keep focus and announce results, manual turns pause rotation', async ({page, reducedMotion}) => {

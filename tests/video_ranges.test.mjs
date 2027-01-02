@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import config from '../cloudflare.config.ts';
-import worker from '../worker/videos.ts';
+import worker from '../worker/index.ts';
 
 const VIDEO = '0123456789';
 const SENT = {'Content-Type': 'video/mp4', 'Content-Length': '10', ETag: '"v1"'};
@@ -73,7 +73,11 @@ test('a missing or unchanged file is passed on as it is', async () => {
   assert.equal(unchanged.status, 304);
 });
 
-test('it runs for the videos and nothing else', () => {
-  assert.equal(config.worker.entrypoint, './worker/videos.ts');
-  assert.deepEqual(config.worker.assets.runWorkerFirst, ['/videos/*.mp4', '/img/front/*.mp4']);
+test('the Worker handles videos and the certification status file', () => {
+  assert.equal(config.worker.entrypoint, './worker/index.ts');
+  assert.deepEqual(config.worker.assets.runWorkerFirst, [
+    '/videos/*.mp4',
+    '/img/front/*.mp4',
+    '/certification-status.json',
+  ]);
 });
