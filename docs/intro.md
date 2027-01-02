@@ -27,8 +27,8 @@ How do we choose the size of a skull or the number of plates along a spine? Expl
 
 - **Physics-Based Models** - Articulated MuJoCo models inspired by Mesozoic animals
 - **Reinforcement Learning** - PPO and SAC algorithms for training locomotion
-- **Behavior Recipes** - All nine land models train Hold → Recover → Locomote → Follow Direction, as declared in `configs/<species>/<embodiment>/stages.toml`
-- **Nine training models across seven species** - Anatomical models of T-Rex, Velociraptor, Brachiosaurus, Dibothrosuchus, Compsognathus, Allosaurus and Triceratops, plus the Compsognathus robot and the 60 cm Triceratops robot. Each model has a species and an embodiment (`anatomical` or `robot`)
+- **Behavior Recipes** - Nine land models train Hold → Recover → Locomote → Follow Direction, as declared in `configs/<species>/<embodiment>/stages.toml`
+- **13 models across 11 species** - Every species has an anatomical model. Compsognathus and Triceratops also have robot models. The [behavior certification board](/collaborate#certification) lists the stages for each model and independent walking, swimming and gliding experiments.
 - **Sim-to-Real Roadmap** - Planned hardware, system-identification, and transfer experiments; not yet validated
 - **Open Source** - Fully open codebase for research and education
 
@@ -39,7 +39,7 @@ The [animal collection](/animals) also includes scripted [Triceratops](/animals/
 Each model page lists its dimensions, training stages and test criteria. A preview replay shows a movement in progress. Only verified results count toward certification.
 
 <details>
-<summary>Browse the nine training models</summary>
+<summary>Browse the nine models with certification stages</summary>
 
 - [Velociraptor mongoliensis (Anatomical)](/docs/models/velociraptor_mongoliensis/anatomical)
 - [Tyrannosaurus rex (Anatomical)](/docs/models/tyrannosaurus_rex/anatomical)

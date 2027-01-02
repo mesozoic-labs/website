@@ -1,5 +1,5 @@
 {
-  "schema_version": 6,
+  "schema_version": 7,
   "manifest_path": "configs/species_manifest.toml",
   "plant_manifest": {
     "path": "configs/plant_manifest.generated.json",
@@ -87,6 +87,8 @@
           }
         }
       },
+      "workflow": "curriculum",
+      "screen_budgets": {},
       "training_notebooks": [
         "sb3_training"
       ],
@@ -447,6 +449,8 @@
           }
         }
       },
+      "workflow": "curriculum",
+      "screen_budgets": {},
       "training_notebooks": [
         "sb3_training"
       ],
@@ -807,6 +811,8 @@
           }
         }
       },
+      "workflow": "curriculum",
+      "screen_budgets": {},
       "training_notebooks": [
         "sb3_training"
       ],
@@ -1167,6 +1173,8 @@
           }
         }
       },
+      "workflow": "curriculum",
+      "screen_budgets": {},
       "training_notebooks": [
         "sb3_training"
       ],
@@ -1507,6 +1515,8 @@
           }
         }
       },
+      "workflow": "curriculum",
+      "screen_budgets": {},
       "training_notebooks": [
         "sb3_training"
       ],
@@ -1847,6 +1857,8 @@
           }
         }
       },
+      "workflow": "curriculum",
+      "screen_budgets": {},
       "training_notebooks": [
         "sb3_training"
       ],
@@ -2187,6 +2199,8 @@
           }
         }
       },
+      "workflow": "curriculum",
+      "screen_budgets": {},
       "training_notebooks": [
         "sb3_training"
       ],
@@ -2527,6 +2541,8 @@
           }
         }
       },
+      "workflow": "curriculum",
+      "screen_budgets": {},
       "training_notebooks": [
         "sb3_training"
       ],
@@ -2867,6 +2883,8 @@
           }
         }
       },
+      "workflow": "curriculum",
+      "screen_budgets": {},
       "training_notebooks": [
         "sb3_training"
       ],
@@ -3165,6 +3183,180 @@
           "video": null
         }
       ],
+      "historical_results": []
+    },
+    {
+      "species": "stegosaurus_stenops",
+      "embodiment": "anatomical",
+      "species_display_name": "Stegosaurus stenops",
+      "display_name": "Stegosaurus stenops (Anatomical)",
+      "tagline": "Armored quadruped",
+      "gait": "Quadrupedal",
+      "specialty": "Four-beat walking and terrain trials",
+      "environment": {
+        "entrypoint": "environments.stegosaurus_stenops.anatomical.env:StegosaurusStenopsAnatomicalEnv",
+        "observation_dim": 64,
+        "action_dim": 16
+      },
+      "model": {
+        "path": "environments/stegosaurus_stenops/anatomical/assets/stegosaurus_stenops_anatomical.xml",
+        "nq": 31,
+        "nv": 30,
+        "nu": 16,
+        "dynamic_mass_kg": 1559.999995,
+        "plant_contract": null
+      },
+      "workflow": "walk",
+      "screen_budgets": {
+        "locomote": 3360
+      },
+      "training_notebooks": [
+        "sb3_training"
+      ],
+      "success_metrics": [
+        {
+          "backends": [
+            "stable-baselines3"
+          ],
+          "key": "tracking_error_m",
+          "label": "Walking trajectory",
+          "definition": "The saved policy is evaluated against the four-stride reference walk. Inspect completion, forward travel, lateral displacement and final tracking error."
+        }
+      ],
+      "deliverable_metrics": [],
+      "stages": [],
+      "historical_results": []
+    },
+    {
+      "species": "nanaimoteuthis_haggarti",
+      "embodiment": "anatomical",
+      "species_display_name": "Nanaimoteuthis haggarti",
+      "display_name": "Nanaimoteuthis haggarti (Anatomical)",
+      "tagline": "Paired-fin swimmer",
+      "gait": "Fin swimming",
+      "specialty": "Independent fin flap and pitch in open water",
+      "environment": {
+        "entrypoint": "environments.nanaimoteuthis_haggarti.anatomical.env:NanaimoteuthisHaggartiAnatomicalEnv",
+        "observation_dim": 124,
+        "action_dim": 4
+      },
+      "model": {
+        "path": "environments/nanaimoteuthis_haggarti/anatomical/assets/nanaimoteuthis_haggarti_anatomical.xml",
+        "nq": 59,
+        "nv": 58,
+        "nu": 4,
+        "dynamic_mass_kg": 3162.196803,
+        "plant_contract": null
+      },
+      "workflow": "swim",
+      "screen_budgets": {
+        "hold": 11000000,
+        "locomote": 5120,
+        "follow_direction": 5120,
+        "recover": 5120
+      },
+      "training_notebooks": [
+        "sb3_training"
+      ],
+      "success_metrics": [
+        {
+          "backends": [
+            "stable-baselines3"
+          ],
+          "key": "passed_both",
+          "label": "Paired swim trials",
+          "definition": "Count evaluation starts that pass the selected behavior at both 2 ms and 1 ms integration steps with fin controls."
+        }
+      ],
+      "deliverable_metrics": [],
+      "stages": [],
+      "historical_results": []
+    },
+    {
+      "species": "keuppia_levante",
+      "embodiment": "anatomical",
+      "species_display_name": "Keuppia levante",
+      "display_name": "Keuppia levante (Anatomical)",
+      "tagline": "Jet-propelled swimmer",
+      "gait": "Jet swimming",
+      "specialty": "Mantle thrust and tendon-driven arm control",
+      "environment": {
+        "entrypoint": "environments.keuppia_levante.anatomical.env:KeuppiaLevanteAnatomicalEnv",
+        "observation_dim": 340,
+        "action_dim": 4
+      },
+      "model": {
+        "path": "environments/keuppia_levante/anatomical/assets/keuppia_levante_anatomical.xml",
+        "nq": 167,
+        "nv": 166,
+        "nu": 6,
+        "dynamic_mass_kg": 0.186171,
+        "plant_contract": null
+      },
+      "workflow": "swim",
+      "screen_budgets": {
+        "hold": 11000000,
+        "locomote": 5120,
+        "follow_direction": 5120,
+        "recover": 5120
+      },
+      "training_notebooks": [
+        "sb3_training"
+      ],
+      "success_metrics": [
+        {
+          "backends": [
+            "stable-baselines3"
+          ],
+          "key": "passed_both",
+          "label": "Paired swim trials",
+          "definition": "Count evaluation starts that pass the selected behavior at both 2 ms and 1 ms integration steps with jet and arm controls."
+        }
+      ],
+      "deliverable_metrics": [],
+      "stages": [],
+      "historical_results": []
+    },
+    {
+      "species": "quetzalcoatlus_northropi",
+      "embodiment": "anatomical",
+      "species_display_name": "Quetzalcoatlus northropi",
+      "display_name": "Quetzalcoatlus northropi (Anatomical)",
+      "tagline": "Long-winged glider",
+      "gait": "Gliding",
+      "specialty": "Shallow glides with independent wing pitch",
+      "environment": {
+        "entrypoint": "environments.quetzalcoatlus_northropi.anatomical.env:QuetzalcoatlusNorthropiAnatomicalEnv",
+        "observation_dim": 18,
+        "action_dim": 2
+      },
+      "model": {
+        "path": "environments/quetzalcoatlus_northropi/anatomical/assets/quetzalcoatlus_northropi_anatomical.xml",
+        "nq": 11,
+        "nv": 10,
+        "nu": 4,
+        "dynamic_mass_kg": 200.0,
+        "plant_contract": null
+      },
+      "workflow": "glide",
+      "screen_budgets": {
+        "glide": 32000
+      },
+      "training_notebooks": [
+        "sb3_training"
+      ],
+      "success_metrics": [
+        {
+          "backends": [
+            "stable-baselines3"
+          ],
+          "key": "drop_m",
+          "label": "Glide audit",
+          "definition": "Compare height lost, forward travel and completion across initial bank angles and a roll disturbance."
+        }
+      ],
+      "deliverable_metrics": [],
+      "stages": [],
       "historical_results": []
     }
   ]

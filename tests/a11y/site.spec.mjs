@@ -463,7 +463,9 @@ test('Join in keeps experimental and scripted studies distinct from land certifi
   await expect(studies).not.toContainText('Keuppia');
   await ready.getByRole('button', {name: /Quetzalcoatlus/}).press('Enter');
   const flight = page.getByRole('dialog', {name: /Quetzalcoatlus/});
-  await expect(flight.locator('pre')).toContainText('glide-pilot');
+  await expect(flight.locator('pre')).toContainText('BEHAVIOR = "glide"');
+  await expect(flight.locator('pre')).toContainText('TOTAL_TIMESTEPS = 800');
+  await expect(flight.getByRole('link', {name: /Colab/})).toBeVisible();
   await flight.getByRole('combobox', {name: 'Behavior'}).selectOption({label: 'Level glide'});
   await expect(flight).toContainText('Scripted');
   await expect(flight.getByRole('link', {name: /Colab/})).toHaveCount(0);
@@ -475,14 +477,22 @@ test('Join in keeps experimental and scripted studies distinct from land certifi
 
   await habitat.selectOption({label: 'Land'});
   await expect(table.getByRole('button', {name: /Velociraptor.*Hold/})).toBeVisible();
-  await expect(studies.getByRole('button', {name: /Stegosaurus.*walk/i})).toBeVisible();
+  await expect(table.getByRole('button', {name: /Stegosaurus/})).toHaveCount(0);
+  await expect(studies.getByRole('button', {name: /Stegosaurus.*Reference walk/})).toBeVisible();
   await expect(ready).not.toContainText('Nanaimoteuthis');
   await expectNoOverflow(page);
 
+  await ready.getByRole('button', {name: /Stegosaurus/}).click();
+  const walk = board.getByRole('dialog', {name: /Stegosaurus/});
+  await expect(walk.locator('pre')).toContainText('BEHAVIOR = "locomote"');
+  await expect(walk.locator('pre')).toContainText('TOTAL_TIMESTEPS = 168');
+  await expect(walk.getByRole('link', {name: /Colab/})).toBeVisible();
+  await walk.getByRole('combobox', {name: 'Behavior'}).selectOption({label: 'Reference walk'});
+  await expect(walk.locator('pre')).toContainText('environments.stegosaurus_stenops.anatomical.validate');
+  await expect(walk.getByRole('link', {name: /Colab/})).toHaveCount(0);
+
   // Native close events are queued. Reproduce a filter change before React
   // receives that event, without depending on browser timing.
-  await studies.getByRole('button', {name: /Stegosaurus.*walk/i}).click();
-  await expect(board.getByRole('dialog')).toBeVisible();
   await habitat.evaluate(select => {
     document.querySelector('#certification dialog').close();
     select.value = 'marine';
@@ -1421,7 +1431,7 @@ test('a failed marine replay links to the original recording', async ({page}) =>
   await expect(player.getByRole('status')).toContainText('Playback failed');
   await expect(player.getByRole('link', {name: 'Open original recording'})).toHaveAttribute(
     'href',
-    /github\.com\/mesozoic-labs\/mesozoic-labs\/blob\/[a-f0-9]+\/examples\/keuppia_levante\/arm\.gif$/,
+    /github\.com\/mesozoic-labs\/mesozoic-labs\/blob\/[a-f0-9]+\/environments\/keuppia_levante\/anatomical\/arm\.gif$/,
   );
 });
 

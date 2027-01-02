@@ -15,7 +15,7 @@ const studyActions: Record<string, string> = {
   keuppia_levante: 'Test jet propulsion',
   nanaimoteuthis_haggarti: 'Test fin swimming',
   quetzalcoatlus_northropi: 'Test bank recovery',
-  stegosaurus_stenops: 'Review a walk',
+  stegosaurus_stenops: 'Train a walking controller',
 };
 
 const labels: Record<BehaviorRow['status'], string> = {
@@ -147,7 +147,7 @@ function StudyDetails({
   select: (study: Study) => void;
   close: () => void;
 }) {
-  const inNotebook = study.habitat === 'marine' && study.status === 'experimental';
+  const inNotebook = study.status === 'experimental';
   return (
     <TaskDialog status={studyLabels[study.status] + ' · ' + habitats[study.habitat]} title={study.name} close={close}>
       {options.length > 1 ? (
@@ -178,11 +178,14 @@ function StudyDetails({
             : 'This movement follows a script.'}{' '}
           It does not count toward certification.
         </p>
-        <p>
-          {inNotebook
-            ? 'Use these settings in section 2 of the training notebook.'
-            : 'Follow the study guide, then run this from the project root.'}
-        </p>
+        {inNotebook ? (
+          <p>
+            For one short PPO run, use these settings in section 2 of the training notebook. The default budget is{' '}
+            {study.budget?.toLocaleString('en-US')} steps.
+          </p>
+        ) : (
+          <p>Follow the study guide, then run this from the project root.</p>
+        )}
         <pre>{study.command}</pre>
       </div>
       <div className={styles.resources}>
@@ -363,7 +366,7 @@ export default function CertificationBoard() {
         {showLand && loading && <p>Checking published land results…</p>}
         {showLand && unavailable && <p>Some land results are unavailable. The board may be incomplete.</p>}
         {showLand && !loading && !tasks.length && (
-          <p>No certification or review tasks are confirmed for registered land models yet.</p>
+          <p>No certification or review tasks are confirmed for land models with staged training yet.</p>
         )}
       </div>
       <ul className={styles.tasks} role="list" aria-labelledby="ready-to-contribute">

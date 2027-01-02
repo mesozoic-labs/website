@@ -1,6 +1,7 @@
 // These models have public experiments outside the land curriculum.
 // Their scripts and independent training screens have no certification gate.
-import {KEUPPIA, NANAIMOTEUTHIS, QUETZALCOATLUS, STEGOSAURUS, type Animal} from './animals.ts';
+import {SCREEN_MODELS} from './species.ts';
+import {ANIMAL_COLLECTION, KEUPPIA, NANAIMOTEUTHIS, QUETZALCOATLUS, STEGOSAURUS, type Animal} from './animals.ts';
 import fin from './studies/nanaimoteuthis_haggarti/validation.json' with {type: 'json'};
 import arm from './studies/keuppia_levante/validation.json' with {type: 'json'};
 import flight from './studies/quetzalcoatlus_northropi/validation.json' with {type: 'json'};
@@ -19,9 +20,10 @@ export interface Study {
   source: string;
   command: string;
   validationPassed?: boolean;
+  budget?: number;
 }
 
-const examples = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/';
+const environments = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/';
 
 function model(animal: Animal, species = animal.slug) {
   if (!animal.habitat) throw new Error('Missing study habitat for ' + species);
@@ -31,54 +33,75 @@ function model(animal: Animal, species = animal.slug) {
     name: animal.scientificName,
     image: animal.image,
     habitat: animal.habitat === 'terrestrial' ? ('land' as const) : animal.habitat,
-    source: examples + species + '/README.md',
+    source: environments + species + '/README.md',
   };
 }
 
-const screens = [
-  ['hold', 'Hold station', 'Measure how long the animal stays near its starting position and depth without tipping.'],
-  ['locomote', 'Swim', 'Compare measured speed against the cruise and hover commands.'],
-  [
-    'follow_direction',
+// Use the short PPO runs in the project README. The catalog default for
+// holding station is 11 million steps, much longer than one update.
+const rollout = {walk: 168, glide: 800, swim: 5120};
+const guides = {
+  walk: '/docs/models/stegosaurus_stenops/anatomical#train-a-walking-policy',
+  glide: '/docs/models/quetzalcoatlus_northropi/anatomical#train-a-glide-policy',
+  swim: '/docs/aquatic-models#train-the-preliminary-control-tasks',
+};
+const descriptions: Record<string, [string, string]> = {
+  'swim/hold': [
+    'Hold station',
+    'Measure how long the animal stays near its starting position and depth without tipping.',
+  ],
+  'swim/locomote': ['Swim', 'Compare measured speed against the cruise and hover commands.'],
+  'swim/follow_direction': [
     'Follow direction',
     'Compare the requested and measured paths through a turn and an ascent or dive.',
   ],
-  ['recover', 'Recover', 'Check how quickly the animal regains control after a disturbance.'],
-];
+  'swim/recover': ['Recover', 'Check how quickly the animal regains control after a disturbance.'],
+  'walk/locomote': [
+    'Walk',
+    'Train the controller to make small adjustments to the scripted walk. Compare the torso path with the reference over four strides.',
+  ],
+  'glide/glide': [
+    'Glide',
+    'Train a glide policy and compare its sideways drift from a five-degree bank with the feedback controller.',
+  ],
+};
 
-const swimming = [KEUPPIA, NANAIMOTEUTHIS].flatMap(animal =>
-  screens.map(([stage, title, task]): Study => ({
-    ...model(animal),
-    stage,
-    title,
-    status: 'experimental',
-    task: task + ' Compare one PPO update with neutral controls at both time steps in reports/summary.md.',
-    guide: '/docs/aquatic-models#train-the-preliminary-control-tasks',
-    source: examples + 'shared/SWIMMING.md',
-    command: [
-      'SPECIES = "' + animal.slug + '"',
-      'EMBODIMENT = "anatomical"',
-      'BEHAVIOR = "' + stage + '"',
-      'MODE = "train"',
-      'ALGORITHM = "ppo"',
-      'TOTAL_TIMESTEPS = 5120',
-    ].join('\n'),
-  })),
-);
+const screens = SCREEN_MODELS.flatMap(({species, speciesName, embodiment, workflow, screenBudgets}) => {
+  const animal = ANIMAL_COLLECTION.find(entry => entry.scientificName === speciesName);
+  if (!animal) throw new Error('Missing animal profile for ' + species);
+  return Object.entries(screenBudgets).map(([stage, budget]): Study => {
+    const [title, task] = descriptions[workflow + '/' + stage] ?? [
+      stage.replaceAll('_', ' '),
+      'Compare the trained policy with the reference controls.',
+    ];
+    return {
+      ...model(animal, species),
+      stage,
+      title,
+      budget,
+      status: 'experimental',
+      task:
+        workflow === 'swim'
+          ? task + ' Compare the policy with neutral controls at both time steps in reports/summary.md.'
+          : task,
+      guide: guides[workflow],
+      command: [
+        'SPECIES = "' + species + '"',
+        'EMBODIMENT = "' + embodiment + '"',
+        'BEHAVIOR = "' + stage + '"',
+        'MODE = "train"',
+        'ALGORITHM = "ppo"',
+        'TOTAL_TIMESTEPS = ' + rollout[workflow],
+      ].join('\n'),
+    };
+  });
+});
 
 export const STUDIES: Study[] = [
+  ...screens,
   {
     ...model(QUETZALCOATLUS),
-    stage: 'bank_recovery',
-    title: 'Bank recovery',
-    status: 'experimental',
-    task: 'Train a local glide policy in a new run directory. Compare its sideways drift from a five-degree bank with the feedback controller.',
-    guide: '/docs/models/quetzalcoatlus_northropi/anatomical#correcting-a-bank',
-    command: 'python -m examples.quetzalcoatlus_northropi.train glide-pilot --seed 0 --steps 32000',
-  },
-  {
-    ...model(QUETZALCOATLUS),
-    stage: 'glide',
+    stage: 'level_glide',
     title: 'Level glide',
     status: 'scripted',
     task:
@@ -89,9 +112,8 @@ export const STUDIES: Study[] = [
       ' seconds. How much height did the wings save?',
     guide: '/docs/flight-models#run-the-experiment',
     validationPassed: flight.passed,
-    command: 'python -m examples.quetzalcoatlus_northropi.validate --json glide.json',
+    command: 'python -m environments.quetzalcoatlus_northropi.anatomical.validate --json glide.json',
   },
-  ...swimming,
   {
     ...model(KEUPPIA),
     stage: 'arm_curl',
@@ -103,7 +125,7 @@ export const STUDIES: Study[] = [
       ' mm.',
     guide: '/docs/aquatic-models#reproduce-the-trials',
     validationPassed: arm.passed,
-    command: 'python -m examples.keuppia_levante.validate --json arm.json',
+    command: 'python -m environments.keuppia_levante.anatomical.validate --json arm.json',
   },
   {
     ...model(NANAIMOTEUTHIS),
@@ -118,7 +140,8 @@ export const STUDIES: Study[] = [
       ' strokes. Check both drift and change of heading.',
     guide: '/docs/aquatic-models#reproduce-the-trials',
     validationPassed: fin.passed,
-    command: 'python -m examples.nanaimoteuthis_haggarti.validate --output swim.json --trajectory swim.npz',
+    command:
+      'python -m environments.nanaimoteuthis_haggarti.anatomical.validate --output swim.json --trajectory swim.npz',
   },
   {
     ...model(STEGOSAURUS, 'stegosaurus_stenops'),
@@ -127,6 +150,6 @@ export const STUDIES: Study[] = [
     status: 'scripted',
     task: 'Reproduce the 60-second walk. Check the footfall order and measure how close the center of mass comes to the edge of support.',
     guide: '/docs/models/stegosaurus_stenops/anatomical#measuring-balance',
-    command: 'python -m examples.stegosaurus_stenops.validate --walk-seconds 60',
+    command: 'python -m environments.stegosaurus_stenops.anatomical.validate --walk-seconds 60',
   },
 ];

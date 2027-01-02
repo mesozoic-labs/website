@@ -111,7 +111,15 @@ test('a standalone animal page keeps its route when its first model enters the c
   await mkdir(pages, {recursive: true});
   await writeFile(join(pages, 'keuppia_levante.tsx'), '');
   const species = ['keuppia_levante', 'unclassified_species', 'unclassified_species'];
-  await writeFile(join(data, 'species.generated.json'), JSON.stringify({models: species.map(species => ({species}))}));
+  await writeFile(
+    join(data, 'species.generated.json'),
+    JSON.stringify({
+      models: [
+        ...species.map(species => ({species, workflow: 'curriculum'})),
+        {species: 'stegosaurus_stenops', workflow: 'walk'},
+      ],
+    }),
+  );
 
   const plugin = animalPages({siteDir});
   const routes = [];

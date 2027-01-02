@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {ANIMAL_COLLECTION} from '../src/data/animals.ts';
-import {ALL_MODELS, requireModel} from '../src/data/species.ts';
+import {ALL_MODELS, SCREEN_MODELS, requireModel} from '../src/data/species.ts';
 import {assess, behaviorRows, readStatus, targets} from '../src/data/certification.ts';
 import {generateStatus, certificationFile} from '../worker/certification.ts';
 import {STUDIES} from '../src/data/studies.ts';
@@ -50,8 +50,34 @@ test('every collection animal has work in its own habitat and only registered de
       ['hold', 'locomote', 'follow_direction', 'recover'],
     );
   }
-  assert.ok(snapshot.studies.some(s => s.habitat === 'aerial' && s.stage === 'bank_recovery'));
-  assert.ok(snapshot.studies.some(s => s.habitat === 'land' && s.species === 'stegosaurus_stenops'));
+  const experiments = snapshot.studies.filter(s => s.status === 'experimental');
+  assert.deepEqual(
+    experiments.map(s => [s.species, s.stage, s.budget]),
+    SCREEN_MODELS.flatMap(m => Object.entries(m.screenBudgets).map(([stage, budget]) => [m.species, stage, budget])),
+  );
+  assert.ok(
+    experiments.some(s => s.habitat === 'aerial' && s.species === 'quetzalcoatlus_northropi' && s.stage === 'glide'),
+  );
+  assert.ok(
+    experiments.some(s => s.habitat === 'land' && s.species === 'stegosaurus_stenops' && s.stage === 'locomote'),
+  );
+});
+
+test('each independent model offers short PPO runs and a separate scripted study', () => {
+  const steps = {swim: 5120, glide: 800, walk: 168};
+  for (const {species, workflow, embodiment} of SCREEN_MODELS) {
+    const studies = STUDIES.filter(s => s.species === species);
+    assert.equal(new Set(studies.map(s => s.stage)).size, studies.length, species);
+    const trial = studies.find(s => s.status === 'scripted');
+    assert.ok(trial.command.startsWith('python -m environments.' + species + '.anatomical.validate'));
+    for (const {stage, command} of studies.filter(s => s.status === 'experimental')) {
+      const lines = command.split('\n');
+      assert.ok(lines.includes(`SPECIES = "${species}"`));
+      assert.ok(lines.includes(`EMBODIMENT = "${embodiment}"`));
+      assert.ok(lines.includes(`BEHAVIOR = "${stage}"`));
+      assert.ok(lines.includes(`TOTAL_TIMESTEPS = ${steps[workflow]}`));
+    }
+  }
 });
 
 function evaluate(releases = {}, models = [model]) {

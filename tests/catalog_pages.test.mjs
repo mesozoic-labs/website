@@ -10,15 +10,16 @@ import {load} from './load-typescript.mjs';
 
 const SITE = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, SITE), 'utf8');
-const models = CATALOG.models.map(({species, embodiment}) => `${species}/${embodiment}`);
-const speciesIds = [...new Set(CATALOG.models.map(model => model.species))];
+const curricula = CATALOG.models.filter(model => model.workflow === 'curriculum');
+const models = curricula.map(({species, embodiment}) => `${species}/${embodiment}`);
+const speciesIds = [...new Set(curricula.map(model => model.species))];
 const pascal = id =>
   id
     .split('_')
     .map(word => word[0].toUpperCase() + word.slice(1))
     .join('');
 
-for (const {species, embodiment, display_name: name} of CATALOG.models) {
+for (const {species, embodiment, display_name: name} of curricula) {
   test(`the ${species} ${embodiment} page shows its catalog entry`, () => {
     const page = read(`docs/models/${species}/${embodiment}.mdx`);
     assert.ok(page.includes("import SpeciesCatalog from '@site/src/components/SpeciesCatalog';"));
@@ -33,9 +34,9 @@ for (const {species, embodiment, display_name: name} of CATALOG.models) {
   });
 }
 
-test('all land models follow the checkpoint sequence described in the training guides', () => {
+test('all staged models follow the checkpoint sequence described in the training guides', () => {
   const order = ['hold', 'recover', 'locomote', 'follow_direction'];
-  for (const {species, embodiment, stages} of CATALOG.models) {
+  for (const {species, embodiment, stages} of curricula) {
     assert.deepEqual(
       stages.map(stage => [stage.id, stage.warm_start_from]),
       order.map((id, i) => [id, order[i - 1] ?? null]),

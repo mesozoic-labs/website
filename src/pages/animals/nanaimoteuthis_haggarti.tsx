@@ -71,7 +71,7 @@ export function NanaimoteuthisStudy({simulations = false}: {simulations?: boolea
           image={NANAIMOTEUTHIS.image}
           alt="A long, smooth body with a fin on each side, a dark eye and eight trailing arms joined by a folded web"
           caption="MuJoCo · Neutral swimming pose"
-          source={study + 'model.xml'}
+          source={study + 'assets/nanaimoteuthis_haggarti_anatomical.xml'}
           behaviors={
             <>
               <Trial
@@ -88,7 +88,7 @@ export function NanaimoteuthisStudy({simulations = false}: {simulations?: boolea
                 recording={study + 'swim.gif'}
               />
               <TrialResults
-                source={study + 'validation.json'}
+                source={study + 'assets/validation.json'}
                 values={[
                   ['Strokes per swim', String(trial.cycle_count)],
                   ['Time per stroke', `${trial.stroke_period_s} s`],

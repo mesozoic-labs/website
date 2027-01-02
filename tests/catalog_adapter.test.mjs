@@ -94,6 +94,27 @@ test('the adapter refuses a catalog of another schema version', () => {
   );
 });
 
+test('independent screens require valid budgets and never enter the staged catalog', () => {
+  const {ALL_MODELS, SCREEN_MODELS} = adapt();
+  assert.deepEqual(
+    ALL_MODELS.map(model => model.species),
+    CATALOG.models.filter(model => model.workflow === 'curriculum').map(model => model.species),
+  );
+  assert.deepEqual(
+    SCREEN_MODELS.map(model => ({...model.screenBudgets})),
+    CATALOG.models.filter(model => model.workflow !== 'curriculum').map(model => model.screen_budgets),
+  );
+  for (const budgets of [{}, {glide: 0}, {glide: 2.5}, {glide: null}]) {
+    assert.throws(
+      () =>
+        adapt((_, find) => {
+          find('quetzalcoatlus_northropi').screen_budgets = budgets;
+        }),
+      /Invalid (training screen|screen budget)/,
+    );
+  }
+});
+
 test('each Raw type of the adapter declares exactly the fields the catalog has', () => {
   const file = ts.createSourceFile('species.ts', ADAPTER, ts.ScriptTarget.ES2022, true);
   const fields = members => Object.fromEntries(members.map(member => [member.name.text, member.type]));

@@ -162,7 +162,12 @@ export function WalkStudy({animal, children}: {animal: Animal; children?: ReactN
       }
       guide={'/docs/models/' + clip.species + '/anatomical#run-the-simulation'}
       guideLabel="Run this walk"
-      code={GITHUB + '/mesozoic-labs/tree/main/examples/' + clip.species}
+      code={
+        GITHUB +
+        '/mesozoic-labs/tree/main/environments/' +
+        clip.species +
+        (trike ? '/anatomical/reference' : '/anatomical')
+      }
       recording={siteFile('/static' + clip.path)}
       recordingLabel={
         <>

@@ -17,10 +17,6 @@ const RECORD = join(SITE, 'labs-data.json');
 const CATALOG = 'src/data/species.generated.json';
 /** The other copies: their path here, then their path in mesozoic-labs. */
 const FILES = [
-  ['src/data/studies/keuppia_levante/arm.gif', 'examples/keuppia_levante/arm.gif'],
-  ['src/data/studies/keuppia_levante/validation.json', 'examples/keuppia_levante/validation.json'],
-  ['src/data/studies/nanaimoteuthis_haggarti/swim.gif', 'examples/nanaimoteuthis_haggarti/swim.gif'],
-  ['src/data/studies/nanaimoteuthis_haggarti/validation.json', 'examples/nanaimoteuthis_haggarti/validation.json'],
   ['docs/models/allosaurus_fragilis/img/footfalls.png', 'environments/allosaurus_fragilis/data/footfalls.png'],
   ['docs/models/triceratops_horridus/img/anatomy.png', 'docs/reviews/triceratops_horridus_2026_12/anatomy.png'],
   ['docs/models/triceratops_horridus/img/footfalls.png', 'docs/reviews/triceratops_horridus_2026_12/footfalls.png'],
@@ -72,15 +68,24 @@ function main() {
 
   /** What a commit holds, and what is different here. */
   const compare = commit => {
-    const read = path => git('cat-file', 'blob', `${commit}:${path}`),
-      catalog = read('media/species.generated.json');
-    const files = new Map([[CATALOG, catalog]]);
-    for (const [here, there] of [...media(JSON.parse(catalog)), ...FILES]) files.set(here, read(there));
+    const read = path => git('cat-file', 'blob', `${commit}:${path}`);
+    const data = read('media/species.generated.json');
+    const catalog = JSON.parse(data);
+    const files = new Map([[CATALOG, data]]);
+    for (const [here, there] of [...media(catalog), ...FILES]) files.set(here, read(there));
 
-    // Older pins predate flight. Every commit with the example must include its validation record.
-    const flight = 'examples/quetzalcoatlus_northropi';
-    if (git('ls-tree', '--name-only', commit, '--', flight).length) {
-      files.set('src/data/studies/quetzalcoatlus_northropi/validation.json', read(`${flight}/validation.json`));
+    // Catalog v7 moved the studies into anatomical environments. Older pins may predate flight.
+    const migrated = catalog.schema_version >= 7;
+    const study = (species, animation) => {
+      const source = migrated ? `environments/${species}/anatomical` : `examples/${species}`;
+      const target = `src/data/studies/${species}`;
+      files.set(`${target}/validation.json`, read(`${source}/${migrated ? 'assets/' : ''}validation.json`));
+      if (animation) files.set(`${target}/${animation}`, read(`${source}/${animation}`));
+    };
+    study('keuppia_levante', 'arm.gif');
+    study('nanaimoteuthis_haggarti', 'swim.gif');
+    if (migrated || git('ls-tree', '--name-only', commit, '--', 'examples/quetzalcoatlus_northropi').length) {
+      study('quetzalcoatlus_northropi');
     }
 
     const changed = [...files].filter(([path, content]) => {

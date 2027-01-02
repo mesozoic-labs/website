@@ -30,13 +30,14 @@ export async function generateStatus(check = checkReplay) {
     checkedAt: new Date().toISOString(),
     unavailable: assessments.some(row => row.unavailable),
     behaviors: behaviorRows(assessments).map(publicRow),
-    studies: STUDIES.map(({species, habitat, stage, status, validationPassed, guide, title}) => ({
+    studies: STUDIES.map(({species, habitat, stage, status, validationPassed, guide, title, budget}) => ({
       species,
       habitat,
       stage,
       title,
       status,
       validationPassed,
+      budget,
       guide,
       action: status === 'experimental' ? 'experiment' : 'review',
     })),

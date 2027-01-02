@@ -15,9 +15,9 @@ test('the flight guide links the study to its fossils and reports the recorded t
   assert.ok(simulations.includes('href="/docs/flight-models#compare-the-descents"'));
   assert.ok(simulations.includes('id="glide"') && simulations.includes('id="bank"'));
   const repo = 'https://github.com/mesozoic-labs/mesozoic-labs';
-  const study = `${labs.commit}/examples/quetzalcoatlus_northropi`;
+  const study = `${labs.commit}/environments/quetzalcoatlus_northropi/anatomical`;
   assert.ok(simulations.includes(`href="${repo}/tree/${study}"`));
-  assert.ok(simulations.includes(`href="${repo}/blob/${study}/validation.json"`));
+  assert.ok(simulations.includes(`href="${repo}/blob/${study}/assets/validation.json"`));
   assert.ok(page(route).includes(`href="/${route}/simulations#measurements"`));
   assert.ok(guide.includes(`href="/${fossil}"`));
   assert.ok(page(fossil).includes('href="/docs/flight-models"'));

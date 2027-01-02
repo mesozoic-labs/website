@@ -60,7 +60,7 @@ export function KeuppiaStudy({simulations = false}: {simulations?: boolean}) {
           alt="An octopus with a long, rounded body and a yellow eye. Eight tapered arms spread out around its head, one of them pointing straight ahead."
           caption="MuJoCo · Neutral arm pose"
           sourceLabel="Robot simulation source"
-          source={study + 'model.xml'}
+          source={study + 'assets/keuppia_levante_anatomical.xml'}
           behaviors={
             <>
               <Trial
@@ -77,7 +77,7 @@ export function KeuppiaStudy({simulations = false}: {simulations?: boolean}) {
                 recording={study + 'arm.gif'}
               />
               <TrialResults
-                source={study + 'validation.json'}
+                source={study + 'assets/validation.json'}
                 values={[
                   ['First line shortening', `${(measurements.line_A_shortening_m * 1000).toFixed(2)} mm`],
                   ['Tip travel from rest', `${(measurements.tip_displacement_m * 1000).toFixed(1)} mm`],

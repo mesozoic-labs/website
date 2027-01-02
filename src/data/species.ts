@@ -338,12 +338,14 @@ interface RawDeliverableMetric {
 }
 
 interface RawSpecies {
+  workflow: 'curriculum' | 'walk' | 'swim' | 'glide';
+  screen_budgets: Partial<Record<string, number>>;
   species: string;
   embodiment: string;
   species_display_name: string;
   display_name: string;
   tagline: string;
-  gait: 'Bipedal' | 'Quadrupedal';
+  gait: Species['gait'] | 'Jet swimming' | 'Fin swimming' | 'Gliding';
   specialty: string;
   environment: {
     entrypoint: string;
@@ -362,7 +364,7 @@ interface RawSpecies {
       policy_interface: RawPlantLayerContract & {observation_schema: string};
       physics: RawPlantLayerContract;
       visual: RawPlantLayerContract;
-    };
+    } | null;
   };
   training_notebooks: string[];
   success_metrics: RawSuccessMetric[];
@@ -390,8 +392,8 @@ const catalog = generatedCatalog as RawCatalog;
 // The adapter maps the catalog key for key, so a regenerated JSON of another
 // schema would be read through stale field names; refuse it at module load
 // (build time) rather than render undefined fields (decision D-A8).
-if (catalog.schema_version !== 6)
-  throw new Error(`Generated catalog schema_version must be 6, got ${catalog.schema_version}`);
+if (catalog.schema_version !== 7)
+  throw new Error(`Generated catalog schema_version must be 7, got ${catalog.schema_version}`);
 
 function adaptSuccessMetric(metric: RawSuccessMetric): SuccessMetric {
   return {
@@ -533,6 +535,8 @@ function adaptStage(stage: RawStage): SpeciesStage {
 }
 
 function adaptSpecies(raw: RawSpecies): Species {
+  if (!raw.model.plant_contract || (raw.gait !== 'Bipedal' && raw.gait !== 'Quadrupedal'))
+    throw new Error('Invalid curriculum model: ' + raw.species);
   const historicalResults = raw.historical_results.map(adaptResult);
   return {
     species: raw.species,
@@ -614,8 +618,30 @@ export function headlineFor(result: PublishedResult): {label: string; value: str
   return {label, value: `${formatHeadlineValue(metric)}${provisional}`};
 }
 
-/** Every model of the catalog, in manifest order (species display order, then embodiment). */
-export const ALL_MODELS: Species[] = catalog.models.map(adaptSpecies);
+/** Staged models have certification gates and a plant contract. Independent
+ * training screens keep their curated profiles and have no certification. */
+export const ALL_MODELS = catalog.models.filter(model => model.workflow === 'curriculum').map(adaptSpecies);
+
+export const SCREEN_MODELS = catalog.models.flatMap(model => {
+  if (model.workflow === 'curriculum') return [];
+  const budgets: Record<string, number> = {};
+  for (const [stage, steps] of Object.entries(model.screen_budgets)) {
+    if (!stage.trim() || steps === undefined || !Number.isSafeInteger(steps) || steps <= 0)
+      throw new Error('Invalid screen budget for ' + model.species);
+    budgets[stage] = steps;
+  }
+  if (!['walk', 'swim', 'glide'].includes(model.workflow) || model.stages.length || !Object.keys(budgets).length)
+    throw new Error('Invalid training screen for ' + model.species);
+  return [
+    {
+      species: model.species,
+      embodiment: model.embodiment,
+      speciesName: model.species_display_name,
+      workflow: model.workflow,
+      screenBudgets: budgets,
+    },
+  ];
+});
 
 /** The model named exactly by its species ID and embodiment; anything else is a build error (decision D-D33). */
 export function requireModel(species: string, embodiment: string): Species {

@@ -156,4 +156,33 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
     0,
     '--check compares with the recorded commit, not with the newest',
   );
+
+  // Catalog v7 moves the studies, even if old example files are still present.
+  write(labs, {
+    'media/species.generated.json': JSON.stringify({schema_version: 7, ...JSON.parse(catalog('new'))}),
+    'environments/keuppia_levante/anatomical/assets/validation.json': 'arm test',
+    'environments/keuppia_levante/anatomical/arm.gif': 'new arm',
+    'environments/nanaimoteuthis_haggarti/anatomical/assets/validation.json': 'swim test',
+    'environments/nanaimoteuthis_haggarti/anatomical/swim.gif': 'new swim',
+  });
+  git('add', '.');
+  git('commit', '--quiet', '--message', 'Move marine studies into environments');
+  const missingFlight = await run('--from', labs);
+  assert.equal(missingFlight.code, 1);
+  assert.match(missingFlight.output, /quetzalcoatlus_northropi\/anatomical\/assets\/validation\.json/);
+  assert.equal(here(glide), 'second glide');
+  assert.equal((await run('--check', '--from', labs)).code, 0);
+
+  write(labs, {'environments/quetzalcoatlus_northropi/anatomical/assets/validation.json': 'new glide'});
+  git('add', '.');
+  git('commit', '--quiet', '--message', 'Move flight study into environments');
+  const migrated = await run('--from', labs);
+  assert.equal(migrated.code, 0, migrated.output);
+  assert.equal(here('src/data/studies/keuppia_levante/validation.json'), 'arm test');
+  assert.equal(here('src/data/studies/keuppia_levante/arm.gif'), 'new arm');
+  assert.equal(here('src/data/studies/nanaimoteuthis_haggarti/validation.json'), 'swim test');
+  assert.equal(here('src/data/studies/nanaimoteuthis_haggarti/swim.gif'), 'new swim');
+  assert.equal(here(glide), 'new glide');
+  assert.equal((await run('--check', '--from', labs)).code, 0);
+  assert.match((await run('--from', labs)).output, /Nothing changed/);
 });
