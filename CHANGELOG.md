@@ -23,7 +23,7 @@ The [README](README.md#versions) explains how to make a new version.
 
 ### Changed
 
-- The [certification board](https://mesozoiclabs.com/collaborate#certification) and simulation badges now check public Hugging Face releases. Open **Hugging Face record** to inspect the exact model revision. The downloadable status file now uses `mesozoic-certification/v2`.
+- The [certification board](https://mesozoiclabs.com/collaborate#certification) and simulation badges now check public Hugging Face releases for land certifications and reviewed paired tests for swimming. Open **Hugging Face record** to inspect the exact model revision. The downloadable status file now uses `mesozoic-certification/v2`.
 
 - The [training guides](https://mesozoiclabs.com/docs/training/recipes) and the nine land curriculum model tables now show which checkpoint to use at each step. Train Hold, Recover, Locomote and Follow Direction in that order. The site checks for new model data daily.
 

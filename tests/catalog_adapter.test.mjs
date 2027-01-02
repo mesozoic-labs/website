@@ -9,7 +9,7 @@ import * as react from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import ts from 'typescript';
 import * as certification from '../src/data/certification.ts';
-import {CATALOG} from './catalog.mjs';
+import {adaptCatalog, CATALOG} from './catalog.mjs';
 import {load, readSource} from './load-typescript.mjs';
 
 const {createElement} = react;
@@ -24,7 +24,7 @@ function adapt(edit = () => {}) {
   edit(catalog, (species, embodiment = 'anatomical') =>
     catalog.models.find(model => model.species === species && model.embodiment === embodiment),
   );
-  return load('data/species.ts', {'./species.generated.json': {default: catalog}});
+  return adaptCatalog(catalog);
 }
 
 const catalogTables = data =>
@@ -32,6 +32,7 @@ const catalogTables = data =>
     react,
     'react/jsx-runtime': jsx,
     '@site/src/data/species': data,
+    '../../data/certification': certification,
     '@docusaurus/Link': {default: ({to, children}) => createElement('a', {href: to}, children)},
   });
 
@@ -298,6 +299,7 @@ test('simulation badges follow the board for each model and behavior even withou
   const revision = 'abcd0123'.repeat(5);
   function render(passingSeeds) {
     const assessments = certification.targets(data.ALL_MODELS).map(target => {
+      if (target.model.workflow === 'swim') return certification.assess(target, undefined);
       const {physics, policyInterface} = target.model.model.plantContract;
       const plant = {physics_revision: physics.revision, policy_interface_revision: policyInterface.revision};
       if (target.model === model && target.stage.id === 'hold') {
@@ -405,13 +407,106 @@ test('walk, swim and glide pages show independent PPO budgets and measurements',
     assert.ok(html.includes(row.success_metrics[0].definition));
     assert.match(html, /Google Colab/);
     assert.match(html, /GitHub Actions/);
-    assert.doesNotMatch(html, /Plant contract revisions|Current curriculum configuration|Published run summaries/);
+    assert.doesNotMatch(html, /Plant contract revisions|Published run summaries/);
+    if (row.workflow === 'swim') {
+      assert.match(html, /Current curriculum configuration/);
+      assert.match(html, /Independent PPO screens/);
+      for (const stage of species.stages) {
+        assert.ok(html.includes(stage.timesteps.toLocaleString('en-US')));
+        assert.ok(html.includes(stage.passCriteria));
+        assert.equal(stage.gateKind, 'swim_paired_v1');
+      }
+    } else assert.doesNotMatch(html, /Current curriculum configuration/);
   }
   const keuppia = data.requireModel('keuppia_levante', 'anatomical');
   const html = renderToStaticMarkup(createElement(Catalog, {species: keuppia}));
   assert.match(html, /Action dimension<\/th><td>4<\/td>/);
   assert.match(html, /Actuators<\/th><td>6<\/td>/);
   assert.match(html, /0\.186 kg/);
+});
+
+test('verified paired results travel from the raw catalog to swimmer pages and next-stage eligibility', () => {
+  const {assess, behaviorRows, targets} = certification;
+  for (const [seeds, verification, kind, expected, next] of [
+    [1, 'verified', 'certify', 'replicate', 'train'],
+    [2, 'verified', 'certify', 'certified', 'train'],
+    [2, 'unverified', 'certify', 'unknown', 'blocked'],
+    [2, 'verified', 'screen', 'train', 'blocked'],
+  ]) {
+    const data = adapt((_, find) => {
+      const model = find('keuppia_levante');
+      const {id, label, number, name, description, recipe, advancement_gate, certification_seeds} = model.stages[0];
+      const {gate_kind} = advancement_gate;
+      const result = structuredClone(RESULTS[0]);
+      Object.assign(result.provenance, {model_revision_status: 'current', verification_status: verification});
+      result.primary_deliverable = result.target_deliverable = id;
+      result.stages = [
+        {
+          ...result.stages[0],
+          id,
+          label,
+          number,
+          name,
+          description,
+          recipe,
+          gate_kind,
+          current_gate_kind: gate_kind,
+          gate_retired: false,
+          stage_passed: true,
+        },
+      ];
+      result.deliverables = [
+        {
+          ...result.deliverables[0],
+          id,
+          label,
+          recipe,
+          stage_key: id,
+          gate_kind,
+          run_kind: kind,
+          replication_count: seeds,
+          certification_seeds,
+          provisional: seeds < certification_seeds,
+          replicated: seeds >= certification_seeds,
+          certification_status: seeds < certification_seeds ? 'provisional' : 'replicated',
+        },
+      ];
+      model.historical_results = [result];
+    });
+    const species = data.requireModel('keuppia_levante', 'anatomical');
+    const rows = behaviorRows(targets([species]).map(target => assess(target, undefined)));
+    const [first, second] = rows;
+    assert.equal(first.status, expected);
+    assert.equal(second.status, next);
+    const html = renderToStaticMarkup(createElement(catalogTables(data).default, {species}));
+    assert.equal(html.includes('Certified in simulation · replicated'), expected === 'certified');
+    assert.equal(html.includes('Provisional · 1 of 2 training seeds'), expected === 'replicate');
+    // Swimmers have no Hub release path. Even during the land lookup the
+    // bundled catalog supplies the same paired verdict as the board.
+    const simulation = animalPage(data, species.species, [], {loading: true, rows});
+    assert.ok(simulation.includes('data-status="' + first.evidence.status + '"'));
+    assert.equal(simulation.includes('>Ready</span>'), expected === 'certified');
+    assert.doesNotMatch(simulation, /Hugging Face|huggingface\.co/);
+  }
+});
+
+test('marine stages need an ordered parent chain, matching budgets and a paired gate', () => {
+  for (const edit of [
+    row => (row.stages = []),
+    row => (row.stages[1].warm_start_from = null),
+    row => (row.stages[1].position = 1),
+    row => (row.stages[0].deliverable = false),
+    row => (row.stages[0].certification_seeds = 0),
+    row => (row.stages[0].advancement_gate.gate_kind = 'unrelated'),
+    row => (row.stages[0].advancement_gate.swim_behavior = 'recover'),
+    row => (row.model.plant_contract = {}),
+    row => delete row.screen_budgets[row.stages[0].id],
+  ]) {
+    assert.throws(
+      () => adapt((_, find) => edit(find('keuppia_levante'))),
+      /Invalid training configuration for keuppia_levante/,
+    );
+  }
 });
 
 test('inconsistent training metadata fails the build before it can mislabel a model', () => {

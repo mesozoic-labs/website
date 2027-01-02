@@ -26,10 +26,12 @@ import styles from './styles.module.css';
 const REPO = 'https://github.com/mesozoic-labs/mesozoic-labs';
 
 // Subscribe only when the simulation page or legacy movement tab is visible.
-function ActiveModelBehaviors({model}: {model: Species}) {
+export function ActiveModelBehaviors({model, heading}: {model: Species; heading?: string}) {
   const active = useContext(BehaviorsActive);
   const {rows, loading} = useCertificationBoard(active);
-  return <ModelBehaviors model={model} rows={loading ? undefined : rows} />;
+  // Marine results are also available from the bundled training catalog.
+  const pending = loading && model.workflow !== 'swim';
+  return <ModelBehaviors model={model} heading={heading} rows={pending ? undefined : rows} />;
 }
 
 export function ModelBehaviors({
@@ -46,6 +48,7 @@ export function ModelBehaviors({
   summary?: boolean;
 }) {
   useBrokenLinks().collectAnchor(id);
+  const swimming = model.workflow === 'swim';
   const result = model.featuredResult;
   const headline = result && headlineFor(result);
   const docsPath = '/docs/models/' + model.species + '/' + model.embodiment;
@@ -54,7 +57,7 @@ export function ModelBehaviors({
 
   return (
     <section aria-labelledby={id}>
-      {!summary && id === 'movements' && (
+      {!summary && !swimming && id === 'movements' && (
         <p className={styles.explanation}>
           Ready means a public Hugging Face record confirms certification for this model in simulation. Preview means we
           could not confirm it. Recordings can show earlier models or scripted movements.
@@ -74,7 +77,15 @@ export function ModelBehaviors({
               Open model notes<span className="sr-only"> for {model.name}</span>
             </Link>
           </div>
-          <CurrentPlant plant={model.model.plantContract} />
+          {swimming ? (
+            <p className={styles.explanation}>
+              Ready means the training catalog confirms certification in paired swimming tests. One verified pass
+              unlocks the next behavior. To confirm replication, repeat the test with a different training seed.{' '}
+              <Link to="/collaborate#certification">Check the certification board</Link>
+            </p>
+          ) : (
+            <CurrentPlant plant={model.model.plantContract} />
+          )}
         </>
       )}
       <div className={styles.behaviors}>
@@ -149,7 +160,7 @@ function Behavior({
     stage.id === 'locomote' && label?.referenceRecording
       ? 'Walk at the requested speed, stay on course and stand still when the command is zero.'
       : (label?.description ?? stage.description);
-  const title = movements[stage.id] ?? label?.title ?? stage.title;
+  const title = model.workflow === 'swim' ? stage.title : (movements[stage.id] ?? label?.title ?? stage.title);
   const context = title + ' · ' + model.name;
   const titleId = id + '-' + stage.id;
   const status = stage.deliverable ? <BehaviorStatus row={row} /> : <BehaviorStatus status="training" />;
@@ -168,13 +179,20 @@ function Behavior({
   return (
     <article className={styles.behavior} aria-labelledby={titleId}>
       <div>
-        <p className={styles.label}>{stage.title}</p>
+        <p className={styles.label}>{model.workflow === 'swim' ? `Stage ${stage.position}` : stage.title}</p>
         <h3 id={titleId}>{title}</h3>
         {status}
       </div>
       <div>
         <p>{/[.!?]$/.test(description) ? description : description + '.'}</p>
-        {replays}
+        {model.workflow === 'swim' ? (
+          <details>
+            <summary>Pass criteria</summary>
+            <p>{stage.passCriteria}</p>
+          </details>
+        ) : (
+          replays
+        )}
         <a href={REPO + '/blob/main/' + stage.configPath} className={styles.settings}>
           Training settings<span className="sr-only"> for {context}</span>
         </a>

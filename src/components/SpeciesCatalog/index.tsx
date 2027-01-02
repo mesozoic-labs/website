@@ -1,5 +1,6 @@
 import Link from '@docusaurus/Link';
 import React from 'react';
+import {catalogStatus, labels} from '../../data/certification';
 import {
   backendLabel,
   successMetricForBackend,
@@ -180,9 +181,20 @@ function ScreenTraining({species}: {species: Species}) {
   const metric = successMetricForBackend(species, 'stable-baselines3');
   return (
     <>
-      <h2>PPO training</h2>
-      <TrainingLinks species={species} />
-      <p>Each behavior trains independently. Leave the step count blank to use the default.</p>
+      {species.workflow === 'swim' ? (
+        <>
+          <h2>Independent PPO screens</h2>
+          <p>
+            Set <code>RUN_KIND = "screen"</code> to test a behavior without its prerequisite.
+          </p>
+        </>
+      ) : (
+        <>
+          <h2>PPO training</h2>
+          <TrainingLinks species={species} />
+          <p>Each behavior trains independently. Leave the step count blank to use the default.</p>
+        </>
+      )}
       <table aria-label="PPO training budgets">
         <thead>
           <tr>
@@ -212,35 +224,52 @@ function ScreenTraining({species}: {species: Species}) {
 }
 
 export function SpeciesStages({species}: {species: Species}): React.JSX.Element {
-  if (species.workflow !== 'curriculum') return <ScreenTraining species={species} />;
-  const headings = new Map<string, string>(species.stages.map(stage => [stage.id, stageHeading(stage)]));
+  if (!species.stages.length) return <ScreenTraining species={species} />;
+  const swimming = species.workflow === 'swim';
+  const headings = new Map<string, string>(
+    species.stages.map(stage => [stage.id, swimming ? stage.title : stageHeading(stage)]),
+  );
   return (
     <>
       <h2>Current curriculum configuration</h2>
       <TrainingLinks species={species} />
-      <p>
-        These budgets and pass criteria come from the current training settings and may differ from earlier runs. A
-        stage can exhaust its budget without passing. The recipe identifies the behavior being trained. The warm-start
-        column shows which stage supplies the starting checkpoint.
-      </p>
+      {swimming ? (
+        <p>
+          Start with <code>{species.stages[0].id}</code> and <code>RUN_KIND = "certify"</code>. One verified pass
+          unlocks the next stage. Repeat with a different training seed to confirm the result.{' '}
+          <Link to="/docs/aquatic-models#train-a-swimmer">How swimming certification works</Link>
+        </p>
+      ) : (
+        <p>
+          These budgets and pass criteria come from the current training settings and may differ from earlier runs. A
+          stage can exhaust its budget without passing. The recipe identifies the behavior being trained. The warm-start
+          column shows which stage supplies the starting checkpoint.
+        </p>
+      )}
       <table aria-label="Current curriculum configuration">
         <thead>
           <tr>
             <th scope="col">Stage</th>
-            <th scope="col">Recipe</th>
+            <th scope="col">{swimming ? 'Behavior ID' : 'Recipe'}</th>
             <th scope="col">Warm-start from</th>
             <th scope="col">Objective</th>
             <th scope="col">SB3 configured budget</th>
+            {swimming && <th scope="col">Verified results</th>}
           </tr>
         </thead>
         <tbody>
           {species.stages.map(stage => (
             <tr key={stage.id}>
-              <th scope="row">{stageHeading(stage)}</th>
-              <td>{formatRecipe(stage)}</td>
+              <th scope="row">{swimming ? stage.title : stageHeading(stage)}</th>
+              <td>{swimming ? <code>{stage.id}</code> : formatRecipe(stage)}</td>
               <td>{formatWarmStart(stage, headings)}</td>
               <td>{stage.description}</td>
-              <td>{formatMillions(stage.timesteps)}</td>
+              <td>{swimming ? stage.timesteps.toLocaleString('en-US') : formatMillions(stage.timesteps)}</td>
+              {swimming && (
+                <td>
+                  <SwimmingResult species={species} stage={stage} />
+                </td>
+              )}
             </tr>
           ))}
         </tbody>
@@ -251,34 +280,49 @@ export function SpeciesStages({species}: {species: Species}): React.JSX.Element 
         <ul>
           {species.stages.map(stage => (
             <li key={stage.id}>
-              <strong>{stageHeading(stage)}:</strong> {stage.passCriteria}
+              <strong>{headings.get(stage.id)}:</strong> {stage.passCriteria}
             </li>
           ))}
         </ul>
-        <h3>Backend-specific task-success semantics</h3>
-        <ul>
-          {species.successMetrics.map(metric => (
-            <li key={metric.backends.join('-')}>
-              <strong>
-                {metric.backends.map(backendLabel).join(' / ')} — {metric.label}:
-              </strong>{' '}
-              {metric.definition}
-            </li>
-          ))}
-        </ul>
-        <h3>Per-deliverable success semantics</h3>
-        <ul>
-          {species.deliverableMetrics.map(metric => (
-            <li key={`${metric.stageId}-${metric.backends.join('-')}`}>
-              <strong>
-                {metric.deliverable} ({headings.get(metric.stageId) ?? metric.stageId}) ·{' '}
-                {metric.backends.map(backendLabel).join(' / ')} — {metric.label}:
-              </strong>{' '}
-              {metric.definition}
-            </li>
-          ))}
-        </ul>
+        {!swimming && (
+          <>
+            <h3>Backend-specific task-success semantics</h3>
+            <ul>
+              {species.successMetrics.map(metric => (
+                <li key={metric.backends.join('-')}>
+                  <strong>
+                    {metric.backends.map(backendLabel).join(' / ')} — {metric.label}:
+                  </strong>{' '}
+                  {metric.definition}
+                </li>
+              ))}
+            </ul>
+            <h3>Per-deliverable success semantics</h3>
+            <ul>
+              {species.deliverableMetrics.map(metric => (
+                <li key={`${metric.stageId}-${metric.backends.join('-')}`}>
+                  <strong>
+                    {metric.deliverable} ({headings.get(metric.stageId) ?? metric.stageId}) ·{' '}
+                    {metric.backends.map(backendLabel).join(' / ')} — {metric.label}:
+                  </strong>{' '}
+                  {metric.definition}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </details>
+      {swimming && <ScreenTraining species={species} />}
+    </>
+  );
+}
+
+function SwimmingResult({species, stage}: {species: Species; stage: SpeciesStage}) {
+  const evidence = catalogStatus(species, stage);
+  return (
+    <>
+      {labels[evidence.status]}
+      {evidence.note && ` · ${evidence.note}`}
     </>
   );
 }
@@ -376,7 +420,7 @@ export default function SpeciesCatalog({species}: {species: Species}): React.JSX
     <>
       <SpeciesSpecifications species={species} />
       <SpeciesStages species={species} />
-      {(species.workflow === 'curriculum' || species.historicalResults.length > 0) && (
+      {(species.workflow === 'curriculum' || (species.workflow !== 'swim' && species.historicalResults.length > 0)) && (
         <PublishedResults species={species} />
       )}
     </>

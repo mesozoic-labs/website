@@ -55,7 +55,7 @@ Miniflare `5.20261217.1` pins `ws` to `8.23.1`. The npm override applies only to
 | What | Where it is here | Where it comes from |
 |---|---|---|
 | Model facts, stage criteria and PPO screen budgets | `src/data/species.generated.json` | The species catalog of mesozoic-labs |
-| Public certification verdicts | [Hub reader](worker/hub.ts) and [status file](worker/certification.ts) | The current public Hugging Face commit for each species, embodiment and algorithm |
+| Public land certification verdicts | [Hub reader](worker/hub.ts) and [status file](worker/certification.ts) | The current public Hugging Face commit for each species, embodiment and algorithm |
 | Published clean and dashboard replays | [Public replay reader](src/components/AnimalPage/replays.ts) | Cloudflare R2 |
 | Training videos and their first frames | `static/videos/*_ppo_*.mp4`, `static/img/posters/` | mesozoic-labs |
 | Walk videos | `static/videos/*_reference_walk.mp4`, `static/img/posters/` | The `render_review` scripts of mesozoic-labs |
@@ -71,7 +71,7 @@ The [data update](#refresh-the-data-from-mesozoic-labs) checks the [flight guide
 
 ### Hugging Face links
 
-Each model with a staged curriculum links to its species repository from **Simulations**, or from the separate Triceratops training page. [`huggingFaceRepository`](src/data/animals.ts) follows the [Labs publisher](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/hub.py) naming convention for anatomical PPO. Use the full species ID even for a short page address. For example, `/animals/triceratops` uses `triceratops_horridus` and links to `mesozoic-labs/triceratops-horridus-anatomical-ppo`.
+Each model in the land curriculum links to its species repository from **Simulations**, or from the separate Triceratops training page. [`huggingFaceRepository`](src/data/animals.ts) follows the [Labs publisher](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/hub.py) naming convention for anatomical PPO. Use the full species ID even for a short page address. For example, `/animals/triceratops` uses `triceratops_horridus` and links to `mesozoic-labs/triceratops-horridus-anatomical-ppo`.
 
 For octopuses, Quetzalcoatlus and Stegosaurus, link to the species package in `environments/<species>/` on GitHub. Verify new repository links without signing in before adding them. The site needs no access token.
 
@@ -98,16 +98,16 @@ The trained Triceratops standing preview uses one immutable public episode. Upda
 
 [Join in](https://mesozoiclabs.com/collaborate#certification) lists opportunities across land, marine and aerial species. The [Worker](worker/certification.ts) generates [certification-status.json](https://mesozoiclabs.com/certification-status.json) on demand and caches it at the edge for 15 minutes, or one minute after a partial check. Open the page again after that interval to see newly published releases. Changes to model requirements and archived trials arrive with the [model data update](.github/workflows/labs-data.yml).
 
-- `behaviors` has one row per catalog deliverable. The [board and simulation badges](src/data/certification.ts) use the same public Hugging Face snapshot. The training catalog supplies the requirements. Running a private job, committing a historical result or uploading a video cannot establish a public certification.
-- **Ready to contribute** offers reviews of compatible previews, replication when seed requirements increase and recertification of retired passes. A missing next stage can appear when its parent has public certification in the same model revision. Check with the team about checkpoint access and work in progress. A missing first stage or a failed lookup alone never creates a training request.
-- **Verify a result** by following **Hugging Face record** to the exact commit checked. In the JSON, `mesozoic-certification/v2` identifies the new format, `source` is `huggingface` and each row includes `hubRevision` and `verdict`. The separate `catalogCommit` identifies the requirements. Unavailable counts and revisions are null. The file omits training seed IDs, run IDs and checkpoint paths.
-- `studies` covers independent PPO training and scripted checks. Independent training tasks and their default budgets come from `workflow` and `screen_budgets` in the version 7 catalog. [studies.ts](src/data/studies.ts) supplies short notebook runs, scripted checks and guide links. The site reads recorded measurements from the synced validation files. Passing a scripted check does not certify a policy. [Coverage tests](tests/certification.test.mjs) flag a collection animal missing from the board.
+- `behaviors` has one row per catalog deliverable. The [board and simulation badges](src/data/certification.ts) share the same verdicts. Staged land models use the latest public Hugging Face release for their species and embodiment. Swimmers use the reviewed paired results in the training catalog. The land publisher does not support swim certificates.
+- **Ready to contribute** offers preview reviews, replication of provisional results, improvements after verified failures and recertification of retired passes. A missing land stage becomes available only after its parent passes at the same Hub revision. Swimmers begin at Hold. One verified paired pass unlocks the next swim stage and a second distinct passing seed confirms replication. Ask the team about checkpoint access and work in progress.
+- **Verify a result** by following **Hugging Face record** to the exact land model commit checked. In the `mesozoic-certification/v2` file, `source` identifies the authority by habitat and on each row. `hubRevision` tracks the public land model revision. `catalogCommit` identifies the requirements and reviewed swim results. Unknown counts and unavailable revisions are null. The file omits training seed IDs, run IDs and checkpoint paths.
+- `studies` covers standalone walk and flight tasks. A swimmer’s independent screen is an option inside its own certification task. The historical marine trials remain on the simulations pages, outside the board and status file. Independent training tasks and their default budgets come from `workflow` and `screen_budgets` in the version 7 catalog. [studies.ts](src/data/studies.ts) supplies short notebook runs, scripted checks and guide links. The site reads recorded measurements from the synced validation files. Passing a scripted check does not certify a policy. [Coverage tests](tests/certification.test.mjs) flag a collection animal missing from the board.
 
 Run `npm run build` and `npm run serve` for a local preview. The build generates `build/certification-status.json` with the same code. To refresh that snapshot alone, run `node scripts/certification-status.mjs` after the build. Only public metadata is requested. Offline builds still show the catalog and studies. A mismatched catalog revision or a snapshot older than a day suppresses live recommendations.
 
 ### Published replays
 
-The manual publishing workflow selects one episode for each behavior and publishes both views to R2 and Hugging Face. Opening the **Simulations** page of a model with a staged curriculum or the legacy Triceratops **Movement tests** requests the public `latest.json` for each anatomical PPO deliverable (`hold`, `recover`, `locomote`, `follow_direction`). For example, the Tyrannosaurus walk uses
+The manual publishing workflow selects one episode for each behavior and publishes both views to R2 and Hugging Face. Opening the **Simulations** page of a model in the land curriculum or the legacy Triceratops **Movement tests** requests the public `latest.json` for each anatomical PPO deliverable (`hold`, `recover`, `locomote`, `follow_direction`). For example, the Tyrannosaurus walk uses
 
 ```text
 https://media.mesozoiclabs.com/replays/tyrannosaurus_rex/anatomical/ppo/locomote/latest.json
@@ -120,7 +120,7 @@ Allow browser reads from `https://mesozoiclabs.com`, `https://www.mesozoiclabs.c
 
 #### How release badges work
 
-Training Ops verifies each group before publishing it to Hugging Face. The [Hub reader](worker/hub.ts) lists public models under `mesozoic-labs` and reads the files for each behavior at that repository’s commit SHA. Anatomical and robot PPO models have separate repositories. The website never reads weights or queries private jobs. Private or gated uploads cannot establish a public pass.
+Training Ops verifies each land group before publishing it to Hugging Face. The [Hub reader](worker/hub.ts) lists public models under `mesozoic-labs` and reads the files for each behavior at that repository’s commit SHA. Anatomical and robot PPO models have separate repositories. The website never reads weights or queries private jobs. Private or gated uploads cannot establish a public pass.
 
 - [Group verification](worker/hubEvidence.ts) checks `<behavior>/release.json` for the species, embodiment, algorithm, behavior, gate, default seed and distinct passing runs. The `replay.json` at the same revision must agree on the release status and seed counts and supply the recorded model revisions. An explicit preview without a group remains a preview. Missing or conflicting evidence cannot earn **Ready**.
 - `certified` means one passing training seed. `replicated` means at least two. **Ready** requires enough passing seeds for the release and current catalog, with matching gate kind, physics and policy interface revisions. A visual-only change is compatible.
@@ -138,7 +138,7 @@ Each nonempty field from the manifest takes precedence over the corresponding si
 
 Each animal opens on **Overview**. **Behaviors** lists the model’s movements and any recordings under each one. Back and reload restore the tab for that visit and leave all recordings closed. **Ready** means a verified result meets the current model’s certification requirements for that behavior. The other behaviors show **Preview** with a short reason. Scripted trials always show **Preview**.
 
-The plant is the simulated body and its controls. Each curriculum model shows its current physics, policy interface and visual revisions. Walk, swim and glide pages show independent PPO budgets and evaluation metrics. Each replay shows only the revisions documented for the recording. An older physics or policy interface revision gets an **Older plant** label. A visual change alone does not affect compatibility.
+The plant is the simulated body and its controls. Each land curriculum model shows its current physics, policy interface and visual revisions. Swimmers have a four-stage curriculum with paired tests and separate PPO screens. Walk and glide pages show independent PPO budgets and evaluation metrics. Each replay shows only the revisions documented for the recording. An older physics or policy interface revision gets an **Older plant** label. A visual change alone does not affect compatibility.
 
 To share a trial before a model is ready, include a public, silent MP4 in `static/videos/` with a unique name starting with `preview-`. Add one entry to the `replayPreviews` array in [src/data/replayPreviews.ts](src/data/replayPreviews.ts) in the same pull request. For example, a walking trial might use
 

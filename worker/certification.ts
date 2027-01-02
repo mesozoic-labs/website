@@ -17,7 +17,7 @@ export async function generateStatus(check?: Check) {
       ...(await Promise.all(
         batch.map(async target => {
           const {model, stage} = target;
-          return assess(target, await read(model, stage));
+          return assess(target, model.workflow === 'curriculum' ? await read(model, stage) : null);
         }),
       )),
     );
@@ -27,7 +27,7 @@ export async function generateStatus(check?: Check) {
     source,
     catalogCommit: commit,
     checkedAt: new Date().toISOString(),
-    unavailable: assessments.some(row => row.evidence.status === 'unverified'),
+    unavailable: assessments.some(row => row.model.workflow === 'curriculum' && row.evidence.status === 'unverified'),
     behaviors: behaviorRows(assessments).map(publicRow),
     studies: STUDIES.map(({species, embodiment, habitat, stage, status, validationPassed, guide, title, budget}) => ({
       species,

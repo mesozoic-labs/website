@@ -4,7 +4,7 @@ import {ANIMAL_COLLECTION} from '../src/data/animals.ts';
 import {ALL_MODELS, SCREEN_MODELS, requireModel} from '../src/data/species.ts';
 import {assess, behaviorRows, readStatus, targets} from '../src/data/certification.ts';
 import {generateStatus, certificationFile} from '../worker/certification.ts';
-import {STUDIES} from '../src/data/studies.ts';
+import {STUDIES, screenCommand} from '../src/data/studies.ts';
 import config from '../cloudflare.config.ts';
 
 const model = requireModel('velociraptor_mongoliensis', 'anatomical');
@@ -27,11 +27,17 @@ test('every collection animal has work in its own habitat and only registered de
   const expected = ALL_MODELS.flatMap(m =>
     m.stages.filter(s => s.deliverable).map(s => [m.species, m.embodiment, s.id]),
   );
-  assert.deepEqual(requests, expected);
+  assert.deepEqual(
+    requests,
+    expected.filter(([slug, kind]) => requireModel(slug, kind).workflow === 'curriculum'),
+  );
   assert.deepEqual(
     snapshot.behaviors.map(b => [b.species, b.embodiment, b.stage]),
     expected,
   );
+  for (const row of snapshot.behaviors) {
+    assert.equal(row.source, row.habitat === 'marine' ? 'catalog' : 'huggingface');
+  }
   const names = new Set([...targets(ALL_MODELS).map(({model}) => model.speciesName), ...STUDIES.map(s => s.name)]);
   assert.deepEqual(names, new Set(ANIMAL_COLLECTION.map(a => a.scientificName)));
   for (const study of snapshot.studies) {
@@ -42,18 +48,27 @@ test('every collection animal has work in its own habitat and only registered de
     assert.ok(!snapshot.behaviors.some(row => row.species === study.species && row.embodiment === study.embodiment));
   }
   for (const species of ['keuppia_levante', 'nanaimoteuthis_haggarti']) {
-    const trials = snapshot.studies.filter(
-      s => s.habitat === 'marine' && s.species === species && s.status === 'training',
-    );
+    const swimmer = requireModel(species, 'anatomical');
+    const rows = snapshot.behaviors.filter(row => row.species === species);
     assert.deepEqual(
-      trials.map(s => s.stage),
-      ['hold', 'locomote', 'follow_direction', 'recover'],
+      rows.map(row => row.stage),
+      swimmer.stages.map(stage => stage.id),
     );
+    for (const row of rows) {
+      assert.equal(row.habitat, 'marine');
+      assert.equal(row.hubRevision, null);
+      assert.equal(row.requiredSeeds, 2);
+      assert.ok(screenCommand(swimmer, row.stage).includes('RUN_KIND = "screen"'));
+    }
+    assert.ok(!snapshot.studies.some(study => study.species === species));
   }
+  assert.doesNotMatch(JSON.stringify(snapshot), /arm_curl|fin_trials|Arm curl|Fin strokes/);
   const training = snapshot.studies.filter(s => s.status === 'training');
   assert.deepEqual(
     training.map(s => [s.species, s.stage, s.budget]),
-    SCREEN_MODELS.flatMap(m => Object.entries(m.screenBudgets).map(([stage, budget]) => [m.species, stage, budget])),
+    SCREEN_MODELS.filter(m => m.workflow !== 'swim').flatMap(m =>
+      Object.entries(m.screenBudgets).map(([stage, budget]) => [m.species, stage, budget]),
+    ),
   );
   assert.ok(
     training.some(s => s.habitat === 'aerial' && s.species === 'quetzalcoatlus_northropi' && s.stage === 'glide'),
@@ -61,10 +76,11 @@ test('every collection animal has work in its own habitat and only registered de
   assert.ok(training.some(s => s.habitat === 'land' && s.species === 'stegosaurus_stenops' && s.stage === 'locomote'));
 });
 
-test('each independent model offers short PPO runs and a separate scripted study', () => {
-  const steps = {swim: 5120, glide: 800, walk: 168};
-  const anchors = {swim: 'train-in-open-water', glide: 'train-a-glide', walk: 'train-a-walking-policy'};
+test('standalone walk and flight models offer short PPO runs and a separate scripted study', () => {
+  const steps = {glide: 800, walk: 168};
+  const anchors = {glide: 'train-a-glide', walk: 'train-a-walking-policy'};
   for (const {species, workflow, embodiment} of SCREEN_MODELS) {
+    if (workflow === 'swim') continue;
     const studies = STUDIES.filter(s => s.species === species);
     assert.equal(new Set(studies.map(s => s.stage)).size, studies.length, species);
     const trial = studies.find(s => s.status === 'scripted');
@@ -89,6 +105,118 @@ function evaluate(releases = {}, models = [model]) {
     ),
   );
 }
+
+function pairedResult(stage, seeds = 1) {
+  const replicated = seeds >= stage.certificationSeeds;
+  return {
+    algorithm: 'PPO',
+    backend: 'stable-baselines3',
+    provenance: {modelRevisionStatus: 'current', verificationStatus: 'verified'},
+    stages: [
+      {id: stage.id, gateKind: stage.gateKind, currentGateKind: stage.gateKind, gateRetired: false, passed: true},
+    ],
+    deliverables: [
+      {
+        stageId: stage.id,
+        gateKind: stage.gateKind,
+        runKind: 'certify',
+        pilot: false,
+        panelPassed: true,
+        certificationEligible: true,
+        recordedCertified: true,
+        certified: true,
+        provisional: !replicated,
+        replicated,
+        replicationCount: seeds,
+        certificationSeeds: stage.certificationSeeds,
+        certificationStatus: replicated ? 'replicated' : 'provisional',
+      },
+    ],
+  };
+}
+
+test('one verified paired swim pass unlocks the next stage, replication requires distinct seeds', () => {
+  for (const swimmer of ALL_MODELS.filter(m => m.workflow === 'swim')) {
+    const [hold, recover, locomote, follow] = swimmer.stages;
+    const statuses = (...historicalResults) =>
+      evaluate({hold: pass}, [{...swimmer, historicalResults}]).map(r => r.status);
+    assert.deepEqual(statuses(), ['train', 'blocked', 'blocked', 'blocked']);
+    const one = pairedResult(hold);
+    assert.deepEqual(statuses(one, one), ['replicate', 'train', 'blocked', 'blocked']);
+    assert.deepEqual(statuses(pairedResult(hold, 2)), ['certified', 'train', 'blocked', 'blocked']);
+    assert.deepEqual(statuses(one, pairedResult(recover)), ['replicate', 'replicate', 'train', 'blocked']);
+    assert.deepEqual(statuses(pairedResult(recover, 2), pairedResult(locomote, 2)), [
+      'train',
+      'blocked',
+      'blocked',
+      'blocked',
+    ]);
+    assert.deepEqual(
+      statuses(...swimmer.stages.map(s => pairedResult(s, 2))),
+      swimmer.stages.map(() => 'certified'),
+    );
+    assert.ok(screenCommand(swimmer, follow.id).includes('TOTAL_TIMESTEPS = 5120'));
+    for (const patch of [
+      {runKind: 'screen'},
+      {pilot: true},
+      {panelPassed: false},
+      {recordedCertified: false},
+      {certificationEligible: false},
+      {gateKind: 'other'},
+      {replicationCount: 0},
+      {certificationSeeds: 1},
+    ]) {
+      const result = pairedResult(hold);
+      Object.assign(result.deliverables[0], patch);
+      assert.equal(statuses(result)[1], 'blocked');
+    }
+    for (const patch of [{modelRevisionStatus: 'historical'}, {verificationStatus: 'unverified'}]) {
+      const result = pairedResult(hold);
+      Object.assign(result.provenance, patch);
+      assert.equal(statuses(result)[1], 'blocked');
+    }
+    const retired = pairedResult(hold);
+    retired.stages[0].gateRetired = true;
+    assert.equal(statuses(retired)[1], 'blocked');
+  }
+});
+
+test('a verified failed paired test suggests improvement without unlocking the next swim stage', () => {
+  const swimmer = requireModel('keuppia_levante', 'anatomical');
+  const failed = pairedResult(swimmer.stages[0], 0);
+  failed.stages[0].passed = false;
+  Object.assign(failed.deliverables[0], {
+    panelPassed: false,
+    recordedCertified: false,
+    certified: false,
+    provisional: false,
+    certificationStatus: 'uncertified',
+  });
+  const [hold, recover] = evaluate({hold: pass}, [{...swimmer, historicalResults: [failed]}]);
+  assert.equal(hold.hubRevision, null);
+  assert.equal(hold.evidence.status, 'uncertified');
+  assert.equal(hold.action, 'improve');
+  assert.equal(recover.status, 'blocked');
+});
+
+test('a status file cannot introduce marine evidence absent from the pinned catalog', async () => {
+  const snapshot = await generateStatus(async () => null);
+  const read = result => readStatus(result, ALL_MODELS, snapshot.catalogCommit);
+  assert.ok(read(snapshot));
+  for (const patch of [
+    {habitat: 'land'},
+    {source: 'huggingface'},
+    {hubRevision},
+    {verdict: 'unverified'},
+    {verdict: 'uncertified', status: 'improve', action: 'improve'},
+    {verdict: 'replicated', status: 'certified', action: null, passingSeeds: 2},
+  ]) {
+    const changed = structuredClone(snapshot);
+    const marine = changed.behaviors.find(row => row.habitat === 'marine' && row.stage === 'hold');
+    Object.assign(marine, patch);
+    assert.equal(read(changed), null);
+  }
+});
 
 test('distinguish missing, review, replication, re-certification and unlocked work', () => {
   const [hold, recover] = evaluate();
@@ -143,7 +271,7 @@ test('a different model cannot unlock a child and non-deliverables never become 
   );
 });
 
-test('neither a catalog pass nor failure can supply the public verdict', async () => {
+test('neither a catalog pass nor failure can supply a land verdict', async () => {
   const run = {
     provenance: {verificationStatus: 'verified', modelRevisionStatus: 'current'},
     stages: [{id: 'hold', currentGateKind: 'test', passed: true}],
@@ -191,6 +319,7 @@ test('a partial lookup keeps other reviews. Reject stale, inconsistent or mismat
   assert.equal(read({...snapshot, behaviors: snapshot.behaviors.slice(1)}), null);
   for (const patch of [
     {stage: 'broken'},
+    {source: 'catalog'},
     {hubRevision: '../main'},
     {hubRevision: null},
     {verdict: 'certified'},
@@ -223,7 +352,7 @@ test('serve a single cached aggregate, respect HEAD, and do not forward user par
   assert.equal(result.unavailable, false);
   assert.ok(result.studies.some(study => study.status === 'training'));
   assert.equal(first.headers.get('Cache-Control'), 'public, max-age=900');
-  assert.equal(result.source, 'huggingface');
+  assert.deepEqual(result.source, {land: 'huggingface', marine: 'catalog'});
   assert.equal(calls.mock.callCount(), 1);
   const total = calls.mock.callCount();
   const second = await certificationFile(new Request(url, {method: 'HEAD'}), cache);
@@ -233,7 +362,7 @@ test('serve a single cached aggregate, respect HEAD, and do not forward user par
   assert.equal((await certificationFile(new Request(url, {method: 'POST'}), cache)).status, 405);
 });
 
-test('all stages come from one public Hub revision, with no lookup on the media host', async t => {
+test('all land stages for a model come from one public Hub revision, with no lookup on the media host', async t => {
   const repo = 'mesozoic-labs/velociraptor-mongoliensis-anatomical-ppo';
   const listing = 'https://huggingface.co/api/models?author=mesozoic-labs&full=true';
   const group = {
@@ -301,10 +430,14 @@ test('all stages come from one public Hub revision, with no lookup on the media 
   broken = true;
   const second = await generateStatus();
   assert.equal(second.unavailable, true);
-  assert.ok(second.behaviors.every(row => row.status !== 'certified' && !row.action));
+  assert.ok(
+    second.behaviors.filter(row => row.habitat === 'land').every(row => row.status !== 'certified' && !row.action),
+  );
 });
 
-test('invalid or unavailable Hub listings suppress certification and retry quickly', async t => {
+test('invalid or unavailable Hub listings suppress only land certification and retry quickly', async t => {
+  const marineRows = snapshot => snapshot.behaviors.filter(row => row.habitat === 'marine');
+  const pinned = marineRows(await generateStatus(async () => null));
   const responses = [
     new Response(null, {status: 429}),
     Response.json({}),
@@ -319,6 +452,12 @@ test('invalid or unavailable Hub listings suppress certification and retry quick
     assert.equal(result.headers.get('Cache-Control'), 'public, max-age=60');
     const snapshot = await result.json();
     assert.equal(snapshot.unavailable, true);
-    assert.ok(snapshot.behaviors.every(row => !row.action && row.verdict === 'unverified'));
+    assert.ok(
+      snapshot.behaviors
+        .filter(row => row.habitat === 'land')
+        .every(row => !row.action && row.verdict === 'unverified'),
+    );
+    assert.deepEqual(marineRows(snapshot), pinned);
+    assert.ok(readStatus(snapshot, ALL_MODELS, snapshot.catalogCommit));
   }
 });

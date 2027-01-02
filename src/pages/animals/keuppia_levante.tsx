@@ -4,7 +4,8 @@ import Layout from '@theme/Layout';
 import {profileTitle} from '@site/src/components/AnimalPage/metadata';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
-import {BehaviorStatus} from '@site/src/components/AnimalPage/BehaviorStatus';
+import {ActiveModelBehaviors} from '@site/src/components/AnimalPage';
+import {requireModel} from '@site/src/data/species';
 import {marineStudy, ScriptedReplay} from '@site/src/components/AnimalPage/ScriptedReplay';
 import {Trial, TrialResults} from '@site/src/components/AnimalPage/Trial';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
@@ -89,7 +90,6 @@ export function KeuppiaStudy({simulations = false}: {simulations?: boolean}) {
                   ['Tip offset after release', `${(measurements.tip_return_error_m * 1000).toFixed(2)} mm`],
                 ]}
               >
-                <BehaviorStatus status="scripted" />
                 <p className={styles.measureText}>
                   Keuppia lived in the sea. To isolate the arm mechanism, this trial fixes the model’s body to a dry
                   deck. The tendons end 3.5 cm short of the tip, leaving it free to bend. The final offset measures how
@@ -98,6 +98,10 @@ export function KeuppiaStudy({simulations = false}: {simulations?: boolean}) {
                 </p>
                 <Link to="/docs/models/keuppia_levante/anatomical#train-in-open-water">Train in open water</Link>
               </TrialResults>
+              <ActiveModelBehaviors
+                model={requireModel('keuppia_levante', 'anatomical')}
+                heading="Open-water training"
+              />
             </>
           }
         >

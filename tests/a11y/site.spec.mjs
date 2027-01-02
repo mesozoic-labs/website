@@ -412,7 +412,7 @@ test('Join in separates preview reviews from training and filters the certificat
   await expectNoOverflow(page);
 });
 
-test('Join in opens the next eligible land task and keeps studies usable when the file is unavailable', async ({
+test('Join in opens the next eligible land task and keeps marine curricula available without the status file', async ({
   page,
 }) => {
   const snapshot = await holdSnapshot({status: 'replicated', passingSeeds: 2});
@@ -436,6 +436,14 @@ test('Join in opens the next eligible land task and keeps studies usable when th
   await expect(page.getByText(/Some land results are unavailable/)).toBeVisible();
   await expect(ready).not.toContainText('Train Recover');
   await expect(ready).toContainText('Quetzalcoatlus');
+  const board = page.getByRole('region', {name: 'Behavior certification board'});
+  await expect(board).not.toContainText(/experimental/i);
+  await board.getByRole('combobox', {name: 'Habitat'}).selectOption({label: 'Marine'});
+  const table = board.getByRole('table', {name: 'Certification by model and behavior'});
+  for (const species of [/Keuppia/, /Nanaimoteuthis/]) {
+    await expect(table.getByRole('button', {name: species})).toHaveCount(4);
+    await expect(ready.getByRole('button', {name: species})).toBeVisible();
+  }
 });
 
 test('Join in separates independent PPO training and scripted trials from certifications', async ({page}) => {
@@ -447,26 +455,35 @@ test('Join in separates independent PPO training and scripted trials from certif
   const table = board.getByRole('table', {name: 'Certification by model and behavior'});
 
   await habitat.selectOption({label: 'Marine'});
-  await expect(table).not.toBeVisible();
+  await expect(table).toBeVisible();
+  await expect(table.getByRole('button')).toHaveCount(8);
+  await expect(table.getByRole('button', {name: /Blocked/})).toHaveCount(6);
+  await expect(studies).not.toBeVisible();
+  await expect(board).not.toContainText(/Arm curl|Fin strokes|experimental/i);
   await expect(ready).toContainText('Nanaimoteuthis');
   await expect(ready).not.toContainText('Quetzalcoatlus');
-  await ready.getByRole('button', {name: /Keuppia/}).press('Enter');
+  await ready.getByRole('button', {name: /Train Hold.*Keuppia/}).press('Enter');
   const swimmer = page.getByRole('dialog', {name: /Keuppia/});
-  await swimmer.getByRole('combobox', {name: 'Behavior'}).selectOption({label: 'Follow direction'});
-  await expect(swimmer).toContainText('PPO training');
-  await expect(swimmer.getByRole('link', {name: 'Study guide'})).toHaveAttribute(
+  await expect(swimmer.locator('pre')).toContainText('RUN_KIND = "certify"');
+  await expect(swimmer.getByRole('link', {name: /Hugging Face record/})).toHaveCount(0);
+  await expect(swimmer.getByRole('link', {name: 'View simulations'})).toHaveAttribute(
     'href',
-    '/docs/models/keuppia_levante/anatomical#train-in-open-water',
+    '/animals/keuppia_levante/simulations#movements-hold',
   );
-  await expect(swimmer.locator('pre')).toContainText('follow_direction');
+  await swimmer.getByRole('combobox', {name: 'Run kind'}).selectOption('screen');
+  await expect(swimmer.locator('pre')).toContainText('RUN_KIND = "screen"');
+  await expect(swimmer.locator('pre')).toContainText('TOTAL_TIMESTEPS = 5120');
   await expect(swimmer.getByRole('link', {name: /Colab/})).toBeVisible();
   await expect(swimmer.getByRole('link', {name: /GitHub Actions/})).toHaveAttribute(
     'href',
     '/docs/getting-started/quick-start#train-with-github-actions',
   );
-  await swimmer.getByRole('combobox', {name: 'Behavior'}).selectOption({label: 'Arm curl'});
-  await expect(swimmer).toContainText('Scripted');
-  await expect(swimmer.getByRole('link', {name: /Colab|GitHub Actions/})).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await table.getByRole('button', {name: /Keuppia.*Recover/}).press('Enter');
+  await expect(swimmer).toContainText('Blocked');
+  await expect(swimmer.locator('pre')).toContainText('BEHAVIOR = "recover"');
+  await expect(swimmer.locator('pre')).toContainText('RUN_KIND = "screen"');
+  await expect(swimmer.getByRole('combobox')).toHaveCount(0);
   await expectNoOverflow(page);
   await page.keyboard.press('Escape');
 
@@ -482,6 +499,11 @@ test('Join in separates independent PPO training and scripted trials from certif
     '/docs/models/quetzalcoatlus_northropi/anatomical#train-a-glide',
   );
   await expect(flight.getByRole('link', {name: /Colab/})).toBeVisible();
+  for (const behavior of ['hold', 'recover', 'locomote', 'follow_direction']) {
+    await flight.getByRole('combobox', {name: 'Behavior'}).selectOption(behavior);
+    await expect(flight.locator('pre')).toContainText(`BEHAVIOR = "${behavior}"`);
+    await expect(flight.locator('pre')).toContainText('RUN_KIND = "screen"');
+  }
   await flight.getByRole('combobox', {name: 'Behavior'}).selectOption({label: 'Level glide'});
   await expect(flight).toContainText('Scripted trial');
   await expect(flight.getByRole('link', {name: 'Study guide'})).toHaveAttribute(
@@ -522,7 +544,7 @@ test('Join in separates independent PPO training and scripted trials from certif
     select.value = 'marine';
     select.dispatchEvent(new Event('change', {bubbles: true}));
   });
-  await expect(studies).toContainText('Keuppia');
+  await expect(table).toContainText('Keuppia');
   await expect(board.getByRole('dialog')).toHaveCount(0);
 });
 
@@ -1455,8 +1477,12 @@ for (const [slug, label] of [
     await expect(page).toHaveURL(path + '/simulations#measurements');
     await expectSpeciesPages(page, slug, 'Simulations');
     await expect(panel.locator('#measurements')).toBeInViewport();
-    await expect(panel.getByText('Preview', {exact: true})).toBeVisible();
-    await expect(panel.getByText('Scripted study', {exact: true})).toBeVisible();
+    await expect(panel.getByRole('heading', {name: 'Open-water training'})).toBeVisible();
+    const stages = panel.locator('article[aria-labelledby^="movements-"]');
+    await expect(stages).toHaveCount(4);
+    await expect(stages.locator('[data-status="missing"]')).toHaveCount(4);
+    await expect(panel.getByRole('link', {name: /Hugging Face record/})).toHaveCount(0);
+    await expect(panel.locator('[data-status="scripted"]')).toHaveCount(0);
     await playAndStop();
   });
 }

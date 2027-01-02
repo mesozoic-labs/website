@@ -1,5 +1,6 @@
 import {useContext, useEffect, useId, useState} from 'react';
 import type {Species, SpeciesStage} from '@site/src/data/species';
+import {usesPublishedReplay} from '../../data/certification';
 import {BehaviorsActive} from './AnimalTabs';
 import {StudyRecording} from './MovementStudy';
 import {ReplayChoice} from './ReplayChoice';
@@ -9,7 +10,7 @@ import styles from './replays.module.css';
 // The media manifest only supplies the recording and its description.
 // AnimalTabs remounts this panel on every visit and model change.
 export function usePublishedReplay(model: Species, stage: SpeciesStage) {
-  const enabled = useContext(BehaviorsActive) && model.embodiment === 'anatomical' && stage.deliverable;
+  const enabled = useContext(BehaviorsActive) && usesPublishedReplay(model) && stage.deliverable;
   const [release, setRelease] = useState<Replay | null>();
 
   useEffect(() => {
