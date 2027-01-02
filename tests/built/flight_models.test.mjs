@@ -8,6 +8,30 @@ import trial from '../../src/data/studies/quetzalcoatlus_northropi/validation.js
 const page = path => readFileSync(new URL(`../../build/${path}.html`, import.meta.url), 'utf8');
 const route = 'animals/quetzalcoatlus_northropi';
 
+test('the aerial training guide connects the four tasks to their trainer and the scripted comparison', () => {
+  const guide = page('docs/flight-models');
+  assert.ok(guide.includes('id="train-aerial-behaviors"'));
+  for (const from of [
+    'docs/training/recipes',
+    'docs/models/quetzalcoatlus_northropi/anatomical',
+    route + '/simulations',
+  ]) {
+    assert.ok(page(from).includes('href="/docs/flight-models#train-aerial-behaviors"'), from);
+  }
+  const repo = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/';
+  for (const href of [
+    repo + 'shared/train_aerial.py',
+    repo + 'quetzalcoatlus_northropi/README.md#train-the-aerial-behaviors',
+    '/docs/training/recipes',
+    '/' + route + '/simulations#bank',
+  ]) {
+    assert.ok(guide.includes(`href="${href}"`), href);
+  }
+  for (const behavior of ['hold', 'recover', 'locomote', 'follow_direction']) {
+    assert.ok(guide.includes(`<code>${behavior}</code>`), behavior);
+  }
+});
+
 test('the flight guide links the study to its fossils and reports the recorded trial', () => {
   const guide = page('docs/flight-models');
   const fossil = route + '/fossils';

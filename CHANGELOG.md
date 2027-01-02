@@ -12,6 +12,7 @@ The [README](README.md#versions) explains how to make a new version.
 
 ### Added
 
+- [Train four experimental gliding behaviors](https://mesozoiclabs.com/docs/flight-models#train-aerial-behaviors) with *Quetzalcoatlus*. Compare a policy with fixed wing settings, then check whether the model actually turns.
 - Turn [*Quetzalcoatlus northropi*](https://mesozoiclabs.com/animals/quetzalcoatlus_northropi) to see how its long fingers support the wings. Watch a [scripted glide and bank recovery](https://mesozoiclabs.com/animals/quetzalcoatlus_northropi/simulations), [compare the descent with free fall](https://mesozoiclabs.com/docs/flight-models) and follow the pterosaur in the [Playground](https://mesozoiclabs.com/play/quetzalcoatlus/).
 - Published replays appear under the matching behavior. Switch between the clean recording and its dashboard, check the recorded plant, or open that behavior on Hugging Face.
 - Switch between **Animal profile**, **Fossil record** and **Simulations** for all eleven species. Start a glide, walk, balance trial, arm curl or swim from the profile. Follow the fossil evidence to a recording, measurements and project code.

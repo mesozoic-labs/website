@@ -92,7 +92,9 @@ With a 5° initial bank, feedback reduced the largest bank angle in the last sec
 
 ## Gymnasium task
 
-The experimental [GlideEnv](https://github.com/mesozoic-labs/mesozoic-labs/blob/653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi/env.py) runs directly from source. It has no registered Gymnasium ID or notebook entry. At reset it samples a bank uniformly from −5° to +5°. A positive bank raises the left wing.
+The original [GlideEnv](https://github.com/mesozoic-labs/mesozoic-labs/blob/653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi/env.py) runs directly from source and has no registered Gymnasium ID. At reset it samples a bank uniformly from −5° to +5°. A positive bank raises the left wing.
+
+The inputs and reward below describe the recorded bank test. The four [aerial training tasks](/docs/flight-models#train-aerial-behaviors) use a separate [AerialEnv](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/shared/aerial.py). It keeps both pitch controls and adds three errors to the observation, for 21 values in all. The errors measure airspeed, descent rate and course relative to the command.
 
 | Input or output | Meaning |
 | --- | --- |

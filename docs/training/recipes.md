@@ -8,8 +8,11 @@ description: Train a land model to stand, recover, walk and follow a direction. 
 All land models support hold, recover, locomote and follow direction. Each behavior has a policy and its own gate. Later behaviors can
 reuse certified checkpoints from earlier stages. This page owns that vocabulary and workflow;
 the [PPO](ppo.md), [SAC](sac.md) and [hyperparameter](hyperparameters.md)
-pages link here instead of re-explaining it. The SB3 notebook also supports [experimental open-water training](/docs/aquatic-models#train-the-preliminary-control-tasks)
-for both cephalopods.
+pages link here instead of re-explaining it.
+
+For experimental tasks, see [open-water training](/docs/aquatic-models#train-the-preliminary-control-tasks)
+for both cephalopods or [aerial training](/docs/flight-models#train-aerial-behaviors)
+for *Quetzalcoatlus*. The flight tasks use a separate notebook. Each can start from scratch.
 
 ## One chain, four deliverables {#one-trunk-one-leaf-per-behavior}
 

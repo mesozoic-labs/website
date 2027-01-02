@@ -77,6 +77,7 @@ function MovementTests() {
         <nav className={styles.trialLinks} aria-label="Flight comparisons">
           <Link to="#movements">Wing tilt and lift</Link>
           <Link to="#bank">Bank correction</Link>
+          <Link to="/docs/flight-models#train-aerial-behaviors">Train aerial behaviors</Link>
         </nav>
       </TrialResults>
       <section aria-labelledby="movements">
