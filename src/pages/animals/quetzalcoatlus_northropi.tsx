@@ -13,7 +13,10 @@ import FlightRecording, {flightSource, glideRecording} from '@site/src/component
 import {QUETZALCOATLUS, simulationPath} from '@site/src/data/animals';
 import trial from '@site/src/data/studies/quetzalcoatlus_northropi/validation.json';
 
-const study = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/quetzalcoatlus_northropi/';
+// The catalog snapshot predates flight. Use the exact experiment behind the measurements.
+const experiment = '653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi';
+const repository = 'https://github.com/mesozoic-labs/mesozoic-labs/';
+const study = repository + 'blob/' + experiment + '/';
 const model = '/docs/models/quetzalcoatlus_northropi/anatomical';
 const {src: glide, label: glideLabel} = glideRecording;
 const trials = [
@@ -55,11 +58,11 @@ function MovementTests() {
         caption="Gravity and airflow determine the descent. Both recordings use scripts. The study has no published policy."
         guide="/docs/flight-models#run-the-experiment"
         guideLabel="Run this trial"
-        code="https://github.com/mesozoic-labs/mesozoic-labs/tree/main/examples/quetzalcoatlus_northropi"
+        code={repository + 'tree/' + experiment}
         recording={flightSource(glide)}
       />
       <TrialResults
-        source="https://github.com/mesozoic-labs/mesozoic-labs/blob/653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi/validation.json"
+        source={study + 'validation.json'}
         values={[
           ['Trial duration', trial.simulation_seconds + ' s'],
           ['Forward travel', trial.glide.forward_m.toFixed(2) + ' m'],
@@ -235,7 +238,7 @@ export function QuetzalcoatlusStudy({simulations = false}: {simulations?: boolea
             <p>
               The visible membrane curves around the body. Two simpler panels determine the forces on the wings.{' '}
               <Link to={model}>Explore the anatomy and flight model</Link> ·{' '}
-              <a href="https://github.com/mesozoic-labs/mesozoic-skins/tree/main/quetzalcoatlus_northropi/sculpt">
+              <a href="https://github.com/mesozoic-labs/mesozoic-skins/tree/a0e9a5cd9db83ef5c7ac73481c3bf098044c4ab8/quetzalcoatlus_northropi/sculpt">
                 How the skin was made
               </a>
             </p>

@@ -77,7 +77,7 @@ and free fall from the same experiment's validation.json.
 /videos/quetzalcoatlus_northropi_anatomical_reference_glide.mp4
 /videos/quetzalcoatlus_northropi_anatomical_bank_recovery.mp4
 https://github.com/mesozoic-labs/mesozoic-labs/tree/653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi
-https://github.com/mesozoic-labs/mesozoic-skins/tree/main/quetzalcoatlus_northropi/sculpt
+https://github.com/mesozoic-labs/mesozoic-skins/tree/a0e9a5cd9db83ef5c7ac73481c3bf098044c4ab8/quetzalcoatlus_northropi/sculpt
 
 The wing proportions draw on Andres & Langston (2021) and Witton &
 Habib (2010). The crest, colors and membrane outline are reconstructions.

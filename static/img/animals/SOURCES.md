@@ -28,7 +28,7 @@ The 75 cm robot plate is a crop from the original design study. [Original study 
 
 ## Quetzalcoatlus glide
 
-Mesozoic Labs rendered the [flight model](https://github.com/mesozoic-labs/mesozoic-labs/tree/653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi) in MuJoCo 3.10.0 with a [textured skin from Blender](https://github.com/mesozoic-labs/mesozoic-skins/tree/main/quetzalcoatlus_northropi/sculpt). The head, crest, membrane outline and markings are reconstruction choices. The skin follows the shoulders while the simulation calculates forces on two tapered panels. The flight guide shows the model 1.5 seconds into its glide. The two scripted recordings show that glide and the comparison of wing controls from a 5° bank. [Recording credits and licenses](../../licenses/animal-media.txt)
+Mesozoic Labs rendered the [flight model](https://github.com/mesozoic-labs/mesozoic-labs/tree/653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi) in MuJoCo 3.10.0 with a [textured skin from Blender](https://github.com/mesozoic-labs/mesozoic-skins/tree/a0e9a5cd9db83ef5c7ac73481c3bf098044c4ab8/quetzalcoatlus_northropi/sculpt). The head, crest, membrane outline and markings are reconstruction choices. The skin follows the shoulders while the simulation calculates forces on two tapered panels. The flight guide shows the model 1.5 seconds into its glide. The two scripted recordings show that glide and the comparison of wing controls from a 5° bank. [Recording credits and licenses](../../licenses/animal-media.txt)
 
 Run these commands to make the card, rotating views, flight and head pictures, overhead view, recordings and posters. Set `MUJOCO_GL=egl` for offscreen rendering on Linux.
 

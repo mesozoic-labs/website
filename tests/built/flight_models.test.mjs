@@ -15,7 +15,7 @@ test('the flight guide links the study to its fossils and reports the recorded t
   assert.ok(simulations.includes('id="glide"') && simulations.includes('id="bank"'));
   assert.ok(
     simulations.includes(
-      'href="https://github.com/mesozoic-labs/mesozoic-labs/tree/main/examples/quetzalcoatlus_northropi"',
+      'href="https://github.com/mesozoic-labs/mesozoic-labs/tree/653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi"',
     ),
   );
   assert.ok(page(route).includes(`href="/${route}/simulations#glide"`));
