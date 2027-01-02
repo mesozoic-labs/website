@@ -71,6 +71,14 @@ Open the [aerial training instructions](https://github.com/mesozoic-labs/mesozoi
 2. For another task, change `BEHAVIOR` in section 2. Leave `PARENT_DIR` blank or supply a trusted run from the preceding task. Rerun sections 2–4.
 3. To score a saved run again, set `MODE = "evaluate"`, point `RUN_DIR` to its trusted directory and clear `PARENT_DIR`.
 
+For persistent storage, select `USE_GOOGLE_DRIVE` before training. The notebook saves to `MyDrive/mesozoic-labs/logs/aerial`. Otherwise, download your results before the Colab runtime ends.
+
+### Launch from a terminal or GitHub
+
+- The [Google Colab CLI](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/deploy/colab/README.md#train-a-glider) previews a run without allocating a runtime. Adding `--submit` requests a session and requires Drive access.
+- In [GitHub Actions](https://github.com/mesozoic-labs/mesozoic-labs/actions/workflows/train-aerial.yml), select **Run workflow** to train a single task. Enable `curriculum` to train the sequence from Hold through the chosen behavior. Download the checkpoint folders and comparison table from the completed run.
+- The [Google Cloud Batch guide](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/deploy/batch/README.md#run-a-glider) covers billed CPU jobs and verified Cloud Storage results.
+
 ### Train locally
 
 Run the [PPO trainer](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/shared/train_aerial.py) from a **current checkout** of mesozoic-labs. The checkout used to reproduce the recordings predates these tasks. Try Hold first, then start Recover from the saved Hold run.

@@ -21,6 +21,9 @@ test('the aerial training guide connects the four tasks to their trainer and the
   const repo = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/';
   for (const href of [
     repo + 'shared/train_aerial.py',
+    'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/deploy/colab/README.md#train-a-glider',
+    'https://github.com/mesozoic-labs/mesozoic-labs/actions/workflows/train-aerial.yml',
+    'https://github.com/mesozoic-labs/mesozoic-labs/blob/main/deploy/batch/README.md#run-a-glider',
     repo + 'quetzalcoatlus_northropi/README.md#train-the-aerial-behaviors',
     '/docs/training/recipes',
     '/' + route + '/simulations#bank',
