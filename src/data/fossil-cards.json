@@ -23,5 +23,30 @@
     "image": "stegosaurus",
     "alt": "A reconstruction of Stegosaurus with staggered plates and four tail spikes.",
     "credit": "Adapted from Maidment, Brassey & Barrett (2015), S1 · CC BY 4.0 · mesozoiclabs.com/animals/stegosaurus"
+  },
+  "/animals/tyrannosaurus_rex": {
+    "image": "tyrannosaurus",
+    "alt": "A Tyrannosaurus rex reconstruction with a deep skull, tiny forelimbs and a long tail held level.",
+    "credit": "Mesozoic Labs · Head adapted from Gignac & Erickson (2017) · CC BY 4.0 · mesozoiclabs.com/animals/tyrannosaurus_rex"
+  },
+  "/animals/velociraptor_mongoliensis": {
+    "image": "velociraptor",
+    "alt": "A feathered Velociraptor with striped wings, a barred tail and raised sickle claws.",
+    "credit": "Mesozoic Labs · mesozoic-skins · MIT · mesozoiclabs.com/animals/velociraptor_mongoliensis"
+  },
+  "/animals/quetzalcoatlus_northropi": {
+    "image": "quetzalcoatlus",
+    "alt": "Quetzalcoatlus seen from above, with a pointed bill and orange wings edged in dark green.",
+    "credit": "Mesozoic Labs · mesozoic-skins · MIT · mesozoiclabs.com/animals/quetzalcoatlus_northropi"
+  },
+  "/animals/keuppia_levante": {
+    "image": "keuppia",
+    "alt": "A brown Keuppia with a rounded mantle, yellow eye and eight outstretched arms lined with suckers.",
+    "credit": "Mesozoic Labs · Adapted from Fuchs et al. (2021) · CC BY 4.0 · mesozoiclabs.com/animals/keuppia_levante"
+  },
+  "/animals/nanaimoteuthis_haggarti": {
+    "image": "nanaimoteuthis",
+    "alt": "A purple Nanaimoteuthis reconstruction with paired fins and a long web joining the arms.",
+    "credit": "Mesozoic Labs · mesozoic-skins · MIT · mesozoiclabs.com/animals/nanaimoteuthis_haggarti"
   }
 }

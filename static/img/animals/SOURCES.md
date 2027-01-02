@@ -1,6 +1,14 @@
 # Animal model plates
 
-Mesozoic Labs created these model views. See the [animal media credits and licenses](../../licenses/animal-media.txt) for simulation recordings, model sources and the project license. The [fossil media notices](../../licenses/fossil-media.txt) cover the Triceratops and Stegosaurus scans, photograph, reconstructions and viewer.
+Mesozoic Labs created these model views. See the [animal media credits and licenses](../../licenses/animal-media.txt) for simulation recordings, model sources and the project license. The [life reconstruction and fossil media notices](../../licenses/fossil-media.txt) cover the profile reconstructions, museum scans, skin photograph and viewer.
+
+## Life reconstructions on profiles
+
+The WebP previews under `/img/fossils/` for the seven reconstructed animals use the same models as the interactive viewer. Run `node scripts/skin-posters.mjs` from the website checkout to render the previews from `apps/playground/walkers/<species>/model.glb`. Each adjacent `about.json` records the source revision in `skinCommit`. When updating a model, check the sculpt guide at that revision and update the credits and preview together.
+
+The lab’s MIT license covers its own work. Check the original terms before reusing research inputs. For example, the Velociraptor builder checks bone fit against traced outlines. The displayed skin uses skull measurements and reconstructed soft tissue. The Nanaimoteuthis builder fits three-dimensional surfaces to coordinates sampled from published jaw and fin outlines. The GLBs and previews contain neither the reference figures nor the source coordinate files. The [source notices](../../licenses/fossil-media.txt) identify those works and the changes made.
+
+## Simulation models
 
 The catalog model plates show reference poses with studio lighting. A still, a film and the training catalog can refer to different revisions. The [catalog snapshot](https://github.com/mesozoic-labs/mesozoic-labs/blob/5ebb07424402835bfde1b440c2d0681e080c21d7/configs/plant_versions.toml) records physics, policy interface and visual revisions separately. The framing scales each model independently. The commands on this page run from the root of a [mesozoic-labs](https://github.com/mesozoic-labs/mesozoic-labs) checkout.
 

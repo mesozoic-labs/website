@@ -1,5 +1,5 @@
-Mesozoic Labs | Triceratops and Stegosaurus media credits
-========================================================
+Mesozoic Labs | Life reconstructions and fossil media credits
+============================================================
 
 These credits cover the files listed here. The museum scans, photograph,
 research materials and viewer software have separate terms. Credit identifies
@@ -36,12 +36,18 @@ https://creativecommons.org/publicdomain/zero/1.0/
 Life reconstructions
 --------------------
 
-Mesozoic Labs simplified the meshes and compressed the textures for the
-Playground. The animal and fossil pages use these models and 1440 x 720 WebP
-renders. Soft tissue, colors and movement reflect reconstruction choices.
-The MIT notice for mesozoic-skins appears below. Keep the separate source
-credits, CC BY 4.0 link and descriptions of changes with adaptations of the
-CC BY materials.
+Mesozoic Labs created the reconstructions, simplified their meshes and
+compressed the textures for the Playground. The profiles use the same
+models and 1440 x 720 WebP renders. Soft tissue, colors and movement
+reflect reconstruction choices. Each guide below links to the revision
+used for that model and lists the evidence behind it.
+
+The MIT notice below covers the lab's work only. The papers, illustrations,
+source data and scans retain their own terms. These previews and GLBs do
+not redistribute the papers or their figures. Keep the credits, license
+links and descriptions of changes with adaptations of CC BY materials.
+The simulation recordings have their own credits.
+https://mesozoiclabs.com/licenses/animal-media.txt
 
 Triceratops horridus
 apps/playground/walkers/triceratops_horridus/model.glb
@@ -98,15 +104,156 @@ States National Museum, with special reference to the genus Stegosaurus.
 Bulletin of the United States National Museum 89. US public domain.
 https://doi.org/10.5962/bhl.title.63658
 
+Tyrannosaurus rex
+apps/playground/walkers/tyrannosaurus_rex/model.glb
+/img/fossils/tyrannosaurus.webp
+
+Built from mesozoic-skins 0.1.0.
+https://github.com/mesozoic-labs/mesozoic-skins/tree/c2636e790e0556d82e89d873b3ed0b8a288c5f0d/tyrannosaurus_rex/sculpt
+
+The lab scaled the head and limbs to the proportions of Sue (FMNH PR 2081),
+added soft tissue and modeled the closed mouth, scales and colors.
+Body dimensions — Hutchinson et al. (2011), table 3.
+https://doi.org/10.1371/journal.pone.0026037
+
+Head — P. M. Gignac and G. M. Erickson (2017), The Biomechanics Behind
+Extreme Osteophagy in Tyrannosaurus rex. Scientific Reports. CC BY 4.0.
+The lab adapted the outline of Stan (BHI 3033) from the published skull
+views and used the authors' measurements of Sue.
+https://doi.org/10.1038/s41598-017-02161-w
+
+Limb joints — W. I. Sellers, S. B. Pond, C. A. Brassey, P. L. Manning
+and K. T. Bates (2017), Investigating the running abilities of Tyrannosaurus
+rex using stress-constrained multibody dynamic analysis. PeerJ 5, e3420.
+CC BY 4.0. The lab scaled the joint positions using femur length.
+https://doi.org/10.7717/peerj.3420
+
+Velociraptor mongoliensis
+apps/playground/walkers/velociraptor_mongoliensis/model.glb
+/img/fossils/velociraptor.webp
+
+Built from mesozoic-skins 0.1.0.
+https://github.com/mesozoic-labs/mesozoic-skins/tree/c2636e790e0556d82e89d873b3ed0b8a288c5f0d/velociraptor_mongoliensis/sculpt
+
+The lab reconstructed the face around measurements of skull MPC-D 100/25
+and added lips, feathers and colors. The separate bone outlines traced
+for checking the fit of the skin stay outside the exported mesh. The
+American Museum of Natural History retains rights to its illustrations.
+
+Skull dimensions — R. Barsbold and H. Osmólska (1999), table 1.
+https://app.pan.pl/archive/published/app44/app44-189.pdf
+Jaw and skull landmarks — A. H. Turner, P. J. Makovicky and M. A. Norell
+(2012), figure 28. Bulletin of the American Museum of Natural History 371.
+https://doi.org/10.1206/748.1
+Hip and leg comparisons — M. A. Norell and P. J. Makovicky (1997, 1999),
+American Museum Novitates 3215 and 3282.
+https://archive.org/details/importantfeatur3215nore
+https://archive.org/details/importantfeatur3282nore
+
+Quetzalcoatlus northropi
+apps/playground/walkers/quetzalcoatlus_northropi/model.glb
+/img/fossils/quetzalcoatlus.webp
+
+Experimental mesozoic-skins flight rig and scripted mesozoic-labs glide.
+https://github.com/mesozoic-labs/mesozoic-skins/tree/a0e9a5cd9db83ef5c7ac73481c3bf098044c4ab8/quetzalcoatlus_northropi/sculpt
+https://github.com/mesozoic-labs/mesozoic-labs/tree/653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi
+
+The holotype, TMM 41450-3, preserves part of a wing. The lab chose a
+10 m span, reconstructed the membrane and crest and painted the surface.
+The model uses published dimensions and original geometry.
+Fossil anatomy — B. Andres and W. Langston Jr. (2021).
+https://doi.org/10.1080/02724634.2021.1907587
+Wing dimensions — M. P. Witton and M. B. Habib (2010). PLOS ONE.
+https://doi.org/10.1371/journal.pone.0013982
+
+Keuppia levante
+apps/playground/walkers/keuppia_levante/model.glb
+/img/fossils/keuppia.webp
+
+Built from mesozoic-skins 0.2.0.
+https://github.com/mesozoic-labs/mesozoic-skins/tree/e77b5cddff61c61c577af91288d8291a958721b2/keuppia_levante/sculpt
+
+The lab estimated body thickness from a flattened specimen (MSNM i26320a),
+reconstructed paired arms and added hypothetical fins. The guide lists
+the measurements and comparisons with living octopuses.
+Body and arms — D. Fuchs, G. Bracchi and R. Weis (2009), figure 2,
+and D. Fuchs (2020), figure 31.
+https://doi.org/10.1111/j.1475-4983.2008.00828.x
+https://doi.org/10.17161/to.vi.14661
+
+Suckers — D. Fuchs, R. Hoffmann and C. Klug (2021), Evolutionary
+development of the cephalopod arm armature, a review. Swiss Journal
+of Palaeontology 140, 27. CC BY 4.0. The lab used figures 1i and 1k
+(including specimen LI2011) to estimate sizes and colors and fitted
+one smooth size curve to all eight arms.
+https://doi.org/10.1186/s13358-021-00241-z
+
+Fin proportions — H. Woodward (1896), plate VI. Public domain.
+https://doi.org/10.1144/GSL.JGS.1896.052.01-04.12
+Arm anatomy — C. S. Olson, A. Moorjani and C. W. Ragsdale (2025).
+The lab consulted figure 1a for anatomy and drew its own cross section.
+The article's CC BY-NC-ND 4.0 terms apply to the original.
+https://doi.org/10.1002/cne.70055
+https://creativecommons.org/licenses/by-nc-nd/4.0/
+
+Nanaimoteuthis haggarti
+apps/playground/walkers/nanaimoteuthis_haggarti/model.glb
+/img/fossils/nanaimoteuthis.webp
+
+Built from mesozoic-skins 0.1.0.
+https://github.com/mesozoic-labs/mesozoic-skins/tree/c2636e790e0556d82e89d873b3ed0b8a288c5f0d/nanaimoteuthis_haggarti/sculpt
+
+The lower jaw is the fossil evidence. The lab fitted 3D surfaces to
+coordinates sampled from published outlines and estimated the rest of
+the animal by comparison with living octopuses. The source drawings,
+photographs and their coordinate files are outside the exported model.
+
+Lower jaw — KMNH IvP 902,001, K. Tanabe, A. Misaki and T. Ubukata (2015).
+The lab reoriented and restored the jaw using outlines from S. Ikegami
+et al. (2026), figures 1B and 3. © The authors, licensee AAAS.
+https://doi.org/10.4202/app.00052.2013
+https://doi.org/10.1126/science.aea6285
+
+Upper jaw — A. Ziegler and C. Sagorny (2021), Holistic description of new
+deep sea megafauna (Cephalopoda: Cirrata) using a minimally invasive
+approach. BMC Biology 19, 81. CC BY 4.0. The lab enlarged and reshaped
+the upper jaw profile from figure 2 to fit the lower jaw.
+https://doi.org/10.1186/s12915-021-01000-9
+
+Arm, web and sucker proportions — A. Guerra, R. Villanueva, K. N. Nesis
+and J. Bedoya (1998), Bulletin of Marine Science 63, 51–81. The lab
+scaled measurements of Cirroteuthis magna and narrowed the arms.
+Fin proportions — R. G. Aldred, M. Nixon and J. Z. Young (1983),
+Philosophical Transactions of the Royal Society B 301, 1–54. The lab
+stretched the fin profile of Cirrothauma murrayi. The sculpt guide
+identifies both sources via the Tree of Life Web Project. The original
+drawings retain their authors' or publishers' rights.
+Fin and arm thickness — M. Vecchione and R. E. Young (1997), figure 4,
+Vie et Milieu 47, 101–110. The lab averaged two species and thickened
+the fins.
+
+Body proportions — NOAA Ocean Exploration, North Atlantic Stepping
+Stones 2021 (EX2104), dive 7, and The Hidden Ocean 2016, Chukchi
+Borderlands, Oceaneering-DSSI. The lab straightened and scaled the body.
+https://oceanexplorer.noaa.gov/multimedia/okeanos-explorations-ex2104-dives-dive07-media-octopod/
+https://archive.oceanexplorer.noaa.gov/video_playlist/arctic-dumbo.html
+
 Creative Commons Attribution 4.0 International (CC BY 4.0)
 https://creativecommons.org/licenses/by/4.0/
 
 Model and viewer license notices
 --------------------------------
 
-Mesozoic Labs | mesozoic-skins 0.1.0 and 0.2.0
+Mesozoic Labs | mesozoic-skins 0.1.0, 0.2.0 and experimental flight rig,
+and the mesozoic-labs glide
 https://github.com/mesozoic-labs/mesozoic-skins/blob/0.1.0/LICENSE
 https://github.com/mesozoic-labs/mesozoic-skins/blob/0.2.0/LICENSE
+https://github.com/mesozoic-labs/mesozoic-skins/blob/a0e9a5cd9db83ef5c7ac73481c3bf098044c4ab8/LICENSE
+https://github.com/mesozoic-labs/mesozoic-labs/blob/653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/LICENSE
+
+Playground exports use the same MIT terms.
+Copyright (c) 2025-2026 Michael Kudlaty
+https://github.com/mesozoic-labs/website/blob/81aea0059f8b7cd36ff2423cc44fbe44840335d2/apps/playground/LICENSE
 
 MIT License
 

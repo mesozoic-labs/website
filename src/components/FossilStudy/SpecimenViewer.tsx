@@ -12,7 +12,19 @@ const controls = [
   ['+', 'Zoom in', '+', 0, 0, 1.25],
 ] as const;
 
-export function SpecimenViewer({specimen, alt, label}: {specimen: Specimen; alt: string; label: string}) {
+interface Props {
+  specimen: Specimen;
+  alt: string;
+  label: string;
+  onPosterError?: () => void;
+}
+
+export function SpecimenViewer({specimen, alt, label, onPosterError}: Props) {
+  const poster = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    // A server-rendered image can fail before React attaches its error handler.
+    if (poster.current?.complete && !poster.current.naturalWidth) onPosterError?.();
+  }, [onPosterError]);
   const isBrowser = useIsBrowser();
   const [state, setState] = useState<'poster' | 'loading' | 'ready' | 'error'>('poster');
   const active = state === 'ready';
@@ -62,7 +74,15 @@ export function SpecimenViewer({specimen, alt, label}: {specimen: Specimen; alt:
     >
       <div className={styles.stage}>
         <div className={styles.frame} data-model={specimen}>
-          <img src={'/img/fossils/' + specimen + '.webp'} alt={alt} width={1440} height={720} hidden={active} />
+          <img
+            ref={poster}
+            onError={onPosterError}
+            src={'/img/fossils/' + specimen + '.webp'}
+            alt={alt}
+            width={1440}
+            height={720}
+            hidden={active}
+          />
           <div
             ref={host}
             className={styles.canvas}

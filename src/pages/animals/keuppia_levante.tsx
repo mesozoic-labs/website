@@ -1,3 +1,4 @@
+import type {ReactNode} from 'react';
 import Layout from '@theme/Layout';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
@@ -18,7 +19,7 @@ export default function KeuppiaPage() {
 }
 
 export function KeuppiaStudy({simulations = false}: {simulations?: boolean}) {
-  const player = (
+  const player = (pose?: ReactNode) => (
     <ScriptedReplay
       animal={KEUPPIA}
       clip="arm"
@@ -29,7 +30,9 @@ export function KeuppiaStudy({simulations = false}: {simulations?: boolean}) {
       height={365}
       alt="Two synchronized tabletop views show the marked arm tip curling sideways and returning after release."
       caption={caption}
-    />
+    >
+      {pose}
+    </ScriptedReplay>
   );
   return (
     <Layout
@@ -43,23 +46,19 @@ export function KeuppiaStudy({simulations = false}: {simulations?: boolean}) {
       <main className={styles.page}>
         <AnimalHeader
           simulations={simulations}
-          renderProfile={pose => (
-            <>
-              {player}
-              {pose}
-            </>
-          )}
+          renderProfile={player}
           animal={KEUPPIA}
           speciesId={KEUPPIA.slug}
           classification="Late Cretaceous · Marine octopus"
           collection="Marine animals"
           collectionTo="/animals?habitat=marine"
           modelLabel="Robot simulation · Dry tabletop"
-          title="Three tendons inside one robot arm"
-          description="The fossil guided the lengths of the body and arms. Our model spans 31.6 cm when stretched out. Pulling one of three tendons curls the forward arm while the other seven flex passively."
+          title="How does one arm curl?"
+          description="The fossil guided the lengths of the body and arms. Our reconstruction spans about 32 cm with the arms extended. In a separate tabletop simulation, three tendons control one robot arm. Watch the tip bend as one tendon shortens."
           image={KEUPPIA.image}
           alt="An octopus with a long, rounded body and a yellow eye. Eight tapered arms spread out around its head, one of them pointing straight ahead."
           caption="MuJoCo · Neutral arm pose"
+          sourceLabel="Robot simulation source"
           source={study + 'model.xml'}
           behaviors={
             <>
@@ -68,7 +67,7 @@ export function KeuppiaStudy({simulations = false}: {simulations?: boolean}) {
                 id="replay"
                 heading="Curling one arm"
                 label="Scripted tabletop trial · MuJoCo"
-                player={player}
+                player={player()}
                 description="A 0.376 N pull on one tendon curls the robot arm. The other two tendons pull the tip back before all three relax. Watch how far the tip moves as the first line shortens."
                 caption={caption}
                 guide="/docs/aquatic-models#reproduce-the-trials"

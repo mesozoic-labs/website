@@ -10,7 +10,7 @@ import {
   STEGOSAURUS,
   TRICERATOPS,
 } from '@site/src/data/animals';
-import {playgroundFor} from '@site/src/data/links';
+import {ProfileStudy} from './ProfileStudy';
 import BrachiosaurusEvidence from '../AnimalPage/BrachiosaurusEvidence';
 import {ProfileWalk} from '../SimulationPreview';
 import page from '../AnimalPage/styles.module.css';
@@ -167,62 +167,40 @@ export function LifeStudy({animal}: {animal: Pilot}) {
   const trike = animal === 'triceratops';
   const profile = trike ? TRICERATOPS : STEGOSAURUS;
   return (
-    <section className={styles.split}>
-      <figure>
-        <ProfileWalk animal={animal}>
-          <SpecimenViewer
-            specimen={animal}
-            label={trike ? '6.8 m long' : '5.7 m long'}
-            alt={
-              trike
-                ? 'A Triceratops with a low head, a broad frill and pebbled skin'
-                : 'A Stegosaurus with tall plates along its back and paired spikes at its tail tip'
-            }
-          />
-        </ProfileWalk>
-        <figcaption>
-          <Credit specimen={animal} />
-        </figcaption>
-      </figure>
-      <div className={styles.story}>
-        <p className={styles.eyebrow}>Life reconstruction</p>
-        <h2>{trike ? 'How did Triceratops move?' : 'How did Stegosaurus walk?'}</h2>
-        {trike ? (
-          <>
-            <p>
-              Watch one foot lift during the scripted walk. The other three keep carrying weight. The bars under the
-              animal show when each foot touches down.
-            </p>
-            <p>
-              That three-foot support is why we chose a four-legged design for our first build, a{' '}
-              <Link to="/robot">60 cm Triceratops robot</Link> now in simulation.
-            </p>
-          </>
-        ) : (
-          <>
-            <p>
-              Watch how the short front legs keep pace with the longer hind legs. The feet touch down one at a time,
-              with the tail stretched out behind.
-            </p>
-            <p>
-              The skeleton of a young adult named Sophie guided the proportions. Play the scripted walk to see how the
-              hips shift before a hind foot lifts.
-            </p>
-          </>
-        )}
-        <div className={styles.destinations}>
-          <a href={playgroundFor(animal)} aria-describedby="scene-description">
-            Open Playground ↗
-          </a>
-        </div>
-        <span className="sr-only" id="scene-description">
-          Animated reconstruction of {profile.name} walking in the Playground
-        </span>
+    <ProfileStudy
+      animal={profile}
+      renderProfile={view => <ProfileWalk animal={animal}>{view}</ProfileWalk>}
+      evidence={
         <Link className={styles.evidence} to={fossilPath(profile) + (trike ? '#scales' : '')}>
           {trike ? 'Examine the fossil skin' : 'Why did we give it 19 plates?'}
         </Link>
-      </div>
-    </section>
+      }
+    >
+      <h2>{trike ? 'How did Triceratops move?' : 'How did Stegosaurus walk?'}</h2>
+      {trike ? (
+        <>
+          <p>
+            Watch one foot lift during the scripted walk. The other three keep carrying weight. The bars under the
+            animal show when each foot touches down.
+          </p>
+          <p>
+            That three-foot support is why we chose a four-legged design for our first build, a{' '}
+            <Link to="/robot">60 cm Triceratops robot</Link> now in simulation.
+          </p>
+        </>
+      ) : (
+        <>
+          <p>
+            Watch how the short front legs keep pace with the longer hind legs. The feet touch down one at a time, with
+            the tail stretched out behind.
+          </p>
+          <p>
+            The skeleton of a young adult named Sophie guided the proportions. Play the scripted walk to see how the
+            hips shift before a hind foot lifts.
+          </p>
+        </>
+      )}
+    </ProfileStudy>
   );
 }
 

@@ -9,8 +9,10 @@ Each animal's fossil record cites the research behind the reconstruction.
 For individual render sources and changes, see
 https://mesozoiclabs.com/img/animals/SOURCES.md
 
-The Triceratops and Stegosaurus museum scans, skin photograph, life
-reconstructions, research materials and viewer have separate notices.
+For the life reconstructions on animal profiles, see the separate credits
+for the Playground models, their WebP previews and research sources.
+These notices also cover the viewer, the Triceratops and Stegosaurus
+museum scans and the Triceratops skin photograph.
 https://mesozoiclabs.com/licenses/fossil-media.txt
 
 Scripted walks

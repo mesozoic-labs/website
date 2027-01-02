@@ -9,9 +9,23 @@ const files = {
   spike: '/models/fossils/spike.glb',
   triceratops: new URL('../../../apps/playground/walkers/triceratops_horridus/model.glb', import.meta.url).href,
   stegosaurus: new URL('../../../apps/playground/walkers/stegosaurus_stenops/model.glb', import.meta.url).href,
+  tyrannosaurus: new URL('../../../apps/playground/walkers/tyrannosaurus_rex/model.glb', import.meta.url).href,
+  velociraptor: new URL('../../../apps/playground/walkers/velociraptor_mongoliensis/model.glb', import.meta.url).href,
+  quetzalcoatlus: new URL('../../../apps/playground/walkers/quetzalcoatlus_northropi/model.glb', import.meta.url).href,
+  keuppia: new URL('../../../apps/playground/walkers/keuppia_levante/model.glb', import.meta.url).href,
+  nanaimoteuthis: new URL('../../../apps/playground/walkers/nanaimoteuthis_haggarti/model.glb', import.meta.url).href,
 };
 export type Specimen = keyof typeof files;
 export type Viewer = Awaited<ReturnType<typeof openViewer>>;
+
+// Seconds into the model's animation, with a view that separates the feet, wings or fins.
+// scripts/skin-posters.mjs uses this same opening view.
+const side = {time: 0.16, yaw: 0.36, pitch: 0.042};
+const poses: Partial<Record<Specimen, typeof side>> = {
+  velociraptor: {time: 1.1, yaw: 0.41, pitch: 0.07},
+  quetzalcoatlus: {time: 1.15, yaw: 1.16, pitch: 0.62},
+  nanaimoteuthis: {time: 4.2, yaw: 0.25, pitch: 0.14},
+};
 
 function disposeModel(model: THREE.Group) {
   model.traverse(node => {
@@ -43,8 +57,9 @@ export async function openViewer(specimen: Specimen, host: HTMLElement, signal: 
   }
 
   // Use a fixed pose and an orthographic camera so the initial view matches the poster.
-  let yaw = 0.36,
-    pitch = 0.042,
+  const start = poses[specimen] ?? side;
+  let yaw = start.yaw,
+    pitch = start.pitch,
     zoom = 1;
   function draw() {
     const {clientWidth: w, clientHeight: h} = host;
@@ -71,7 +86,7 @@ export async function openViewer(specimen: Specimen, host: HTMLElement, signal: 
     else {
       const pose = new THREE.AnimationMixer(model);
       pose.clipAction(gltf.animations[0]).play();
-      pose.setTime(0.16);
+      pose.setTime(start.time);
     }
     model.updateMatrixWorld(true);
     model.traverse(node => {
@@ -86,7 +101,8 @@ export async function openViewer(specimen: Specimen, host: HTMLElement, signal: 
     model.position.sub(bounds.getCenter(new THREE.Vector3()));
     const group = new THREE.Group();
     group.add(model);
-    group.scale.setScalar(7 / bounds.getSize(new THREE.Vector3()).x);
+    const size = bounds.getSize(new THREE.Vector3());
+    group.scale.setScalar(7 / Math.max(size.x, size.z)); // Wingspan can exceed body length.
     scene.add(group, new THREE.HemisphereLight(0xfff8eb, 0xd5ba9a, 1.48));
     function light(x: number, y: number, z: number, intensity: number, color: number) {
       const source = new THREE.DirectionalLight(color, intensity);
@@ -108,8 +124,8 @@ export async function openViewer(specimen: Specimen, host: HTMLElement, signal: 
         draw();
       },
       reset() {
-        yaw = 0.36;
-        pitch = 0.042;
+        yaw = start.yaw;
+        pitch = start.pitch;
         zoom = 1;
         draw();
       },
