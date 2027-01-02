@@ -1,7 +1,7 @@
 import catalog from '../labs-data.json' with {type: 'json'};
 import {ALL_MODELS} from '../src/data/species.ts';
 import {STUDIES} from '../src/data/studies.ts';
-import {assess, behaviorRows, publicRow, schema, targets} from '../src/data/certification.ts';
+import {assess, behaviorRows, publicRow, schema, targets, usesPublishedReplay} from '../src/data/certification.ts';
 import {checkReplay} from '../src/components/AnimalPage/replays.ts';
 
 const {commit} = catalog;
@@ -17,8 +17,9 @@ export async function generateStatus(check = checkReplay) {
       ...(await Promise.all(
         batch.map(async target => {
           const {model, stage} = target;
-          const release =
-            model.embodiment === 'anatomical' ? await check(model.species, model.embodiment, stage.id, signal) : null;
+          const release = usesPublishedReplay(model)
+            ? await check(model.species, model.embodiment, stage.id, signal)
+            : null;
           return assess(target, release);
         }),
       )),
@@ -53,7 +54,7 @@ export async function certificationFile(request: Request, cache: Cache) {
   const key = new URL('/certification-status.json', request.url);
   key.searchParams.set('catalog', commit);
   // Refresh study labels even when the Labs revision is unchanged. Behavior rows remain v1.
-  key.searchParams.set('studies', '2');
+  key.searchParams.set('studies', '3');
   let response = await cache.match(key.href);
   if (!response) {
     const data = await generateStatus();

@@ -1,8 +1,6 @@
 // Independent PPO training and scripted trials have no curriculum certification gate.
-import {SCREEN_MODELS} from './species.ts';
-import {ANIMAL_COLLECTION, KEUPPIA, NANAIMOTEUTHIS, QUETZALCOATLUS, STEGOSAURUS, type Animal} from './animals.ts';
-import fin from './studies/nanaimoteuthis_haggarti/validation.json' with {type: 'json'};
-import arm from './studies/keuppia_levante/validation.json' with {type: 'json'};
+import {SCREEN_MODELS, type Species} from './species.ts';
+import {ANIMAL_COLLECTION, QUETZALCOATLUS, STEGOSAURUS, type Animal} from './animals.ts';
 import flight from './studies/quetzalcoatlus_northropi/validation.json' with {type: 'json'};
 
 export interface Study {
@@ -44,19 +42,8 @@ const rollout = {walk: 168, glide: 800, swim: 5120};
 const guides = {
   walk: 'train-a-walking-policy',
   glide: 'train-a-glide',
-  swim: 'train-in-open-water',
 };
 const descriptions: Record<string, [string, string]> = {
-  'swim/hold': [
-    'Hold station',
-    'Measure how long the animal stays near its starting position and depth without tipping.',
-  ],
-  'swim/locomote': ['Swim', 'Compare measured speed against the cruise and hover commands.'],
-  'swim/follow_direction': [
-    'Follow direction',
-    'Compare the requested and measured paths through a turn and an ascent or dive.',
-  ],
-  'swim/recover': ['Recover', 'Check how quickly the animal regains control after a disturbance.'],
   'walk/locomote': [
     'Walk',
     'Train the controller to make small adjustments to the scripted walk. Compare the torso path with the reference over four strides.',
@@ -67,7 +54,26 @@ const descriptions: Record<string, [string, string]> = {
   ],
 };
 
-const screens = SCREEN_MODELS.flatMap(({species, embodiment, workflow, screenBudgets}) => {
+export function screenCommand(model: Species, stage: string) {
+  const {species, embodiment, workflow} = model;
+  if (workflow === 'curriculum' || !Object.hasOwn(model.screenBudgets, stage))
+    throw new Error('No independent screen for ' + species + '/' + stage);
+  return [
+    'SPECIES = "' + species + '"',
+    'EMBODIMENT = "' + embodiment + '"',
+    'BEHAVIOR = "' + stage + '"',
+    'MODE = "train"',
+    'ALGORITHM = "ppo"',
+    'RUN_KIND = "screen"',
+    'TOTAL_TIMESTEPS = ' + rollout[workflow],
+  ].join('\n');
+}
+
+// Each swimmer already has a row for every behavior. Offer a screen inside
+// that task instead of listing the same behavior twice on the board.
+const screens = SCREEN_MODELS.flatMap(entry => {
+  const {species, embodiment, workflow, screenBudgets} = entry;
+  if (workflow === 'swim') return [];
   const animal = ANIMAL_COLLECTION.find(entry =>
     entry.models.some(model => model.species === species && model.embodiment === embodiment),
   );
@@ -83,20 +89,9 @@ const screens = SCREEN_MODELS.flatMap(({species, embodiment, workflow, screenBud
       title,
       budget,
       status: 'training',
-      task:
-        workflow === 'swim'
-          ? task + ' Compare the policy with neutral controls at both time steps in reports/summary.md.'
-          : task,
+      task,
       guide: `/docs/models/${species}/${embodiment}#${guides[workflow]}`,
-      command: [
-        'SPECIES = "' + species + '"',
-        'EMBODIMENT = "' + embodiment + '"',
-        'BEHAVIOR = "' + stage + '"',
-        'MODE = "train"',
-        'ALGORITHM = "ppo"',
-        'RUN_KIND = "screen"',
-        'TOTAL_TIMESTEPS = ' + rollout[workflow],
-      ].join('\n'),
+      command: screenCommand(entry, stage),
     };
   });
 });
@@ -117,35 +112,6 @@ export const STUDIES: Study[] = [
     guide: '/docs/flight-models#run-the-glide',
     validationPassed: flight.passed,
     command: 'python -m environments.quetzalcoatlus_northropi.anatomical.validate --json glide.json',
-  },
-  {
-    ...model(KEUPPIA),
-    stage: 'arm_curl',
-    title: 'Arm curl',
-    status: 'scripted',
-    task:
-      'Repeat the tabletop arm trial. Compare the tip position after release with its starting point. The recorded return error was ' +
-      (arm.tip_return_error_m * 1000).toFixed(2) +
-      ' mm.',
-    guide: '/docs/aquatic-models#reproduce-the-trials',
-    validationPassed: arm.passed,
-    command: 'python -m environments.keuppia_levante.anatomical.validate --json arm.json',
-  },
-  {
-    ...model(NANAIMOTEUTHIS),
-    stage: 'fin_trials',
-    title: 'Fin strokes',
-    status: 'scripted',
-    task:
-      'Compare the left and right turns with the straight swim, which covered ' +
-      fin.metrics.straight.forward_m.toFixed(2) +
-      ' m in ' +
-      fin.cycle_count +
-      ' strokes. Check both drift and change of heading.',
-    guide: '/docs/aquatic-models#reproduce-the-trials',
-    validationPassed: fin.passed,
-    command:
-      'python -m environments.nanaimoteuthis_haggarti.anatomical.validate --output swim.json --trajectory swim.npz',
   },
   {
     ...model(STEGOSAURUS, 'stegosaurus_stenops'),

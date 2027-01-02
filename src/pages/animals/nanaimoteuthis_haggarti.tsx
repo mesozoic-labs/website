@@ -4,7 +4,8 @@ import Layout from '@theme/Layout';
 import {profileTitle} from '@site/src/components/AnimalPage/metadata';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
-import {BehaviorStatus} from '@site/src/components/AnimalPage/BehaviorStatus';
+import {ModelBehaviors} from '@site/src/components/AnimalPage';
+import {requireModel} from '@site/src/data/species';
 import {marineStudy, ScriptedReplay} from '@site/src/components/AnimalPage/ScriptedReplay';
 import {Trial, TrialResults} from '@site/src/components/AnimalPage/Trial';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
@@ -97,7 +98,6 @@ export function NanaimoteuthisStudy({simulations = false}: {simulations?: boolea
                   ['Drop with still fins', `${(-trial.metrics.locked.vertical_m * 100).toFixed(1)} cm`],
                 ]}
               >
-                <BehaviorStatus status="scripted" />
                 <p className={styles.measureText}>
                   Four fin hinges drive the motion and all eight arms bend passively. Compare the straight swim with the
                   two turns and a trial with both fins held still.
@@ -136,6 +136,10 @@ export function NanaimoteuthisStudy({simulations = false}: {simulations?: boolea
                   Train in open water
                 </Link>
               </TrialResults>
+              <ModelBehaviors
+                model={requireModel('nanaimoteuthis_haggarti', 'anatomical')}
+                heading="Open-water training"
+              />
             </>
           }
         >

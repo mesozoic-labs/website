@@ -25,16 +25,18 @@ For training, the [swimmer loader](https://github.com/mesozoic-labs/mesozoic-lab
 
 ## Train in open water
 
+Start with `hold`. [Train for certification](/docs/aquatic-models#train-for-certification) to unlock each behavior in order, or try a [short screen](/docs/aquatic-models#run-an-independent-screen) for any behavior.
+
 Use `MesozoicLabs/KeuppiaLevante-Anatomical-v0` in Gymnasium. Pass `behavior="hold"` to `gym.make` for station keeping. With no behavior specified, Gymnasium starts the `locomote` task.
 
 <SpeciesCatalog species={MODEL} />
 
 ## Run one update locally
 
-From the repository root, train for 5,120 decisions. Open `reports/summary.md` in the [run directory](/docs/getting-started/quick-start#find-your-results) to compare the policy with neutral controls. The [swimming guide](/docs/aquatic-models#train-a-swimmer) explains each task and how to repeat the evaluation.
+From the repository root, run an independent Hold screen for 5,120 decisions. Open `reports/summary.md` in the [run directory](/docs/getting-started/quick-start#find-your-results) to compare the policy with neutral controls. The [swimming guide](/docs/aquatic-models#train-a-swimmer) explains each task and how to repeat the evaluation.
 
 ```bash
 python -m pip install -c constraints.txt -e ".[train,viz]"
 python -m environments.shared.train --species keuppia_levante --embodiment anatomical \
-  run --mode train --behavior hold --total-timesteps 5120
+  run --mode train --run-kind screen --behavior hold --total-timesteps 5120
 ```

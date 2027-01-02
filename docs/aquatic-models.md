@@ -76,39 +76,50 @@ A new swimmer can pass its compiled MJCF, body name and controller to `environme
 
 ## Train a swimmer
 
-Choose [*Nanaimoteuthis*](/docs/models/nanaimoteuthis_haggarti/anatomical) or [*Keuppia*](/docs/models/keuppia_levante/anatomical). Both models use PPO. You can [train with GitHub Actions](/docs/getting-started/quick-start#train-with-github-actions) using the same species, embodiment, behavior and step budget as in Colab.
+Choose [*Nanaimoteuthis*](/docs/models/nanaimoteuthis_haggarti/anatomical#train-in-open-water) or [*Keuppia*](/docs/models/keuppia_levante/anatomical#train-in-open-water). Both use PPO to train one behavior per session. In the default `certify` run, start with Hold and follow the sequence below. For a short test of any task, [run an independent screen](#run-an-independent-screen).
 
-1. Open the [SB3 notebook](https://colab.research.google.com/github/mesozoic-labs/mesozoic-labs/blob/main/notebooks/sb3_training.ipynb). In section 2, set `SPECIES` to `nanaimoteuthis_haggarti` or `keuppia_levante` and `EMBODIMENT` to `anatomical`.
-2. Choose a `BEHAVIOR` from the table below and check `SEED` and `USE_GOOGLE_DRIVE`. Keep `MODE` on `train` and `ALGORITHM` on `ppo`. Set `TOTAL_TIMESTEPS = 5120` for one PPO update. A blank budget requests **11,000,000 steps** for Hold, which can take hours, or 5,120 steps for other behaviors. At 100 decisions per second, each rollout covers 51.2 simulated seconds. The [training guide](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/SB3_TRAINING.md) covers custom budgets and checkpoint evaluation.
-3. Select **Runtime → Run all** to train and display the report. Compare the policy with neutral controls on the same starts.
+| Stage | Behavior | What the policy must do |
+| --- | --- | --- |
+| 1 | `hold` | Stay within the depth, tilt and drift limits for 10 seconds. |
+| 2 | `recover` | After a vertical push, regain station by 10 seconds and hold through 40 seconds. |
+| 3 | `locomote` | Hold station or track a level cruise through either turn direction. |
+| 4 | `follow_direction` | Track a left or right climb or dive. |
 
-The bodies of *Nanaimoteuthis* and *Keuppia* were rebuilt on 23 and 26 December 2026. The trainer refuses checkpoints made with the earlier bodies.
+The trainer tests the policy on eight starts held out of training. **Every start must pass at both 2 ms and 1 ms** without a physics fault. One verified passing training seed unlocks the next stage for that model. Two distinct passing training seeds establish replication. The [certification board](/collaborate#certification) shows published evidence and the next task for each swimmer. The scripted recordings above stay separate from training results.
 
-To reopen a completed run, set `MODE = "view"`, paste its absolute directory path into `REPORT_DIR` and select **Run all** again.
+### Train for certification
 
-| Behavior | What to inspect |
-| --- | --- |
-| `hold` | How long the animal stays near its starting position and depth without tipping |
-| `locomote` | How closely swimming speed matches cruise and hover commands |
-| `follow_direction` | How closely the animal tracks a 3D velocity, including an ascent or dive |
-| `recover` | Whether the animal regains control after a disturbance |
+1. Open the [SB3 notebook](https://colab.research.google.com/github/mesozoic-labs/mesozoic-labs/blob/main/notebooks/sb3_training.ipynb). In section 2, choose `SPECIES = "keuppia_levante"` or `"nanaimoteuthis_haggarti"`, `EMBODIMENT = "anatomical"` and `ALGORITHM = "ppo"`. Enable Drive so your earlier runs remain available.
+2. Choose `MODE = "train"`, `RUN_KIND = "certify"` and `BEHAVIOR = "hold"`. Leave `CHECKPOINT_PATH` blank. Keep the model and evaluation settings unchanged. A blank step budget requests **11,000,000 steps** for Hold and 5,120 for each later stage.
+3. Select **Runtime → Run all**. Open `certification.json` and `reports/summary.md` in `<species>/anatomical/ppo/<run_id>/` under the [log root](/docs/getting-started/quick-start#find-your-results).
+4. After a verified pass, select the next behavior. Leave `TRUNK_FROM = "auto"` to find the prerequisite in the same log folder, or enter its run ID. A screen or a standalone policy file cannot supply the required evidence.
 
-Hold ranks 10-second trials. A separate 20-second endurance check compares
-the selected policy with neutral controls. The other three tasks run for
-40 seconds. Each `follow_direction` episode requests a fixed bearing, elevation and speed.
-The episode plots compare the requested and measured paths in X, Y and Z.
-Use a new policy or a Hold checkpoint of the same species when moving from
-the earlier horizontal-only follow task.
+In [GitHub Actions](/docs/getting-started/quick-start#train-with-github-actions), select `main` and set `run_kind` to `certify`. For Hold, leave `parent_run` blank. For each later stage, enter the numeric Actions run ID from the previous successful **Train a model** run’s `/actions/runs/` URL. The workflow retrieves the prerequisite artifact. Use `trunk_from = auto` or the certified run ID inside that artifact.
 
-For one PPO update locally, run either command from the repository root. The [run directory](/docs/getting-started/quick-start#find-your-results) follows the same layout as Colab.
+For a local session, install the training dependencies in the repository root. Run Hold first, then run Recover only after Hold passes.
 
 ```bash
 python -m pip install -c constraints.txt -e ".[train,viz]"
 python -m environments.shared.train --species keuppia_levante --embodiment anatomical \
-  run --mode train --behavior hold --total-timesteps 5120
-python -m environments.shared.train --species nanaimoteuthis_haggarti --embodiment anatomical \
-  run --mode train --behavior follow_direction --total-timesteps 5120
+  run --mode train --run-kind certify --behavior hold
+python -m environments.shared.train --species keuppia_levante --embodiment anatomical \
+  run --mode train --run-kind certify --behavior recover --trunk-from auto
 ```
+
+### Run an independent screen
+
+For one PPO update, set `RUN_KIND = "screen"` and `TOTAL_TIMESTEPS = 5120`. In GitHub Actions, select `run_kind = screen` and leave `parent_run` blank. Any of the four tasks can run independently. The trainer writes `ppo_screen/<run_id>/` under the model’s log folder. Screens measure performance without certifying or unlocking a behavior.
+
+At 100 decisions per second, one update covers 51.2 simulated seconds. Try either command from the same checkout.
+
+```bash
+python -m environments.shared.train --species keuppia_levante --embodiment anatomical \
+  run --mode train --run-kind screen --behavior hold --total-timesteps 5120
+python -m environments.shared.train --species nanaimoteuthis_haggarti --embodiment anatomical \
+  run --mode train --run-kind screen --behavior follow_direction --total-timesteps 5120
+```
+
+To reopen a completed report in Colab, set `MODE = "view"` and `REPORT_DIR` to the absolute path of the run directory. Select **Run all** again.
 
 Each run compares the policy and neutral controls on the same starts at 2 ms and 1 ms. Begin with `reports/summary.md` and `reports/report.png`. Check `reports/pairs.csv` for timestep disagreements and `reports/episodes.csv` for the first limit each trial crossed. Evaluations measure whole-body water forces and mechanical work by default. For *Keuppia*, work measures what the jet and tendons transfer to the body. It excludes energy carried away by expelled water. See the [swimming task definitions](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/shared/motion/SWIMMING.md) for the criteria.
 
