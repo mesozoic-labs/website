@@ -86,7 +86,7 @@ export const INTERPRETATIONS: Record<string, Interpretation> = {
           'Watch one foot swing while the other supports the body. The force readings come from contact with the simulated floor.',
         referenceRecording: {
           path: '/videos/allosaurus_fragilis_anatomical_reference_walk.mp4',
-          plant: {physics_revision: 2}, // docs/models/allosaurus_fragilis/anatomical.mdx, walk-description
+          plant: {physics_revision: 1}, // Website film and catalog in efcafc1
           caption: 'Reference controller · Level ground · Real-time playback',
           controllerPath: 'environments/allosaurus_fragilis/scripts/reference_walk.py',
         },
@@ -109,7 +109,7 @@ export const INTERPRETATIONS: Record<string, Interpretation> = {
           'Watch the hindfoot land, followed by the forefoot on the same side. The bars show when each foot carries weight.',
         referenceRecording: {
           path: '/videos/brachiosaurus_altithorax_anatomical_reference_walk.mp4',
-          plant: {physics_revision: 6}, // docs/models/brachiosaurus_altithorax/anatomical.mdx, walk-description
+          plant: {physics_revision: 6}, // Website film and catalog in 4d27cef
           caption: 'Scripted reference walk · Measured speed 0.34 m/s',
           controllerPath: 'environments/brachiosaurus_altithorax/scripts/reference_walk.py',
         },

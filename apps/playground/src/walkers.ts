@@ -27,8 +27,6 @@ export interface About {
   known?: string;
   /** What one sees, for people who can't see it. */
   picture: string;
-  /** A particular study to explore on the profile, e.g. the Keuppia arm. */
-  study?: string;
   /** The current guide a visitor opens with Sources. */
   sources: string;
   /** Exact mesozoic-skins commit used to export this animal. The robot has its own repository. */

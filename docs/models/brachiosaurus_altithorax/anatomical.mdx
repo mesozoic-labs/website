@@ -52,6 +52,8 @@ After each training stage the `eval` command reports:
 
 <span id="walk-description">This recording shows the model before the skin update, on physics revision 6. The reference controller drives its joint servos and the bars show measured ground contact. In the six strides shown, the animal averaged 0.340 m/s, with at least two feet carrying weight throughout. The left hind, left fore, right hind and right fore landed in that order on each stride.</span> The controller draws on a sequence inferred from trackways of other sauropods. The speed, foot loads and joint angles come from the simulation. [Lallensack and Falkingham (2022)](https://doi.org/10.1016/j.cub.2022.02.012)
 
+[Archived r6 controller](https://github.com/mesozoic-labs/mesozoic-labs/blob/fb42a60c1949a2d4a925b0e45096fa4280d07de8/environments/brachiosaurus_altithorax/scripts/reference_walk.py) · [Current controller](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/environments/brachiosaurus_altithorax/scripts/reference_walk.py)
+
 ## Historical training videos
 
 These PPO clips show policies trained on earlier versions of the model.
@@ -65,7 +67,7 @@ These PPO clips show policies trained on earlier versions of the model.
 # From the repository root. View the model (requires a display)
 python -m environments.brachiosaurus_altithorax.scripts.view_model --embodiment anatomical
 
-# Replay the reference walk and print its measured contacts, clearance, slip and body motion
+# Run the walk on the model in your checkout. Use the archived r6 checkout for the earlier model.
 python -m environments.brachiosaurus_altithorax.scripts.reference_walk
 
 # Train the hold node using its current TOML-configured budget

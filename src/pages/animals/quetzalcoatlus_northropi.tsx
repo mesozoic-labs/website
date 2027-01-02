@@ -7,11 +7,11 @@ import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
 import {BehaviorStatus} from '@site/src/components/AnimalPage/BehaviorStatus';
 import {ReplayChoice} from '@site/src/components/AnimalPage/ReplayChoice';
 import {Trial, TrialResults} from '@site/src/components/AnimalPage/Trial';
-import {Player} from '@site/src/components/SimulationPreview/Player';
+import {Player, ProfileTrial} from '@site/src/components/SimulationPreview/Player';
 import {posterFor} from '@site/src/data/species';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
 import FlightRecording, {flightSource, glideRecording} from '@site/src/components/GlideComparison/FlightRecording';
-import {QUETZALCOATLUS, simulationPath} from '@site/src/data/animals';
+import {QUETZALCOATLUS} from '@site/src/data/animals';
 import trial from '@site/src/data/studies/quetzalcoatlus_northropi/validation.json';
 
 // Match the source links to the measurements copied by pull-labs-data.
@@ -20,6 +20,13 @@ const repository = 'https://github.com/mesozoic-labs/mesozoic-labs/';
 const study = repository + 'blob/' + experiment + '/';
 const model = '/docs/models/quetzalcoatlus_northropi/anatomical';
 const {src: glide, label: glideLabel} = glideRecording;
+const glideClip = {
+  clip: 'glide' as const,
+  src: glide,
+  poster: posterFor(glide),
+  label: glideLabel,
+  duration: '0:' + String(trial.simulation_seconds).padStart(2, '0'),
+};
 const trials = [
   {label: 'Glide', result: trial.glide},
   {label: 'Level wing targets', result: trial.neutral},
@@ -30,16 +37,6 @@ function MovementTests() {
   const links = useBrokenLinks();
   for (const id of ['movements', 'bank']) links.collectAnchor(id);
   const pitch = ((trial.glide.incidence_rad * 180) / Math.PI).toFixed(1);
-  const player = (
-    <Player
-      clip="glide"
-      src={glide}
-      poster={posterFor(glide)}
-      label={glideLabel}
-      duration={'0:' + String(trial.simulation_seconds).padStart(2, '0')}
-      descriptionId="glide-description"
-    />
-  );
   return (
     <>
       <Trial
@@ -47,7 +44,7 @@ function MovementTests() {
         id="glide"
         heading="Gliding in still air"
         label="Scripted glide · MuJoCo"
-        player={player}
+        player={<Player {...glideClip} descriptionId="glide-description" />}
         descriptionId="glide-description"
         description={
           <>
@@ -190,26 +187,16 @@ export function QuetzalcoatlusStudy({simulations = false}: {simulations?: boolea
           caption="MuJoCo · Wings extended"
           source={study + 'model.xml'}
           simulations={simulations}
-          beforeModel={
-            <section className={styles.clipStudy} data-simulation={QUETZALCOATLUS.slug} aria-labelledby="flight">
-              <div className={styles.clipPair}>
-                <FlightRecording study="glide" />
-                <div>
-                  <p className={styles.clipLabel}>Scripted glide · {trial.simulation_seconds} s</p>
-                  <h2 id="flight">How far can it glide?</h2>
-                  <p>
-                    With the wings held out and the leading edges tipped up, the model travels{' '}
-                    {trial.glide.forward_m.toFixed(2)} m while losing {trial.glide.drop_m.toFixed(2)} m of height. What
-                    happens if one wing starts higher than the other?
-                  </p>
-                  <div className={styles.clipActions}>
-                    <Link to={simulationPath(QUETZALCOATLUS) + '#glide'}>Explore results →</Link>
-                    <Link to="/docs/flight-models#compare-the-descents">Compare with free fall</Link>
-                  </div>
-                </div>
-              </div>
-            </section>
-          }
+          renderProfile={pose => (
+            <ProfileTrial
+              {...glideClip}
+              slug={QUETZALCOATLUS.slug}
+              summary={'Scripted glide · ' + glideClip.duration}
+              description="Watch the model glide with its wings extended. The display tracks forward travel and altitude as the model descends."
+            >
+              {pose}
+            </ProfileTrial>
+          )}
           behaviors={<MovementTests />}
         >
           <dl className={styles.specs}>

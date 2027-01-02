@@ -17,10 +17,10 @@ test('the menu opens the Playground and the size comparison opens the Triceratop
 test('the menu and footer open the current animal when it has a scene', () => {
   const routes = [
     ['animals', ''],
+    ['animals/fossil-record', ''],
     ['animals/triceratops_horridus', 'triceratops/'],
   ];
   for (const suffix of ['', '/fossils', '/simulations']) {
-    routes.push(['animals/allosaurus_fragilis' + suffix, '']);
     for (const {profile, slug} of scenes.animals) {
       if (profile) routes.push(['animals/' + profile + suffix, slug + '/']);
     }
@@ -32,6 +32,25 @@ test('the menu and footer open the current animal when it has a scene', () => {
       [PLAYGROUND + scene, PLAYGROUND + scene],
       path,
     );
+  }
+});
+
+test('species without a scene offer the playable collection from all three pages', () => {
+  for (const slug of [
+    'allosaurus_fragilis',
+    'brachiosaurus_altithorax',
+    'compsognathus_longipes',
+    'dibothrosuchus_elaphros',
+  ]) {
+    for (const suffix of ['', '/fossils', '/simulations']) {
+      const path = 'animals/' + slug + suffix;
+      const links = [...built(path + '.html').matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>Playground<\/a>/g)];
+      assert.deepEqual(
+        links.map(link => link[1].replace('&amp;', '&')),
+        Array(2).fill('/animals?scenes=1&from=' + slug),
+        path,
+      );
+    }
   }
 });
 

@@ -38,9 +38,17 @@ async function checkProfile(page, animal) {
   assert.ok(favicon.searchParams.get('v'));
   assert.equal(await touch.evaluate(link => link.href), server.address + 'apple-touch-icon.png');
   assert.equal(await touch.getAttribute('sizes'), '180x180');
-  const link = page.getByRole('link', {name: animal.study ?? `Animal profile for ${animal.name}`, exact: true});
-  assert.equal(await link.count(), animal.profile ? 1 : 0);
-  if (animal.profile) assert.equal(await link.getAttribute('href'), animal.profile);
+  for (const [label, url] of [
+    ['Animal profile', animal.profile],
+    ['Simulations', animal.simulations],
+  ]) {
+    const link = page.getByRole('link', {name: `${label} for ${animal.name}`, exact: true});
+    assert.equal(await link.count(), url ? 1 : 0);
+    if (url) {
+      assert.equal(await link.getAttribute('href'), url);
+      assert.equal(await link.textContent(), label);
+    }
+  }
   assert.equal(await page.locator('.kind').textContent(), 'Animated reconstruction');
   const sea = JSON.parse(readFileSync(`places/${animal.place}/place.json`, 'utf8')).ground.water > 0;
   const alone = sea || Boolean(animal.flightHeight);

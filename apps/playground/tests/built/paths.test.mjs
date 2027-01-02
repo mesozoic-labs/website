@@ -32,7 +32,12 @@ test('every generated page loads its assets from the Playground Worker', () => {
   for (const scene of scenes) {
     const page = read(`play/${scene.address}/index.html`);
     assert.ok(page.includes(`rel="canonical" href="${scene.canonical}"`));
-    if (scene.profile) assert.ok(page.includes(`href="${scene.profile}"`));
+    if (scene.profile) {
+      assert.ok(page.includes(`class="profile" href="${scene.profile}"`));
+      assert.ok(page.includes(`class="simulations" href="${scene.profile}/simulations"`));
+      assert.ok(page.includes('>Animal profile</a>'));
+      assert.ok(page.includes('>Simulations</a>'));
+    }
     for (const other of scenes) assert.ok(page.includes(`href="/play/${other.address}/"`));
   }
   for (const dir of ['', ...scenes.map(scene => scene.address + '/')]) {

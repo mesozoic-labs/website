@@ -239,9 +239,16 @@ test('choose the aerial study and open both scripted flight recordings', async (
   const nav = await expectSpeciesPages(page, slug, 'Animal profile');
   await expect(page.locator('#scene-description')).toContainText('Quetzalcoatlus gliding');
   const panel = page.getByRole('main');
-  const preview = panel.locator('video[controls]');
+  const preview = panel.locator('video[data-clip="glide"]');
+  const play = panel.getByRole('button', {name: /^Play glide/});
+  await expect(preview).not.toHaveAttribute('src');
+  await expect(panel).not.toContainText('95.15 m');
+  await play.press('Enter');
   await expect(preview).toBeVisible();
   await expect(preview).toHaveAttribute('src', `/videos/${slug}_anatomical_reference_glide.mp4`);
+  await expect(panel.getByRole('link', {name: /Explore results/})).toBeVisible();
+  await preview.press('Escape');
+  await expect(play).toBeFocused();
   await nav.getByRole('link', {name: 'Simulations'}).press('Enter');
   await expect(page).toHaveURL(route + '/simulations');
   await expectSpeciesPages(page, slug, 'Simulations');
@@ -499,6 +506,22 @@ test(
     await checkHome(false);
   },
 );
+
+test('Playground offers a scene choice when the current species has no animation', async ({page}) => {
+  const profile = '/animals/allosaurus_fragilis';
+  const choices = '/animals?scenes=1&from=allosaurus_fragilis';
+  await visit(page, profile);
+  await expect(page.getByRole('contentinfo').getByRole('link', {name: 'Playground'})).toHaveAttribute('href', choices);
+  await (await menuLink(page, 'Playground')).click();
+  await expect(page).toHaveURL(choices);
+  await expect(page.getByRole('main')).toContainText('Allosaurus has no Playground scene');
+  await expect(page.getByRole('checkbox', {name: /3D scenes/})).toBeChecked();
+  const scene = page.getByRole('article').getByRole('link', {name: /^View in 3D .*Tyrannosaurus rex/});
+  await expect(scene).toHaveAttribute('href', 'https://mesozoiclabs.com/play/tyrannosaurus-rex/');
+  await expectNoOverflow(page);
+  await page.goBack();
+  await expect(page).toHaveURL(profile);
+});
 
 test('footer groups the main destinations and keeps the privacy shortcut reachable', async ({page, viewport}) => {
   await visit(page, '/animals');
@@ -1244,9 +1267,9 @@ for (const [slug, label] of [
 
     await playAndStop();
     await player.getByRole('link', {name: /Explore results/}).click();
-    await expect(page).toHaveURL(path + '/simulations#replay');
+    await expect(page).toHaveURL(path + '/simulations#measurements');
     await expectSpeciesPages(page, slug, 'Simulations');
-    await expect(panel.locator('#replay')).toBeInViewport();
+    await expect(panel.locator('#measurements')).toBeInViewport();
     await expect(panel.getByText('Preview', {exact: true})).toBeVisible();
     await expect(panel.getByText('Scripted study', {exact: true})).toBeVisible();
     await playAndStop();
@@ -1305,8 +1328,10 @@ test('Triceratops simulations distinguish the two training models', async ({page
     await expect(panel.locator('#movements')).toBeInViewport();
     await expectClosedRecordings(panel);
     await expect(page).toHaveURL('/animals/triceratops_horridus?version=' + model.toLowerCase() + '#movements');
-    await page.goBack();
-    await expect(page).toHaveURL(path);
+    await main.getByRole('link', {name: /Back to Triceratops simulations/}).click();
+    const target = model === 'Robot' ? '#robot-movements' : '#movements';
+    await expect(page).toHaveURL(path + target);
+    await expect(main.locator(target)).toBeInViewport();
     await expect(studies).toHaveCount(2);
   }
 });
@@ -1454,7 +1479,11 @@ test('the timeline connects the project menu, recent releases and hardware plans
 
 test('the Triceratops simulations page links to robot tests and design', async ({page}) => {
   await visit(page, '/animals/triceratops/simulations');
-  await page.getByRole('link', {name: 'Robot tests', exact: true}).click();
+  const shortcuts = page.getByRole('navigation', {name: 'Training models'});
+  await expect(
+    page.locator('[data-simulation]').first().getByRole('navigation', {name: 'Training models'}),
+  ).toBeVisible();
+  await shortcuts.getByRole('link', {name: 'Robot tests', exact: true}).click();
   await expect(page.locator('#robot-movements')).toBeInViewport();
   await page.getByRole('link', {name: 'Robot design', exact: true}).click();
   await expect(page.locator('#robot-heading')).toBeInViewport();

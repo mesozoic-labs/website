@@ -4,6 +4,7 @@ import useIsBrowser from '@docusaurus/useIsBrowser';
 import {INTERPRETATIONS} from './interpretation';
 import Link from '@docusaurus/Link';
 import {fossilPath, simulationPath, type Animal} from '@site/src/data/animals';
+import {useCollectionSearch} from './useCollectionSearch';
 import page from './styles.module.css';
 import styles from '../FossilIndex/styles.module.css';
 
@@ -16,6 +17,14 @@ function useStudyBookmarks(slug: string, active: Section) {
   const {search, hash} = useLocation();
   useEffect(() => {
     if (active !== 'profile') return;
+    if (slug === 'brachiosaurus_altithorax' && hash === '#fossil-evidence') {
+      history.replace(fossilPath({slug}) + search + hash);
+      return;
+    }
+    if (slug === 'quetzalcoatlus_northropi' && hash === '#flight') {
+      history.replace(simulationPath({slug}) + search + '#glide');
+      return;
+    }
     const robot =
       slug === 'triceratops' && ['60-cm', '75-cm'].includes(new URLSearchParams(search).get('version') ?? '');
     const moved =
@@ -64,6 +73,7 @@ function SpeciesNav({animal, active}: {animal: Animal; active: Section}) {
 // move between the reconstruction, its evidence, and the lab's results.
 export function SpeciesHeading({animal, active}: {animal: Animal; active: Section}) {
   useStudyBookmarks(animal.slug, active);
+  const search = useCollectionSearch();
   const title =
     active === 'simulations'
       ? animal.name + ' simulations'
@@ -73,8 +83,8 @@ export function SpeciesHeading({animal, active}: {animal: Animal; active: Sectio
   return (
     <>
       <div className={page.breadcrumb}>
-        <Link to="/animals">Animal collection</Link>
-        {active !== 'fossils' && (animal.habitat === 'marine' || animal.habitat === 'aerial') && (
+        <Link to={'/animals' + search}>{search ? 'Back to results' : 'Animal collection'}</Link>
+        {!search && active !== 'fossils' && (animal.habitat === 'marine' || animal.habitat === 'aerial') && (
           <>
             {' '}
             /{' '}

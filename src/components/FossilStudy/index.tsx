@@ -11,6 +11,7 @@ import {
   TRICERATOPS,
 } from '@site/src/data/animals';
 import {playgroundFor} from '@site/src/data/links';
+import BrachiosaurusEvidence from '../AnimalPage/BrachiosaurusEvidence';
 import {ProfileWalk} from '../SimulationPreview';
 import page from '../AnimalPage/styles.module.css';
 import {useModelQuery, SpeciesHeading} from '../AnimalPage/SpeciesNav';
@@ -55,6 +56,9 @@ export function FossilIntro({question, children}: {question: string; children: R
   const animal = useRecord();
   const query = useModelQuery(animal);
   const robot = query === '?version=robot';
+  const diagram = animal.slug === 'brachiosaurus_altithorax';
+  const links = useBrokenLinks();
+  if (diagram) links.collectAnchor('fossil-evidence');
   const arm = animal.slug === 'keuppia_levante';
   const marine = animal.habitat === 'marine';
   const aerial = animal.habitat === 'aerial';
@@ -73,9 +77,13 @@ export function FossilIntro({question, children}: {question: string; children: R
             ? 'Watch the balance trial'
             : 'Watch the simulated walk';
   return (
-    <section className={styles.split + ' ' + styles.intro}>
+    <section className={styles.split + ' ' + styles.intro} id={diagram ? 'fossil-evidence' : undefined}>
       <figure>
-        <img src={animal.image} alt={animal.name + (arm ? ' robot model' : ' anatomical model') + ' in MuJoCo'} />
+        {diagram ? (
+          <BrachiosaurusEvidence image={animal.image} />
+        ) : (
+          <img src={animal.image} alt={animal.name + (arm ? ' robot model' : ' anatomical model') + ' in MuJoCo'} />
+        )}
         <figcaption>
           Mesozoic Labs · {arm ? 'Robot simulation' : 'Simulation model'} ·{' '}
           <a href="/licenses/animal-media.txt">Credits and licenses</a>
@@ -162,25 +170,22 @@ export function LifeStudy({animal}: {animal: Pilot}) {
     <section className={styles.split}>
       <figure>
         <ProfileWalk animal={animal}>
-          {play => (
-            <SpecimenViewer
-              action={play}
-              specimen={animal}
-              label="Life reconstruction"
-              alt={
-                trike
-                  ? 'A Triceratops with a low head, a broad frill and pebbled skin'
-                  : 'A Stegosaurus with tall plates along its back and paired spikes at its tail tip'
-              }
-            />
-          )}
+          <SpecimenViewer
+            specimen={animal}
+            label={trike ? '6.8 m long' : '5.7 m long'}
+            alt={
+              trike
+                ? 'A Triceratops with a low head, a broad frill and pebbled skin'
+                : 'A Stegosaurus with tall plates along its back and paired spikes at its tail tip'
+            }
+          />
         </ProfileWalk>
         <figcaption>
           <Credit specimen={animal} />
         </figcaption>
       </figure>
       <div className={styles.story}>
-        <p className={styles.eyebrow}>Life reconstruction · {trike ? '6.8' : '5.7'} m long</p>
+        <p className={styles.eyebrow}>Life reconstruction</p>
         <h2>{trike ? 'How did Triceratops move?' : 'How did Stegosaurus walk?'}</h2>
         {trike ? (
           <>
@@ -206,9 +211,6 @@ export function LifeStudy({animal}: {animal: Pilot}) {
           </>
         )}
         <div className={styles.destinations}>
-          <Link className={styles.action} to={'/animals/' + animal + '/simulations'}>
-            Explore results →
-          </Link>
           <a href={playgroundFor(animal)} aria-describedby="scene-description">
             Open Playground ↗
           </a>

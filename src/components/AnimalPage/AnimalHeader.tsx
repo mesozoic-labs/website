@@ -1,6 +1,6 @@
 import type {ReactNode} from 'react';
 import Link from '@docusaurus/Link';
-import {fossilPath, huggingFaceRepository, type Animal} from '@site/src/data/animals';
+import {fossilPath, huggingFaceRepository, simulationPath, type Animal} from '@site/src/data/animals';
 import type {Species} from '@site/src/data/species';
 import {SimulationPreview} from '../SimulationPreview';
 import useIsBrowser from '@docusaurus/useIsBrowser';
@@ -16,7 +16,7 @@ interface AnimalHeaderProps {
   model?: Species;
   behaviors: ReactNode;
   children?: ReactNode;
-  beforeModel?: ReactNode;
+  renderProfile?: (pose: ReactNode) => ReactNode;
   simulations?: boolean;
   speciesId: string;
   classification: string;
@@ -38,7 +38,7 @@ export function AnimalHeader({
   model,
   behaviors,
   children,
-  beforeModel,
+  renderProfile,
   simulations = false,
   speciesId,
   classification,
@@ -79,11 +79,12 @@ export function AnimalHeader({
           </>
         ) : (
           <>
-            {beforeModel}
             {model ? (
               <CatalogClip key={model.embodiment} animal={animal} model={model}>
                 {pose}
               </CatalogClip>
+            ) : renderProfile ? (
+              renderProfile(pose)
             ) : (
               pose
             )}
@@ -131,6 +132,12 @@ export function AnimalHeader({
       {model?.species === 'triceratops_horridus' && model.embodiment === 'anatomical' && (
         <SimulationPreview animal="triceratops" heading="Movement &amp; simulation" />
       )}
+      <Link
+        className={styles.returnLink}
+        to={simulationPath(animal) + (model?.embodiment === 'robot' ? '#robot-movements' : '#movements')}
+      >
+        ← Back to Triceratops simulations
+      </Link>
       <AnimalTabs key={model?.embodiment} animal={name} record={fossilPath(animal)} behaviors={behaviors}>
         {pose}
         {children}

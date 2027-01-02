@@ -6,7 +6,7 @@ import {sceneFor, scenes} from './scenes';
 import {setupTheme} from './theme';
 import {makeView} from './view';
 import {animals, robot, type Entry} from './walkers';
-import {description, facts, profileLabel, robotLine, title, walks} from './words';
+import {description, facts, robotLine, title, walks} from './words';
 
 const find = <E extends Element = HTMLElement>(name: string) => document.querySelector<E>(name)!;
 const {who, home = './'} = document.documentElement.dataset,
@@ -23,6 +23,7 @@ const pause = find<HTMLButtonElement>('[data-does=pause]'),
 const byId = (id?: string | null) => animals.find(entry => entry.id === id);
 const NO_VIEW = 'Still image · 3D unavailable in this browser.';
 const profile = find<HTMLAnchorElement>('.profile'),
+  simulations = find<HTMLAnchorElement>('.simulations'),
   sources = find<HTMLAnchorElement>('.sources');
 const feedback = find('.feedback');
 const stage = find('.stage');
@@ -52,7 +53,7 @@ function say(text = '') {
   feedback.hidden = !text;
   note.textContent = text;
   if (text && tools.hidden) feedback.append(profile);
-  else if (feedback.contains(profile)) sources.before(profile, ' ');
+  else if (feedback.contains(profile)) simulations.before(profile);
 }
 /** Shows which animal is coming, while the old one still walks. */
 function choose(id?: string) {
@@ -92,8 +93,10 @@ function start(first: Entry) {
           find('.facts').textContent = facts({about, measured, swims});
           profile.hidden = !scene.profile;
           profile.href = scene.profile;
-          profile.textContent = about.study ?? 'Animal profile';
-          profile.setAttribute('aria-label', profileLabel(about));
+          profile.setAttribute('aria-label', `Animal profile for ${about.name}`);
+          simulations.hidden = !scene.simulations;
+          simulations.href = scene.simulations;
+          simulations.setAttribute('aria-label', `Simulations for ${about.name}`);
           sources.href = about.sources;
           find('.robot').hidden = alone;
           find('.robot span').textContent = robotLine(robot!.about, alone);

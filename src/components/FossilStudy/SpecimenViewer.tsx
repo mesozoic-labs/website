@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState, type ReactNode} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import type {Specimen, Viewer} from './viewer';
 import styles from './styles.module.css';
@@ -12,17 +12,7 @@ const controls = [
   ['+', 'Zoom in', '+', 0, 0, 1.25],
 ] as const;
 
-export function SpecimenViewer({
-  specimen,
-  alt,
-  label,
-  action,
-}: {
-  specimen: Specimen;
-  alt: string;
-  label: string;
-  action?: ReactNode;
-}) {
+export function SpecimenViewer({specimen, alt, label}: {specimen: Specimen; alt: string; label: string}) {
   const isBrowser = useIsBrowser();
   const [state, setState] = useState<'poster' | 'loading' | 'ready' | 'error'>('poster');
   const active = state === 'ready';
@@ -105,7 +95,7 @@ export function SpecimenViewer({
               Reset view
             </button>
           ) : (
-            (action ?? <span>{label}</span>)
+            <span>{label}</span>
           )}
           {isBrowser && (
             <button type="button" ref={toggle} onClick={() => setState(open ? 'poster' : 'loading')}>

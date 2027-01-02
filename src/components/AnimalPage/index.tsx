@@ -5,13 +5,12 @@ import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import SharePreview from '@site/src/components/SharePreview';
 import {trainingVideoDescription} from '@site/src/components/SpeciesVideoSection/descriptions';
-import {ANIMALS, animalModelImage, type Animal} from '@site/src/data/animals';
+import {ANIMALS, animalModelImage, fossilPath, type Animal} from '@site/src/data/animals';
 import {siteFile} from '@site/src/data/siteRepository';
 import {headlineFor, posterFor, type Species, type SpeciesStage} from '@site/src/data/species';
 import {previewFor} from '@site/src/data/replayPreviews';
 import {AnimalHeader} from './AnimalHeader';
 import {BehaviorStatus} from './BehaviorStatus';
-import BrachiosaurusEvidence from './BrachiosaurusEvidence';
 import {StudyRecording} from './MovementStudy';
 import {PublishedReplay, usePublishedReplay} from './PublishedReplay';
 import type {Replay} from './replays';
@@ -320,7 +319,9 @@ function SpeciesSpread({animal, simulations}: {animal: Animal; simulations: bool
             </div>
           </dl>
           {!simulations && animal.slug === 'brachiosaurus_altithorax' && (
-            <BrachiosaurusEvidence image={animalModelImage(model)} />
+            <Link className={styles.repository} to={fossilPath(animal) + '#fossil-evidence'}>
+              Which details come from fossils? See the labeled diagram →
+            </Link>
           )}
         </AnimalHeader>
       </main>
