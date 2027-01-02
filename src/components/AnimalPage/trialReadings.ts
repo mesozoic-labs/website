@@ -54,7 +54,7 @@ export const trialReadings: Record<string, {values: [string, string][]; note: st
       ['Foot landings', '29'],
     ],
     note: 'This model represents an adult at 21% scale. The measurements cover the final 12 seconds of the replay. Each step includes a brief overlap when both feet carry weight.',
-    source: '/docs/models/tyrannosaurus_rex/anatomical#walk-description',
+    source: '/docs/models/tyrannosaurus_rex/anatomical#trial-measurements',
   },
   velociraptor_mongoliensis: {
     values: [
@@ -64,6 +64,6 @@ export const trialReadings: Record<string, {values: [string, string][]; note: st
       ['Foot landings', '38'],
     ],
     note: 'These measurements cover the final 12 seconds of the replay. The sickle claws stayed off the floor even when both feet supported the body.',
-    source: '/docs/models/velociraptor_mongoliensis/anatomical#walk-description',
+    source: '/docs/models/velociraptor_mongoliensis/anatomical#trial-measurements',
   },
 };

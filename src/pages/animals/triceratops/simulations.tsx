@@ -26,7 +26,7 @@ export default function TriceratopsSimulations() {
       <SharePreview page="triceratops" />
       <WalkStudy animal="triceratops" />
       <TrialResults
-        source="/docs/models/triceratops_horridus/anatomical#walk-description"
+        source="/docs/models/triceratops_horridus/anatomical#trial-measurements"
         values={[
           ['Model mass', '5,936 kg'],
           ['Walking speed', '0.243 m/s'],
