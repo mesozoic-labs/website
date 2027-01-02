@@ -16,7 +16,7 @@ export const MODEL = requireModel('velociraptor_mongoliensis', 'anatomical');
 
 This 15 kg simulation models an adult *Velociraptor mongoliensis* at life size. In its standing pose the hip is 0.442 m above the floor, and the animal is 1.514 m long from snout to tail tip. It has a long, narrow snout, a coat of feathers, folded wings and a raised sickle claw on each foot. The versions of its body are numbered. The present one is called physics r7.
 
-Its manifest (`configs/velociraptor_mongoliensis/anatomical/stages.toml`) declares four behaviors to train. `hold` comes first. `recover` and `locomote` are warm-started from it, and `follow` is warm-started from `locomote`. The strike hunt that followed the locomote stage was removed by decision D-D59 with its reward, termination and constructor arguments, and since policy interface r15 and physics r6 (the same decision) the prey sphere it targeted, its observation channels and the claws' prey-only collision are gone too, so the scene holds only the animal and the floor. See [Behavior Recipes](/docs/training/recipes).
+Its manifest (`configs/velociraptor_mongoliensis/anatomical/stages.toml`) sets the order to `hold` → `recover` → `locomote` → `follow_direction`. After Hold, each stage loads the previous stage’s certified checkpoint and matching normalization statistics. The strike hunt that followed the locomote stage was removed by decision D-D59 with its reward, termination and constructor arguments, and since policy interface r15 and physics r6 (the same decision) the prey sphere it targeted, its observation channels and the claws' prey-only collision are gone too, so the scene holds only the animal and the floor. See [Behavior Recipes](/docs/training/recipes).
 
 The hold node certifies hold quality, not reward: since physics r3 its gate judges every episode of a 40-episode
 panel on the floor's force under each foot (no hop at reset, both feet planted, every support of each foot loaded, no
@@ -108,12 +108,12 @@ python -m environments.velociraptor_mongoliensis.scripts.audit_motion --mode wal
 # Train the hold node using its current TOML-configured budget
 python -m environments.shared.train --species velociraptor_mongoliensis --embodiment anatomical train --stage 1
 
-# The advancing stages (hold, locomote) in manifest order
+# Train Hold, Recover, Locomote and Follow Direction, stopping if a stage fails
 python -m environments.shared.train --species velociraptor_mongoliensis --embodiment anatomical curriculum --algorithm ppo
 
-# Reuse the certified hold of an earlier run on physics r7; train locomote in a fresh directory
+# Train through Locomote, reusing compatible Hold and Recover checkpoints when available
 python -m environments.shared.train --species velociraptor_mongoliensis --embodiment anatomical curriculum --algorithm ppo \
-  --trunk-from logs/<earlier_run> --output-dir logs/<new_run>
+  --target locomote --trunk-from auto
 ```
 
 See [Behavior Recipes](/docs/training/recipes) for the notebook workflow.

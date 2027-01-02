@@ -156,23 +156,28 @@ model.learn(total_timesteps=10_000, progress_bar=True)
 model.save("velociraptor_mongoliensis_anatomical_hold")
 ```
 
-Or use the shared training CLI from the repository root, which takes the model as
-`--species <species> --embodiment <embodiment>` (both required). The `curriculum` command runs the model's advancing stages, hold then locomote, in a single call — each stage loads its own hyperparameters from the TOML config automatically:
+The shared training CLI requires `--species` and `--embodiment`. Run it from the
+repository root. By default, `curriculum` trains Hold → Recover → Locomote →
+Follow Direction. Each stage loads its own TOML settings and must pass before
+the next stage starts. Use `--target locomote` to stop after walking.
 
 ```bash
-# The full curriculum (recommended) — one command, hold then locomote
+# Train the full curriculum
 python -m environments.shared.train --species velociraptor_mongoliensis --embodiment anatomical \
   curriculum --algorithm ppo --n-envs 4
 
-# Or control stages individually; each command reads its budget from TOML, and a
-# later stage enters from its parent's handoff under initialize_next_stage
+# Train through Locomote, reusing compatible Hold and Recover runs when available
 python -m environments.shared.train --species velociraptor_mongoliensis --embodiment anatomical \
-  train --stage 1 --algorithm ppo --output-dir logs/<run>/01_hold
+  curriculum --algorithm ppo --target locomote --trunk-from auto
+
+# For a single stage, set RECOVER_CHECKPOINT to the certified Recover policy ZIP.
+# Keep its matching VecNormalize file beside it.
 python -m environments.shared.train --species velociraptor_mongoliensis --embodiment anatomical \
-  train --stage 2 --algorithm ppo --output-dir logs/<run>/02_locomote \
-  --load logs/<run>/01_hold/models/<handoff>.zip --load-mode initialize_next_stage  # the pair models/handoff_choice.json names
+  train --stage locomote --algorithm ppo --load "$RECOVER_CHECKPOINT" --load-mode initialize_next_stage
+
+# Set LOCOMOTE_CHECKPOINT to the saved Locomote policy ZIP.
 python -m environments.shared.train --species velociraptor_mongoliensis --embodiment anatomical \
-  eval logs/<run>/02_locomote/models/robust_best_model.zip --algorithm ppo --stage 2 --no-render
+  eval "$LOCOMOTE_CHECKPOINT" --algorithm ppo --stage locomote --no-render
 
 # Use SAC instead
 python -m environments.shared.train --species velociraptor_mongoliensis --embodiment anatomical \
@@ -185,8 +190,11 @@ python -m environments.shared.train --species velociraptor_mongoliensis --embodi
 # Write outputs to a specific directory, a fresh one per run (the curriculum
 # refuses a stage directory that already records a stage)
 python -m environments.shared.train --species velociraptor_mongoliensis --embodiment anatomical \
-  curriculum --output-dir logs/<new_run>
+  curriculum --output-dir logs/velociraptor-run-01
 ```
+
+The legacy number `--stage 2` still selects Locomote, the third stage in the
+current curriculum. Use `--stage recover` to select the second stage.
 
 ## Diagnostic Metrics
 

@@ -17,9 +17,9 @@ and how stage IDs, recipe labels and legacy numbers resolve.
 | Stage file | Recipe | Starts from | Task |
 |---|---|---|---|
 | `hold.toml` | `hold` | Fresh policy | Stand quietly at six headings |
-| `locomote.toml` | `locomote` | Hold | Cruise or stand on one command per episode |
-| `follow_direction.toml` | `follow` | Locomote | Change speed and heading, stop and restart |
 | `recover.toml` | `recover` | Hold | Regain stable posture after horizontal pushes |
+| `locomote.toml` | `locomote` | Recover | Cruise or stand on one command per episode |
+| `follow_direction.toml` | `follow` | Locomote | Change speed and heading, stop and restart |
 
 Every model also has a `behaviors/` directory for behavior recipes. The two
 Compsognathus models include `recovery_calibration.json`. Without a registered
@@ -44,11 +44,11 @@ be self-contained. Recovery inherits its settings from `hold.toml`.
 ## Per-Stage Hyperparameters
 
 **Each stage has its own `[ppo]` and `[sac]` sections**, declared in its TOML
-file or inherited through `extends`; the T-Rex `recover` has no `[sac]`. When
-the `curriculum` command advances, it loads the next TOML file and
-re-initialises the algorithm with that stage's settings; the next node's
-weights come from its declared `warm_start_from` parent's handoff checkpoint,
-loaded under `initialize_next_stage`. Values differ across models and change
+file or inherited through `extends`. T. rex Recover inherits Hold’s experimental
+SAC settings. When the `curriculum` command advances, it loads the next TOML
+file and reinitializes the algorithm with that stage’s settings. It loads
+weights from the checkpoint of the parent named in `warm_start_from` using
+`initialize_next_stage`. Values differ across models and change
 as experiments evolve, so the stage TOML files are the authoritative source.
 
 Every trained node records a `hyperparameters_sha256` in the `run` block of
@@ -60,9 +60,9 @@ set. Both are copied into the run's `provenance.deliverables` records, which
 is how two variants of one node are told apart later.
 
 The [generated model pages](/docs/models/velociraptor_mongoliensis/anatomical)
-show each stage's current budget and advancement criteria. The CLI targets
-`locomote` by default. Request `--target follow` to add the changing commands
-of `follow_direction`. Recovery branches directly from Hold.
+show each stage's current budget and advancement criteria. The standalone
+`curriculum` command targets `follow_direction` by default. Use `--target locomote`
+to train through Hold, Recover and Locomote without starting Follow Direction.
 
 ## Commands
 
@@ -165,17 +165,13 @@ alive_bonus = 1.0                      # hold.toml:14
   identity (one saved before this rule) is refused by a live stage and
   re-imposed, with a warning, by a stage without commands, whose zero command
   normalises to zero either way.
-- **Warm starts.** A live stage warm-started from a parent that trained
-  without commands (a hold stage) starts with its policy's command input weights
-  zeroed, and the policy is proven unchanged on zero commands and blind to
-  live ones before the first update. A live parent keeps its command weights
-  and statistics, so a node that widens its parent's command distribution
-  continues it exactly. A locomote stage therefore starts command-blind and learns to
-  read the command. Its hold must be one trained on the current plant
-  interface with the command slice held at identity: an older hold fails
-  the plant check, and one whose saved statistics' command slice is off
-  identity (saved before decision D-D60) is refused by a live stage, so such
-  a hold is retrained first.
+- **Warm starts.** Recover trains without live commands. When Locomote loads
+  the certified Recover checkpoint, the trainer zeros the weights for command
+  inputs. Before the first update it checks that the policy behaves the same
+  on zero commands and is insensitive to live ones. Locomote then learns to
+  read the command. Follow Direction keeps Locomote’s command weights and
+  statistics. A live stage requires a checkpoint compatible with the current
+  plant interface and command statistics with mean 0 and variance 1.
 - **Stand block.** `[commands.stand_weights]` names reward weights (the
   constructor's `*_weight` kwargs, `alive_bonus` and
   `support_conditioned_alive_fraction`) that the environment pays in place of
@@ -600,6 +596,8 @@ Use this section as a symptom-driven reference when a run is misbehaving. Each e
 | Jerky, unstable joint motion | Smoothness under-weighted | Raise `env.smoothness_weight` and `env.energy_penalty_weight` |
 
 ### Stage 2 — Locomote
+
+The legacy stage number is 2. Locomote now runs third, after Recover.
 
 | Symptom | Most likely cause | What to change |
 |---|---|---|

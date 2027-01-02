@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync, statSync} from 'node:fs';
 import {test} from 'node:test';
 import sharp from 'sharp';
+import labs from '../../labs-data.json' with {type: 'json'};
 import trial from '../../src/data/studies/quetzalcoatlus_northropi/validation.json' with {type: 'json'};
 
 const page = path => readFileSync(new URL(`../../build/${path}.html`, import.meta.url), 'utf8');
@@ -13,11 +14,10 @@ test('the flight guide links the study to its fossils and reports the recorded t
   const simulations = page(route + '/simulations');
   assert.ok(simulations.includes('href="/docs/flight-models#compare-the-descents"'));
   assert.ok(simulations.includes('id="glide"') && simulations.includes('id="bank"'));
-  assert.ok(
-    simulations.includes(
-      'href="https://github.com/mesozoic-labs/mesozoic-labs/tree/653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi"',
-    ),
-  );
+  const repo = 'https://github.com/mesozoic-labs/mesozoic-labs';
+  const study = `${labs.commit}/examples/quetzalcoatlus_northropi`;
+  assert.ok(simulations.includes(`href="${repo}/tree/${study}"`));
+  assert.ok(simulations.includes(`href="${repo}/blob/${study}/validation.json"`));
   assert.ok(page(route).includes(`href="/${route}/simulations#glide"`));
   assert.ok(guide.includes(`href="/${fossil}"`));
   assert.ok(page(fossil).includes('href="/docs/flight-models"'));

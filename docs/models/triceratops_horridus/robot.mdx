@@ -33,7 +33,7 @@ The policy uses 59 inputs and commands twelve leg drives at 50 Hz. Physics advan
 
 [Robot training settings](https://github.com/mesozoic-labs/mesozoic-labs/tree/main/configs/triceratops_horridus/robot) · [SB3 training notebook](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/notebooks/sb3_training.ipynb)
 
-In the SB3 notebook, select `SPECIES = "triceratops_horridus"`, `EMBODIMENT = "robot"` and `ALGORITHM = "ppo"`. Start with a fresh `BEHAVIOR = "hold"` on revision 2. Once it passes certification, start a new session with `BEHAVIOR = "locomote"` and set `TRUNK_FROM` to that hold's run ID. Checkpoints from the lighter revision and the separate hardware study are incompatible.
+In the SB3 notebook, select `SPECIES = "triceratops_horridus"`, `EMBODIMENT = "robot"` and `ALGORITHM = "ppo"`. Start with a fresh `BEHAVIOR = "hold"` on revision 2. After Hold passes, start a new session with `BEHAVIOR = "recover"` and set `TRUNK_FROM` to the Hold run ID. Use the certified Recover run ID for `locomote`, then the certified Locomote run ID for `follow_direction`, each in its own session. Checkpoints from the lighter revision and the separate hardware study are incompatible.
 
 ```bash
 pip install -e ".[train]"
@@ -41,7 +41,7 @@ pip install -e ".[train]"
 # View the model (requires a display; on macOS, use mjpython instead of python)
 python -m environments.triceratops_horridus.scripts.view_model --embodiment robot
 
-# The advancing stages in manifest order
+# Train Hold, Recover, Locomote and Follow Direction, stopping if a stage fails
 python -m environments.shared.train --species triceratops_horridus --embodiment robot curriculum --algorithm ppo
 ```
 

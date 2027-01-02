@@ -33,6 +33,17 @@ for (const {species, embodiment, display_name: name} of CATALOG.models) {
   });
 }
 
+test('all land models follow the checkpoint sequence described in the training guides', () => {
+  const order = ['hold', 'recover', 'locomote', 'follow_direction'];
+  for (const {species, embodiment, stages} of CATALOG.models) {
+    assert.deepEqual(
+      stages.map(stage => [stage.id, stage.warm_start_from]),
+      order.map((id, i) => [id, order[i - 1] ?? null]),
+      `Review the Quick Start, Behavior Recipes and model guide for ${species}/${embodiment}.`,
+    );
+  }
+});
+
 test('the pages name the weight of the newest robot', () => {
   const {model} = CATALOG.models.find(
     ({species, embodiment}) => species === 'triceratops_horridus' && embodiment === 'robot',

@@ -66,7 +66,7 @@ Miniflare `5.20261217.1` pins `ws` to `8.23.1`. The npm override applies only to
 
 Don't edit the generated files by hand. [SOURCES.md](static/img/animals/SOURCES.md) records how each picture was made. Link readers to the current sculpt guide on `mesozoic-skins/main`. For a rendered image, recording or 3D export, cite the exact skins commit in the credits and rebuild instructions.
 
-The [flight guide](docs/flight-models.mdx) starts with a snapshot made by running `python -m examples.quetzalcoatlus_northropi.validate` in mesozoic-labs. The current pin predates that example. The [data update](#refresh-the-data-from-mesozoic-labs) automatically adopts its `validation.json` on the first pull from a commit containing the example. From then on, the same checks as for the octopus trials apply.
+The [data update](#refresh-the-data-from-mesozoic-labs) checks the [flight guide](docs/flight-models.mdx)'s `validation.json` alongside the two octopus trials. To reproduce the glide, run `python -m examples.quetzalcoatlus_northropi.validate` in mesozoic-labs at the revision in `labs-data.json`.
 
 ### Hugging Face links
 
@@ -143,13 +143,17 @@ Previews are public, including on the branch. This website-only option leaves th
 
 ### Refresh the data from mesozoic-labs
 
-A copy of the catalog, the training videos, the octopus trials and the model pages' figures is committed here, so building the site never needs mesozoic-labs. `labs-data.json` records which commit the copy comes from.
+The catalog, training videos, trials and model figures are committed here, so building the site never needs mesozoic-labs. `labs-data.json` records the source commit. It can stay the same across many upstream commits when the files we use are unchanged. The `--check` option compares the files with the recorded commit. Run the update to check for newer data.
 
-Run the workflow **Model data from mesozoic-labs** from the Actions tab. It opens a pull request when something changed. It also looks once a week. Its checks start when you press **Approve workflows to run**. If a check fails, a page here still describes the old data: add the change to the same pull request.
+**Model data from mesozoic-labs** checks upstream `main` daily at 05:23 UTC. You can also run it from the Actions tab on `main`. The workflow opens a pull request when the copied files or their source need updating. It leaves an open `labs-data` pull request alone so you can edit the guides on that branch. Review the training order, prerequisites and pass criteria before merging. The next run picks up any further changes.
 
-It needs one setting, first in the organization and then in this repository: **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**.
+By default, enable **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** in the organization and repository. On the pull request, press **Approve workflows to run** to start the checks.
 
-To do the same by hand, with mesozoic-labs checked out next to this repository:
+To start checks automatically, [register a private GitHub App](https://docs.github.com/apps/creating-github-apps/registering-a-github-app/registering-a-github-app) for the organization. Disable webhooks and install it on `mesozoic-labs/website` only. Grant **Contents** read access and **Pull requests** read and write access. Under **Settings → Secrets and variables → Actions** in the repository, save its private key as the secret `LABS_SYNC_APP_PRIVATE_KEY`, then set the variable `LABS_SYNC_APP_CLIENT_ID` to its client ID. The workflow pushes the branch with the built-in token and uses the App only to open the pull request. Remove the variable to return to manual approval of checks.
+
+Run **Model data from mesozoic-labs** on `main` from the Actions tab to test the App. Under **update**, **Verify GitHub App access** requests a short-lived token with the two repository permissions, even when no files changed. If GitHub skips that step on a manual run, check that you saved the client ID as a repository variable.
+
+To refresh the data locally, check out mesozoic-labs next to this repository.
 
 ```sh
 git -C ../mesozoic-labs pull              # an old copy of it would bring old data back

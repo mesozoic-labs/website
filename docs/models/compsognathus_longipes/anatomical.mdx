@@ -33,10 +33,10 @@ the selected policy with zero action for drift and alternating commands.
 ## Training
 
 Set `SPECIES = "compsognathus_longipes"` and `EMBODIMENT = "anatomical"`
-in the SB3 notebook. Each session trains one behavior. Start with `hold`.
-Both `recover` and `locomote` require certified Hold. Use a successful
-Locomote checkpoint for `follow_direction`. To reuse a stage from another
-run, set `TRUNK_FROM`.
+in the SB3 notebook. Train one behavior per session in order, starting with
+`hold`. Use a certified Hold checkpoint for `recover`, a passed Recover
+checkpoint for `locomote` and a passed Locomote checkpoint for `follow_direction`.
+Leave `TRUNK_FROM = "auto"` to find compatible runs or set it to the parent run ID.
 
 ```bash
 pip install -e ".[train]"
@@ -47,9 +47,9 @@ python -m environments.compsognathus_longipes.scripts.view_model --embodiment an
 # Train the hold node using its current TOML-configured budget
 python -m environments.shared.train --species compsognathus_longipes --embodiment anatomical train --stage 1
 
-# The advancing stages in manifest order; reuse an earlier run's certified hold, train locomote here
+# Train through Locomote, reusing compatible Hold and Recover checkpoints when available
 python -m environments.shared.train --species compsognathus_longipes --embodiment anatomical \
-  curriculum --algorithm ppo --trunk-from logs/<earlier_run> --output-dir logs/<new_run>
+  curriculum --algorithm ppo --target locomote --trunk-from auto
 ```
 
 The policy adjusts joint positions around a preloaded stance using simulator

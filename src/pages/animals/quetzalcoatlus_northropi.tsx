@@ -1,6 +1,7 @@
 import Link from '@docusaurus/Link';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import Layout from '@theme/Layout';
+import revision from '@site/labs-data.json';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
 import {BehaviorStatus} from '@site/src/components/AnimalPage/BehaviorStatus';
@@ -13,8 +14,8 @@ import FlightRecording, {flightSource, glideRecording} from '@site/src/component
 import {QUETZALCOATLUS, simulationPath} from '@site/src/data/animals';
 import trial from '@site/src/data/studies/quetzalcoatlus_northropi/validation.json';
 
-// The catalog snapshot predates flight. Use the exact experiment behind the measurements.
-const experiment = '653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi';
+// Match the source links to the measurements copied by pull-labs-data.
+const experiment = `${revision.commit}/examples/quetzalcoatlus_northropi`;
 const repository = 'https://github.com/mesozoic-labs/mesozoic-labs/';
 const study = repository + 'blob/' + experiment + '/';
 const model = '/docs/models/quetzalcoatlus_northropi/anatomical';

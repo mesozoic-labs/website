@@ -95,7 +95,7 @@ python -m pip install -c constraints.txt -e ".[train]"
 python -m environments.shared.train --species triceratops_horridus --embodiment anatomical train --stage 1 --algorithm ppo
 ```
 
-For later stages, leave `TRUNK_FROM = "auto"` to reuse certified runs. Check `warm_start_from` in your checkout’s [stage manifest](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/configs/triceratops_horridus/anatomical/stages.toml) to see which stage each one depends on. In `locomote`, the target speed is 0.13–0.26 m/s and the heading is within 0.26 radians of the starting direction. About 15% of episodes ask the animal to stand still.
+After Hold passes, train `recover`, `locomote` and `follow_direction` in separate sessions, in that order. Leave `TRUNK_FROM = "auto"` to reuse each previous stage’s certified checkpoint. Check `warm_start_from` in your checkout’s [stage manifest](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/configs/triceratops_horridus/anatomical/stages.toml) to see which stage each one depends on. In `locomote`, the target speed is 0.13–0.26 m/s and the heading is within 0.26 radians of the starting direction. About 15% of episodes ask the animal to stand still.
 
 <details>
 <summary>Training catalog, pass criteria and published results</summary>
