@@ -183,6 +183,22 @@ test('the collection and fossil index lead to matching profiles and records in b
   }
 });
 
+test('sculpt guides follow main while the rendered flight study cites its original skin', () => {
+  const skins = 'https://github.com/mesozoic-labs/mesozoic-skins/tree/';
+  const species = 'quetzalcoatlus_northropi';
+  const model = '/docs/models/' + species + '/anatomical';
+  for (const route of ['/animals/' + species, '/animals/' + species + '/fossils', model]) {
+    assert.ok(mainContent(route).includes(`href="${skins}main/${species}/sculpt"`), route);
+  }
+  assert.ok(mainContent('/animals/stegosaurus/fossils').includes(`href="${skins}main/stegosaurus_stenops/sculpt"`));
+  const revision = 'a0e9a5cd9db83ef5c7ac73481c3bf098044c4ab8';
+  const original = `${skins}${revision}/${species}/sculpt`;
+  assert.ok(mainContent(model).includes(`href="${original}"`));
+  for (const path of ['img/animals/SOURCES.md', 'licenses/animal-media.txt']) {
+    assert.ok(readFileSync(new URL(path, build), 'utf8').includes(original), path);
+  }
+});
+
 test('the media shipped with each study include source credits and license notices', () => {
   const credits = readFileSync(new URL('licenses/fossil-media.txt', build), 'utf8');
   for (const [slug, specimen, accession, source] of [
@@ -204,7 +220,12 @@ test('the media shipped with each study include source credits and license notic
     }
     assert.ok(record.includes(accession) && credits.includes(accession));
     assert.ok(record.includes('https://creativecommons.org/publicdomain/zero/1.0/'));
-    assert.ok(profile.includes('mesozoic-skins/tree/0.2.0/' + source + '/sculpt'));
+    const commit =
+      slug === 'stegosaurus' ? 'e77b5cddff61c61c577af91288d8291a958721b2' : 'c2636e790e0556d82e89d873b3ed0b8a288c5f0d';
+    const sculpt = `https://github.com/mesozoic-labs/mesozoic-skins/tree/${commit}/${source}/sculpt`;
+    assert.ok(profile.includes(`href="${sculpt}"`));
+    assert.ok(credits.includes(sculpt));
+    assert.ok(profile.includes(`mesozoic-skins/blob/${commit}/LICENSE`));
     for (const html of [profile, record]) {
       assert.ok(html.includes('href="/licenses/fossil-media.txt"'));
       assert.ok(!html.includes('.glb"'), 'Only fetch the scan after opting in');

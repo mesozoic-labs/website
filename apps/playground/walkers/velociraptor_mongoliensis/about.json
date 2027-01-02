@@ -7,6 +7,7 @@
   "known": "Its feathers follow close relatives, because none have been found.",
   "picture": "A feathered Velociraptor walks through sand dunes. A small robot in the shape of a Triceratops walks along.",
   "sources": "https://github.com/mesozoic-labs/mesozoic-skins/tree/main/velociraptor_mongoliensis/sculpt",
+  "skinCommit": "c2636e790e0556d82e89d873b3ed0b8a288c5f0d",
   "madeFrom": "mesozoic-skins 0.1.0",
   "sinks": 0.008,
   "view": {"yaw": 49, "pitch": 3, "far": 4.1, "up": 0.42, "ahead": -0.05},

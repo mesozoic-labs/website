@@ -29,8 +29,10 @@ export interface About {
   picture: string;
   /** A particular study to explore on the profile, e.g. the Keuppia arm. */
   study?: string;
-  /** The guide that says where everything about it comes from. */
+  /** The current guide a visitor opens with Sources. */
   sources: string;
+  /** Exact mesozoic-skins commit used to export this animal. The robot has its own repository. */
+  skinCommit?: string;
   /** The release that the 3D file was made from. */
   madeFrom: string;
   /** A glide loops this many metres above the terrain. */

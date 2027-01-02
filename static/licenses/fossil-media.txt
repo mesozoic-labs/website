@@ -49,8 +49,8 @@ apps/playground/walkers/triceratops_horridus/model.glb
 
 Built from mesozoic-skins 0.1.0. The 0.2.0 release kept the finished
 Triceratops files unchanged.
-https://github.com/mesozoic-labs/mesozoic-skins/releases/tag/0.2.0
-https://github.com/mesozoic-labs/mesozoic-skins/tree/0.2.0/triceratops_horridus/sculpt
+https://github.com/mesozoic-labs/mesozoic-skins/releases/tag/0.1.0
+https://github.com/mesozoic-labs/mesozoic-skins/tree/c2636e790e0556d82e89d873b3ed0b8a288c5f0d/triceratops_horridus/sculpt
 
 Mesozoic Labs used the Hatcher scan above (CC0), rescaled the skull,
 reconstructed horns, ribs and vertebrae, adjusted the pose and added skin.
@@ -76,7 +76,7 @@ apps/playground/walkers/stegosaurus_stenops/model.glb
 /img/fossils/stegosaurus.webp
 
 Built from mesozoic-skins 0.2.0.
-https://github.com/mesozoic-labs/mesozoic-skins/tree/0.2.0/stegosaurus_stenops/sculpt
+https://github.com/mesozoic-labs/mesozoic-skins/tree/e77b5cddff61c61c577af91288d8291a958721b2/stegosaurus_stenops/sculpt
 
 Sophie, NHMUK PV R36730, Natural History Museum, London
 © 2015 S. C. R. Maidment, C. Brassey and P. M. Barrett. CC BY 4.0.

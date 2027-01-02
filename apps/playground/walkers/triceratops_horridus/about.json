@@ -6,6 +6,7 @@
   "facts": "6.8 m long, about 6 tonnes",
   "picture": "A Triceratops walks through a misty floodplain. A small robot in its shape walks along.",
   "sources": "https://github.com/mesozoic-labs/mesozoic-skins/tree/main/triceratops_horridus/sculpt",
+  "skinCommit": "c2636e790e0556d82e89d873b3ed0b8a288c5f0d",
   "madeFrom": "mesozoic-skins 0.1.0",
   "sinks": 0.022,
   "view": {"yaw": 47, "pitch": 3, "far": 14.5, "up": 1.5, "ahead": 0.5},

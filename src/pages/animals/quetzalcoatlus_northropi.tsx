@@ -238,7 +238,7 @@ export function QuetzalcoatlusStudy({simulations = false}: {simulations?: boolea
             <p>
               The visible membrane curves around the body. Two simpler panels determine the forces on the wings.{' '}
               <Link to={model}>Explore the anatomy and flight model</Link> ·{' '}
-              <a href="https://github.com/mesozoic-labs/mesozoic-skins/tree/a0e9a5cd9db83ef5c7ac73481c3bf098044c4ab8/quetzalcoatlus_northropi/sculpt">
+              <a href="https://github.com/mesozoic-labs/mesozoic-skins/tree/main/quetzalcoatlus_northropi/sculpt">
                 How the skin was made
               </a>
             </p>

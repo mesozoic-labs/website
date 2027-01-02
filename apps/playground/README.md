@@ -63,7 +63,7 @@ Each animal folder has one entry in the shared scene registry. The robot is a co
 
 ## Add an animal, or a finer version of one
 
-The animals are built in [mesozoic-skins](https://github.com/mesozoic-labs/mesozoic-skins). Take one from a release.
+The animals are built in [mesozoic-skins](https://github.com/mesozoic-labs/mesozoic-skins). Take one from a release. The **Sources** link in each animal’s `about.json` follows its `sculpt` guide on `main`. To reproduce the shipped model, check out the exact `skinCommit` recorded beside that link.
 
 1. Build it there: `make.py` of the animal writes its skin and its textures into `build/ANIMAL`.
 2. Make the folder `walkers/ANIMAL/` with two files. Copy them from the animal that is most like it:
@@ -81,7 +81,7 @@ The animals are built in [mesozoic-skins](https://github.com/mesozoic-labs/mesoz
 5. Make its first pictures with `npm run pictures -- ANIMAL`.
 6. Run the checks. `npm run build` says what is missing, too old or too large for a phone. After it, `npm run test:browser` tries the whole page.
 
-For a finer version, change `skin.json`, or take the newer release and write its number into `"madeFrom"` in `about.json`. Then go on from step 3.
+For a finer version, change `skin.json`, or take the newer release and update both `madeFrom` and `skinCommit` in `about.json`. Get the full commit with `git rev-parse HEAD` in the skins checkout. Then go on from step 3.
 
 ### Reproduce the experimental Quetzalcoatlus glide
 
@@ -109,7 +109,7 @@ the trace as a fourth argument and skip the footprints. If the head is fixed to 
 
 ### Reproduce the Stegosaurus export
 
-Use [mesozoic-skins 0.2.0](https://github.com/mesozoic-labs/mesozoic-skins/tree/0.2.0) with its Git LFS files. The published mesh and walk use the textures packed into `stegosaurus_stenops.blend`. To keep their coordinates aligned with the release, extract those maps for step 1 above. Run this in the root of mesozoic-skins using Python 3.13 with NumPy and `bpy==5.2.6`. Use a fresh build folder. The Playground only reads the relief depths from `skin.npz`.
+Use [mesozoic-skins 0.2.0](https://github.com/mesozoic-labs/mesozoic-skins/tree/e77b5cddff61c61c577af91288d8291a958721b2) with its Git LFS files. The published mesh and walk use the textures packed into `stegosaurus_stenops.blend`. To keep their coordinates aligned with the release, extract those maps for step 1 above. Run this in the root of mesozoic-skins using Python 3.13 with NumPy and `bpy==5.2.6`. Use a fresh build folder. The Playground only reads the relief depths from `skin.npz`.
 
 ```python
 from pathlib import Path
