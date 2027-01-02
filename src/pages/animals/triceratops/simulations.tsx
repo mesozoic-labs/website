@@ -2,6 +2,7 @@ import Link from '@docusaurus/Link';
 import {ModelBehaviors} from '@site/src/components/AnimalPage';
 import {ModelFigure, ModelRepository} from '@site/src/components/AnimalPage/AnimalHeader';
 import {BehaviorsActive} from '@site/src/components/AnimalPage/AnimalTabs';
+import {useCertificationBoard} from '@site/src/components/CertificationBoard/useCertificationBoard';
 import {TrialResults} from '@site/src/components/AnimalPage/Trial';
 import {WalkStudy, StandingStudy} from '@site/src/components/SimulationPreview';
 import {SpeciesPage} from '@site/src/components/AnimalPage/SpeciesPage';
@@ -17,6 +18,8 @@ const adult = requireModel('triceratops_horridus', 'anatomical');
 const robot = requireModel('triceratops_horridus', 'robot');
 
 export default function TriceratopsSimulations() {
+  const {rows, loading} = useCertificationBoard();
+  const records = loading ? undefined : rows;
   return (
     <SpeciesPage
       simulations
@@ -65,13 +68,13 @@ export default function TriceratopsSimulations() {
         <Link to="#scale-comparison">Compare sizes</Link>
       </div>
       <p className={styles.measureText}>
-        We train the adult and robot separately using reinforcement learning. Ready means the controller passed
-        certification in simulation. Preview means the behavior is still under study.
+        We train the adult and robot separately. Ready means a public Hugging Face record confirms certification for
+        that model in simulation. Preview means we could not confirm it.
       </p>
       <div className={styles.results}>
         <BehaviorsActive.Provider value={true}>
-          <ModelBehaviors summary model={adult} heading="Adult tests" />
-          <ModelBehaviors summary model={robot} heading="Robot tests · 60 cm" id="robot-movements" />
+          <ModelBehaviors summary rows={records} model={adult} heading="Adult tests" />
+          <ModelBehaviors summary rows={records} model={robot} heading="Robot tests · 60 cm" id="robot-movements" />
         </BehaviorsActive.Provider>
       </div>
       <TriceratopsScale />

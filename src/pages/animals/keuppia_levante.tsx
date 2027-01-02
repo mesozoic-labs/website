@@ -4,7 +4,7 @@ import Layout from '@theme/Layout';
 import {profileTitle} from '@site/src/components/AnimalPage/metadata';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
-import {ModelBehaviors} from '@site/src/components/AnimalPage';
+import {ActiveModelBehaviors} from '@site/src/components/AnimalPage';
 import {requireModel} from '@site/src/data/species';
 import {marineStudy, ScriptedReplay} from '@site/src/components/AnimalPage/ScriptedReplay';
 import {Trial, TrialResults} from '@site/src/components/AnimalPage/Trial';
@@ -98,7 +98,10 @@ export function KeuppiaStudy({simulations = false}: {simulations?: boolean}) {
                 </p>
                 <Link to="/docs/models/keuppia_levante/anatomical#train-in-open-water">Train in open water</Link>
               </TrialResults>
-              <ModelBehaviors model={requireModel('keuppia_levante', 'anatomical')} heading="Open-water training" />
+              <ActiveModelBehaviors
+                model={requireModel('keuppia_levante', 'anatomical')}
+                heading="Open-water training"
+              />
             </>
           }
         >

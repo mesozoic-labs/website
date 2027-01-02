@@ -1,10 +1,12 @@
 import {test, expect} from '@playwright/test';
+import {mockCertification} from './certification.mjs';
 
 const media = 'https://media.mesozoiclabs.com/replays/';
 const localWalk = 'triceratops_horridus_anatomical_reference_walk';
 
 // Exercise the native player against local media. CI does not need the replay host.
 test.beforeEach(async ({page}) => {
+  await mockCertification(page);
   await page.route(media + '**', route => {
     const url = route.request().url();
     if (url.endsWith('.webp')) return route.fulfill({path: 'static/img/posters/' + localWalk + '.webp'});

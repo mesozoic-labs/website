@@ -48,6 +48,22 @@ const descriptions: Record<string, [string, string]> = {
     'Walk',
     'Train the controller to make small adjustments to the scripted walk. Compare the torso path with the reference over four strides.',
   ],
+  'glide/hold': [
+    'Hold',
+    'Settle into a steady descent at 24 m/s. Compare a level start with one-degree banks to either side.',
+  ],
+  'glide/recover': [
+    'Recover',
+    'Recover from a bank or a brief roll disturbance. Compare the time to level the wings with fixed wing targets.',
+  ],
+  'glide/locomote': [
+    'Locomote',
+    'Track airspeeds of 23.5, 24 and 24.5 m/s. Measure how much energy the glider loses per metre.',
+  ],
+  'glide/follow_direction': [
+    'Follow Direction',
+    'Steer two degrees left or right at each target speed. Check the flight path and sideslip.',
+  ],
   'glide/glide': [
     'Glide',
     'Train a glide policy and compare its sideways drift from a five-degree bank with the feedback controller.',

@@ -1,6 +1,8 @@
 import {test, expect} from '@playwright/test';
+import {mockCertification} from './certification.mjs';
 
 test.beforeEach(async ({context}) => {
+  await mockCertification(context);
   // Keep the real consent script and gtag queue, but never load Google or leave the test site.
   await context.route('https://www.googletagmanager.com/**', route =>
     route.fulfill({contentType: 'text/javascript', body: ''}),
