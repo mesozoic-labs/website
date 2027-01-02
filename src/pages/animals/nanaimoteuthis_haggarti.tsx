@@ -1,3 +1,4 @@
+import type {ReactNode} from 'react';
 import Layout from '@theme/Layout';
 import {AnimalHeader} from '@site/src/components/AnimalPage/AnimalHeader';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
@@ -30,7 +31,7 @@ export default function NanaimoteuthisPage() {
 }
 
 export function NanaimoteuthisStudy({simulations = false}: {simulations?: boolean}) {
-  const player = (
+  const player = (pose?: ReactNode) => (
     <ScriptedReplay
       animal={NANAIMOTEUTHIS}
       clip="swim"
@@ -41,7 +42,9 @@ export function NanaimoteuthisStudy({simulations = false}: {simulations?: boolea
       height={413}
       alt="Four synchronized swim trials and a map show straight progress, mirrored turns and a trial with the fins held still."
       caption={caption}
-    />
+    >
+      {pose}
+    </ScriptedReplay>
   );
   return (
     <Layout
@@ -55,12 +58,7 @@ export function NanaimoteuthisStudy({simulations = false}: {simulations?: boolea
       <main className={styles.page}>
         <AnimalHeader
           simulations={simulations}
-          renderProfile={pose => (
-            <>
-              {player}
-              {pose}
-            </>
-          )}
+          renderProfile={player}
           animal={NANAIMOTEUTHIS}
           speciesId={NANAIMOTEUTHIS.slug}
           classification="Late Cretaceous · Marine finned octopus"
@@ -80,7 +78,7 @@ export function NanaimoteuthisStudy({simulations = false}: {simulations?: boolea
                 id="replay"
                 heading="Swimming and turning"
                 label="Scripted fin trials · MuJoCo"
-                player={player}
+                player={player()}
                 description="Each trial starts at rest in still seawater. Equal strokes drive the model forward, mantle first. Reducing one fin’s twist to a quarter of its usual range turns the model toward that side."
                 caption={caption}
                 guide="/docs/aquatic-models#reproduce-the-trials"

@@ -147,7 +147,7 @@ export const INTERPRETATIONS: Record<string, Interpretation> = {
     classification: 'Late Cretaceous · Theropod',
     title: 'Balancing a heavy head',
     anatomy:
-      'A five-segment tail extends behind the hips, counterbalancing a deep, level trunk and a large skull. The two hind limbs carry the model while the small forelimbs hang still.',
+      'The long tail counterbalances the deep trunk and large skull. The walking simulation uses a model at 21% of adult length. Watch its five tail segments as the weight shifts from one hind foot to the other.',
     alt: 'Tyrannosaurus model with a large skull, small arms, two weight-bearing legs and a segmented tail',
     detailLabel: 'Tail structure',
     detail: '5 segments',

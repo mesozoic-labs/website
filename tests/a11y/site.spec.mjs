@@ -375,7 +375,7 @@ test('filters keep focus and announce results, manual turns pause rotation', asy
 });
 
 test('arrow buttons turn an animal by mouse', {tag: '@safari'}, async ({page}) => {
-  for (const path of ['/animals', '/animals/tyrannosaurus_rex']) {
+  for (const path of ['/animals', '/animals/allosaurus_fragilis']) {
     await visit(page, path);
     const turn = page.getByRole('button', {name: /^Turn .+ left$/}).first();
     // Safari once drew the video over the buttons, so clicks opened the animal instead.
@@ -837,7 +837,7 @@ test('choose Tyrannosaurus, read its behaviors and open its walking replay', asy
   await expect(page).toHaveURL('/animals/tyrannosaurus_rex');
   const species = 'tyrannosaurus_rex';
   const nav = await expectSpeciesPages(page, species, 'Animal profile');
-  const scene = page.getByRole('link', {name: /^View in 3D .*Tyrannosaurus rex in the Playground$/});
+  const scene = page.getByRole('link', {name: /Open Playground/});
   await expect(scene).toHaveAttribute('href', 'https://mesozoiclabs.com/play/tyrannosaurus-rex/');
   await expect(scene).toBeVisible();
   const behaviors = nav.getByRole('link', {name: 'Simulations'});

@@ -1,5 +1,5 @@
 .player { margin-bottom: 1.25rem; }
-.actions, .controls {
+.controls {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -7,13 +7,13 @@
   color: var(--museum-muted);
   font-size: .875rem;
 }
-.actions a, .controls a, .replay a {
+.controls a, .replay a {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
   text-decoration: underline;
 }
-.actions a, .controls > a { min-height: 44px; font-weight: var(--ml-action-weight); }
+.controls > a { min-height: 44px; font-weight: var(--ml-action-weight); }
 .player .play, .controls .play {
   display: inline-flex;
   align-items: center;
@@ -51,8 +51,3 @@
 .replay { width: fit-content; margin: 1rem 0; }
 .replay img { display: block; max-width: 100%; height: auto; }
 .replay figcaption { margin-top: .5rem; color: var(--museum-muted); font-size: .875rem; }
-@media (max-width: 28rem) {
-  .actions { column-gap: .75rem; }
-  .actions > span { order: 1; flex-basis: 100%; }
-  .actions > a { min-height: 44px; }
-}

@@ -4,6 +4,7 @@ import {fossilPath, huggingFaceRepository, simulationPath, type Animal} from '@s
 import type {Species} from '@site/src/data/species';
 import {SimulationPreview} from '../SimulationPreview';
 import useIsBrowser from '@docusaurus/useIsBrowser';
+import {ProfileStudy} from '../FossilStudy/ProfileStudy';
 import {CatalogClip} from './CatalogClip';
 import {SpeciesHeading} from './SpeciesNav';
 import {AnimalTabs, BehaviorsActive} from './AnimalTabs';
@@ -63,6 +64,15 @@ export function AnimalHeader({
   );
   const pose = <ModelFigure name={name} {...figure} />;
   const repository = model && <ModelRepository speciesId={speciesId} scientificName={scientificName} />;
+  function withTrial(view: ReactNode) {
+    if (!model) return renderProfile ? renderProfile(view) : view;
+    return (
+      <CatalogClip key={model.embodiment} animal={animal} model={model}>
+        {view}
+      </CatalogClip>
+    );
+  }
+
   // Keep the separate Triceratops training-model route and its legacy tabs.
   if (animal.slug !== 'triceratops_horridus') {
     return (
@@ -79,21 +89,21 @@ export function AnimalHeader({
           </>
         ) : (
           <>
-            {model ? (
-              <CatalogClip key={model.embodiment} animal={animal} model={model}>
-                {pose}
-              </CatalogClip>
-            ) : renderProfile ? (
-              renderProfile(pose)
-            ) : (
-              pose
-            )}
-            <div className={styles.modelCredits}>
-              <span>
-                Mesozoic Labs · <a href="/licenses/animal-media.txt">Media credits and licenses</a>
-              </span>
-              <PlaygroundLink animal={animal} describe />
-            </div>
+            <ProfileStudy
+              key={animal.slug}
+              animal={animal}
+              model={pose}
+              renderProfile={withTrial}
+              evidence={
+                <div className={styles.modelCredits}>
+                  <a href={figure.source}>{figure.sourceLabel ?? 'Anatomical model source'}</a>
+                  <a href="/licenses/animal-media.txt">Simulation credits</a>
+                </div>
+              }
+            >
+              <h2>{figure.title}</h2>
+              <p>{figure.description}</p>
+            </ProfileStudy>
             {children}
           </>
         )}

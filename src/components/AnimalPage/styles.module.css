@@ -364,7 +364,7 @@
   cursor: pointer;
 }
 .modelCredits { margin-block: .5rem 1.25rem; font-size: .875rem; }
-.modelCredits a { text-decoration: underline; }
+.modelCredits a { display: inline-flex; align-items: center; min-height: 24px; text-decoration: underline; }
 .clipStudy { margin-bottom: 2rem; }
 .trialHeading {
   margin: 0 0 1rem;

@@ -1,4 +1,4 @@
-import {useId, useState} from 'react';
+import {useId, useState, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import revision from '@site/labs-data.json';
@@ -6,6 +6,7 @@ import {resultsPath, type Animal} from '@site/src/data/animals';
 import {GITHUB} from '@site/src/data/links';
 import video from '../SimulationPreview/styles.module.css';
 import styles from './scriptedReplay.module.css';
+import page from './styles.module.css';
 
 // The sync script copies both the GIF and the measurements from this revision.
 export function marineStudy(animal: Animal, view: 'tree' | 'blob' = 'blob') {
@@ -22,6 +23,7 @@ interface ScriptedReplayProps {
   width: number;
   height: number;
   simulations: boolean;
+  children?: ReactNode;
 }
 
 export function ScriptedReplay({
@@ -34,6 +36,7 @@ export function ScriptedReplay({
   width,
   height,
   simulations,
+  children,
 }: ScriptedReplayProps) {
   const hydrated = useIsBrowser();
   const id = useId();
@@ -111,13 +114,14 @@ export function ScriptedReplay({
 
   return (
     <div className={styles.player} data-simulation={animal.slug}>
-      <div className={styles.actions}>
+      <div className={page.clipActions}>
         {toggle}
         <span>
           {clip === 'arm' ? 'Scripted tabletop trial' : 'Scripted fin trials'} · {seconds} s
         </span>
         <Link to={resultsPath(animal.slug)}>Explore results →</Link>
       </div>
+      {!open && children}
       <figure className={styles.replay} id={id} hidden={!open}>
         {animation}
         <figcaption>

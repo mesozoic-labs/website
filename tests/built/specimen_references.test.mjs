@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import catalog from '../../src/data/scenes.json' with {type: 'json'};
+import cards from '../../src/data/fossil-cards.json' with {type: 'json'};
 
 const build = new URL('../../build/', import.meta.url);
 
@@ -31,6 +32,32 @@ test('collection cards and their profiles link to the same published playground 
   }
   assert.deepEqual([...scenes.keys()], [], 'Missing collection cards');
   assert.deepEqual(links(mainContent('/animals/triceratops_horridus')), ['triceratops/']);
+});
+
+test('each profile shows one reviewed skin when available or its MuJoCo turntable', () => {
+  const skins = new Map();
+  for (const {profile} of catalog.animals) {
+    const card = cards['/animals/' + profile];
+    if (card) skins.set(profile, card.image);
+  }
+  assert.equal(new Set(skins.values()).size, skins.size, 'Each profile needs a unique skin image');
+  for (const [, slug] of mainContent('/animals').matchAll(/<article\b[^>]*>[\s\S]*?href="\/animals\/([a-z_]+)"/g)) {
+    const path = '/animals/' + slug;
+    const html = mainContent(path);
+    const skin = skins.get(slug);
+    const posters = [...html.matchAll(/data-model="(\w+)"/g)].map(match => match[1]);
+    assert.deepEqual(posters, skin ? [skin] : [], slug);
+    assert.equal(html.includes('/videos/turntables/'), !skin, slug);
+    assert.doesNotMatch(html, /\.glb["?]/, slug);
+    if (skin) {
+      assert.ok(html.includes('Life reconstruction'), slug);
+      assert.ok(html.includes('src="/img/fossils/' + skin + '.webp"'), slug);
+      assert.ok(html.includes('Open Playground'), slug);
+      assert.doesNotMatch(mainContent(path + '/simulations'), /data-model=/, slug);
+      skins.delete(slug);
+    }
+  }
+  assert.equal(skins.size, 0);
 });
 
 test('profiles distinguish a Playground scene from the reconstruction or model on the page', () => {
@@ -206,40 +233,47 @@ test('sculpt guides follow main while the rendered flight study cites its origin
   }
 });
 
-test('the media shipped with each study include source credits and license notices', () => {
+test('each profile reconstruction credits the exact Playground skin revision and its research', () => {
   const credits = readFileSync(new URL('licenses/fossil-media.txt', build), 'utf8');
-  for (const [slug, specimen, accession, source] of [
-    ['triceratops', 'hatcher', 'USNM PAL 500000', 'triceratops_horridus'],
-    ['stegosaurus', 'spike', 'USNM V6531', 'stegosaurus_stenops'],
-  ]) {
-    const route = '/animals/' + slug;
-    const record = mainContent(route + '/fossils');
-    const profile = mainContent(route);
-    const model = '/models/fossils/' + specimen + '.glb';
-    assert.equal(readFileSync(new URL(model.slice(1), build)).toString('ascii', 0, 4), 'glTF');
-    for (const file of [
-      model,
-      '/img/fossils/' + specimen + '.webp',
-      '/img/fossils/' + slug + '.webp',
-      'walkers/' + source + '/model.glb',
-    ]) {
-      assert.ok(credits.includes(file), file);
+  const skins = 'https://github.com/mesozoic-labs/mesozoic-skins';
+  for (const {id, profile} of catalog.animals) {
+    const card = cards['/animals/' + profile];
+    if (!card) continue;
+    const html = mainContent('/animals/' + profile);
+    const walker = 'apps/playground/walkers/' + id;
+    const {skinCommit} = JSON.parse(readFileSync(new URL(`../../${walker}/about.json`, import.meta.url), 'utf8'));
+    const sculpt = `${skins}/tree/${skinCommit}/${id}/sculpt`;
+    const poster = '/img/fossils/' + card.image + '.webp';
+    for (const path of [poster, walker + '/model.glb', sculpt]) assert.ok(credits.includes(path), path);
+    for (const href of [sculpt, `${skins}/blob/${skinCommit}/LICENSE`, '/licenses/fossil-media.txt']) {
+      assert.ok(html.includes(`href="${href}"`), id + ' → ' + href);
     }
-    assert.ok(record.includes(accession) && credits.includes(accession));
-    assert.ok(record.includes('https://creativecommons.org/publicdomain/zero/1.0/'));
-    const commit =
-      slug === 'stegosaurus' ? 'e77b5cddff61c61c577af91288d8291a958721b2' : 'c2636e790e0556d82e89d873b3ed0b8a288c5f0d';
-    const sculpt = `https://github.com/mesozoic-labs/mesozoic-skins/tree/${commit}/${source}/sculpt`;
-    assert.ok(profile.includes(`href="${sculpt}"`));
-    assert.ok(credits.includes(sculpt));
-    assert.ok(profile.includes(`mesozoic-skins/blob/${commit}/LICENSE`));
-    for (const html of [profile, record]) {
-      assert.ok(html.includes('href="/licenses/fossil-media.txt"'));
-      assert.ok(!html.includes('.glb"'), 'Only fetch the scan after opting in');
-    }
+    assert.ok(html.includes(poster), id);
+    assert.ok(!html.includes('.glb"'), 'Only fetch the skin after opting in');
   }
-  assert.ok(mainContent('/animals/triceratops/fossils').includes('TheUltimateGrass'));
-  assert.ok(mainContent('/animals/stegosaurus').includes('https://creativecommons.org/licenses/by/4.0/'));
+  assert.ok(mainContent('/animals/triceratops').includes('https://creativecommons.org/publicdomain/zero/1.0/'));
+  for (const profile of ['stegosaurus', 'tyrannosaurus_rex', 'keuppia_levante']) {
+    assert.ok(mainContent('/animals/' + profile).includes('https://creativecommons.org/licenses/by/4.0/'), profile);
+  }
   assert.ok(credits.includes('https://doi.org/10.1371/journal.pone.0138352.s001'));
   assert.ok(credits.includes('Copyright (c) 2025 Michael Kudlaty'));
+});
+
+test('museum scans and the skin photograph retain their own credits', () => {
+  const credits = readFileSync(new URL('licenses/fossil-media.txt', build), 'utf8');
+  for (const [slug, specimen, accession] of [
+    ['triceratops', 'hatcher', 'USNM PAL 500000'],
+    ['stegosaurus', 'spike', 'USNM V6531'],
+  ]) {
+    const record = mainContent('/animals/' + slug + '/fossils');
+    const model = '/models/fossils/' + specimen + '.glb';
+    assert.equal(readFileSync(new URL(model.slice(1), build)).toString('ascii', 0, 4), 'glTF');
+    assert.ok(credits.includes(model));
+    assert.ok(credits.includes('/img/fossils/' + specimen + '.webp'));
+    assert.ok(record.includes(accession) && credits.includes(accession));
+    assert.ok(record.includes('https://creativecommons.org/publicdomain/zero/1.0/'));
+    assert.ok(record.includes('href="/licenses/fossil-media.txt"'));
+    assert.ok(!record.includes('.glb"'), 'Only fetch the scan after opting in');
+  }
+  assert.ok(mainContent('/animals/triceratops/fossils').includes('TheUltimateGrass'));
 });

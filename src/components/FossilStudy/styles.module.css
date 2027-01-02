@@ -40,6 +40,8 @@
   margin-bottom: 2rem;
   border-bottom: 1px solid var(--museum-rule);
 }
+/* The next catalog section already has a dividing line. */
+.split.catalog { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
 .intro { scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem); grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); }
 .intro img { display: block; width: 100%; height: auto; aspect-ratio: 2; object-fit: contain; background: var(--museum-turntable); border-radius: .25rem; }
 .intro figcaption a { text-decoration: underline; }
@@ -87,7 +89,7 @@
   color: #181919;
 }
 .frame { position: relative; }
-.frame:not([data-model="spike"])::before {
+.frame:is([data-model="triceratops"], [data-model="stegosaurus"], [data-model="hatcher"], [data-model="tyrannosaurus"], [data-model="velociraptor"])::before {
   content: '';
   position: absolute;
   bottom: 5%;
@@ -97,6 +99,7 @@
   background: radial-gradient(ellipse, #4e3d2d40, transparent 65%);
 }
 .frame[data-model="triceratops"]::before { bottom: 10%; }
+.frame[data-model="tyrannosaurus"]::before { bottom: 15%; }
 .stage img, .canvas { position: relative; width: 100%; height: auto; aspect-ratio: 2; }
 .stage img, .photo img { vertical-align: middle; }
 .canvas {
