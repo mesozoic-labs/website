@@ -37,7 +37,9 @@ The *Nanaimoteuthis* trial tests fin propulsion and turning in still water. The 
 
 For [Stegosaurus](/docs/models/stegosaurus_stenops/anatomical) and [Quetzalcoatlus](/docs/models/quetzalcoatlus_northropi/anatomical), use `preflight` or `train`. Choose a positive multiple of 168 steps for walking or 800 for gliding.
 
-Quetzalcoatlus and both swimmers also support `recover`, `locomote` and `follow_direction`. These tasks default to 800 steps for [aerial training](/docs/flight-models#train-aerial-behaviors) and 5,120 steps for [swimming](/docs/aquatic-models#train-a-swimmer). You can start each independently.
+For [aerial training](/docs/flight-models#train-aerial-behaviors), choose `hold`, `recover`, `locomote` or `follow_direction`. Each task defaults to 800 steps. You can start any task independently or transfer from the preceding one. Aerial runs are experimental and have no certification gate.
+
+For [swimming certification](/docs/aquatic-models#train-for-certification), keep `RUN_KIND = "certify"`. Train `hold`, `recover`, `locomote` and `follow_direction` in that order. After Hold, leave `TRUNK_FROM = "auto"` to find the previous stage’s verified run. For a short, independent test of any swimming behavior, select `RUN_KIND = "screen"` and 5,120 steps. Screens cannot unlock later stages.
 
 The land curriculum covers Velociraptor, T. rex, Brachiosaurus, Dibothrosuchus, Compsognathus, Allosaurus and Triceratops, including both robot models. Train one behavior per session. Start with `hold`, then choose `recover`, `locomote` and `follow_direction` in order. Each later stage needs the previous stage’s certified checkpoint and normalization statistics. Leave `TRUNK_FROM = "auto"` to find compatible runs. See [Behavior Recipes](/docs/training/recipes) for checkpoint reuse.
 
@@ -47,6 +49,8 @@ The land curriculum covers Velociraptor, T. rex, Brachiosaurus, Dibothrosuchus, 
 2. Choose a branch, species and embodiment. Enter the behavior from the table above, or leave it blank for the model’s first task. Choose a seed and enter a short step budget. A blank budget uses the model default, which can exceed the 320-minute training limit.
 3. Run `preflight` to check the selection. Start another run with the same settings in `train` mode to train the model.
 4. On the run page, download `training-<run_id>-<attempt>` under **Artifacts** within 14 days. It includes `console.log` and the run files. Anyone signed in to GitHub can download artifacts from a public repository.
+
+For swimmers, select `main` and leave `run_kind` on `certify` for the curriculum. After Hold, put the previous successful **Train a model** run’s numeric Actions ID in `parent_run`. Keep `trunk_from` on `auto` or enter the certified run ID within that artifact. For an independent test, select `screen` and leave `parent_run` blank.
 
 ## Train a model locally
 
@@ -65,7 +69,8 @@ Change `--mode preflight` to `--mode train` to train. To try a robot, use `--spe
 Training writes `<species>/<embodiment>/<tree>/<run_id>/` under `logs/` locally or `MyDrive/mesozoic-labs/logs/` when you enable Drive. A Colab runtime without Drive loses its files when the runtime is deleted. The Actions artifact preserves the same folder structure.
 
 - **Land curriculum** — A PPO certification run saves the stages under `ppo/<run_id>/stages/` and the report under `ppo/<run_id>/reports/`.
-- **Stegosaurus, both swimmers and Quetzalcoatlus** — Open `ppo_screen/<run_id>/run.json` for the species, embodiment and behavior. Read `evaluation.json` for walking or gliding and `reports/summary.md` for swimming.
+- **Swimming curriculum** — Check `ppo/<run_id>/certification.json` for the verdict and `ppo/<run_id>/reports/summary.md` for the measurements.
+- **Stegosaurus, independent swimming screens and Quetzalcoatlus** — Open `ppo_screen/<run_id>/run.json` for the species, embodiment and behavior. Read `evaluation.json` for walking or gliding and `reports/summary.md` for swimming.
 
 The [Drive layout](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/DRIVE_LAYOUT.md) explains how the summary notebook separates these evaluations from certified curriculum results.
 

@@ -1,6 +1,7 @@
 import {useContext, useEffect, useId, useState} from 'react';
 import {huggingFaceRepository} from '@site/src/data/animals';
 import type {Species, SpeciesStage} from '@site/src/data/species';
+import {usesPublishedReplay} from '../../data/certification';
 import {BehaviorsActive} from './AnimalTabs';
 import {StudyRecording} from './MovementStudy';
 import {ReplayChoice} from './ReplayChoice';
@@ -10,7 +11,7 @@ import styles from './replays.module.css';
 // The badge and the player must use the same snapshot of latest.json.
 // AnimalTabs remounts this panel on every visit and model change.
 export function usePublishedReplay(model: Species, stage: SpeciesStage) {
-  const enabled = useContext(BehaviorsActive) && model.embodiment === 'anatomical' && stage.deliverable;
+  const enabled = useContext(BehaviorsActive) && usesPublishedReplay(model) && stage.deliverable;
   const [release, setRelease] = useState<Replay | null>();
 
   useEffect(() => {

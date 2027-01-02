@@ -3257,9 +3257,9 @@
       "workflow": "swim",
       "screen_budgets": {
         "hold": 11000000,
+        "recover": 5120,
         "locomote": 5120,
-        "follow_direction": 5120,
-        "recover": 5120
+        "follow_direction": 5120
       },
       "training_notebooks": [
         "sb3_training"
@@ -3274,8 +3274,186 @@
           "definition": "Count evaluation starts that pass the selected behavior at both 2 ms and 1 ms integration steps with fin controls."
         }
       ],
-      "deliverable_metrics": [],
-      "stages": [],
+      "deliverable_metrics": [
+        {
+          "deliverable": "hold",
+          "stage_id": "hold",
+          "backends": [
+            "stable-baselines3"
+          ],
+          "key": "passed_both",
+          "label": "Paired swim trials",
+          "definition": "Maintain depth, tilt and drift limits for 10 s. All 8 held-out starts must pass at both 2 ms and 1 ms without physics faults."
+        },
+        {
+          "deliverable": "recover",
+          "stage_id": "recover",
+          "backends": [
+            "stable-baselines3"
+          ],
+          "key": "passed_both",
+          "label": "Paired swim trials",
+          "definition": "After a vertical push at 2–3 s, regain station by 10 s and hold through 40 s. All 8 held-out starts must pass at both 2 ms and 1 ms without physics faults."
+        },
+        {
+          "deliverable": "locomote",
+          "stage_id": "locomote",
+          "backends": [
+            "stable-baselines3"
+          ],
+          "key": "passed_both",
+          "label": "Paired swim trials",
+          "definition": "Hold station or track a level cruise in either turn direction from 10 s through 40 s. All 8 held-out starts must pass at both 2 ms and 1 ms without physics faults."
+        },
+        {
+          "deliverable": "follow",
+          "stage_id": "follow_direction",
+          "backends": [
+            "stable-baselines3"
+          ],
+          "key": "passed_both",
+          "label": "Paired swim trials",
+          "definition": "Track left and right climbs and dives from 10 s through 40 s. All 8 held-out starts must pass at both 2 ms and 1 ms without physics faults."
+        }
+      ],
+      "stages": [
+        {
+          "id": "hold",
+          "position": 1,
+          "number": null,
+          "label": "hold",
+          "name": "hold",
+          "title": "Hold",
+          "description": "Hold station in open water.",
+          "config_path": "configs/nanaimoteuthis_haggarti/anatomical/swim.toml",
+          "timesteps": 11000000,
+          "deliverable": true,
+          "warm_start_from": null,
+          "recipe": "hold",
+          "certification_seeds": 2,
+          "advancement_gate": {
+            "gate_kind": "swim_paired_v1",
+            "pending_gate_kind": null,
+            "min_avg_reward": null,
+            "min_avg_episode_length": null,
+            "min_avg_forward_velocity": null,
+            "min_full_horizon_fraction": null,
+            "max_unsupported_duty": null,
+            "max_unsupported_duty_ucb": null,
+            "min_recovery_success_lcb": null,
+            "min_paired_success_delta_lcb": null,
+            "recovery_t_recover_steps": null,
+            "recovery_dwell_steps": null,
+            "min_eval_episodes": 8,
+            "required_consecutive": 1,
+            "swim_behavior": "hold"
+          },
+          "pass_criteria": "Maintain depth, tilt and drift limits for 10 s. All 8 held-out starts must pass at both 2 ms and 1 ms without physics faults.",
+          "video": null
+        },
+        {
+          "id": "recover",
+          "position": 2,
+          "number": null,
+          "label": "recover",
+          "name": "recover",
+          "title": "Recover",
+          "description": "Regain station after an upward or downward push.",
+          "config_path": "configs/nanaimoteuthis_haggarti/anatomical/swim.toml",
+          "timesteps": 5120,
+          "deliverable": true,
+          "warm_start_from": "hold",
+          "recipe": "recover",
+          "certification_seeds": 2,
+          "advancement_gate": {
+            "gate_kind": "swim_paired_v1",
+            "pending_gate_kind": null,
+            "min_avg_reward": null,
+            "min_avg_episode_length": null,
+            "min_avg_forward_velocity": null,
+            "min_full_horizon_fraction": null,
+            "max_unsupported_duty": null,
+            "max_unsupported_duty_ucb": null,
+            "min_recovery_success_lcb": null,
+            "min_paired_success_delta_lcb": null,
+            "recovery_t_recover_steps": null,
+            "recovery_dwell_steps": null,
+            "min_eval_episodes": 8,
+            "required_consecutive": 1,
+            "swim_behavior": "recover"
+          },
+          "pass_criteria": "After a vertical push at 2–3 s, regain station by 10 s and hold through 40 s. All 8 held-out starts must pass at both 2 ms and 1 ms without physics faults.",
+          "video": null
+        },
+        {
+          "id": "locomote",
+          "position": 3,
+          "number": null,
+          "label": "locomote",
+          "name": "locomote",
+          "title": "Locomote",
+          "description": "Swim at the commanded speed or hold position.",
+          "config_path": "configs/nanaimoteuthis_haggarti/anatomical/swim.toml",
+          "timesteps": 5120,
+          "deliverable": true,
+          "warm_start_from": "recover",
+          "recipe": "locomote",
+          "certification_seeds": 2,
+          "advancement_gate": {
+            "gate_kind": "swim_paired_v1",
+            "pending_gate_kind": null,
+            "min_avg_reward": null,
+            "min_avg_episode_length": null,
+            "min_avg_forward_velocity": null,
+            "min_full_horizon_fraction": null,
+            "max_unsupported_duty": null,
+            "max_unsupported_duty_ucb": null,
+            "min_recovery_success_lcb": null,
+            "min_paired_success_delta_lcb": null,
+            "recovery_t_recover_steps": null,
+            "recovery_dwell_steps": null,
+            "min_eval_episodes": 8,
+            "required_consecutive": 1,
+            "swim_behavior": "locomote"
+          },
+          "pass_criteria": "Hold station or track a level cruise in either turn direction from 10 s through 40 s. All 8 held-out starts must pass at both 2 ms and 1 ms without physics faults.",
+          "video": null
+        },
+        {
+          "id": "follow_direction",
+          "position": 4,
+          "number": null,
+          "label": "follow_direction",
+          "name": "follow_direction",
+          "title": "Follow Direction",
+          "description": "Track a three-dimensional velocity through turns, climbs and dives.",
+          "config_path": "configs/nanaimoteuthis_haggarti/anatomical/swim.toml",
+          "timesteps": 5120,
+          "deliverable": true,
+          "warm_start_from": "locomote",
+          "recipe": "follow",
+          "certification_seeds": 2,
+          "advancement_gate": {
+            "gate_kind": "swim_paired_v1",
+            "pending_gate_kind": null,
+            "min_avg_reward": null,
+            "min_avg_episode_length": null,
+            "min_avg_forward_velocity": null,
+            "min_full_horizon_fraction": null,
+            "max_unsupported_duty": null,
+            "max_unsupported_duty_ucb": null,
+            "min_recovery_success_lcb": null,
+            "min_paired_success_delta_lcb": null,
+            "recovery_t_recover_steps": null,
+            "recovery_dwell_steps": null,
+            "min_eval_episodes": 8,
+            "required_consecutive": 1,
+            "swim_behavior": "follow_direction"
+          },
+          "pass_criteria": "Track left and right climbs and dives from 10 s through 40 s. All 8 held-out starts must pass at both 2 ms and 1 ms without physics faults.",
+          "video": null
+        }
+      ],
       "historical_results": []
     },
     {
@@ -3302,9 +3480,9 @@
       "workflow": "swim",
       "screen_budgets": {
         "hold": 11000000,
+        "recover": 5120,
         "locomote": 5120,
-        "follow_direction": 5120,
-        "recover": 5120
+        "follow_direction": 5120
       },
       "training_notebooks": [
         "sb3_training"
@@ -3319,8 +3497,186 @@
           "definition": "Count evaluation starts that pass the selected behavior at both 2 ms and 1 ms integration steps with jet and arm controls."
         }
       ],
-      "deliverable_metrics": [],
-      "stages": [],
+      "deliverable_metrics": [
+        {
+          "deliverable": "hold",
+          "stage_id": "hold",
+          "backends": [
+            "stable-baselines3"
+          ],
+          "key": "passed_both",
+          "label": "Paired swim trials",
+          "definition": "Maintain depth, tilt and drift limits for 10 s. All 8 held-out starts must pass at both 2 ms and 1 ms without physics faults."
+        },
+        {
+          "deliverable": "recover",
+          "stage_id": "recover",
+          "backends": [
+            "stable-baselines3"
+          ],
+          "key": "passed_both",
+          "label": "Paired swim trials",
+          "definition": "After a vertical push at 2–3 s, regain station by 10 s and hold through 40 s. All 8 held-out starts must pass at both 2 ms and 1 ms without physics faults."
+        },
+        {
+          "deliverable": "locomote",
+          "stage_id": "locomote",
+          "backends": [
+            "stable-baselines3"
+          ],
+          "key": "passed_both",
+          "label": "Paired swim trials",
+          "definition": "Hold station or track a level cruise in either turn direction from 10 s through 40 s. All 8 held-out starts must pass at both 2 ms and 1 ms without physics faults."
+        },
+        {
+          "deliverable": "follow",
+          "stage_id": "follow_direction",
+          "backends": [
+            "stable-baselines3"
+          ],
+          "key": "passed_both",
+          "label": "Paired swim trials",
+          "definition": "Track left and right climbs and dives from 10 s through 40 s. All 8 held-out starts must pass at both 2 ms and 1 ms without physics faults."
+        }
+      ],
+      "stages": [
+        {
+          "id": "hold",
+          "position": 1,
+          "number": null,
+          "label": "hold",
+          "name": "hold",
+          "title": "Hold",
+          "description": "Hold station in open water.",
+          "config_path": "configs/keuppia_levante/anatomical/swim.toml",
+          "timesteps": 11000000,
+          "deliverable": true,
+          "warm_start_from": null,
+          "recipe": "hold",
+          "certification_seeds": 2,
+          "advancement_gate": {
+            "gate_kind": "swim_paired_v1",
+            "pending_gate_kind": null,
+            "min_avg_reward": null,
+            "min_avg_episode_length": null,
+            "min_avg_forward_velocity": null,
+            "min_full_horizon_fraction": null,
+            "max_unsupported_duty": null,
+            "max_unsupported_duty_ucb": null,
+            "min_recovery_success_lcb": null,
+            "min_paired_success_delta_lcb": null,
+            "recovery_t_recover_steps": null,
+            "recovery_dwell_steps": null,
+            "min_eval_episodes": 8,
+            "required_consecutive": 1,
+            "swim_behavior": "hold"
+          },
+          "pass_criteria": "Maintain depth, tilt and drift limits for 10 s. All 8 held-out starts must pass at both 2 ms and 1 ms without physics faults.",
+          "video": null
+        },
+        {
+          "id": "recover",
+          "position": 2,
+          "number": null,
+          "label": "recover",
+          "name": "recover",
+          "title": "Recover",
+          "description": "Regain station after an upward or downward push.",
+          "config_path": "configs/keuppia_levante/anatomical/swim.toml",
+          "timesteps": 5120,
+          "deliverable": true,
+          "warm_start_from": "hold",
+          "recipe": "recover",
+          "certification_seeds": 2,
+          "advancement_gate": {
+            "gate_kind": "swim_paired_v1",
+            "pending_gate_kind": null,
+            "min_avg_reward": null,
+            "min_avg_episode_length": null,
+            "min_avg_forward_velocity": null,
+            "min_full_horizon_fraction": null,
+            "max_unsupported_duty": null,
+            "max_unsupported_duty_ucb": null,
+            "min_recovery_success_lcb": null,
+            "min_paired_success_delta_lcb": null,
+            "recovery_t_recover_steps": null,
+            "recovery_dwell_steps": null,
+            "min_eval_episodes": 8,
+            "required_consecutive": 1,
+            "swim_behavior": "recover"
+          },
+          "pass_criteria": "After a vertical push at 2–3 s, regain station by 10 s and hold through 40 s. All 8 held-out starts must pass at both 2 ms and 1 ms without physics faults.",
+          "video": null
+        },
+        {
+          "id": "locomote",
+          "position": 3,
+          "number": null,
+          "label": "locomote",
+          "name": "locomote",
+          "title": "Locomote",
+          "description": "Swim at the commanded speed or hold position.",
+          "config_path": "configs/keuppia_levante/anatomical/swim.toml",
+          "timesteps": 5120,
+          "deliverable": true,
+          "warm_start_from": "recover",
+          "recipe": "locomote",
+          "certification_seeds": 2,
+          "advancement_gate": {
+            "gate_kind": "swim_paired_v1",
+            "pending_gate_kind": null,
+            "min_avg_reward": null,
+            "min_avg_episode_length": null,
+            "min_avg_forward_velocity": null,
+            "min_full_horizon_fraction": null,
+            "max_unsupported_duty": null,
+            "max_unsupported_duty_ucb": null,
+            "min_recovery_success_lcb": null,
+            "min_paired_success_delta_lcb": null,
+            "recovery_t_recover_steps": null,
+            "recovery_dwell_steps": null,
+            "min_eval_episodes": 8,
+            "required_consecutive": 1,
+            "swim_behavior": "locomote"
+          },
+          "pass_criteria": "Hold station or track a level cruise in either turn direction from 10 s through 40 s. All 8 held-out starts must pass at both 2 ms and 1 ms without physics faults.",
+          "video": null
+        },
+        {
+          "id": "follow_direction",
+          "position": 4,
+          "number": null,
+          "label": "follow_direction",
+          "name": "follow_direction",
+          "title": "Follow Direction",
+          "description": "Track a three-dimensional velocity through turns, climbs and dives.",
+          "config_path": "configs/keuppia_levante/anatomical/swim.toml",
+          "timesteps": 5120,
+          "deliverable": true,
+          "warm_start_from": "locomote",
+          "recipe": "follow",
+          "certification_seeds": 2,
+          "advancement_gate": {
+            "gate_kind": "swim_paired_v1",
+            "pending_gate_kind": null,
+            "min_avg_reward": null,
+            "min_avg_episode_length": null,
+            "min_avg_forward_velocity": null,
+            "min_full_horizon_fraction": null,
+            "max_unsupported_duty": null,
+            "max_unsupported_duty_ucb": null,
+            "min_recovery_success_lcb": null,
+            "min_paired_success_delta_lcb": null,
+            "recovery_t_recover_steps": null,
+            "recovery_dwell_steps": null,
+            "min_eval_episodes": 8,
+            "required_consecutive": 1,
+            "swim_behavior": "follow_direction"
+          },
+          "pass_criteria": "Track left and right climbs and dives from 10 s through 40 s. All 8 held-out starts must pass at both 2 ms and 1 ms without physics faults.",
+          "video": null
+        }
+      ],
       "historical_results": []
     },
     {

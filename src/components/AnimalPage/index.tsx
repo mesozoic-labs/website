@@ -33,6 +33,7 @@ export function ModelBehaviors({
   summary?: boolean;
 }) {
   useBrokenLinks().collectAnchor(id);
+  const swimming = model.workflow === 'swim';
   const result = model.featuredResult;
   const headline = result && headlineFor(result);
   const docsPath = '/docs/models/' + model.species + '/' + model.embodiment;
@@ -61,7 +62,14 @@ export function ModelBehaviors({
               Open model notes<span className="sr-only"> for {model.name}</span>
             </Link>
           </div>
-          <CurrentPlant plant={model.model.plantContract} />
+          {swimming ? (
+            <p className={styles.explanation}>
+              One verified pass unlocks the next behavior. To confirm replication, repeat the test with a different
+              training seed. <Link to="/collaborate#certification">Check the certification board</Link>
+            </p>
+          ) : (
+            <CurrentPlant plant={model.model.plantContract} />
+          )}
         </>
       )}
       <div className={styles.behaviors}>
@@ -117,7 +125,7 @@ function Behavior({model, stage, id, summary}: {model: Species; stage: SpeciesSt
     stage.id === 'locomote' && label?.referenceRecording
       ? 'Walk at the requested speed, stay on course and stand still when the command is zero.'
       : (label?.description ?? stage.description);
-  const title = movements[stage.id] ?? label?.title ?? stage.title;
+  const title = model.workflow === 'swim' ? stage.title : (movements[stage.id] ?? label?.title ?? stage.title);
   const context = title + ' · ' + model.name;
   const titleId = id + '-' + stage.id;
   const status = <BehaviorStatus model={model} stage={stage} release={release} />;
@@ -136,13 +144,20 @@ function Behavior({model, stage, id, summary}: {model: Species; stage: SpeciesSt
   return (
     <article className={styles.behavior} aria-labelledby={titleId}>
       <div>
-        <p className={styles.label}>{stage.title}</p>
+        <p className={styles.label}>{model.workflow === 'swim' ? `Stage ${stage.position}` : stage.title}</p>
         <h3 id={titleId}>{title}</h3>
         {status}
       </div>
       <div>
         <p>{/[.!?]$/.test(description) ? description : description + '.'}</p>
-        {replays}
+        {model.workflow === 'swim' ? (
+          <details>
+            <summary>Pass criteria</summary>
+            <p>{stage.passCriteria}</p>
+          </details>
+        ) : (
+          replays
+        )}
         <a href={REPO + '/blob/main/' + stage.configPath} className={styles.settings}>
           Training settings<span className="sr-only"> for {context}</span>
         </a>

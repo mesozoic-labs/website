@@ -20,7 +20,17 @@ type Evidence = {status: Status; note?: string; passingSeeds?: number; inconclus
 // evidence for this model and stage, without pooling seeds across runs.
 const priority = ['missing', 'historical', 'unverified', 'uncertified', 'provisional', 'certified', 'replicated'];
 
-export function catalogStatus(model: Species, stage: SpeciesStage): Evidence {
+// Only the land curriculum has a release endpoint. Swimmers publish the
+// paired gate verdict in the catalog and have no land plant contract.
+export function usesPublishedReplay(model: Species) {
+  return model.workflow === 'curriculum' && model.embodiment === 'anatomical';
+}
+
+export function habitatFor(model: Species) {
+  return model.workflow === 'swim' ? 'marine' : 'land';
+}
+
+function stageEvidence(model: Species, stage: SpeciesStage): Evidence {
   if (!stage.deliverable) return {status: 'training'};
   let best: Status = 'missing';
   let seeds = 0;
@@ -29,6 +39,30 @@ export function catalogStatus(model: Species, stage: SpeciesStage): Evidence {
     const record = run.deliverables.find(row => row.stageId === stage.id);
     if (!record) continue;
     const test = run.stages.find(row => row.id === stage.id);
+    if (model.workflow === 'swim') {
+      const replicated = record.replicationCount > 1;
+      // A screen, a pilot or a verdict for a different gate is never a
+      // certificate, even if the policy passed every evaluation start.
+      if (
+        run.algorithm?.toLowerCase() !== 'ppo' ||
+        run.backend !== 'stable-baselines3' ||
+        record.runKind !== 'certify' ||
+        record.pilot !== false ||
+        record.certificationEligible !== true ||
+        (record.provisional === true &&
+          (record.certificationStatus !== 'provisional' || record.replicated !== false)) ||
+        (record.provisional === false && record.replicated !== replicated) ||
+        record.recordedCertified !== record.certified ||
+        record.panelPassed !== test?.passed ||
+        record.certificationSeeds !== stage.certificationSeeds ||
+        !stage.gateKind ||
+        test?.gateKind !== stage.gateKind ||
+        test.currentGateKind !== stage.gateKind ||
+        record.gateKind !== stage.gateKind ||
+        test.gateRetired !== false
+      )
+        continue;
+    }
     let status: Status = 'unverified';
     if (
       run.provenance.modelRevisionStatus !== 'current' ||
@@ -73,6 +107,20 @@ export function catalogStatus(model: Species, stage: SpeciesStage): Evidence {
   };
 }
 
+export function catalogStatus(model: Species, stage: SpeciesStage): Evidence {
+  if (model.workflow === 'swim') {
+    // The first verified seed supplies the next checkpoint. Further seeds
+    // confirm replication. Never accept a disconnected child verdict.
+    let parentId = stage.warmStartFrom;
+    while (parentId) {
+      const parent = model.stages.find(s => s.id === parentId);
+      if (!parent || !qualifies(model, stageEvidence(model, parent).status)) return {status: 'missing'};
+      parentId = parent.warmStartFrom;
+    }
+  }
+  return stageEvidence(model, stage);
+}
+
 export function releaseStatus(model: Species, stage: SpeciesStage, release: Replay): Evidence {
   const {verdict, plant} = release;
   if (verdict.status === 'unverified') return verdict;
@@ -115,12 +163,13 @@ type Target = Pick<BehaviorRow, 'model' | 'stage'>;
 type Assessment = Target & {evidence: Evidence; unavailable: boolean};
 
 export function assess({model, stage}: Target, release: Replay | null | undefined): Assessment {
-  const evidence = release ? releaseStatus(model, stage, release) : catalogStatus(model, stage);
-  return {model, stage, evidence, unavailable: release === undefined};
+  const published = usesPublishedReplay(model);
+  const evidence = published && release ? releaseStatus(model, stage, release) : catalogStatus(model, stage);
+  return {model, stage, evidence, unavailable: published && release === undefined};
 }
 
-function passed({status}: Evidence) {
-  return status === 'certified' || status === 'replicated';
+function qualifies(model: Species, status: Status) {
+  return status === 'certified' || status === 'replicated' || (model.workflow === 'swim' && status === 'provisional');
 }
 
 // A missing result alone says nothing about work in progress. Offer the next
@@ -128,9 +177,10 @@ function passed({status}: Evidence) {
 export function behaviorRows(assessments: Assessment[]): BehaviorRow[] {
   return assessments.map(({model, stage, evidence, unavailable}) => {
     const row = {model, stage, passingSeeds: evidence.passingSeeds ?? null};
-    if (passed(evidence)) return {...row, status: 'certified', action: null};
+    if (evidence.status === 'certified' || evidence.status === 'replicated')
+      return {...row, status: 'certified', action: null};
     const parent = assessments.find(other => other.model === model && other.stage.id === stage.warmStartFrom);
-    if (stage.warmStartFrom && (!parent || !passed(parent.evidence))) {
+    if (stage.warmStartFrom && (!parent || !qualifies(model, parent.evidence.status))) {
       return {...row, status: 'blocked', action: null};
     }
     if (unavailable || parent?.unavailable || evidence.inconclusive) return {...row, status: 'unknown', action: null};
@@ -144,7 +194,7 @@ export function behaviorRows(assessments: Assessment[]): BehaviorRow[] {
       case 'uncertified':
         return {...row, status: 'improve', action: 'improve'};
       case 'missing':
-        if (parent) return {...row, status: 'train', action: 'train'};
+        if (parent || model.workflow === 'swim') return {...row, status: 'train', action: 'train'};
     }
     return {...row, status: 'unknown', action: null};
   });
@@ -157,7 +207,7 @@ export const schema = 'mesozoic-certification/v1';
 export function publicRow({model, stage, status, action, passingSeeds}: BehaviorRow) {
   return {
     species: model.species,
-    habitat: 'land',
+    habitat: habitatFor(model),
     embodiment: model.embodiment,
     stage: stage.id,
     warmStartFrom: stage.warmStartFrom,
@@ -206,7 +256,7 @@ export function readStatus(input: unknown, models: Species[], commit: string) {
     if (
       !row ||
       row.species !== model.species ||
-      row.habitat !== 'land' ||
+      row.habitat !== habitatFor(model) ||
       row.embodiment !== model.embodiment ||
       row.stage !== stage.id ||
       row.requiredSeeds !== stage.certificationSeeds ||
@@ -222,7 +272,18 @@ export function readStatus(input: unknown, models: Species[], commit: string) {
     if (status === 'replicate' && passingSeeds === null) return null;
     rows.push({model, stage, status, action, passingSeeds});
   }
-  for (const {model, stage, status, action} of rows) {
+  // Marine evidence is pinned with the site. An edge response cannot add
+  // passing seeds or change the next eligible swimming task.
+  const marine = behaviorRows(
+    expected.filter(({model}) => model.workflow === 'swim').map(target => assess(target, null)),
+  );
+  for (const {model, stage, status, action, passingSeeds} of rows) {
+    if (model.workflow === 'swim') {
+      const local = marine.find(row => row.model === model && row.stage.id === stage.id);
+      if (!local || local.status !== status || local.action !== action || local.passingSeeds !== passingSeeds)
+        return null;
+      continue;
+    }
     if (status === 'train' && !stage.warmStartFrom) return null;
     if (
       action &&

@@ -1,7 +1,7 @@
 // Check the animal pages' museum labels against the generated catalog.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {CATALOG, requireModel} from './catalog.mjs';
+import {adaptCatalog, CATALOG, requireModel} from './catalog.mjs';
 import {load, readSource} from './load-typescript.mjs';
 
 const {INTERPRETATIONS, studyLabel} = load('components/AnimalPage/interpretation.ts');
@@ -43,7 +43,7 @@ test('a species label shown on a robot page drops its reference recording of the
 });
 
 test('every model shows each stage’s generated pass criteria unchanged', () => {
-  for (const raw of CATALOG.models.filter(model => model.workflow === 'curriculum')) {
+  for (const raw of CATALOG.models) {
     const model = requireModel(raw.species, raw.embodiment);
     for (const stage of raw.stages) {
       assert.equal(model.stages.find(row => row.id === stage.id).passCriteria, stage.pass_criteria, stage.config_path);
@@ -53,7 +53,7 @@ test('every model shows each stage’s generated pass criteria unchanged', () =>
 
 test('the catalog rejects blank criteria and results without a certified primary', () => {
   const model = structuredClone(CATALOG.models[0]);
-  const read = () => load('data/species.ts', {'./species.generated.json': {default: {...CATALOG, models: [model]}}});
+  const read = () => adaptCatalog({...CATALOG, models: [model]});
   model.historical_results = [{primary_deliverable: '1', deliverables: []}];
   assert.throws(read, /no certified primary deliverable/);
   model.historical_results[0].deliverables.push({stage_key: '1', certified: false, headline: []});

@@ -87,7 +87,7 @@ For persistent storage, select `USE_GOOGLE_DRIVE` before training. The notebook 
 ### Launch from a terminal or GitHub
 
 - The [Google Colab CLI](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/deploy/colab/README.md#train-a-glider) previews a run without allocating a runtime. Adding `--submit` requests a session and requires Drive access.
-- In [Train a model](https://github.com/mesozoic-labs/mesozoic-labs/actions/workflows/train.yml), select the same model and behavior. Use `preflight` to check the settings before choosing `train`.
+- In [Train a model](https://github.com/mesozoic-labs/mesozoic-labs/actions/workflows/train.yml), select the same model and behavior. Leave the swimming controls at their defaults. Use `preflight` to check the settings before choosing `train`.
 - In [Train aerial PPO](https://github.com/mesozoic-labs/mesozoic-labs/actions/workflows/train-aerial.yml), select **Run workflow** to train a single task. Enable `curriculum` to train the sequence from Hold through the chosen behavior. Download the checkpoint folders and comparison table from the completed run.
 - The [Google Cloud Batch guide](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/deploy/batch/README.md#run-a-glider) covers billed CPU jobs and verified Cloud Storage results.
 

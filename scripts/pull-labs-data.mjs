@@ -11,6 +11,7 @@ import {execFileSync} from 'node:child_process';
 import {existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
+import {validateTraining} from '../src/data/training.ts';
 
 const SITE = resolve(import.meta.dirname, '..');
 const RECORD = join(SITE, 'labs-data.json');
@@ -41,26 +42,8 @@ function readCatalog(content, allowLegacy) {
   if (!Array.isArray(catalog.models) || !catalog.models.length)
     throw new Error('The species catalog contains no models.');
   for (const model of catalog.models) {
-    if (!Array.isArray(model.stages)) throw new Error('Missing model stages in the species catalog.');
-    if (version === 7) {
-      if (!['curriculum', 'swim', 'walk', 'glide'].includes(model.workflow))
-        throw new Error(`Unsupported training workflow: ${model.workflow}`);
-      const curriculum = model.workflow === 'curriculum';
-      const hasStages = model.stages.length > 0;
-      if (curriculum !== hasStages) throw new Error(`Stages disagree with the ${model.workflow} workflow.`);
-      const budgets = model.screen_budgets;
-      if (
-        !budgets ||
-        typeof budgets !== 'object' ||
-        Array.isArray(budgets) ||
-        (Object.keys(budgets).length === 0) !== curriculum ||
-        Object.entries(budgets).some(([id, steps]) => !id.trim() || !Number.isSafeInteger(steps) || steps < 1)
-      )
-        throw new Error(`Invalid screen budgets for the ${model.workflow} workflow.`);
-      const plant = model.model?.plant_contract;
-      if (curriculum ? !plant : plant !== null)
-        throw new Error(`Invalid plant contract for the ${model.workflow} workflow.`);
-    }
+    if (version === 7) validateTraining(model, allowLegacy);
+    else if (!Array.isArray(model.stages)) throw new Error('Missing model stages in the species catalog.');
   }
   return catalog;
 }

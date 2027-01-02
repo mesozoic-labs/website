@@ -3,6 +3,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
+import catalog from '../../src/data/species.generated.json' with {type: 'json'};
 import labs from '../../labs-data.json' with {type: 'json'};
 
 const build = new URL('../../build/', import.meta.url);
@@ -40,7 +41,14 @@ for (const [slug, recording, label, reportedDistances] of [
     assert.ok(guide.includes('id="reproduce-the-trials"'));
     assert.ok(simulations.includes('href="/docs/aquatic-models#reproduce-the-trials"'));
     assert.ok(simulations.includes('id="replay"'));
-    assert.ok(simulations.includes('data-status="scripted"'));
+    assert.doesNotMatch(simulations, /data-status="scripted"|arm_curl|fin_trials/);
+    const swimmer = catalog.models.find(model => model.species === slug);
+    assert.ok(simulations.includes('href="/collaborate#certification"'));
+    assert.equal((simulations.match(/data-status="/g) ?? []).length, swimmer.stages.length);
+    for (const {id, title, pass_criteria} of swimmer.stages) {
+      assert.ok(simulations.includes(`id="movements-${id}"`));
+      assert.ok(simulations.includes(title) && simulations.includes(pass_criteria), id);
+    }
     assert.doesNotMatch(profile, /id="replay"|data-status=/);
     const repo = 'https://github.com/mesozoic-labs/mesozoic-labs';
     const study = `${labs.commit}/environments/${slug}/anatomical/`;
