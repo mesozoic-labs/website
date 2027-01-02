@@ -10,6 +10,7 @@ const animals = new Set([
   'dibothrosuchus_elaphros',
   'keuppia_levante',
   'nanaimoteuthis_haggarti',
+  'quetzalcoatlus_northropi',
   'stegosaurus',
   'triceratops',
   'tyrannosaurus_rex',
@@ -42,7 +43,8 @@ function onPlaying({target}: Event) {
   const clip = target.dataset.clip;
   if (target instanceof HTMLImageElement) {
     if (clip !== 'arm' && clip !== 'swim') return;
-  } else if (clip !== 'walk' && clip !== 'balance' && clip !== 'dashboard') return;
+  } else if (clip !== 'walk' && clip !== 'balance' && clip !== 'dashboard' && clip !== 'glide' && clip !== 'bank')
+    return;
   const animal = target.closest<HTMLElement>('[data-simulation]')?.dataset.simulation;
   if (!animal || !animals.has(animal)) return;
   const key = animal + '/' + clip;

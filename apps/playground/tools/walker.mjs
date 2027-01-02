@@ -1,14 +1,17 @@
 // Turns an animal from mesozoic-skins into the files that the page shows:
 //
 //   node tools/walker.mjs triceratops_horridus MODEL.xml BUILD
+//   node tools/walker.mjs quetzalcoatlus_northropi MODEL.xml BUILD flight.npz
 //
 // writes walkers/triceratops_horridus/model.glb and measured.json. MODEL.xml is the walking model, with its walk.npz
-// beside it, or swim.npz for one that swims. BUILD is the folder that `make.py` of the same animal wrote: skin.npz, and textures/ with the plain
+// beside it, or swim.npz for one that swims. A glider takes an explicit trace as the fourth argument.
+// BUILD is the folder that `make.py` of the same animal wrote: skin.npz, and textures/ with the plain
 // colors, the reliefs and the roughness. How fine it gets stands in walkers/triceratops_horridus/skin.json:
 //
 //   picture       how wide the pictures are that its parts share, in texels
 //   quality       of the colors, the normal map and the roughness, from 1 to 100
 //   pits          false for an animal without nostrils, lids and lips, like an octopus. Else colors get dark in such holes and slits
+//   head          point on the torso to zoom to when the head has no body of its own, in model axes
 //   feathers      for parts that are made of feathers. BUILD then has to hold form.npz
 //     picture     how wide the picture is in which each has its place
 //     barbs       how wide the picture of the finest barbs is, which all of them share
@@ -39,7 +42,7 @@ import {bodiesOf, posed, readArrays, readModel, skinsOf, strideOf} from './walke
 import {openness, painted, readPicture, webp} from './walker/paint.mjs';
 import {acrossOf, joined, lay, normalsOf, spotsOf, thinned} from './walker/shape.mjs';
 
-const [id, source, build] = process.argv.slice(2),
+const [id, source, build, trace] = process.argv.slice(2),
   folder = join(dirname(fileURLToPath(import.meta.url)), '../walkers', id ?? '');
 if (!build) {
   console.error(
@@ -47,8 +50,20 @@ if (!build) {
   );
   process.exit(1);
 }
-const {picture, quality, feathers, pits = true, parts} = JSON.parse(readFileSync(join(folder, 'skin.json'), 'utf8')),
+const {
+    picture,
+    quality,
+    feathers,
+    pits = true,
+    parts,
+    head: onTorso,
+  } = JSON.parse(readFileSync(join(folder, 'skin.json'), 'utf8')),
+  {flightHeight} = JSON.parse(readFileSync(join(folder, 'about.json'), 'utf8')),
   round = (value, digits = 4) => Number(value.toFixed(digits));
+if (flightHeight !== undefined && !(Number.isFinite(flightHeight) && flightHeight > 0))
+  throw new Error('flightHeight must be a positive height in metres.');
+if (Boolean(trace) !== Boolean(flightHeight))
+  throw new Error('A flying animal needs a glide trace as the fourth argument.');
 const start = Date.now(),
   tell = text => console.log(`${((Date.now() - start) / 1000).toFixed(0).padStart(4)} s  ${text}`),
   count = number => Math.round(number).toLocaleString('en');
@@ -57,7 +72,7 @@ const loaded = readModel(source),
   bodies = bodiesOf(loaded),
   named = skinsOf(loaded, bodies),
   swims = existsSync(join(dirname(source), 'swim.npz')),
-  stride = strideOf(loaded, bodies, join(dirname(source), swims ? 'swim.npz' : 'walk.npz'));
+  stride = strideOf(loaded, bodies, trace ?? join(dirname(source), swims ? 'swim.npz' : 'walk.npz'), Boolean(trace));
 const missing = [...named.keys()].filter(name => !parts[name]);
 if (missing.length)
   throw new Error(
@@ -103,12 +118,12 @@ function box(poses) {
 const turned = stride.length < 0,
   still = box([bodies.map(({place}) => place)]),
   moving = box(stride.poses),
-  raise = swims ? 0 : -still.low;
+  raise = flightHeight ? flightHeight - loaded.model.qpos0[2] : swims ? 0 : -still.low;
 // Where its head is while it moves: from near, the page looks there.
-const head = bodies.findIndex(({name}) => name === 'skull' || name === 'head');
-if (head < 0) throw new Error('No body of the model is called "skull" or "head".');
+const head = bodies.findIndex(({name}) => (onTorso ? name === 'torso' : name === 'skull' || name === 'head'));
+if (head < 0) throw new Error(onTorso ? 'Missing "torso" body for the head point.' : 'Missing "skull" or "head" body.');
 const [ahead, , up] = stride.poses
-  .map(places => new Vector3(...bodies[head].centre).applyMatrix4(places[head]))
+  .map(places => new Vector3(...(onTorso ?? bodies[head].centre)).applyMatrix4(places[head]))
   .reduce((sum, spot) => sum.add(spot))
   .divideScalar(stride.poses.length);
 const measured = {
@@ -326,7 +341,7 @@ if (feathers) await coat();
 
 // ---------- the files ----------
 glb.skins(meshes);
-glb.clip('walk', stride, raise);
+glb.clip(flightHeight ? 'glide' : 'walk', stride, raise);
 const bytes = await glb.packed();
 writeFileSync(join(folder, 'model.glb'), bytes);
 // One line for each entry, so that a new version shows what changed.

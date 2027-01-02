@@ -1,6 +1,7 @@
 import Link from '@docusaurus/Link';
 import {AnatomyDetail} from '@site/src/components/AnimalPage/AnatomyDetail';
-import {Measurements, SpeciesPage} from '@site/src/components/AnimalPage/SpeciesPage';
+import {Measurements} from '@site/src/components/AnimalPage/Trial';
+import {SpeciesPage} from '@site/src/components/AnimalPage/SpeciesPage';
 import styles from '@site/src/components/AnimalPage/styles.module.css';
 
 export default function StegosaurusPage() {

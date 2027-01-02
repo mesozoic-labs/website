@@ -12,6 +12,7 @@ const questions: Record<string, string> = {
   dibothrosuchus_elaphros: 'Which relative helped us reconstruct the toes?',
   keuppia_levante: 'Can you count rows of suckers in limestone?',
   nanaimoteuthis_haggarti: 'How do you estimate body length from a jaw?',
+  quetzalcoatlus_northropi: 'How much of a giant wing survives?',
   tyrannosaurus_rex: 'Which parts of the model come from Sue and Stan?',
   velociraptor_mongoliensis: 'Which toe carried the sickle claw?',
 };

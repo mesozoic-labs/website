@@ -6,7 +6,7 @@ import {sceneFor, scenes} from './scenes';
 import {setupTheme} from './theme';
 import {makeView} from './view';
 import {animals, robot, type Entry} from './walkers';
-import {description, facts, profileLabel, robotLine, title} from './words';
+import {description, facts, profileLabel, robotLine, title, walks} from './words';
 
 const find = <E extends Element = HTMLElement>(name: string) => document.querySelector<E>(name)!;
 const {who, home = './'} = document.documentElement.dataset,
@@ -86,7 +86,8 @@ function start(first: Entry) {
         if (document.documentElement.dataset.who !== id) {
           const scene = sceneFor(id),
             {place} = findPlace(about.place),
-            swims = isSea(place);
+            swims = isSea(place),
+            alone = !walks(about, swims);
           find('h1').textContent = about.name;
           find('.facts').textContent = facts({about, measured, swims});
           profile.hidden = !scene.profile;
@@ -94,8 +95,8 @@ function start(first: Entry) {
           profile.textContent = about.study ?? 'Animal profile';
           profile.setAttribute('aria-label', profileLabel(about));
           sources.href = about.sources;
-          find('.robot').hidden = swims;
-          find('.robot span').textContent = robotLine(robot!.about, swims);
+          find('.robot').hidden = alone;
+          find('.robot span').textContent = robotLine(robot!.about, alone);
           document.documentElement.toggleAttribute('data-dark', Boolean(place.dark));
           setSkyColor(place.air.high);
           find<HTMLLinkElement>('[rel=canonical]').href = scene.canonical;

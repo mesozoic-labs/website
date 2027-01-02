@@ -43,8 +43,9 @@ async function checkProfile(page, animal) {
   if (animal.profile) assert.equal(await link.getAttribute('href'), animal.profile);
   assert.equal(await page.locator('.kind').textContent(), 'Animated reconstruction');
   const sea = JSON.parse(readFileSync(`places/${animal.place}/place.json`, 'utf8')).ground.water > 0;
-  assert.equal(await page.locator('.robot').isHidden(), sea);
-  if (!sea) assert.match(await page.locator('.robot').textContent(), /Scripted walk in simulation/);
+  const alone = sea || Boolean(animal.flightHeight);
+  assert.equal(await page.locator('.robot').isHidden(), alone);
+  if (!alone) assert.match(await page.locator('.robot').textContent(), /Scripted walk in simulation/);
 }
 /** Waits for an animal. Then its name, the mark in the menu and the address have to say the same. */
 const isOn = async (page, animal) => {

@@ -1,0 +1,13 @@
+{
+  "picture": 3072,
+  "quality": [85, 85, 74],
+  "head": [2.003, 0, 0.472],
+  "parts": {
+    "hide": {"triangles": 27000, "contrast": 1.15, "finer": {"torso": 1.4}},
+    "membrane": {"triangles": 37000, "roughness": 0.65},
+    "arms": {"triangles": 13000},
+    "bill": {"triangles": 4500, "roughness": 0.58},
+    "crest": {"triangles": 3500},
+    "eyes": {"triangles": 2000, "apart": 512, "roughness": 0.3, "coat": [0.4, 0.04]}
+  }
+}

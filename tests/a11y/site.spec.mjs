@@ -127,9 +127,49 @@ async function audit(page) {
   expect(findings).toEqual([]);
 }
 
+// Exercise every published simulation, including species added to the collection later.
+for (const path of pages.filter(path => /^\/animals\/[^/]+\/simulations$/.test(path))) {
+  test('trial layout ' + path, async ({page, viewport}) => {
+    await visit(page, path);
+    await page.evaluate(() => document.fonts.ready);
+    const trial = page.locator('main section[data-simulation]').first();
+    const play = trial.getByRole('button', {name: /^Play /});
+    await expect(play).toBeVisible();
+    await expect(trial.locator('a[href^="/docs/"]').first()).toBeVisible();
+    await expect(trial.getByRole('link', {name: 'View code on GitHub'})).toHaveAttribute(
+      'href',
+      /^https:\/\/github.com\//,
+    );
+    await expect(trial.getByRole('link', {name: 'Credits and licenses'})).toBeVisible();
+    await expect(trial.getByRole('link', {name: /^Original recording/})).toBeVisible();
+
+    const results = page.locator('main section[data-simulation] + section');
+    await expect(results).toHaveAccessibleName('Trial measurements');
+    await expect(results.getByRole('link', {name: 'Source of trial measurements'})).toBeVisible();
+    const readings = results.locator('dl > div');
+    await expect(readings).toHaveCount(4);
+    const rows = await readings.evaluateAll(items => items.map(item => item.getBoundingClientRect().top));
+    expect(new Set(rows).size).toBe(viewport.width <= 784 ? 2 : 1);
+
+    const cover = await play.boundingBox();
+    const note = await trial.locator('p').first().boundingBox();
+    const title = await trial.getByRole('heading', {level: 2}).boundingBox();
+    expect(cover.width / cover.height).toBeCloseTo(1.6, 2);
+    expect(cover.y).toBeGreaterThanOrEqual(title.y + title.height);
+    expect(cover.y - title.y - title.height).toBeLessThan(25);
+    if (viewport.width <= 784) {
+      expect(note.y).toBeGreaterThanOrEqual(cover.y + cover.height);
+    } else {
+      expect(note.x).toBeGreaterThanOrEqual(cover.x + cover.width);
+    }
+    await expectNoOverflow(page);
+  });
+}
+
 for (const path of [
   ...pages,
   '/animals?habitat=marine&sort=za',
+  '/animals?habitat=aerial',
   '/animals/triceratops?version=75-cm',
   '/animals/triceratops_horridus?version=anatomical',
   '/animals/compsognathus_longipes?version=robot',
@@ -157,6 +197,85 @@ for (const path of [
     await expectNoOverflow(page);
   });
 }
+
+test('the flight chart compares both descents at the same time from the keyboard', async ({page}) => {
+  await visit(page, '/docs/flight-models');
+  const slider = page.getByRole('slider', {name: /Elapsed time/});
+  await expect(slider).toHaveAttribute('aria-valuetext', /4.00 seconds.*93.6 m high.*21.5 m high/);
+  await slider.press('Home');
+  await expect(slider).toHaveAttribute('aria-valuetext', /0.00 seconds.*100.0 m high.*100.0 m high/);
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveAttribute('aria-valuetext', /0.25 seconds.*99.8 m high.*99.7 m high/);
+  await expectNoOverflow(page);
+});
+
+test('the wing diagram overlays the measured forces on the skin', async ({page}) => {
+  await visit(page, '/docs/models/quetzalcoatlus_northropi/anatomical');
+  const view = page.locator('figure').filter({has: page.getByRole('group', {name: 'Air forces per wing'})});
+  const option = name => view.getByRole('radio', {name, exact: true});
+  await expect(option('1 panel')).toBeChecked();
+  await expect(view.locator('circle')).toHaveCount(2);
+  await option('1 panel').press('ArrowLeft');
+  await expect(option('Skin only')).toBeChecked();
+  await expect(view.locator('circle')).toHaveCount(0);
+  await option('4 strips').check();
+  await expect(view.locator('circle')).toHaveCount(8);
+  await option('4 strips').press('ArrowRight');
+  await expect(option('8 strips')).toBeChecked();
+  await expect(view.locator('circle')).toHaveCount(16);
+  await expect(view.locator('figcaption')).toContainText('6.381 m');
+  await expectNoOverflow(page);
+});
+
+test('choose the aerial study and open both scripted flight recordings', async ({page}) => {
+  const slug = 'quetzalcoatlus_northropi';
+  const route = '/animals/' + slug;
+  await visit(page, '/animals');
+  await page.getByRole('link', {name: 'Aerial', exact: true}).press('Enter');
+  await expect(page.getByRole('article')).toHaveCount(1);
+  await expect(page.getByRole('status').filter({hasText: '1 aerial animal'})).toBeAttached();
+  await page.getByRole('link', {name: /^Quetzalcoatlus/}).press('Enter');
+  await expect(page).toHaveURL(route);
+  const nav = await expectSpeciesPages(page, slug, 'Animal profile');
+  await expect(page.locator('#scene-description')).toContainText('Quetzalcoatlus gliding');
+  const panel = page.getByRole('main');
+  const preview = panel.locator('video[controls]');
+  await expect(preview).toBeVisible();
+  await expect(preview).toHaveAttribute('src', `/videos/${slug}_anatomical_reference_glide.mp4`);
+  await nav.getByRole('link', {name: 'Simulations'}).press('Enter');
+  await expect(page).toHaveURL(route + '/simulations');
+  await expectSpeciesPages(page, slug, 'Simulations');
+  await expectClosedRecordings(panel);
+  const glide = panel.locator('video[data-clip="glide"]');
+  await expect(glide).toHaveAttribute('preload', 'none');
+  await expect(glide).not.toHaveAttribute('src');
+  await expect(panel.getByRole('heading', {name: 'Gliding in still air'})).toBeVisible();
+  const supported = await glide.evaluate(el => el.canPlayType('video/mp4; codecs="avc1.64001F"'));
+  await panel.getByRole('button', {name: 'Play Quetzalcoatlus gliding in still air'}).press('Enter');
+  await expect(glide).toHaveAccessibleName('Quetzalcoatlus gliding in still air (silent video)');
+  await expect(glide).toHaveAttribute('src', `/videos/${slug}_anatomical_reference_glide.mp4`);
+  await expect(glide).toHaveJSProperty('controls', true);
+  if (supported) await expect.poll(() => glide.evaluate(el => el.currentTime)).toBeGreaterThan(0);
+  await expect(panel.locator('details[open]')).toHaveCount(0);
+  await expect(panel.getByRole('region', {name: 'Trial measurements'})).toContainText('95.15 m');
+  await expectNoOverflow(page);
+
+  await panel.getByRole('link', {name: 'Bank correction', exact: true}).click();
+  await expect(panel.locator('#bank')).toBeInViewport();
+  const bank = panel.getByRole('article', {name: 'Correcting a bank', exact: true});
+  await expect(bank.getByText('Scripted study')).toBeVisible();
+  await bank.locator('summary').press('Enter');
+  await expect(panel.locator('details[open]')).toHaveCount(1);
+  const video = bank.locator('details[open] video[controls]');
+  await expect(video).toBeVisible();
+  await expect(video).toHaveAttribute('data-clip', 'bank');
+  await expect(video).toHaveAttribute('src', `/videos/${slug}_anatomical_bank_recovery.mp4`);
+  await expectNoOverflow(page);
+  await audit(page);
+  await page.reload();
+  await expectSpeciesPages(page, slug, 'Simulations');
+  await expectClosedRecordings(panel);
+});
 
 test('skip link bypasses navigation and preferences', async ({page}) => {
   await visit(page, '/?utm_source=x'); // Shared links often carry such a mark.
@@ -215,6 +334,8 @@ test('the project menu opens the robot and contribution pages at the top', {tag:
   );
   await main.getByRole('link', {name: 'Project timeline'}).click();
   await expect(page).toHaveURL('/timeline');
+  // The URL changes before the router moves focus away from the persistent menu.
+  await expect(main).toBeFocused();
   await (await menuLink(page, 'Join in')).press('Enter');
   await expect(page).toHaveURL('/collaborate');
   await expect(main.getByRole('heading', {level: 1, name: 'Join in'})).toBeInViewport();
@@ -685,7 +806,7 @@ test('slow animal navigation announces loading until the profile arrives', async
 
 test('choose Tyrannosaurus, read its behaviors and open its walking replay', async ({page}) => {
   await visit(page, '/');
-  await page.getByRole('link', {name: /^All 10 animals/}).press('Enter');
+  await page.getByRole('link', {name: /^All 11 animals/}).press('Enter');
   await expect(page).toHaveURL('/animals');
   // Wait for the router's focus transfer before sending the next key.
   await expect(page.getByRole('main')).toBeFocused();
@@ -1308,8 +1429,8 @@ test('the scene filter survives sorting, a profile visit and Back', async ({page
   const filter = page.getByRole('checkbox', {name: /3D scenes/});
   await filter.check();
   const cards = page.getByRole('article');
-  await expect(cards).toHaveCount(6);
-  await expect(cards.getByRole('link', {name: /^View in 3D/})).toHaveCount(6);
+  await expect(cards).toHaveCount(7);
+  await expect(cards.getByRole('link', {name: /^View in 3D/})).toHaveCount(7);
   await page.getByRole('link', {name: 'Marine', exact: true}).click();
   await page.getByRole('combobox').selectOption('za');
   await expect(cards).toHaveCount(2);
@@ -1344,7 +1465,7 @@ test('scene actions stay clear of the animal artwork', async ({page}) => {
   await visit(page, '/animals?scenes=1');
   await page.evaluate(() => document.fonts.ready);
   const cards = page.getByRole('article');
-  await expect(cards).toHaveCount(6);
+  await expect(cards).toHaveCount(7);
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({width, height: 844});
     const covered = await cards.evaluateAll(items =>

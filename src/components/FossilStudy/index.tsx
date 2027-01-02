@@ -57,18 +57,21 @@ export function FossilIntro({question, children}: {question: string; children: R
   const robot = query === '?version=robot';
   const arm = animal.slug === 'keuppia_levante';
   const marine = animal.habitat === 'marine';
+  const aerial = animal.habitat === 'aerial';
   const balance = animal.slug === 'compsognathus_longipes';
-  const trial = marine || balance;
-  const destination = robot ? '#movements' : marine ? '#replay' : '#simulation';
+  const trial = marine || aerial || balance;
+  const destination = robot ? '#movements' : marine ? '#replay' : aerial ? '#glide' : '#simulation';
   const action = robot
     ? 'Explore robot tests'
     : arm
       ? 'Watch the arm curl'
       : marine
         ? 'Watch the fin strokes'
-        : balance
-          ? 'Watch the balance trial'
-          : 'Watch the simulated walk';
+        : aerial
+          ? 'Watch the simulated glide'
+          : balance
+            ? 'Watch the balance trial'
+            : 'Watch the simulated walk';
   return (
     <section className={styles.split + ' ' + styles.intro}>
       <figure>
@@ -123,7 +126,7 @@ export function FossilStudy({animal}: {animal: Pilot}) {
           <>
             <p>
               We used the distance between Hatcher’s joints to model the legs of a 5,936 kg Triceratops. In our scripted
-              walk, three feet support the body as the fourth lifts. That pattern inspired our 60 cm robot design.
+              walk, three feet support the body as the fourth lifts.
             </p>
             <p>
               Hatcher combines bones from several animals. When the Smithsonian{' '}

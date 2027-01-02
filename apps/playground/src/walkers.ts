@@ -33,6 +33,8 @@ export interface About {
   sources: string;
   /** The release that the 3D file was made from. */
   madeFrom: string;
+  /** A glide loops this many metres above the terrain. */
+  flightHeight?: number;
   /** How deep its feet sink in, in metres. */
   sinks: number;
   /** The first look at it, in a wide window and in a tall one, and how near the camera may come to its head. */

@@ -5,7 +5,7 @@ import {test} from 'node:test';
 import {crc32} from 'node:zlib';
 import sharp from 'sharp';
 import {sceneFor, scenes} from '../src/scenes.ts';
-import {description, facts, robotLine, title} from '../src/words.ts';
+import {description, facts, robotLine, title, walks} from '../src/words.ts';
 
 /** Says which file is missing or can't be read, and not only that one is. */
 const read = path => {
@@ -76,15 +76,15 @@ for (const {id, folder, about, measured} of walkers)
         (!animal || (measured.reach && measured.head)),
       'measured.json is not complete',
     );
-    if (!swims({about}))
+    if (walks(about, swims({about}))) {
       for (const name of ['soles.json', 'soles.png'])
         assert.ok(existsSync(`${folder}/${name}`), `${name} is missing: node tools/soles.mjs ${id}`);
-    if (!swims({about}))
       assert.deepEqual(
         read(`${folder}/soles.json`).made,
         {model: crc32(readFileSync(`${folder}/model.glb`)), sinks: about.sinks},
         `the footprints belong to another model.glb, or to other "sinks": node tools/soles.mjs ${id}`,
       );
+    }
   });
 
 for (const animal of animals)
@@ -147,7 +147,10 @@ test('the Stegosaurus tracks match the stride and speed on its profile', () => {
 test('the first visit stays small', () => {
   const robot = robots.reduce((sum, {folder}) => sum + size(`${folder}/model.glb`), 0);
   for (const animal of animals) {
-    const all = size(`${animal.folder}/model.glb`) + weight(animal.about.place) + (swims(animal) ? 0 : robot);
+    const all =
+      size(`${animal.folder}/model.glb`) +
+      weight(animal.about.place) +
+      (walks(animal.about, swims(animal)) ? robot : 0);
     assert.ok(all < 8e6, `${animal.id} needs ${(all / 1e6).toFixed(1)} MB`);
   }
 });
@@ -169,6 +172,7 @@ test('the published profiles point to the collection, including the shorter Tric
   for (const id of [
     'keuppia_levante',
     'nanaimoteuthis_haggarti',
+    'quetzalcoatlus_northropi',
     'stegosaurus_stenops',
     'triceratops_horridus',
     'tyrannosaurus_rex',
@@ -192,7 +196,8 @@ test('the sizes in the facts are those of the models', () => {
   };
   // The horns of a Triceratops reach farther than its beak, from where its length counts.
   for (const animal of animals.filter(animal => !swims(animal)))
-    compare(animal, 'long', animal.measured.size.front - animal.measured.size.back, 0.94, 1.02);
+    if (animal.about.flightHeight) compare(animal, 'wingspan', 2 * animal.measured.size.side, 0.99, 1.01);
+    else compare(animal, 'long', animal.measured.size.front - animal.measured.size.back, 0.94, 1.02);
   for (const robot of robots) compare(robot, 'tall', robot.measured.size.height, 0.98, 1.02);
 });
 
@@ -207,7 +212,11 @@ test('the words say what is shown', () => {
     const who = {...animal, swims: swims(animal)};
     assert.match(
       facts(who),
-      swims(animal) ? /, shown swimming at \d+\.\d\skm\/h\./ : /, shown walking at \d+\.\d\skm\/h\./,
+      animal.about.flightHeight
+        ? /, shown gliding at \d+\.\d\skm\/h\./
+        : swims(animal)
+          ? /, shown swimming at \d+\.\d\skm\/h\./
+          : /, shown walking at \d+\.\d\skm\/h\./,
     );
     assert.equal(title(animal.about), `3D ${animal.about.name} | Mesozoic Labs Playground`);
     assert.ok(title(animal.about).length <= 70 && description(who).length <= 200, animal.id);

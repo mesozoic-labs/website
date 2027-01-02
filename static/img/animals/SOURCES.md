@@ -26,6 +26,19 @@ The adult Triceratops card and its rotating views show the neutral standing pose
 
 The 75 cm robot plate is a crop from the original design study. [Original study figure](https://github.com/mesozoic-labs/mesozoic-labs/blob/84a13e1e7729ff4e92f1376db6464975836b3bcc/hardware/triceratops_design_study/models/preview.png)
 
+## Quetzalcoatlus glide
+
+Mesozoic Labs rendered the [flight model](https://github.com/mesozoic-labs/mesozoic-labs/tree/653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi) in MuJoCo 3.10.0 with a [textured skin from Blender](https://github.com/mesozoic-labs/mesozoic-skins/tree/a0e9a5cd9db83ef5c7ac73481c3bf098044c4ab8/quetzalcoatlus_northropi/sculpt). The head, crest, membrane outline and markings are reconstruction choices. The skin follows the shoulders while the simulation calculates forces on two tapered panels. The flight guide shows the model 1.5 seconds into its glide. The two scripted recordings show that glide and the comparison of wing controls from a 5° bank. [Recording credits and licenses](../../licenses/animal-media.txt)
+
+Run these commands to make the card, rotating views, flight and head pictures, overhead view, recordings and posters. Set `MUJOCO_GL=egl` for offscreen rendering on Linux.
+
+```sh
+python -m tools.render_turntables quetzalcoatlus_northropi-anatomical
+python -m examples.quetzalcoatlus_northropi.render --site ../website
+```
+
+The overlay in `src/components/GlideComparison/WingPanels.tsx` uses the orthographic `quetzalcoatlus_northropi-wings.webp` at 125 pixels per meter. The torso origin is at (725, 562.5) pixels. The outlines and dots follow the panel dimensions and pressure sites in [the motion audit](https://github.com/mesozoic-labs/mesozoic-labs/blob/653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi/audit.py).
+
 ## Rotating views
 
 The *Nanaimoteuthis haggarti* card and rotating views show the 8 m swimming model in its neutral pose, rendered in MuJoCo 3.10.0. The card is cut from the opening frame of the turntable, and `python -m tools.render_turntables nanaimoteuthis_haggarti-anatomical` makes both. The close-up looks into the arm crown from behind, and `python -m examples.nanaimoteuthis_haggarti.render_review detail` makes it. Its camera stands between the arm tips, so the closed crown looks open. The body follows living finned octopuses, because only lower jaws of this animal have been found. The colors are chosen. A script in mesozoic-labs builds the skin, which was not sculpted in Blender. The [swimming GIF](https://github.com/mesozoic-labs/mesozoic-labs/blob/5ebb07424402835bfde1b440c2d0681e080c21d7/examples/nanaimoteuthis_haggarti/swim.gif) uses the recorded poses and center-of-mass tracks from four scripted fin trials. [Source model, measurements and replay](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/nanaimoteuthis_haggarti/README.md) · [Skin script](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/examples/nanaimoteuthis_haggarti/build_surfaces.py) · [Proportions and evidence](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/NANAIMOTEUTHIS_PROPORTIONS_2026_12.md)

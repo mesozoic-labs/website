@@ -43,6 +43,20 @@ for (const {id, about, measured} of animals)
       assert.ok(Math.hypot(look.spot.x - ahead, look.spot.y - up) < 1e-6, 'near by it looks past the head');
     });
 
+test('a glider can be seen from below without going through the ground', () => {
+  const glider = animals.find(({about}) => about.flightHeight),
+    {ground} = read(`places/${glider.about.place}/place.json`),
+    camera = new PerspectiveCamera(30, 16 / 9),
+    look = makeLook({addEventListener() {}}, camera, () => {});
+  look.show(glider, ground);
+  look.turn(0, -90);
+  look.aim(Infinity);
+  assert.ok(camera.position.y < glider.measured.reach.low - 1);
+  look.zoom(0.1);
+  look.aim(Infinity);
+  assert.ok(camera.position.y > 0);
+});
+
 test('a turn goes on smoothly when the window or the sharpness changes', () => {
   const [{about, measured}] = animals,
     camera = new PerspectiveCamera(30, 16 / 9),

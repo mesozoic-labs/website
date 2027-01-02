@@ -6,6 +6,8 @@ sidebar_position: 99
 
 For a free swimmer or a seafloor crawler, start with the [aquatic model guide](/docs/aquatic-models#add-another-marine-animal). It covers the shared water preset, buoyancy, contact geometry, controllers and measurements. Standalone scripted experiments live under `examples/<species>/`.
 
+For a gliding animal, see [Flight models](/docs/flight-models#add-another-glider). The *Quetzalcoatlus* example uses a standalone MuJoCo trial to test the forces on the wings.
+
 The instructions below cover adding a land animal to the Gymnasium training catalog.
 
 ## Architecture Overview

@@ -34,6 +34,7 @@ const classifications: Record<string, string> = {
   stegosaurus: 'Late Jurassic · Stegosaur',
   keuppia_levante: 'Late Cretaceous · Marine octopus',
   nanaimoteuthis_haggarti: 'Late Cretaceous · Marine finned octopus',
+  quetzalcoatlus_northropi: 'Late Cretaceous · Azhdarchid pterosaur',
 };
 
 export function useModelQuery(animal: Animal) {
@@ -73,10 +74,13 @@ export function SpeciesHeading({animal, active}: {animal: Animal; active: Sectio
     <>
       <div className={page.breadcrumb}>
         <Link to="/animals">Animal collection</Link>
-        {active !== 'fossils' && animal.habitat === 'marine' && (
+        {active !== 'fossils' && (animal.habitat === 'marine' || animal.habitat === 'aerial') && (
           <>
             {' '}
-            / <Link to="/animals?habitat=marine">Marine animals</Link>
+            /{' '}
+            <Link to={'/animals?habitat=' + animal.habitat}>
+              {animal.habitat === 'marine' ? 'Marine animals' : 'Aerial animals'}
+            </Link>
           </>
         )}
         {active === 'fossils' && (

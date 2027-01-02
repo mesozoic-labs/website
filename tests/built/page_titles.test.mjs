@@ -51,7 +51,7 @@ test('browser tabs distinguish pages that share a heading or animal name', () =>
 test('browser and social titles distinguish the three pages for every species', () => {
   const index = readFileSync(new URL('animals/fossil-record.html', build), 'utf8');
   const records = [...index.matchAll(/href="\/animals\/([a-z_]+)\/fossils"/g)];
-  assert.equal(records.length, 10);
+  assert.equal(records.length, 11);
   const featured = {
     triceratops: 'Triceratops fossils, skeleton and skin',
     stegosaurus: 'Stegosaurus fossils, plates and tail spikes',

@@ -37,6 +37,7 @@ test('profiles distinguish a Playground scene from the reconstruction or model o
   for (const [slug, scene, study] of [
     ['keuppia_levante', 'Keuppia swimming', 'Robot simulation'],
     ['nanaimoteuthis_haggarti', 'Nanaimoteuthis swimming', 'Anatomical model'],
+    ['quetzalcoatlus_northropi', 'Quetzalcoatlus gliding', 'Anatomical model'],
     ['stegosaurus', 'Stegosaurus walking', 'Life reconstruction'],
     ['triceratops', 'Triceratops walking', 'Life reconstruction'],
   ]) {
@@ -49,7 +50,7 @@ test('profiles distinguish a Playground scene from the reconstruction or model o
 test('every animal links its three indexed pages and identifies the current page', () => {
   const sitemap = readFileSync(new URL('sitemap.xml', build), 'utf8');
   const profiles = [...mainContent('/animals').matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)];
-  assert.equal(profiles.length, 10);
+  assert.equal(profiles.length, 11);
   const simulations = [];
   for (const [, card] of profiles) {
     const route = card.match(/href="(\/animals\/[a-z_]+)"/)[1];
@@ -132,9 +133,12 @@ test('the collection and fossil index lead to matching profiles and records in b
     assert.match(record, new RegExp(`href="${route}"[^>]*>Animal profile</a>`), referenceRoute);
     assert.ok(record.includes(`aria-label="${species} fossil record"`), referenceRoute);
     assert.ok(record.includes(`<i>${species}</i>`), referenceRoute);
-    const anchor = ['/animals/keuppia_levante', '/animals/nanaimoteuthis_haggarti'].includes(route)
-      ? 'replay'
-      : 'simulation';
+    const anchor =
+      {
+        '/animals/keuppia_levante': 'replay',
+        '/animals/nanaimoteuthis_haggarti': 'replay',
+        '/animals/quetzalcoatlus_northropi': 'glide',
+      }[route] ?? 'simulation';
     assert.ok(record.includes(`href="${route}/simulations#${anchor}"`), referenceRoute);
     assert.ok(mainContent(route + '/simulations').includes(`id="${anchor}"`), route);
     if (!['/animals/triceratops', '/animals/stegosaurus'].includes(route)) {

@@ -130,13 +130,13 @@ export function posed({points, bones, weights, binds}, places) {
 }
 
 /** One stride of a recorded walk, on the spot: from the first frame to the first one that looks the same again. */
-export function strideOf({model, data}, bodies, file) {
-  const {qpos, times} = readArrays(file),
+export function strideOf({model, data}, bodies, file, flight = false) {
+  const {qpos, times} = flight ? loopGlide(readArrays(file), model.nq) : readArrays(file),
     [count, size] = qpos.shape,
     pose = i => qpos.values.subarray(i * size, (i + 1) * size),
     start = pose(0);
   const same = other => start.every((value, k) => k === 0 || Math.abs(value - other[k]) < 1e-3);
-  let end = 6;
+  let end = flight ? count - 1 : 6;
   while (end < count && !same(pose(end))) end++;
   if (end >= count) throw new Error(`${file} does not repeat, so it cannot be shown as a walk.`);
   const length = pose(end)[0] - start[0],
@@ -163,6 +163,37 @@ export function strideOf({model, data}, bodies, file) {
     });
   }
   return {frames, poses, times: Array.from({length: end + 1}, (_, i) => time(i)), length, seconds: time(end)};
+}
+
+/** A measured glide descends and ends in a different pose. For a loop, follow its
+ * mean descent with the camera, and allow a third of a second to return to the first
+ * pose. Keep every sampled orientation and the original mean horizontal speed. */
+export function loopGlide({time, qpos}, nq) {
+  const [count, width] = qpos?.shape ?? [],
+    last = (count - 1) * width,
+    t = time?.values;
+  if (
+    !Number.isInteger(count) ||
+    count < 2 ||
+    width !== nq ||
+    qpos.values?.length !== count * width ||
+    t?.length !== count ||
+    t[0] !== 0 ||
+    t.some((value, i) => !Number.isFinite(value) || (i && value <= t[i - 1])) ||
+    !qpos.values.every(Number.isFinite) ||
+    qpos.values[last] <= qpos.values[0]
+  )
+    throw new Error('Expected timed free-root poses of a forward glide.');
+  const duration = t[count - 1],
+    blend = 1 / 3,
+    distance = qpos.values[last] - qpos.values[0],
+    descent = qpos.values[last + 2] - qpos.values[2],
+    values = new Float64Array((count + 1) * width);
+  values.set(qpos.values);
+  for (let i = 0; i < count; i++) values[i * width + 2] -= (descent * t[i]) / duration;
+  values.set(values.subarray(0, width), count * width);
+  values[count * width] += distance * (1 + blend / duration);
+  return {qpos: {shape: [count + 1, width], values}, times: {values: [...t, duration + blend]}};
 }
 
 /** The arrays of an .npz file, which is a zip of .npy files. Texts are left out. */

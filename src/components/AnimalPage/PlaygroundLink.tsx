@@ -23,11 +23,12 @@ export function PlaygroundLink({animal, describe = false}: {animal: Animal; desc
     </a>
   );
   if (!describe) return link;
+  const motion = animal.habitat === 'aerial' ? 'gliding' : animal.habitat === 'marine' ? 'swimming' : 'walking';
   return (
     <>
       {link}
       <span id="scene-description" className={styles.description}>
-        Animated reconstruction of {animal.name} {animal.habitat === 'marine' ? 'swimming' : 'walking'}
+        Animated reconstruction of {animal.name} {motion}
       </span>
     </>
   );

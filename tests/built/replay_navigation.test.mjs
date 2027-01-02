@@ -148,6 +148,30 @@ test('Triceratops and Stegosaurus profiles offer one walk and keep trial results
   }
 });
 
+test('Quetzalcoatlus features the same glide on both pages and keeps the bank comparison closed', () => {
+  const slug = 'quetzalcoatlus_northropi';
+  const profile = mainContent(slug + '.html');
+  const file = slug + '/simulations.html';
+  const simulations = mainContent(file);
+  const glide = `/videos/${slug}_anatomical_reference_glide.mp4`;
+  assert.deepEqual(recordings(profile), [glide]);
+  const bank = `/videos/${slug}_anatomical_bank_recovery.mp4`;
+  assert.deepEqual(recordings(simulations), [glide, bank]);
+  assert.match(simulations, /id="glide"[\s\S]*?<noscript><video\b/);
+  assert.deepEqual(checkClosedChoices(simulations.replace(/<noscript>[\s\S]*?<\/noscript>/g, ''), file), [bank]);
+  assert.ok(simulations.includes('href="/docs/flight-models#run-the-experiment"'));
+  assert.ok(
+    simulations.includes(
+      'href="https://github.com/mesozoic-labs/website/blob/fe7439ec7770eaddbf7ce40d008c3a1fd5b0272d/static' +
+        glide +
+        '"',
+    ),
+  );
+  for (const html of [profile, mainContent(slug + '/fossils.html'), simulations]) {
+    assert.deepEqual(repositories(html), [], 'The scripted flight study has no published training repository');
+  }
+});
+
 test('each land model features the same trial on both pages and keeps archival recordings with results', () => {
   const credits = readFileSync(new URL('licenses/animal-media.txt', build), 'utf8');
   for (const {species, stages} of land) {

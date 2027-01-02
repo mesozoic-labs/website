@@ -16,6 +16,8 @@ const WALKS = [
 const LINKED = [
   'blog/teaching-dinosaurs-to-stand.html',
   'docs/aquatic-models.html',
+  'docs/flight-models.html',
+  'docs/models/quetzalcoatlus_northropi/anatomical.html',
   'docs/getting-started/installation.html',
   'docs/getting-started/quick-start.html',
   'docs/training/mirror-symmetry.html',
@@ -24,6 +26,7 @@ const LINKED = [
   'docs/training/sac.html',
   'animals/keuppia_levante.html',
   'animals/nanaimoteuthis_haggarti.html',
+  'animals/quetzalcoatlus_northropi.html',
   'animals/triceratops_horridus.html',
   'animals/velociraptor_mongoliensis.html',
   // A guide and the banner of its README

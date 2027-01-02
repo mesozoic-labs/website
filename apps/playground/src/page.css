@@ -185,8 +185,8 @@ h1 { width: fit-content; max-width: 9.5em; margin: 0; font-size: min(10.6vw, cla
 /* ---------- below: the robot, the other animals, the buttons ---------- */
 .bar { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px clamp(20px, 3vw, 48px); margin-top: auto; padding: 28px var(--side) max(16px, env(safe-area-inset-bottom)); color: var(--ml-paper); text-shadow: 0 0 3px #0b0c0d80, 0 0 14px #0b0c0db3; }
 /* The sunlit riverbed needs more shade where the first line of white text falls, even when the links wrap. */
-[data-who=stegosaurus_stenops] .bar { position: relative; }
-[data-who=stegosaurus_stenops] .bar::before { content: ''; position: absolute; inset: -2rem 0 0; z-index: -1; background: linear-gradient(transparent, #0b0c0d70 3.5rem, transparent); }
+:is([data-who=stegosaurus_stenops], [data-who=quetzalcoatlus_northropi]) .bar { position: relative; }
+:is([data-who=stegosaurus_stenops], [data-who=quetzalcoatlus_northropi]) .bar::before { content: ''; position: absolute; inset: -2rem 0 0; z-index: -1; background: linear-gradient(transparent, #0b0c0d70 3.5rem, transparent); }
 .robot { grid-column: 1; justify-self: start; max-width: 54em; font-size: .9375rem; line-height: 1.45; text-wrap: balance; }
 .robot a { display: inline-flex; align-items: center; min-height: 32px; font-weight: var(--ml-heading-weight); white-space: nowrap; }
 /* Balance whole links across lines. Space the links apart, keeping words within a name together. */
@@ -218,9 +218,12 @@ progress::-webkit-progress-bar { background: none; }
 progress::-webkit-progress-value { background: var(--orange); transition: width .3s; }
 progress::-moz-progress-bar { background: var(--orange); }
 
-@media (max-width: 80em) {
+/* Keep seven links on one row at laptop widths. A second row lifts the
+   robot caption into the scene and shifts the camera away from the poster. */
+@media (max-width: 96em) {
   .long { display: none; }
   .short { display: inline; }
+  .animals { word-spacing: 10px; }
 }
 @media (max-width: 40em) {
   :root { --night: 20rem; }
@@ -228,15 +231,15 @@ progress::-moz-progress-bar { background: var(--orange); }
   .bar { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .tools, .feedback { grid-column: 1; grid-row: 3; justify-self: stretch; }
   .feedback:has(+ .tools:not([hidden])) { grid-row: 4; }
-  .animals { word-spacing: clamp(8px, 3vw, 24px); }
-  .animals a { font-size: clamp(.9375rem, 4vw, 1.0625rem); }
+  .animals { word-spacing: clamp(4px, 2vw, 24px); }
+  .animals a { font-size: clamp(.9375rem, 4vw, 1.0625rem); font-stretch: 96%; }
   .tools { justify-content: space-between; margin: 0 -8px; }
   .hint { text-align: center; }
   .feedback { max-width: none; align-items: start; text-align: left; }
 }
-@media (max-width: 22em) {
-  .animals { word-spacing: 5px; }
-  .animals a { font-stretch: 96%; }
+@media (max-width: 23em) {
+  .animals { word-spacing: 3px; }
+  .animals a { font-stretch: 84%; }
 }
 @media (max-width: 40em) and (max-height: 44em) { /* The phones with the smallest windows. */
   .bar { padding-top: 8px; gap: 2px; }

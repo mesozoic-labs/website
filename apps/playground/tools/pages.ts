@@ -7,7 +7,7 @@ import menu from '../../../src/data/navigation.json' with {type: 'json'};
 import type {Place} from '../src/places.ts';
 import {scenes} from '../src/scenes.ts';
 import type {About, Measured} from '../src/walkers.ts';
-import {description, facts, profileLabel, robotLine, title} from '../src/words.ts';
+import {description, facts, profileLabel, robotLine, title, walks} from '../src/words.ts';
 
 const colorMode = readFileSync('../../src/colorMode.js', 'utf8');
 const measurementId = measurementIdFor(process.env);
@@ -75,8 +75,9 @@ const nameOf = ({name, short}: About) =>
 
 function fill(html: string, animal: Animal) {
   const home = '/play/';
-  const {id, about, place, swims, address, pictures, profile, canonical, image} = animal;
+  const {id, about, place, address, pictures, profile, canonical, image} = animal;
   const folder = `${home}${address}/`;
+  const alone = !walks(about, animal.swims);
   const words: Record<string, string> = {
     website: menu.website,
     preferences: menu.preferences,
@@ -87,11 +88,11 @@ function fill(html: string, animal: Animal) {
     description: description(animal),
     facts: facts(animal),
     sources: about.sources,
-    robot: robotLine(robot, swims),
+    robot: robotLine(robot, alone),
     profile,
     profileLabel: profileLabel(about),
     profileText: about.study ?? 'Animal profile',
-    hideRobot: swims ? 'hidden' : '',
+    hideRobot: alone ? 'hidden' : '',
     hideProfile: profile ? '' : 'hidden',
     dark: place.dark ? 'data-dark' : '',
     color: place.air.high,

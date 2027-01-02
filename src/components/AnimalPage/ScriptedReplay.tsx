@@ -4,6 +4,7 @@ import useIsBrowser from '@docusaurus/useIsBrowser';
 import revision from '@site/labs-data.json';
 import type {Animal} from '@site/src/data/animals';
 import {GITHUB} from '@site/src/data/links';
+import video from '../SimulationPreview/styles.module.css';
 import styles from './scriptedReplay.module.css';
 
 // The sync script copies both the GIF and the measurements from this revision.
@@ -17,12 +18,23 @@ interface ScriptedReplayProps {
   src: string;
   alt: string;
   caption: string;
+  seconds: number;
   width: number;
   height: number;
   simulations: boolean;
 }
 
-export function ScriptedReplay({animal, clip, src, alt, caption, width, height, simulations}: ScriptedReplayProps) {
+export function ScriptedReplay({
+  animal,
+  clip,
+  src,
+  alt,
+  caption,
+  seconds,
+  width,
+  height,
+  simulations,
+}: ScriptedReplayProps) {
   const hydrated = useIsBrowser();
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -38,54 +50,80 @@ export function ScriptedReplay({animal, clip, src, alt, caption, width, height, 
     </>
   );
 
+  // Keep the same button focused when the poster gives way to the animation.
+  const covered = simulations && !open;
+  const className = covered ? video.cover : styles.play;
+  const content = covered ? <span className={video.start}>{control}</span> : control;
+  const toggle = hydrated ? (
+    <button
+      type="button"
+      className={className}
+      aria-expanded={open}
+      aria-controls={id}
+      onClick={() => {
+        setFailed(false);
+        setOpen(!open);
+      }}
+      onKeyDown={event => {
+        if (event.key === 'Escape') setOpen(false);
+      }}
+    >
+      {content}
+    </button>
+  ) : (
+    <a className={className} href={src}>
+      {content}
+    </a>
+  );
+  // The GIF runs continuously while mounted. Removing the image stops it.
+  const animation = open && !failed && (
+    <img src={src} data-clip={clip} alt={alt} width={width} height={height} onError={() => setFailed(true)} />
+  );
+  const recording = failed ? (
+    <>
+      <span role="status">Playback failed.</span> <a href={study + clip + '.gif'}>Open original recording</a>
+    </>
+  ) : (
+    <a href={src}>Open full-size replay</a>
+  );
+
+  if (simulations) {
+    return (
+      <div className={styles.trial}>
+        <div className={styles.screen}>
+          {!animation && <img src={animal.image} alt="" />}
+          <div id={id} hidden={!open}>
+            {animation}
+          </div>
+        </div>
+        <div className={open ? styles.controls : undefined}>
+          {toggle}
+          {covered && (
+            <span className={video.time}>
+              <span className="sr-only">Duration </span>0:{String(seconds).padStart(2, '0')}
+            </span>
+          )}
+          {open && recording}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.player} data-simulation={animal.slug}>
       <div className={styles.actions}>
-        {hydrated ? (
-          <button
-            type="button"
-            className={styles.play}
-            aria-expanded={open}
-            aria-controls={id}
-            onClick={() => {
-              setFailed(false);
-              setOpen(!open);
-            }}
-            onKeyDown={event => {
-              if (event.key === 'Escape') setOpen(false);
-            }}
-          >
-            {control}
-          </button>
-        ) : (
-          <a className={styles.play} href={src}>
-            {control}
-          </a>
-        )}
-        <span>{clip === 'arm' ? 'Scripted tabletop trial · 6 s' : 'Scripted fin trials · 12 s'}</span>
-        {!simulations && <Link to={'/animals/' + animal.slug + '/simulations#replay'}>Explore results →</Link>}
+        {toggle}
+        <span>
+          {clip === 'arm' ? 'Scripted tabletop trial' : 'Scripted fin trials'} · {seconds} s
+        </span>
+        <Link to={'/animals/' + animal.slug + '/simulations#replay'}>Explore results →</Link>
       </div>
-      {/* The GIF runs continuously while mounted. Removing the image stops it. */}
       <figure className={styles.replay} id={id} hidden={!open}>
-        {open && !failed && (
-          <img src={src} data-clip={clip} alt={alt} width={width} height={height} onError={() => setFailed(true)} />
-        )}
+        {animation}
         <figcaption>
-          {failed ? <span role="status">Playback failed.</span> : caption}{' '}
-          <a href={failed ? study + clip + '.gif' : src}>
-            {failed ? 'Open original recording' : 'Open full-size replay'}
-          </a>
+          {!failed && caption} {recording}
         </figcaption>
       </figure>
-      {simulations && (
-        <div className={styles.credits}>
-          <span>
-            Simulation by Mesozoic Labs · <a href="/licenses/animal-media.txt">Credits and license</a>
-          </span>
-          <Link to="/docs/aquatic-models#reproduce-the-trials">Run this trial</Link>
-          <a href={marineStudy(animal, 'tree')}>View code on GitHub</a>
-        </div>
-      )}
     </div>
   );
 }

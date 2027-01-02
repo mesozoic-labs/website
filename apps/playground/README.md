@@ -83,6 +83,30 @@ The animals are built in [mesozoic-skins](https://github.com/mesozoic-labs/mesoz
 
 For a finer version, change `skin.json`, or take the newer release and write its number into `"madeFrom"` in `about.json`. Then go on from step 3.
 
+### Reproduce the experimental Quetzalcoatlus glide
+
+The [flight rig](https://github.com/mesozoic-labs/mesozoic-skins/tree/a0e9a5cd9db83ef5c7ac73481c3bf098044c4ab8/quetzalcoatlus_northropi/sculpt)
+uses the same shoulder joints as the [MuJoCo experiment](https://github.com/mesozoic-labs/mesozoic-labs/tree/653f3759efc1ad7fcc49865aa0d8c6c604bf5e9c/examples/quetzalcoatlus_northropi).
+It is in development. Use matching checkouts of both repositories beside `website`. Build the skin there
+following its guide, keeping `skin.npz` and `textures/` under `mesozoic-skins/build/quetzalcoatlus_northropi/`.
+With the training environment activated, run these commands from `apps/playground/`.
+
+```sh
+animal=quetzalcoatlus_northropi
+build=$(realpath "../../../mesozoic-skins/build/$animal")
+(cd ../../../mesozoic-labs && python -m examples.quetzalcoatlus_northropi.audit --trace "$build/flight.npz")
+node tools/walker.mjs "$animal" "../../../mesozoic-labs/examples/$animal/model.xml" "$build" "$build/flight.npz"
+npm run pictures -- "$animal"
+```
+
+The 10 m span and joint poses come from the skinned model and the four-second trace. The camera follows
+the mean descent. To repeat the scene, the export keeps the smaller changes in height and blends the last
+pose back to the first over a third of a second. The terrain passes at the trial's mean forward speed.
+The riverbed and 15 m viewing height are staging choices. The [animal profile](https://mesozoiclabs.com/animals/quetzalcoatlus_northropi)
+shows the measured descent. For another glider, set `flightHeight` in `about.json`, give the exporter
+the trace as a fourth argument and skip the footprints. If the head is fixed to the torso, set `head` in
+`skin.json` to its centre in the torso's local MuJoCo coordinates.
+
 ### Reproduce the Stegosaurus export
 
 Use [mesozoic-skins 0.2.0](https://github.com/mesozoic-labs/mesozoic-skins/tree/0.2.0) with its Git LFS files. The published mesh and walk use the textures packed into `stegosaurus_stenops.blend`. To keep their coordinates aligned with the release, extract those maps for step 1 above. Run this in the root of mesozoic-skins using Python 3.13 with NumPy and `bpy==5.2.6`. Use a fresh build folder. The Playground only reads the relief depths from `skin.npz`.

@@ -247,7 +247,7 @@ test('words can be marked, and lie on their own ground where the page scrolls', 
 });
 
 test('axe finds nothing', async () => {
-  for (const path of ['', 'nanaimoteuthis/'])
+  for (const path of ['', 'quetzalcoatlus/', 'nanaimoteuthis/'])
     for (const colorScheme of ['light', 'dark']) {
       const {page, close} = await read(server.address + path, {viewport: {width: 1280, height: 720}, colorScheme});
       await page.evaluate(axe);
