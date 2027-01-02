@@ -38,9 +38,17 @@ async function checkProfile(page, animal) {
   assert.ok(favicon.searchParams.get('v'));
   assert.equal(await touch.evaluate(link => link.href), server.address + 'apple-touch-icon.png');
   assert.equal(await touch.getAttribute('sizes'), '180x180');
-  const link = page.getByRole('link', {name: animal.study ?? `Animal profile for ${animal.name}`, exact: true});
-  assert.equal(await link.count(), animal.profile ? 1 : 0);
-  if (animal.profile) assert.equal(await link.getAttribute('href'), animal.profile);
+  for (const [label, url] of [
+    ['Animal profile', animal.profile],
+    ['Simulations', animal.simulations],
+  ]) {
+    const link = page.getByRole('link', {name: `${label} for ${animal.name}`, exact: true});
+    assert.equal(await link.count(), url ? 1 : 0);
+    if (url) {
+      assert.equal(await link.getAttribute('href'), url);
+      assert.equal(await link.textContent(), label);
+    }
+  }
   assert.equal(await page.locator('.kind').textContent(), 'Animated reconstruction');
   const sea = JSON.parse(readFileSync(`places/${animal.place}/place.json`, 'utf8')).ground.water > 0;
   const alone = sea || Boolean(animal.flightHeight);
@@ -97,10 +105,18 @@ test('the animal moves, pauses, and can be looked at from all sides', async () =
   };
   await changes('a button turns it', () => page.getByRole('button', {name: 'Turn left'}).click());
   await changes('another one looks from above', () => page.getByRole('button', {name: 'From above'}).click());
+  // Drag and zoom on the exposed canvas, between the study links and the controls.
+  const y = await page.evaluate(() => {
+    const top = document.querySelector('.title').getBoundingClientRect().bottom;
+    const bottom = document.querySelector('.bar').getBoundingClientRect().top;
+    return Math.round((top + bottom) / 2);
+  });
+  for (const x of [120, 200])
+    assert.equal(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName, [x, y]), 'CANVAS');
   await changes('dragging turns it', async () => {
-    await page.mouse.move(120, 210);
+    await page.mouse.move(120, y);
     await page.mouse.down();
-    await page.mouse.move(200, 210, {steps: 3});
+    await page.mouse.move(200, y, {steps: 3});
     await page.mouse.up();
   });
   await changes('the wheel brings it closer', () => page.mouse.wheel(0, -300));

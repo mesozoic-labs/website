@@ -1,12 +1,10 @@
 import {useId, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
-import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {simulationPath, type Animal} from '@site/src/data/animals';
 import {posterFor, type Species} from '@site/src/data/species';
 import {GITHUB} from '@site/src/data/links';
 import {siteFile} from '@site/src/data/siteRepository';
-import {Player} from '../SimulationPreview/Player';
-import video from '../SimulationPreview/styles.module.css';
+import {Player, ProfileTrial} from '../SimulationPreview/Player';
 import {studyLabel, INTERPRETATIONS} from './interpretation';
 import {Trial, TrialResults} from './Trial';
 import {trialReadings} from './trialReadings';
@@ -77,7 +75,6 @@ export function CatalogClip({
   tools?: ReactNode;
 }) {
   const name = useId();
-  const {collectAnchor} = useBrokenLinks();
   const query = useModelQuery(animal);
   const clip = recording(animal, model);
   if (!clip)
@@ -102,50 +99,49 @@ export function CatalogClip({
     src: clip.src,
     clip: clip.clip,
     label: clip.label,
-    descriptionId: description,
     duration: clip.duration,
     poster: clip.poster,
   };
   if (children) {
-    collectAnchor('simulation');
     return (
-      <div className={video.profileWalk} id="simulation" data-simulation={animal.slug}>
-        <Player
-          {...shared}
-          renderModel={play => (
-            <>
-              <div className={styles.clipActions}>
-                {play}
-                <span>
-                  {walk ? 'Scripted walk' : 'Trained preview'} · {earlier ? 'Earlier model' : clip.duration}
-                </span>
-                <Link to={simulationPath(animal) + query + '#simulation'}>Explore results →</Link>
-              </div>
-              {children}
-            </>
-          )}
-        />
-        <span id={description} className="sr-only">
-          {clip.description}
-        </span>
-      </div>
+      <ProfileTrial
+        {...shared}
+        slug={animal.slug}
+        query={query}
+        summary={(walk ? 'Scripted walk' : 'Trained preview') + ' · ' + (earlier ? 'Earlier model' : clip.duration)}
+        description={clip.description}
+      >
+        {children}
+      </ProfileTrial>
     );
   }
   const readings = trialReadings[animal.slug];
+  const archive = readings?.archive;
+  const repo = GITHUB + '/mesozoic-labs/' + (walk ? 'blob' : 'tree') + '/';
+  const current = repo + 'main/' + clip.code;
   return (
     <>
       <Trial
         slug={animal.slug}
         heading={clip.title}
         tools={tools}
-        player={<Player {...shared} />}
+        player={<Player {...shared} descriptionId={description} />}
         label={(walk ? 'Scripted walk' : 'Trained preview · PPO') + ' · ' + revision}
         description={clip.description}
         descriptionId={description}
-        caption={clip.caption}
+        caption={
+          archive ? (
+            <>
+              {archive.change} <a href={current}>Current controller</a>
+            </>
+          ) : (
+            clip.caption
+          )
+        }
         guide={'/docs/models/' + animal.slug + '/anatomical#' + clip.guide}
         guideLabel={walk ? 'Walk and model notes' : 'Train this model'}
-        code={GITHUB + '/mesozoic-labs/' + (walk ? 'blob' : 'tree') + '/main/' + clip.code}
+        code={archive ? repo + archive.commit + '/' + clip.code : current}
+        codeLabel={archive ? 'View code on GitHub · r' + clip.revision : undefined}
         recording={clip.source}
       />
       {readings && (

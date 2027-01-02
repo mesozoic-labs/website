@@ -18,7 +18,7 @@ test('the flight guide links the study to its fossils and reports the recorded t
   const study = `${labs.commit}/examples/quetzalcoatlus_northropi`;
   assert.ok(simulations.includes(`href="${repo}/tree/${study}"`));
   assert.ok(simulations.includes(`href="${repo}/blob/${study}/validation.json"`));
-  assert.ok(page(route).includes(`href="/${route}/simulations#glide"`));
+  assert.ok(page(route).includes(`href="/${route}/simulations#measurements"`));
   assert.ok(guide.includes(`href="/${fossil}"`));
   assert.ok(page(fossil).includes('href="/docs/flight-models"'));
   assert.ok(trial.passed);

@@ -142,3 +142,18 @@ for (const [animal, clip, anchor, button] of [
     }
   });
 }
+
+for (const [slug, oldHash, destination] of [
+  ['brachiosaurus_altithorax', '#fossil-evidence', '/fossils#fossil-evidence'],
+  ['quetzalcoatlus_northropi', '#flight', '/simulations#glide'],
+]) {
+  test(slug + ' preserves a bookmark moved off the profile', async ({page}) => {
+    const path = '/animals/' + slug;
+    await page.goto('/animals');
+    await page.goto(path + oldHash);
+    await expect(page).toHaveURL(path + destination);
+    await expect(page.locator(destination.slice(destination.indexOf('#')))).toBeInViewport();
+    await page.goBack();
+    await expect(page).toHaveURL('/animals');
+  });
+}

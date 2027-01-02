@@ -19,8 +19,6 @@ export const description = ({about: {name, place, flightHeight}, swims}: Who) =>
   const route = place === 'dry_river' ? 'along a dry riverbed' : 'through its landscape';
   return `Watch a ${name} walk ${route} in 3D. Turn the view, come closer, and see the small robot that Mesozoic Labs is building, so far only in simulation.`;
 };
-/** Keep the profile link specific when the research model differs from the animated animal. */
-export const profileLabel = (about: About) => about.study ?? `Animal profile for ${about.name}`;
 /** The small robot is an unbuilt design with a scripted gait. It only appears on land. */
 export const robotLine = ({facts}: About, alone: boolean) =>
   alone ? '' : `Proposed robot, ${facts.replace(/(\d) /g, '$1\u00a0')} · Scripted walk in simulation.`;

@@ -43,7 +43,12 @@ export function KeuppiaStudy({simulations = false}: {simulations?: boolean}) {
       <main className={styles.page}>
         <AnimalHeader
           simulations={simulations}
-          beforeModel={player}
+          renderProfile={pose => (
+            <>
+              {player}
+              {pose}
+            </>
+          )}
           animal={KEUPPIA}
           speciesId={KEUPPIA.slug}
           classification="Late Cretaceous · Marine octopus"

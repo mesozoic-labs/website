@@ -34,6 +34,8 @@ export default function Animals(): React.JSX.Element {
   const habitat = filters.find(filter => filter.habitat === query.get('habitat'))?.habitat ?? 'all';
   const sort = query.get('sort') === 'za' ? 'za' : 'az';
   const scenes = query.get('scenes') === '1';
+  const from =
+    scenes && ANIMAL_COLLECTION.find(animal => animal.slug === query.get('from') && !playgroundFor(animal.slug));
   const group = ANIMAL_COLLECTION.filter(animal => habitat === 'all' || animal.habitat === habitat);
   const playable = group.filter(animal => playgroundFor(animal.slug));
   const animals = scenes ? playable : group;
@@ -47,7 +49,11 @@ export default function Animals(): React.JSX.Element {
         <header className={styles.intro}>
           <div>
             <h1>Animals</h1>
-            <p>Choose a profile or open a 3D scene.</p>
+            <p>
+              {from
+                ? `${from.name} has no Playground scene. Choose another animal to view in 3D.`
+                : 'Choose a profile or open a 3D scene.'}
+            </p>
           </div>
           {motion.enabled !== null && (
             <p className={styles.tip}>
@@ -55,7 +61,7 @@ export default function Animals(): React.JSX.Element {
             </p>
           )}
         </header>
-        <CollectionNav active="animals" />
+        <CollectionNav active="animals" filters={collectionSearch(habitat, sort, scenes)} />
         <div className={styles.controls}>
           <nav className={styles.habitats} aria-label="Filter animals by habitat">
             <span>Habitat</span>

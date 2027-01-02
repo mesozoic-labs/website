@@ -56,7 +56,7 @@ export default function Collaborate() {
             Brachiosaurus reconstruction can you trace to a fossil? Tell us where a label could make the evidence
             clearer.
           </p>
-          <Link to="/animals/brachiosaurus_altithorax#fossil-evidence">Review the Brachiosaurus diagram</Link>
+          <Link to="/animals/brachiosaurus_altithorax/fossils#fossil-evidence">Review the Brachiosaurus diagram</Link>
           <p>
             For a robotics study or classroom demonstration, compare the simulated Triceratops on a flat floor and a
             ramp. What would you measure on the physical robot?

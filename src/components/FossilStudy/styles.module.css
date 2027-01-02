@@ -40,7 +40,7 @@
   margin-bottom: 2rem;
   border-bottom: 1px solid var(--museum-rule);
 }
-.intro { grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); }
+.intro { scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem); grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); }
 .intro img { display: block; width: 100%; height: auto; aspect-ratio: 2; object-fit: contain; background: var(--museum-turntable); border-radius: .25rem; }
 .intro figcaption a { text-decoration: underline; }
 .skin {
@@ -157,7 +157,7 @@
   flex-wrap: wrap;
   gap: .25rem 1.125rem;
 }
-.destinations a:not(.action) {
+.destinations a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;

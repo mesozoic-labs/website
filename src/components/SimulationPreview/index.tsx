@@ -5,7 +5,7 @@ import {GITHUB} from '@site/src/data/links';
 import {siteFile} from '@site/src/data/siteRepository';
 import {adultWalk, standingTrial} from '../AnimalPage/interpretation';
 import {Trial} from '../AnimalPage/Trial';
-import {Player} from './Player';
+import {Player, ProfileTrial} from './Player';
 import styles from './styles.module.css';
 
 type Animal = 'triceratops' | 'stegosaurus';
@@ -29,25 +29,21 @@ const study = {
   },
 };
 
-export function ProfileWalk({animal, children}: {animal: Animal; children: (play: ReactNode) => ReactNode}) {
+export function ProfileWalk({animal, children}: {animal: Animal; children: ReactNode}) {
   const clip = study[animal];
-  const description = useId();
-  useBrokenLinks().collectAnchor('simulation');
   return (
-    <div id="simulation" className={styles.profileWalk} data-simulation={animal}>
-      <Player
-        clip="walk"
-        src={clip.path}
-        poster={clip.poster}
-        duration={clip.duration}
-        label={clip.name + ' walking on level ground'}
-        descriptionId={description}
-        renderModel={children}
-      />
-      <span className="sr-only" id={description}>
-        Scripted MuJoCo simulation. {clip.caption}
-      </span>
-    </div>
+    <ProfileTrial
+      slug={animal}
+      clip="walk"
+      src={clip.path}
+      poster={clip.poster}
+      duration={clip.duration}
+      label={clip.name + ' walking on level ground'}
+      summary={'Scripted walk · ' + clip.duration}
+      description={'Scripted MuJoCo simulation. ' + clip.caption}
+    >
+      {children}
+    </ProfileTrial>
   );
 }
 
@@ -131,7 +127,7 @@ function StandingTrial() {
 
 // Model guides retain their compact previews. Species pages present
 // the measurements of the main experiment before additional recordings.
-export function WalkStudy({animal}: {animal: Animal}) {
+export function WalkStudy({animal, children}: {animal: Animal; children?: ReactNode}) {
   const clip = study[animal];
   const description = useId();
   const trike = animal === 'triceratops';
@@ -139,6 +135,7 @@ export function WalkStudy({animal}: {animal: Animal}) {
     <Trial
       slug={animal}
       heading="Walking on level ground"
+      tools={children}
       player={
         <Player
           clip="walk"

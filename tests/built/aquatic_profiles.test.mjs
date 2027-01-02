@@ -35,9 +35,8 @@ for (const [slug, recording, label, reportedDistances] of [
     const guide = page('docs/aquatic-models');
     const profile = page('animals/' + slug);
     const simulations = page('animals/' + slug + '/simulations');
-    for (const source of [guide, profile]) {
-      assert.ok(source.includes(`href="${route}/simulations#replay"`), `missing direct replay link for ${slug}`);
-    }
+    assert.ok(guide.includes('href="' + route + '/simulations#replay"'));
+    assert.ok(profile.includes('href="' + route + '/simulations#measurements"'));
     assert.ok(guide.includes('id="reproduce-the-trials"'));
     assert.ok(simulations.includes('href="/docs/aquatic-models#reproduce-the-trials"'));
     assert.ok(simulations.includes('id="replay"'));

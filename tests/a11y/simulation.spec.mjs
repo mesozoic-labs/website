@@ -49,6 +49,9 @@ for (const [name, species] of [
     await expect(page.locator('main #simulation')).toBeInViewport();
     await expect(page.locator('main #standing-trial')).toHaveCount(0);
     await expect(walk).toBeHidden();
+    const results = preview.getByRole('link', {name: /Explore results/});
+    const target = profile + '/simulations' + (slug === 'stegosaurus' ? '#walk' : '#measurements');
+    await expect(results).toHaveAttribute('href', target);
     const inspect = page.getByRole('button', {name: 'Inspect in 3D'});
     await expect(inspect).toBeVisible();
     expect(requested).toEqual([]);
@@ -56,6 +59,7 @@ for (const [name, species] of [
     const src = '/videos/' + species + '_anatomical_reference_walk.mp4';
     await expect(walk).toHaveAttribute('src', src);
     await expect(walk).toBeVisible();
+    await expect(results).toBeVisible();
     await page.getByRole('button', {name: 'Back to model'}).click();
     await expect(walk).toBeHidden();
     await expect(walk).toHaveJSProperty('paused', true);
@@ -63,6 +67,10 @@ for (const [name, species] of [
     await expect(page.getByRole('button', {name: 'Play walk · ' + name + ' walking on level ground'})).toBeVisible();
 
     const nav = page.getByRole('navigation', {name: name + ' pages'});
+    await results.click();
+    await expect(page).toHaveURL(target);
+    await expect(page.getByRole('region', {name: 'Trial measurements'}).locator('dl')).toBeInViewport({ratio: 1});
+    await nav.getByRole('link', {name: 'Animal profile', exact: true}).click();
     await nav.getByRole('link', {name: 'Simulations', exact: true}).click();
     await expect(page).toHaveURL(profile + '/simulations');
     await expect(preview.locator('#simulation')).toBeVisible();

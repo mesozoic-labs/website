@@ -184,6 +184,7 @@ test('the published profiles point to the collection, including the shorter Tric
   ]) {
     const slug = {triceratops_horridus: 'triceratops', stegosaurus_stenops: 'stegosaurus'}[id] ?? id;
     assert.equal(sceneFor(id).profile, `https://mesozoiclabs.com/animals/${slug}`);
+    assert.equal(sceneFor(id).simulations, `https://mesozoiclabs.com/animals/${slug}/simulations`);
   }
 });
 

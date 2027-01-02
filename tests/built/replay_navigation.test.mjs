@@ -185,7 +185,7 @@ test('each land model features the same trial on both pages and keeps archival r
       assert.ok(html.includes(`data-simulation="${species}"`), species);
       assert.ok(html.includes('href="/licenses/animal-media.txt"'), species);
     }
-    assert.ok(profile.includes(`href="/animals/${species}/simulations#simulation"`), species);
+    assert.ok(profile.includes(`href="/animals/${species}/simulations#measurements"`), species);
     assert.deepEqual(recordings(profile), [src], species);
     assert.doesNotMatch(profile, /id="movements"|data-status=/, species);
     assert.match(simulations, /id="movements"/, file);

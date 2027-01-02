@@ -150,3 +150,8 @@ export function simulationPath({slug}: Pick<Animal, 'slug'>): string {
   const profile = slug === 'triceratops_horridus' ? TRICERATOPS.slug : slug;
   return `/animals/${profile}/simulations`;
 }
+
+// The original Stegosaurus measurements have a published #walk bookmark.
+export function resultsPath(slug: string, query = '') {
+  return simulationPath({slug}) + query + (slug === 'stegosaurus' ? '#walk' : '#measurements');
+}

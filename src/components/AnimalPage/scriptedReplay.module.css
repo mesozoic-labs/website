@@ -13,7 +13,7 @@
   min-height: 24px;
   text-decoration: underline;
 }
-.actions a, .controls > a { font-weight: var(--ml-action-weight); }
+.actions a, .controls > a { min-height: 44px; font-weight: var(--ml-action-weight); }
 .player .play, .controls .play {
   display: inline-flex;
   align-items: center;

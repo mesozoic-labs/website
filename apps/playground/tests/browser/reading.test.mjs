@@ -29,7 +29,7 @@ async function read(address, options) {
   await opened.page.goto(address);
   // Exercise the interactive layout without waiting for WebGL. The still view moves the profile into the notice.
   await opened.page.evaluate(() => {
-    document.querySelector('.sources').before(document.querySelector('.profile'), ' ');
+    document.querySelector('.simulations').before(document.querySelector('.profile'));
     document.querySelector('.feedback').hidden = true;
     document.querySelector('.tools').hidden = false;
     return document.fonts.ready;
@@ -279,6 +279,8 @@ test('the keyboard reaches everything in the order of the page', async () => {
   for (const name of [
     'Mesozoic Labs',
     ...navigation.items.filter(item => !item.playground).map(item => item.label),
+    'Animal profile for Triceratops',
+    'Simulations for Triceratops',
     'Sources',
     'See the build plan',
     'Turn left',

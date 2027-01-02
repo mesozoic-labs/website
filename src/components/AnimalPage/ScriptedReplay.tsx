@@ -2,7 +2,7 @@ import {useId, useState} from 'react';
 import Link from '@docusaurus/Link';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import revision from '@site/labs-data.json';
-import type {Animal} from '@site/src/data/animals';
+import {resultsPath, type Animal} from '@site/src/data/animals';
 import {GITHUB} from '@site/src/data/links';
 import video from '../SimulationPreview/styles.module.css';
 import styles from './scriptedReplay.module.css';
@@ -116,7 +116,7 @@ export function ScriptedReplay({
         <span>
           {clip === 'arm' ? 'Scripted tabletop trial' : 'Scripted fin trials'} · {seconds} s
         </span>
-        <Link to={'/animals/' + animal.slug + '/simulations#replay'}>Explore results →</Link>
+        <Link to={resultsPath(animal.slug)}>Explore results →</Link>
       </div>
       <figure className={styles.replay} id={id} hidden={!open}>
         {animation}

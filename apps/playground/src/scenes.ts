@@ -6,6 +6,7 @@ export const scenes = catalog.animals.map(({id, slug, profile}, index) => ({
   id,
   address: slug,
   profile: profile ? `${menu.website}/animals/${profile}` : '',
+  simulations: profile ? `${menu.website}/animals/${profile}/simulations` : '',
   canonical: index === 0 ? catalog.playground : `${catalog.playground}${slug}/`,
   image: `${catalog.playground}${slug}/share.jpg`,
 }));

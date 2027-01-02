@@ -55,7 +55,12 @@ export function NanaimoteuthisStudy({simulations = false}: {simulations?: boolea
       <main className={styles.page}>
         <AnimalHeader
           simulations={simulations}
-          beforeModel={player}
+          renderProfile={pose => (
+            <>
+              {player}
+              {pose}
+            </>
+          )}
           animal={NANAIMOTEUTHIS}
           speciesId={NANAIMOTEUTHIS.slug}
           classification="Late Cretaceous · Marine finned octopus"

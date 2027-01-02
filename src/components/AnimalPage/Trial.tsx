@@ -16,6 +16,7 @@ interface TrialProps {
   guide: string;
   guideLabel: string;
   code: string;
+  codeLabel?: string;
   recording: string;
   recordingLabel?: ReactNode;
 }
@@ -35,6 +36,7 @@ export function Trial({
   guide,
   guideLabel,
   code,
+  codeLabel = 'View code on GitHub',
   recording,
   recordingLabel = 'Original recording',
 }: TrialProps) {
@@ -47,14 +49,14 @@ export function Trial({
       <div className={styles.clipPair}>
         {player}
         <div>
+          {tools}
           <p className={styles.clipLabel}>{label}</p>
           <p id={descriptionId}>{description}</p>
           {caption && <p className={styles.meta}>{caption}</p>}
           <div className={styles.clipActions}>
             <Link to={guide}>{guideLabel}</Link>
-            <a href={code}>View code on GitHub</a>
+            <a href={code}>{codeLabel}</a>
           </div>
-          {tools}
         </div>
       </div>
       <div className={styles.caption}>
@@ -94,7 +96,9 @@ export function TrialResults({id = 'measurements', source, values, children}: Tr
   return (
     <section className={styles.trialResults} aria-labelledby={id}>
       <div className={styles.sectionHead}>
-        <h2 id={id}>Trial measurements</h2>
+        <h2 id={id} tabIndex={-1}>
+          Trial measurements
+        </h2>
         <Link to={source}>
           Source<span className="sr-only"> of trial measurements</span>
         </Link>

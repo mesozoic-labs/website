@@ -179,7 +179,8 @@
   font-size: .875rem;
   color: white;
 }
-.returnBar button {
+.returnBar a { display: inline-flex; align-items: center; }
+.returnBar a, .returnBar button {
   cursor: pointer;
   min-height: 44px;
   padding-inline: .625rem;

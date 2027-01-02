@@ -25,6 +25,15 @@
   gap: .5rem 1rem;
 }
 
+.returnLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: .9375rem;
+  font-weight: var(--ml-action-weight);
+  text-decoration: underline;
+}
+
 .repository {
   display: inline-flex;
   align-items: center;
@@ -365,7 +374,7 @@
 @media (min-width: 46rem) {
   .trialHeading { font-size: clamp(1.625rem, 2.6vw, 2rem); }
 }
-.clipPair .versions { margin: .75rem 0 0; }
+.clipPair .versions, .clipPair .trialLinks { margin: 0 0 .75rem; }
 .clipPair .versions a { font-size: .9375rem; }
 .trialLinks { display: flex; flex-wrap: wrap; gap: 0 1rem; }
 .trialLinks a {

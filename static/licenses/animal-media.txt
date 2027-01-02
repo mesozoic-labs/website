@@ -20,13 +20,13 @@ The site hosts the lab's original MP4s in /videos/ and stills from the
 recordings in /img/posters/. The links below describe the models and
 controllers. The revision numbers refer to the physics in each film.
 
-Allosaurus fragilis — r2, with torque motors. The r3 model uses servos.
+Allosaurus fragilis — r1, with torque motors. The r3 model uses servos.
 /videos/allosaurus_fragilis_anatomical_reference_walk.mp4
-https://github.com/mesozoic-labs/mesozoic-labs/blob/5ebb07424402835bfde1b440c2d0681e080c21d7/environments/allosaurus_fragilis/README.md
+https://github.com/mesozoic-labs/mesozoic-labs/blob/3ee59cc6811420d42233446563850d02db87fcbf/environments/allosaurus_fragilis/README.md
 
 Brachiosaurus altithorax — r6, before the r7 model and skin update.
 /videos/brachiosaurus_altithorax_anatomical_reference_walk.mp4
-https://github.com/mesozoic-labs/mesozoic-labs/blob/5ebb07424402835bfde1b440c2d0681e080c21d7/environments/brachiosaurus_altithorax/README.md
+https://github.com/mesozoic-labs/mesozoic-labs/blob/fb42a60c1949a2d4a925b0e45096fa4280d07de8/environments/brachiosaurus_altithorax/README.md
 
 Dibothrosuchus elaphros — r4, from standing to a four-beat walk.
 /videos/dibothrosuchus_elaphros_anatomical_reference_walk.mp4

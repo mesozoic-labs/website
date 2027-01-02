@@ -133,6 +133,13 @@ test('the collection and fossil index lead to matching profiles and records in b
     assert.match(record, new RegExp(`href="${route}"[^>]*>Animal profile</a>`), referenceRoute);
     assert.ok(record.includes(`aria-label="${species} fossil record"`), referenceRoute);
     assert.ok(record.includes(`<i>${species}</i>`), referenceRoute);
+    const target = route === '/animals/stegosaurus' ? 'walk' : 'measurements';
+    assert.ok(profile.includes('href="' + route + '/simulations#' + target + '">Explore results'), route);
+    assert.match(
+      mainContent(route + '/simulations'),
+      new RegExp('<h2 id="' + target + '"[^>]*>Trial measurements'),
+      route,
+    );
     const anchor =
       {
         '/animals/keuppia_levante': 'replay',

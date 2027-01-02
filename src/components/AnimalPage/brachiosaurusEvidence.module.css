@@ -1,20 +1,3 @@
-.section { margin-block: 2rem; }
-
-.section h2 {
-  margin: 0 0 1rem;
-  scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem);
-}
-
-.figure {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 1rem 2rem;
-  margin: 0;
-  padding-block: 1rem;
-  border-block: 1px solid var(--museum-rule);
-}
-
 .plate {
   position: relative;
   background: var(--museum-turntable);
@@ -54,21 +37,3 @@
 .upperLimbs { left: 46.25%; top: 72.75%; }
 .forelimb { left: 63.875%; top: 85.25%; }
 .head { left: 90.5%; top: 16.5%; }
-
-.key { margin: 0; padding-inline-start: 1.7rem; }
-.key li { padding-inline-start: .25rem; }
-.key li + li { margin-top: .875rem; }
-.key li::marker { color: var(--museum-ink); font-weight: 600; }
-.key p { margin: .15rem 0 0; color: var(--museum-muted); }
-.key a { text-decoration: underline; }
-
-.prediction { margin-top: 1rem; }
-.prediction summary { cursor: pointer; font-weight: 600; }
-.prediction p { margin-block: .5rem; }
-
-.feedback { margin: .75rem 0 0; }
-.feedback a { text-decoration: underline; }
-
-@media (max-width: 740px) {
-  .figure { grid-template-columns: minmax(0, 1fr); }
-}

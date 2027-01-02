@@ -59,7 +59,14 @@
   <div class="title" aria-live="polite">
     <div class="kind">Animated reconstruction</div>
     <h1>{{name}}</h1>
-    <p><span class="facts">{{facts}}</span> <noscript>Still image.</noscript> <a class="profile" href="{{profile}}" aria-label="{{profileLabel}}" {{hideProfile}}>{{profileText}}</a> <a class="sources" href="{{sources}}">Sources</a></p>
+    <p>
+      <span class="facts">{{facts}}</span> <noscript>Still image.</noscript>
+      <span class="study-links">
+        <a class="profile" href="{{profile}}" aria-label="Animal profile for {{name}}" {{hideProfile}}>Animal profile</a>
+        <a class="simulations" href="{{simulations}}" aria-label="Simulations for {{name}}" {{hideProfile}}>Simulations</a>
+        <a class="sources" href="{{sources}}">Sources</a>
+      </span>
+    </p>
   </div>
   <div class="bar">
     <p class="robot" {{hideRobot}}><span>{{robot}}</span> <a href="{{website}}/robot">See the build plan</a></p>

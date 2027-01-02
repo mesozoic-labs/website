@@ -1,19 +1,34 @@
-// These measurements follow the featured recordings, independently of the latest training results.
-const reviews =
-  'https://github.com/mesozoic-labs/mesozoic-labs/blob/5ebb07424402835bfde1b440c2d0681e080c21d7/docs/reviews/';
+// These lab revisions contain the exact MP4s under website/static/videos,
+// the accompanying physics catalog, the controllers and the trial reports.
+const allosaurus = '3ee59cc6811420d42233446563850d02db87fcbf';
+const brachiosaurus = 'fb42a60c1949a2d4a925b0e45096fa4280d07de8';
+const lab = 'https://github.com/mesozoic-labs/mesozoic-labs/blob/';
+const reviews = lab + '5ebb07424402835bfde1b440c2d0681e080c21d7/docs/reviews/';
 
-export const trialReadings: Record<string, {values: [string, string][]; note: string; source: string}> = {
+interface TrialReadings {
+  values: [string, string][];
+  note: string;
+  source: string;
+  archive?: {commit: string; change: string};
+}
+
+export const trialReadings: Record<string, TrialReadings> = {
   allosaurus_fragilis: {
+    archive: {
+      commit: allosaurus,
+      change: 'The recorded model used torque motors. The newer model uses position servos.',
+    },
     values: [
       ['Model mass', '1,482 kg'],
       ['Walking speed', '0.349 m/s'],
       ['Distance', '9.41 m'],
       ['Foot landings', '54'],
     ],
-    note: 'These figures cover the last 27 seconds of a separate 30-second trial with the same torque motors as the video. The feet alternated at every landing.',
-    source: reviews + 'ALLOSAURUS_ANATOMICAL_REFERENCE.md#balance-and-motion-in-mujoco',
+    note: 'These figures cover the final 27 seconds of a separate 30-second trial on the same model. The feet alternated at every landing.',
+    source: lab + allosaurus + '/docs/reviews/ALLOSAURUS_ANATOMICAL_REFERENCE.md#balance-and-motion-in-mujoco',
   },
   brachiosaurus_altithorax: {
+    archive: {commit: brachiosaurus, change: 'This recording predates the update to the model’s body and skin.'},
     values: [
       ['Model mass', '175.3 kg'],
       ['Walking speed', '0.340 m/s'],
@@ -21,9 +36,7 @@ export const trialReadings: Record<string, {values: [string, string][]; note: st
       ['Strides measured', '6'],
     ],
     note: 'The model’s upper arm and thigh are about a quarter the length of the fossil bones. At least two feet carried weight throughout the six strides.',
-    // The original r6 trial predates the skin update and the r7 review.
-    source:
-      'https://github.com/mesozoic-labs/mesozoic-labs/blob/7c83c19c09ff83ded7c6faf030a723de009ddeb9/environments/brachiosaurus_altithorax/README.md#balance-walking-and-browsing',
+    source: lab + brachiosaurus + '/environments/brachiosaurus_altithorax/README.md#balance-walking-and-browsing',
   },
   compsognathus_longipes: {
     values: [

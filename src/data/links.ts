@@ -10,10 +10,11 @@ export function playgroundFor(slug: string): string | undefined {
   return scene && `${PLAYGROUND}${scene.slug}/`;
 }
 
-/** Keep the selected animal when leaving a profile through the main menu or footer. */
+/** Open this animal directly, or offer the playable collection when it has no scene. */
 export function playgroundFrom(pathname: string): string {
-  const slug = /^\/animals\/([^/]+)(?:\/(?:fossils|simulations))?\/?$/.exec(pathname)?.[1];
-  return (slug && playgroundFor(slug)) || PLAYGROUND;
+  const slug = /^\/animals\/([a-z_]+)(?:\/(?:fossils|simulations))?\/?$/.exec(pathname)?.[1];
+  if (!slug) return PLAYGROUND;
+  return playgroundFor(slug) ?? '/animals?scenes=1&from=' + slug;
 }
 
 export const GITHUB = 'https://github.com/mesozoic-labs';

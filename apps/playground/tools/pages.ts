@@ -7,7 +7,7 @@ import menu from '../../../src/data/navigation.json' with {type: 'json'};
 import type {Place} from '../src/places.ts';
 import {scenes} from '../src/scenes.ts';
 import type {About, Measured} from '../src/walkers.ts';
-import {description, facts, profileLabel, robotLine, title, walks} from '../src/words.ts';
+import {description, facts, robotLine, title, walks} from '../src/words.ts';
 
 const colorMode = readFileSync('../../src/colorMode.js', 'utf8');
 const measurementId = measurementIdFor(process.env);
@@ -90,8 +90,7 @@ function fill(html: string, animal: Animal) {
     sources: about.sources,
     robot: robotLine(robot, alone),
     profile,
-    profileLabel: profileLabel(about),
-    profileText: about.study ?? 'Animal profile',
+    simulations: animal.simulations,
     hideRobot: alone ? 'hidden' : '',
     hideProfile: profile ? '' : 'hidden',
     dark: place.dark ? 'data-dark' : '',

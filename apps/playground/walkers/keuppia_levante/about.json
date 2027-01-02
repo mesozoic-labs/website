@@ -6,7 +6,6 @@
   "facts": "A small octopus, 32 cm long with its arms stretched out, about 170 g",
   "known": "One flattened fossil shows its body and arms; whether it had fins isn’t known.",
   "picture": "A small, warm brown octopus swims through clear, shallow water above pale sand, its arms trailing behind.",
-  "study": "Explore the Keuppia robot arm study",
   "sources": "https://github.com/mesozoic-labs/mesozoic-skins/tree/main/keuppia_levante/sculpt",
   "skinCommit": "e77b5cddff61c61c577af91288d8291a958721b2",
   "madeFrom": "mesozoic-skins 0.2.0",

@@ -24,7 +24,14 @@ export default function TriceratopsSimulations() {
       description="Watch the Triceratops MuJoCo walk and a trained controller’s balance trial. Compare the adult model with two robot designs and check training results."
     >
       <SharePreview page="triceratops" />
-      <WalkStudy animal="triceratops" />
+      <WalkStudy animal="triceratops">
+        <nav className={styles.trialLinks} aria-label="Training models">
+          <Link to="#standing-trial">Balance trial</Link>
+          <Link to="#movements">Adult tests</Link>
+          <Link to="#robot-movements">Robot tests</Link>
+          <Link to="#robot-heading">Robot design</Link>
+        </nav>
+      </WalkStudy>
       <TrialResults
         source="/docs/models/triceratops_horridus/anatomical#trial-measurements"
         values={[
@@ -39,12 +46,6 @@ export default function TriceratopsSimulations() {
           sets the pace. It shows one way this body can move, but cannot tell us how fast a living Triceratops usually
           walked.
         </p>
-        <nav className={styles.trialLinks} aria-label="Training models">
-          <Link to="#standing-trial">Balance trial</Link>
-          <Link to="#movements">Adult tests</Link>
-          <Link to="#robot-movements">Robot tests</Link>
-          <Link to="#robot-heading">Robot design</Link>
-        </nav>
       </TrialResults>
       <StandingStudy />
       <ModelFigure
