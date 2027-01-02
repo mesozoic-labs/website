@@ -5,7 +5,7 @@ description: Use the Mesozoic Labs Python API to load a dinosaur model in Gymnas
 
 # API Overview
 
-The training API below covers the registered land environments. The cephalopod examples run directly in MuJoCo. For the free-swimmer sampling API, recorded metrics and commands for both examples, see [Aquatic models](/docs/aquatic-models).
+Gymnasium registers 13 models across 11 species. Nine land models follow a four-stage curriculum. Stegosaurus walking, [cephalopod swimming](/docs/aquatic-models) and [Quetzalcoatlus gliding](/docs/flight-models) have independent training tasks.
 
 ## Gymnasium Registration
 
@@ -32,10 +32,13 @@ Available environment IDs:
 - `MesozoicLabs/AllosaurusFragilis-Anatomical-v0` - Allosaurus fragilis (Anatomical)
 - `MesozoicLabs/TriceratopsHorridus-Anatomical-v0` - Triceratops horridus (Anatomical)
 - `MesozoicLabs/TriceratopsHorridus-Robot-v0` - Triceratops horridus (Robot)
+- `MesozoicLabs/StegosaurusStenops-Anatomical-v0` - Stegosaurus stenops (Anatomical)
+- `MesozoicLabs/NanaimoteuthisHaggarti-Anatomical-v0` - Nanaimoteuthis haggarti (Anatomical)
+- `MesozoicLabs/KeuppiaLevante-Anatomical-v0` - Keuppia levante (Anatomical)
+- `MesozoicLabs/QuetzalcoatlusNorthropi-Anatomical-v0` - Quetzalcoatlus northropi (Anatomical)
 
-`import environments` registers all nine at once, from `configs/species_manifest.toml`.
-Each class is `<Species><Embodiment>Env` in `environments.<species>.<embodiment>.env`,
-a subclass of the species base class `<Species>Env` in `environments.<species>.base_env`.
+`import environments` registers every model in `configs/species_manifest.toml`.
+Each class is `<Species><Embodiment>Env` in `environments.<species>.<embodiment>.env`.
 
 ## Velociraptor Environment
 

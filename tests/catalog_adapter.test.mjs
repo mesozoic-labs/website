@@ -37,6 +37,7 @@ function animalPage(data, slug, previews = []) {
     'react/jsx-runtime': jsx,
     '@docusaurus/Link': tag('a'),
     './styles.module.css': styles,
+    '../../data/certification': load('data/certification.ts'),
     './movement.module.css': styles,
   };
   const nothing = {default: () => null};
@@ -50,7 +51,7 @@ function animalPage(data, slug, previews = []) {
     '@theme/Layout': tag('div'),
     '@site/src/components/SharePreview': nothing,
     '@site/src/components/SpeciesVideoSection/descriptions': load('components/SpeciesVideoSection/descriptions.ts'),
-    '@site/src/data/animals': load('data/animals.ts', {'./species': data}),
+    '@site/src/data/animals': load('data/animals.ts', {'./species.ts': data}),
     '@site/src/data/siteRepository': load('data/siteRepository.ts'),
     '@site/src/data/species': data,
     '@site/src/data/replayPreviews': previewData,
@@ -91,6 +92,27 @@ test('the adapter refuses a catalog of another schema version', () => {
       }),
     /schema_version must be/,
   );
+});
+
+test('independent screens require valid budgets and never enter the staged catalog', () => {
+  const {ALL_MODELS, SCREEN_MODELS} = adapt();
+  assert.deepEqual(
+    ALL_MODELS.map(model => model.species),
+    CATALOG.models.filter(model => model.workflow === 'curriculum').map(model => model.species),
+  );
+  assert.deepEqual(
+    SCREEN_MODELS.map(model => ({...model.screenBudgets})),
+    CATALOG.models.filter(model => model.workflow !== 'curriculum').map(model => model.screen_budgets),
+  );
+  for (const budgets of [{}, {glide: 0}, {glide: 2.5}, {glide: null}]) {
+    assert.throws(
+      () =>
+        adapt((_, find) => {
+          find('quetzalcoatlus_northropi').screen_budgets = budgets;
+        }),
+      /Invalid (training screen|screen budget)/,
+    );
+  }
 });
 
 test('each Raw type of the adapter declares exactly the fields the catalog has', () => {
@@ -313,6 +335,7 @@ test('the published group takes precedence over catalog history and must fit the
   };
   const {BehaviorStatus} = load('components/AnimalPage/BehaviorStatus.tsx', {
     'react/jsx-runtime': jsx,
+    '../../data/certification': load('data/certification.ts'),
     './movement.module.css': {default: {}},
   });
   const badge = release => renderToStaticMarkup(createElement(BehaviorStatus, {model, stage, release}));

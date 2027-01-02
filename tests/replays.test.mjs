@@ -23,7 +23,7 @@ const reader = (fetch, replayDescriptions = {}) =>
   load(
     'components/AnimalPage/replays.ts',
     {
-      '@site/src/data/replayDescriptions': {replayDescriptions},
+      '../../data/replayDescriptions.ts': {replayDescriptions},
     },
     createContext({fetch}),
   ).loadReplay;

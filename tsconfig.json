@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "allowJs": true,
+    "allowImportingTsExtensions": true,
     "noEmit": true,
     "lib": ["ES2022", "DOM"],
     "paths": {"@site/*": ["./*"]},

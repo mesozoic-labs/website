@@ -5,15 +5,12 @@ description: Train a land model to stand, recover, walk and follow a direction. 
 
 # Behavior Recipes
 
-All land models support hold, recover, locomote and follow direction. Each behavior has a policy and its own gate. Later behaviors can
-reuse certified checkpoints from earlier stages. This page owns that vocabulary and workflow;
-the [PPO](ppo.md), [SAC](sac.md) and [hyperparameter](hyperparameters.md)
-pages link here instead of re-explaining it. The SB3 notebook also supports [experimental open-water training](/docs/aquatic-models#train-the-preliminary-control-tasks)
-for both cephalopods.
+Nine land models support hold, recover, locomote and follow direction. Each behavior has a policy and its own gate. Later behaviors can
+reuse certified checkpoints from earlier stages. The [behavior certification board](/collaborate#certification) tracks these stages separately from the independent Stegosaurus walking, [swimming](/docs/aquatic-models#train-the-preliminary-control-tasks) and [gliding](/docs/flight-models) experiments.
 
 ## One chain, four deliverables {#one-trunk-one-leaf-per-behavior}
 
-All nine land models train in the same order, **Hold → Recover → Locomote → Follow Direction**.
+All nine models in this curriculum train in the same order, **Hold → Recover → Locomote → Follow Direction**.
 Each stage must pass its gate before the next can start. Each certified policy
 can be published separately and reused by later stages.
 
@@ -108,7 +105,7 @@ env is reseeded before every evaluation as the locomote node's is, so `best_mode
 the observation noise drawn every step repeats only while the earlier episodes
 of an evaluation last as many steps as before).
 
-All nine legged models now use the six-heading hold test. The earlier
+All nine models in this curriculum use the six-heading hold test. The earlier
 [adult Triceratops](/docs/models/triceratops_horridus/anatomical) hold
 (`hold_quality/v2`) used fixed evaluation seeds and chose the checkpoint
 by reward. Older `hold_quality/v1` and `reward_and_length/v1` runs chose by
@@ -556,7 +553,7 @@ must not be this run — certified nodes of an earlier run come in through
 `trunk_from`, never by pointing `run_id` at that run. `retrain_from` must name
 a node on the chosen behavior's chain.
 
-A session normally trains one behavior. For land models, select `hold`,
+A session normally trains one behavior. For models with certification stages, select `hold`,
 `recover`, `locomote` and `follow_direction` in successive sessions.
 Leave `TRUNK_FROM` on `"auto"` or set it to the run that certified the
 preceding stage. The trainer resolves the recipe label or stage ID with

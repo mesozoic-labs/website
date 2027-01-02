@@ -16,9 +16,9 @@ import {QUETZALCOATLUS} from '@site/src/data/animals';
 import trial from '@site/src/data/studies/quetzalcoatlus_northropi/validation.json';
 
 // Match the source links to the measurements copied by pull-labs-data.
-const experiment = `${revision.commit}/examples/quetzalcoatlus_northropi`;
+const experiment = `${revision.commit}/environments/quetzalcoatlus_northropi/anatomical`;
 const repository = 'https://github.com/mesozoic-labs/mesozoic-labs/';
-const study = repository + 'blob/' + experiment + '/';
+const study = repository + 'blob/' + experiment + '/assets/';
 const model = '/docs/models/quetzalcoatlus_northropi/anatomical';
 const {src: glide, label: glideLabel} = glideRecording;
 const glideClip = {
@@ -186,7 +186,7 @@ export function QuetzalcoatlusStudy({simulations = false}: {simulations?: boolea
           image={QUETZALCOATLUS.image}
           alt="A long-necked pterosaur with a pointed bill, a crest and two outstretched wings tapering to narrow tips"
           caption="MuJoCo · Wings extended"
-          source={study + 'model.xml'}
+          source={study + 'quetzalcoatlus_northropi_anatomical.xml'}
           simulations={simulations}
           renderProfile={pose => (
             <ProfileTrial

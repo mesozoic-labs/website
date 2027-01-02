@@ -12,7 +12,7 @@
     "check": "npm run lint && npm run format:check && npm run prebuild",
     "prebuild": "npm run typecheck && npm test",
     "build": "docusaurus build",
-    "postbuild": "node --test tests/built/*.test.mjs && cf build",
+    "postbuild": "node scripts/certification-status.mjs && node --test tests/built/*.test.mjs && cf build",
     "swizzle": "docusaurus swizzle",
     "clear": "docusaurus clear",
     "serve": "docusaurus serve",

@@ -11,7 +11,8 @@ const walks = {
   stegosaurus: '/videos/stegosaurus_stenops_anatomical_reference_walk.mp4',
 };
 const land = catalog.models.filter(
-  model => model.embodiment === 'anatomical' && model.species !== 'triceratops_horridus',
+  model =>
+    model.workflow === 'curriculum' && model.embodiment === 'anatomical' && model.species !== 'triceratops_horridus',
 );
 const balanceTrial =
   'https://media.mesozoiclabs.com/replays/compsognathus_longipes/anatomical/ppo/hold/6eb08e88306817077efc6bda7fae30995351d8b0d20b2f5fceb63eeaad219160/clean.mp4';

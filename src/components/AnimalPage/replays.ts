@@ -1,4 +1,4 @@
-import {replayDescriptions} from '@site/src/data/replayDescriptions';
+import {replayDescriptions} from '../../data/replayDescriptions.ts';
 import type {RecordedPlant} from '@site/src/data/species';
 
 const ROOT = 'https://media.mesozoiclabs.com/replays';
@@ -54,19 +54,21 @@ function plainText(value: unknown) {
 }
 
 /** A release is optional. Resolve every asset from the expected identity and the same content digest. */
-export async function loadReplay(
+export async function loadReplay(species: string, embodiment: string, stage: string, signal: AbortSignal) {
+  return (await checkReplay(species, embodiment, stage, signal)) ?? null;
+}
+
+// A 404 (null) and an unavailable or malformed pointer (undefined) both
+// fall back to the catalog, but only a 404 can suggest a new training task.
+export async function checkReplay(
   species: string,
   embodiment: string,
   stage: string,
   signal: AbortSignal,
-): Promise<Replay | null> {
-  if (
-    signal.aborted ||
-    !/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/.test(species) ||
-    embodiment !== 'anatomical' ||
-    !STAGES.includes(stage)
-  )
+): Promise<Replay | null | undefined> {
+  if (!/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/.test(species) || embodiment !== 'anatomical' || !STAGES.includes(stage))
     return null;
+  if (signal.aborted) return undefined;
   const base = `${ROOT}/${species}/${embodiment}/ppo/${stage}/`;
   try {
     const response = await fetch(base + 'latest.json', {
@@ -76,7 +78,10 @@ export async function loadReplay(
       redirect: 'error',
       referrerPolicy: 'no-referrer',
     });
-    if (response.status !== 200) return null;
+    if (response.status !== 200) {
+      await response.body?.cancel();
+      return response.status === 404 ? null : undefined;
+    }
     const data: unknown = await response.json();
     if (
       signal.aborted ||
@@ -93,7 +98,7 @@ export async function loadReplay(
       data.videos.dashboard !== data.release + '/dashboard.mp4' ||
       data.poster !== data.release + '/poster.webp'
     )
-      return null;
+      return undefined;
     const replay: Replay = {
       clean: base + data.videos.clean,
       dashboard: base + data.videos.dashboard,
@@ -102,14 +107,14 @@ export async function loadReplay(
     };
     // Early v1 releases omit the recorded plant. New ones supply all three revisions.
     if (data.plant !== undefined) {
-      if (!object(data.plant)) return null;
+      if (!object(data.plant)) return undefined;
       const {physics_revision, policy_interface_revision, visual_revision} = data.plant;
       if (
         !positiveInteger(physics_revision) ||
         !positiveInteger(policy_interface_revision) ||
         !positiveInteger(visual_revision)
       )
-        return null;
+        return undefined;
       replay.plant = {physics_revision, policy_interface_revision, visual_revision};
     }
     // Older manifests can be annotated on the site without republishing the videos.
@@ -121,6 +126,6 @@ export async function loadReplay(
     return replay;
   } catch {
     // Offline, invalid JSON or a page change. The built-in study remains available.
-    return null;
+    return undefined;
   }
 }

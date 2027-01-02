@@ -1,22 +1,26 @@
 import Link from '@docusaurus/Link';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
+import CertificationBoard from '@site/src/components/CertificationBoard';
 import ProjectPage from '@site/src/components/ProjectPage';
 import {BUILD_GUIDE, DISCUSSIONS, HELP_WANTED} from '@site/src/data/links';
 import styles from './collaborate.module.css';
 
 export default function Collaborate() {
-  useBrokenLinks().collectAnchor('contact');
+  const links = useBrokenLinks();
+  links.collectAnchor('contact');
+  links.collectAnchor('certification');
   return (
     <ProjectPage
       page="collaborate"
       title="Join in"
-      description="Contribute to the open-source robot, test a simulation, review fossil evidence or contact Mesozoic Labs about research and education."
+      description="Find behaviors to certify in simulation, contribute to the open-source robot, review fossil evidence or contact Mesozoic Labs."
       label="Open source"
       heading="Join in"
-      intro="You can help build a walking Triceratops without owning a robot. Try a simulation, review a drawing or share what you know about fossils."
+      intro="Help test how prehistoric animals walk, swim and glide in simulation. You can also review a robot design or share what you know about fossils."
       primary={{text: 'Find tasks on GitHub', href: HELP_WANTED}}
-      secondary={{text: 'Contact the team', to: '#contact'}}
+      secondary={{text: 'Explore behaviors', to: '#certification'}}
     >
+      <CertificationBoard />
       <div className={styles.paths}>
         <section>
           <h2>Review the build</h2>
@@ -49,7 +53,10 @@ export default function Collaborate() {
       </div>
 
       <section className={styles.research}>
-        <h2>Research and education</h2>
+        <div>
+          <h2>Research and education</h2>
+          <Link to="#contact">Contact the team</Link>
+        </div>
         <div>
           <p>
             We’d like to hear from paleontologists, museum educators and robotics researchers. Which parts of our

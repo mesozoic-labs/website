@@ -5,7 +5,7 @@ description: Run a scripted octopus trial in MuJoCo, train a Velociraptor locall
 
 # Quick Start
 
-Try a scripted cephalopod experiment or train a land animal or swimmer.
+Try a scripted cephalopod experiment or train a model on land, in water or in the air.
 
 ## Try a scripted cephalopod trial
 
@@ -13,8 +13,8 @@ From a local checkout, install the core dependencies and run either experiment.
 
 ```bash
 python -m pip install -c constraints.txt -e .
-python -m examples.nanaimoteuthis_haggarti.validate
-python -m examples.keuppia_levante.validate
+python -m environments.nanaimoteuthis_haggarti.anatomical.validate
+python -m environments.keuppia_levante.anatomical.validate
 ```
 
 The *Nanaimoteuthis* trial tests fin propulsion and turning in still water. The *Keuppia* trial measures a single tendon-driven arm on a dry deck. Both print their measurements and pass/fail checks. [Watch the replays and reproduce the results](/docs/aquatic-models).
@@ -30,12 +30,14 @@ Open the [SB3 training notebook](https://colab.research.google.com/github/mesozo
 | Holding depth | `nanaimoteuthis_haggarti` | `anatomical` | `hold` |
 | Changing direction on land | `velociraptor_mongoliensis` | `anatomical` | `follow_direction` |
 | Turning and diving in water | `keuppia_levante` | `anatomical` | `follow_direction` |
+| Walking | `stegosaurus_stenops` | `anatomical` | `locomote` |
+| Gliding | `quetzalcoatlus_northropi` | `anatomical` | `glide` |
 
-With `TOTAL_TIMESTEPS` blank, a full Hold run requests **11,000,000 steps** for every species and embodiment and can take hours. Other behaviors use each stage's configured budget on land and 5,120 steps for swimmers in Colab.
+With `TOTAL_TIMESTEPS` blank, a full Hold run requests **11,000,000 steps** and can take hours. For a short experiment, set `TOTAL_TIMESTEPS` to 5,120 for a [swimmer](/docs/aquatic-models#train-the-preliminary-control-tasks), 168 for [Stegosaurus](/docs/models/stegosaurus_stenops/anatomical#train-a-walking-policy) or 800 for [Quetzalcoatlus](/docs/models/quetzalcoatlus_northropi/anatomical#train-a-glide-policy). Enter the number without commas. These experiments run independently of certification.
 
-For a short check on a [swimmer](/docs/aquatic-models#train-the-preliminary-control-tasks), set `TOTAL_TIMESTEPS = 5120`. For a land animal, leave the budget blank and choose `RUN_KIND = "quick_test"`. Then select **Runtime → Run all**. The notebook installs dependencies, trains the model and displays a report.
+For a quick check of a model with certification stages, leave the budget blank and choose `RUN_KIND = "quick_test"`. Then select **Runtime → Run all**.
 
-For a land model, train one behavior per session. Start with `hold`, then choose `recover`, `locomote` and `follow_direction` in order. Each later stage needs the previous stage’s certified checkpoint and normalization statistics. Leave `TRUNK_FROM = "auto"` to find compatible runs. See [Behavior Recipes](/docs/training/recipes) for checkpoint reuse.
+For certification, train one behavior per session. Start with `hold`, then choose `recover`, `locomote` and `follow_direction` in order. Each later stage needs the previous stage’s certified checkpoint and normalization statistics. Leave `TRUNK_FROM = "auto"` to find compatible runs. See [Behavior Recipes](/docs/training/recipes) for checkpoint reuse.
 
 ## Train a land animal locally
 

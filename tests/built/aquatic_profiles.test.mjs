@@ -43,8 +43,8 @@ for (const [slug, recording, label, reportedDistances] of [
     assert.ok(simulations.includes('data-status="scripted"'));
     assert.doesNotMatch(profile, /id="replay"|data-status=/);
     const repo = 'https://github.com/mesozoic-labs/mesozoic-labs';
-    const study = `${labs.commit}/examples/${slug}/`;
-    assert.ok(simulations.includes(`href="${repo}/blob/${study}validation.json"`));
+    const study = `${labs.commit}/environments/${slug}/anatomical/`;
+    assert.ok(simulations.includes(`href="${repo}/blob/${study}assets/validation.json"`));
     assert.ok(simulations.includes(`href="${repo}/tree/${study}">View code on GitHub</a>`));
     // These trials have source and validation data but no published policy repository.
     for (const html of [profile, page('animals/' + slug + '/fossils'), simulations]) {

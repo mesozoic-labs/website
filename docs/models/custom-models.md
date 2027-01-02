@@ -5,7 +5,7 @@ description: Add a land animal to Mesozoic Labs. Define its joints in MuJoCo, cr
 
 # Custom Models
 
-For a free swimmer or a seafloor crawler, start with the [aquatic model guide](/docs/aquatic-models#add-another-marine-animal). It covers the shared water preset, buoyancy, contact geometry, controllers and measurements. Standalone scripted experiments live under `examples/<species>/`.
+For a free swimmer or a seafloor crawler, start with the [aquatic model guide](/docs/aquatic-models#add-another-marine-animal). It covers the shared water preset, buoyancy, contact geometry, controllers and measurements. The scripted swimming and arm trials live under `environments/<species>/anatomical/`.
 
 For a gliding animal, see [Flight models](/docs/flight-models#add-another-glider). The *Quetzalcoatlus* example uses a standalone MuJoCo trial to test the forces on the wings.
 

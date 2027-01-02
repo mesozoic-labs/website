@@ -1,4 +1,4 @@
-import {ALL_MODELS, type Species} from './species';
+import {ALL_MODELS, type Species} from './species.ts';
 
 export interface Animal {
   slug: string;

@@ -6,7 +6,9 @@ export default defineConfig({
     // The Worker in the Cloudflare dashboard must have the same name.
     name: 'mesozoic-labs',
     compatibilityDate: '2026-12-17',
-    entrypoint: './worker/videos.ts',
+    // The shared replay reader rejects redirects before validating the release.
+    compatibilityFlags: ['fetch_redirect_error'],
+    entrypoint: './worker/index.ts',
     assets: {
       // Pages have addresses without a slash at the end, as in docusaurus.config.ts. With a slash, visitors are sent on.
       htmlHandling: 'drop-trailing-slash',
@@ -14,8 +16,8 @@ export default defineConfig({
       // Browsers ask each time whether a file has changed. A static/_headers file that lets them keep scripts for a year
       // would also apply to missing ones. A new version takes seconds to reach all servers, and a visitor who asks for a
       // script too early would be left with a broken page.
-      // Only the videos go through the program above.
-      runWorkerFirst: ['/videos/*.mp4', '/img/front/*.mp4'],
+      // Route the live board and byte-range video requests through the Worker.
+      runWorkerFirst: ['/videos/*.mp4', '/img/front/*.mp4', '/certification-status.json'],
     },
     env: {ASSETS: bindings.assets()},
     // The test address, and one for each branch.

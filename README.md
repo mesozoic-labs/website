@@ -60,7 +60,7 @@ Miniflare `5.20261217.1` pins `ws` to `8.23.1`. The npm override applies only to
 | Walk videos | `static/videos/*_reference_walk.mp4`, `static/img/posters/` | The `render_review` scripts of mesozoic-labs |
 | Rotating views and cards | `static/videos/turntables/`, `static/img/animals/` | `render_turntables.py` in mesozoic-labs |
 | Pictures of the front page and of shared links | `static/img/front/`, `static/img/share/` | Rendered from the robot's CAD files, its simulation model and the animals of mesozoic-skins, [see below](#replace-a-picture-on-the-front-page) and [SOURCES.md](static/img/front/SOURCES.md) |
-| Octopus trials and Quetzalcoatlus glide | `src/data/studies/` | `examples/` in mesozoic-labs |
+| Octopus trials and Quetzalcoatlus glide | `src/data/studies/` | `environments/<species>/anatomical/assets/` in mesozoic-labs |
 | Footfall and anatomy figures | `docs/models/*/img/` | mesozoic-labs, as listed in `scripts/pull-labs-data.mjs` |
 | Text, page layout and other figures | `docs/`, `blog/`, `src/`, `static/img/` | Written here |
 
@@ -91,7 +91,17 @@ ffmpeg -ss 4.04 -i static/videos/stegosaurus_stenops_anatomical_reference_walk.m
 
 Every animal in the collection has a profile, one cited fossil record and a simulations page. [CatalogClip](src/components/AnimalPage/CatalogClip.tsx) features five scripted walks and the Compsognathus standing trial. [ScriptedReplay](src/components/AnimalPage/ScriptedReplay.tsx) loads marine trials only on request. [FlightRecording](src/components/GlideComparison/FlightRecording.tsx) shares the scripted glide and bank correction between the Quetzalcoatlus pages and the model guide. Keep the selected episode, caption, duration, plant revision, source links, [media credits](static/licenses/animal-media.txt) and [render notes](static/img/animals/SOURCES.md) in sync. Cite fossil measurements in the species’ own `fossils.mdx` and distinguish reconstruction choices from preserved evidence.
 
-The trained Triceratops standing preview uses one immutable public episode. Update its [release folder](src/components/AnimalPage/interpretation.ts), measurements and source link together. Only the release reader on the Triceratops **Simulations** page or in **Movement tests** on the training model reports the current publication status.
+The trained Triceratops standing preview uses one immutable public episode. Update its [release folder](src/components/AnimalPage/interpretation.ts), measurements and source link together. The Triceratops **Simulations** page, **Movement tests** and the board below use the release reader to check publication status.
+
+### Behavior certification board
+
+[Join in](https://mesozoiclabs.com/collaborate#certification) lists opportunities across land, marine and aerial species. The [Worker](worker/certification.ts) generates [certification-status.json](https://mesozoiclabs.com/certification-status.json) on demand and caches it at the edge for 15 minutes, or one minute after a partial check. Open the page again after that interval to see newly published releases. Changes to model requirements and archived trials arrive with the [model data update](.github/workflows/labs-data.yml).
+
+- `behaviors` has one row per catalog deliverable. The [same rules as the simulation badges](src/data/certification.ts) check public anatomical PPO releases and verified catalog results. Robot models use only their own catalog evidence. Unknown seed counts are null. The board has no access to private jobs or checkpoints.
+- **Ready to contribute** offers reviews of compatible previews, replication of provisional results, improvements after verified failures and recertification of retired passes. A missing next stage can appear when its parent has public certification for the same model. Check with the team about checkpoint access and work in progress. A missing first stage or a failed lookup alone never creates a training request.
+- `studies` covers independent experiments and scripted checks. Independent training tasks and their default budgets come from `workflow` and `screen_budgets` in the version 7 catalog. [studies.ts](src/data/studies.ts) supplies short notebook runs, scripted checks and guide links. The site reads recorded measurements from the synced validation files. Passing a scripted check does not certify a policy. [Coverage tests](tests/certification.test.mjs) flag a collection animal missing from the board.
+
+Run `npm run build` and `npm run serve` for a local preview. The build generates `build/certification-status.json` with the same code. To refresh that snapshot alone, run `node scripts/certification-status.mjs` after the build. Only public metadata is requested. Offline builds still show the catalog and studies. A mismatched catalog revision or a snapshot older than a day suppresses live recommendations.
 
 ### Published replays
 
