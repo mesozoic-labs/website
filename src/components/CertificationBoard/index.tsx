@@ -1,4 +1,4 @@
-import {type ReactNode, useEffect, useRef, useState} from 'react';
+import {type ReactNode, type SyntheticEvent, useEffect, useRef, useState} from 'react';
 import Link from '@docusaurus/Link';
 import {animalModelImage, simulationPath} from '@site/src/data/animals';
 import {habitatFor, hubSource, type BehaviorRow} from '../../data/certification';
@@ -68,9 +68,16 @@ function TaskDialog({
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
+  // Native close events are queued. Clear the selection during the user
+  // action, after restoring focus, so the next press can reopen the same task.
+  function dismiss(event: SyntheticEvent) {
+    event.preventDefault();
+    dialog.current?.close();
+    close();
+  }
   return (
-    <dialog ref={dialog} className={styles.detail} aria-labelledby="behavior-title" onClose={close}>
-      <form method="dialog">
+    <dialog ref={dialog} className={styles.detail} aria-labelledby="behavior-title" onCancel={dismiss} onClose={close}>
+      <form method="dialog" onSubmit={dismiss}>
         <strong>{status}</strong>
         <button type="submit">Close</button>
       </form>
@@ -483,9 +490,9 @@ export default function CertificationBoard() {
           <time dateTime={checkedAt}>Checked {checkedAt.slice(0, 16).replace('T', ' ')} UTC</time>
         </div>
       )}
-      {selected && <BehaviorDetails row={selected} close={close} />}
+      {selected && <BehaviorDetails key={keyFor(selected)} row={selected} close={close} />}
       {typeof selection !== 'string' && studyOptions && (
-        <StudyDetails study={selection} options={studyOptions} select={select} close={close} />
+        <StudyDetails key={selection.species} study={selection} options={studyOptions} select={select} close={close} />
       )}
     </section>
   );

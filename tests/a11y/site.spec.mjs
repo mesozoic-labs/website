@@ -479,11 +479,20 @@ test('Join in separates independent PPO training and scripted trials from certif
     '/docs/getting-started/quick-start#train-with-github-actions',
   );
   await page.keyboard.press('Escape');
-  await table.getByRole('button', {name: /Keuppia.*Recover/}).press('Enter');
+  const recover = table.getByRole('button', {name: /Keuppia.*Recover/});
+  await recover.press('Enter');
   await expect(swimmer).toContainText('Blocked');
   await expect(swimmer.locator('pre')).toContainText('BEHAVIOR = "recover"');
   await expect(swimmer.locator('pre')).toContainText('RUN_KIND = "screen"');
   await expect(swimmer.getByRole('combobox')).toHaveCount(0);
+  // Open a different stage before the browser dispatches the queued close.
+  // The new dialog must start at its own default run kind and stay open.
+  await ready.getByRole('button', {name: /Train Hold.*Keuppia/}).evaluate(button => {
+    document.querySelector('#certification dialog').close();
+    button.click();
+  });
+  await expect(swimmer.getByRole('combobox', {name: 'Run kind'})).toHaveValue('certify');
+  await expect(swimmer.locator('pre')).toContainText('BEHAVIOR = "hold"');
   await expectNoOverflow(page);
   await page.keyboard.press('Escape');
 
