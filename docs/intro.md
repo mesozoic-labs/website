@@ -28,7 +28,7 @@ How do we choose the size of a skull or the number of plates along a spine? Expl
 - **Physics-Based Models** - Articulated MuJoCo models inspired by Mesozoic animals
 - **13 models across 11 species** - Each animal has an anatomical model. Compsognathus and Triceratops also have robot models.
 - **Training on land, in water and in the air** - Train any model with PPO in [Google Colab](/docs/getting-started/quick-start#train-a-model-in-google-colab) or [GitHub Actions](/docs/getting-started/quick-start#train-with-github-actions).
-- **Behavior Recipes** - Nine models share a four-stage land curriculum with PPO or SAC. Stegosaurus trains to adjust its walk, the two swimmers train in open water and Quetzalcoatlus trains to control a glide.
+- **Behavior Recipes** - Nine models share a four-stage land curriculum with PPO or SAC. Both swimmers follow a [four-stage PPO curriculum](/docs/aquatic-models#train-for-certification) in open water. Stegosaurus trains to adjust its walk and Quetzalcoatlus trains to control a glide.
 - **Sim-to-Real Roadmap** - Planned tests of hardware and the transfer of learned behavior from simulation
 - **Open Source** - Fully open codebase for research and education
 

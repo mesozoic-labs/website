@@ -67,7 +67,7 @@ for repair and how to reopen a saved report with `MODE = "view"`.
 
 The [Drive summary notebook](https://colab.research.google.com/github/mesozoic-labs/mesozoic-labs/blob/main/notebooks/google_drive_summary.ipynb)
 compares audited training bundles and includes offline judgements from the repository ledger.
-It lists the PPO evaluations for Stegosaurus, the swimmers and Quetzalcoatlus separately from curriculum results.
+It lists the PPO evaluations for Stegosaurus, independent swimming screens and Quetzalcoatlus separately from land curriculum results. For swimming certification, read the [paired test results](/docs/aquatic-models#train-for-certification) in the run folder.
 
 ## Dependencies
 

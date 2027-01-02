@@ -21,6 +21,8 @@ function site(t, script, files) {
   const root = mkdtempSync(join(tmpdir(), 'site-'));
   t.after(() => rmSync(root, {recursive: true, force: true}));
   cpSync(new URL(script, SCRIPTS), join(root, 'scripts', script));
+  if (script === 'pull-labs-data.mjs')
+    cpSync(new URL('../src/data/training.ts', SCRIPTS), join(root, 'src/data/training.ts'));
   write(root, files);
   const run = (...args) =>
     new Promise(done => {
@@ -37,6 +39,20 @@ test('the recorded data commit is empty or a full commit ID', () => {
 });
 
 test('pull-labs-data copies the recorded commit and notices edited copies', async t => {
+  const swimmer = {
+    workflow: 'swim',
+    model: {plant_contract: null},
+    screen_budgets: {hold: 11000000, recover: 5120},
+    stages: ['hold', 'recover'].map((id, i) => ({
+      id,
+      position: i + 1,
+      warm_start_from: i ? 'hold' : null,
+      certification_seeds: 2,
+      deliverable: true,
+      advancement_gate: {gate_kind: 'swim_paired_v1', swim_behavior: id},
+      video: null,
+    })),
+  };
   const catalog = (...names) =>
     JSON.stringify({
       schema_version: 7,
@@ -49,7 +65,7 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
         },
         {workflow: 'walk', model: {plant_contract: null}, stages: [], screen_budgets: {locomote: 3360}},
         {workflow: 'glide', model: {plant_contract: null}, stages: [], screen_budgets: {glide: 32000}},
-        {workflow: 'swim', model: {plant_contract: null}, stages: [], screen_budgets: {hold: 11000000}},
+        swimmer,
       ],
     });
   const {root, run} = site(t, 'pull-labs-data.mjs', {
@@ -192,6 +208,9 @@ test('pull-labs-data copies the recorded commit and notices edited copies', asyn
   // Unsupported schemas, unknown workflows and missing study records leave the last good copy intact.
   const lastGood = pin();
   for (const [change, expected] of [
+    [{models: [{...swimmer, stages: []}]}, /Stages disagree/],
+    [{models: [{...swimmer, stages: swimmer.stages.slice(0, 1)}]}, /Incomplete swimming curriculum/],
+    [{models: [{...swimmer, stages: swimmer.stages.toReversed()}]}, /Invalid swimming curriculum/],
     [{models: [{workflow: 'walk', stages: [], screen_budgets: {locomote: 3360}}]}, /Invalid plant contract/],
     [{models: [{workflow: 'walk', stages: [], screen_budgets: {'': 3360}}]}, /Invalid screen budgets/],
     [{schema_version: 8}, /Unsupported species catalog schema 8/],

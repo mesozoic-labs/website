@@ -5,6 +5,7 @@
  * (`anatomical` or `robot`) and never by an alias (decision D-D33).
  */
 
+import {validateTraining} from './training.ts';
 import generatedCatalog from './species.generated.json' with {type: 'json'};
 
 export type TrainingWorkflow = 'curriculum' | 'walk' | 'swim' | 'glide';
@@ -70,6 +71,7 @@ export interface SpeciesStage {
   recipe: string | null;
   /** Distinct-seed runs a deliverable needs before it stops being provisional (plan §4.5, D-B9; default 1). */
   certificationSeeds: number;
+  gateKind: string | null;
   passCriteria: string;
   video: SpeciesVideo | null;
 }
@@ -131,6 +133,11 @@ export interface ResultDeliverable {
   gateKind: string | null;
   certified: boolean;
   certificationStatus: string;
+  runKind: string;
+  pilot: boolean;
+  panelPassed: boolean | null;
+  certificationEligible: boolean;
+  recordedCertified: boolean;
   modelHash: string;
   /** Runs certifying this node in the published bundle: this run plus its replicates (plan §4.5, D-B16). */
   replicationCount: number;
@@ -438,6 +445,11 @@ function adaptDeliverable(deliverable: RawResultDeliverable): ResultDeliverable 
     gateKind: deliverable.gate_kind,
     certified: deliverable.certified,
     certificationStatus: deliverable.certification_status,
+    runKind: deliverable.run_kind,
+    pilot: deliverable.pilot,
+    panelPassed: deliverable.panel_passed,
+    certificationEligible: deliverable.certification_eligible,
+    recordedCertified: deliverable.recorded_certified,
     modelHash: deliverable.model_hash,
     replicationCount: deliverable.replication_count,
     certificationSeeds: deliverable.certification_seeds,
@@ -521,6 +533,7 @@ function adaptStage(stage: RawStage): SpeciesStage {
     warmStartFrom: stage.warm_start_from,
     recipe: stage.recipe,
     certificationSeeds: stage.certification_seeds,
+    gateKind: typeof stage.advancement_gate?.gate_kind === 'string' ? stage.advancement_gate.gate_kind : null,
     passCriteria: stage.pass_criteria,
     video:
       stage.video === null
@@ -539,29 +552,13 @@ function adaptStage(stage: RawStage): SpeciesStage {
   };
 }
 
-function validBudgets(value: unknown): value is Record<string, number> {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    !Array.isArray(value) &&
-    Object.entries(value).every(([id, steps]) => id.trim() && Number.isSafeInteger(steps) && steps > 0)
-  );
-}
-
 function adaptSpecies(raw: RawSpecies): Species {
-  const plant = raw.model.plant_contract;
-  const hasStages = raw.stages.length > 0;
-  const staged = raw.workflow === 'curriculum';
-  const budgets = raw.screen_budgets;
-  if (
-    !['curriculum', 'walk', 'swim', 'glide'].includes(raw.workflow) ||
-    staged !== hasStages ||
-    (staged ? !plant : plant !== null) ||
-    !validBudgets(budgets) ||
-    staged !== (Object.keys(budgets).length === 0)
-  ) {
-    throw new Error(`Invalid training configuration for ${raw.species}/${raw.embodiment}`);
+  try {
+    validateTraining(raw);
+  } catch (cause) {
+    throw new Error(`Invalid training configuration for ${raw.species}/${raw.embodiment}`, {cause});
   }
+  const plant = raw.model.plant_contract;
   const historicalResults = raw.historical_results.map(adaptResult);
   return {
     species: raw.species,
@@ -573,7 +570,7 @@ function adaptSpecies(raw: RawSpecies): Species {
     actionDim: raw.environment.action_dim,
     actuators: raw.model.nu,
     workflow: raw.workflow,
-    screenBudgets: budgets,
+    screenBudgets: raw.screen_budgets,
     gait: raw.gait,
     specialty: raw.specialty,
     environmentEntrypoint: raw.environment.entrypoint,
@@ -648,7 +645,7 @@ export function headlineFor(result: PublishedResult): {label: string; value: str
 /** Every model of the catalog, in manifest order (species display order, then embodiment). */
 export const ALL_MODELS: Species[] = catalog.models.map(adaptSpecies);
 
-/** Independent PPO tasks use the same model data as the species pages. */
+/** Models with independent PPO tasks. Swimmers also have certification stages. */
 export const SCREEN_MODELS = ALL_MODELS.filter(
   (model): model is Species & {workflow: Exclude<TrainingWorkflow, 'curriculum'>} => model.workflow !== 'curriculum',
 );

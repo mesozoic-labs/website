@@ -1,8 +1,8 @@
 import {type ReactNode, useEffect, useRef, useState} from 'react';
 import Link from '@docusaurus/Link';
 import {animalModelImage, simulationPath} from '@site/src/data/animals';
-import type {BehaviorRow} from '../../data/certification';
-import type {Study} from '../../data/studies';
+import {habitatFor, type BehaviorRow} from '../../data/certification';
+import {screenCommand, type Study} from '../../data/studies';
 import {DISCUSSIONS, GITHUB} from '@site/src/data/links';
 import {useCertificationBoard} from './useCertificationBoard';
 import styles from './styles.module.css';
@@ -10,10 +10,11 @@ import styles from './styles.module.css';
 const notebook =
   'https://colab.research.google.com/github/mesozoic-labs/mesozoic-labs/blob/main/notebooks/sb3_training.ipynb';
 const habitats = {land: 'Land', marine: 'Marine', aerial: 'Aerial'};
-const studyLabels = {training: 'PPO training', scripted: 'Scripted trial'};
+function studyLabel(study: Study) {
+  if (study.status === 'scripted') return 'Scripted trial';
+  return study.habitat === 'land' ? 'Walking PPO screen' : 'Flight PPO screen';
+}
 const studyActions: Record<string, string> = {
-  keuppia_levante: 'Test jet propulsion',
-  nanaimoteuthis_haggarti: 'Test fin swimming',
   quetzalcoatlus_northropi: 'Test bank recovery',
   stegosaurus_stenops: 'Train a walking controller',
 };
@@ -82,11 +83,15 @@ function TaskDialog({
 
 function BehaviorDetails({row, close}: {row: BehaviorRow; close: () => void}) {
   const {model, stage, status, passingSeeds, action} = row;
+  const swimming = model.workflow === 'swim';
+  const canTrain = action !== null && action !== 'review';
+  const [screen, setScreen] = useState(swimming && !canTrain);
   const prerequisite = model.stages.find(s => s.id === stage.warmStartFrom);
   // Triceratops shows both models on one page. Its version query selects hardware sizes.
   const path = simulationPath({slug: model.species});
-  const section =
-    model.species === 'triceratops_horridus'
+  const section = swimming
+    ? '#movements'
+    : model.species === 'triceratops_horridus'
       ? model.embodiment === 'robot'
         ? '#robot-movements'
         : '#movements'
@@ -96,7 +101,7 @@ function BehaviorDetails({row, close}: {row: BehaviorRow; close: () => void}) {
       <p>{stage.description}</p>
       <dl>
         <div>
-          <dt>Passing training seeds</dt>
+          <dt>{swimming ? 'Training seeds for replication' : 'Passing training seeds'}</dt>
           <dd>
             {passingSeeds === null
               ? `${stage.certificationSeeds} required · count unknown`
@@ -112,8 +117,18 @@ function BehaviorDetails({row, close}: {row: BehaviorRow; close: () => void}) {
         <summary>Pass criteria</summary>
         <p>{stage.passCriteria}</p>
       </details>
-      <p>{instructions[status]}</p>
-      {action && action !== 'review' && (
+      <p>
+        {status === 'train' && !prerequisite
+          ? 'Start here. This is the first behavior in the curriculum.'
+          : instructions[status]}
+      </p>
+      {swimming && (
+        <p>
+          One verified training seed unlocks the next behavior. Replication requires {stage.certificationSeeds} distinct
+          passing seeds. An independent screen cannot unlock a stage.
+        </p>
+      )}
+      {canTrain && (
         <p>Before training, ask in GitHub Discussions about unpublished work and access to any required checkpoint.</p>
       )}
       <div className={styles.resources}>
@@ -122,13 +137,44 @@ function BehaviorDetails({row, close}: {row: BehaviorRow; close: () => void}) {
         <a href={GITHUB + '/mesozoic-labs/blob/main/' + stage.configPath}>Training settings</a>
         <a href={DISCUSSIONS}>GitHub Discussions</a>
       </div>
-      {action && action !== 'review' && model.trainingNotebooks.includes('sb3_training') && (
+      {(swimming || canTrain) && model.trainingNotebooks.includes('sb3_training') && (
         <>
-          <p>In section 2 of the notebook, choose these settings and an unused training seed.</p>
-          <pre>
-            SPECIES = "{model.species}"{'\n'}EMBODIMENT = "{model.embodiment}"{'\n'}BEHAVIOR = "{stage.id}"{'\n'}
-            RUN_KIND = "certify"
-          </pre>
+          {swimming && canTrain && (
+            <label className={styles.choice}>
+              Run kind
+              <select
+                value={screen ? 'screen' : 'certify'}
+                onChange={event => setScreen(event.target.value === 'screen')}
+              >
+                <option value="certify">Curriculum certification</option>
+                <option value="screen">Independent PPO screen</option>
+              </select>
+            </label>
+          )}
+          {screen ? (
+            <>
+              <p>
+                For an independent PPO screen, try one update in section 2 of the notebook. Select <code>screen</code>{' '}
+                in GitHub Actions and leave the parent run blank.
+              </p>
+              <pre>{screenCommand(model, stage.id)}</pre>
+            </>
+          ) : (
+            <>
+              <p>In section 2 of the notebook, choose these settings and an unused training seed.</p>
+              <pre>
+                SPECIES = "{model.species}"{'\n'}EMBODIMENT = "{model.embodiment}"{'\n'}BEHAVIOR = "{stage.id}"{'\n'}
+                RUN_KIND = "certify"
+                {swimming && '\nMODE = "train"\nALGORITHM = "ppo"\nTRUNK_FROM = "auto"'}
+              </pre>
+              {swimming && prerequisite && (
+                <p>
+                  Keep the verified {prerequisite.title} run in the same log folder. Leave <code>CHECKPOINT_PATH</code>{' '}
+                  blank. In GitHub Actions, set <code>parent_run</code> to the prerequisite’s Actions run ID.
+                </p>
+              )}
+            </>
+          )}
           <div className={styles.resources}>
             <TrainingLinks />
           </div>
@@ -160,7 +206,7 @@ function StudyDetails({
 }) {
   const inNotebook = study.status === 'training';
   return (
-    <TaskDialog status={studyLabels[study.status] + ' · ' + habitats[study.habitat]} title={study.name} close={close}>
+    <TaskDialog status={studyLabel(study) + ' · ' + habitats[study.habitat]} title={study.name} close={close}>
       {options.length > 1 ? (
         <label className={styles.choice}>
           Behavior
@@ -224,7 +270,7 @@ function CertificationMatrix({rows, select}: {rows: BehaviorRow[]; select: (key:
   return (
     <>
       <div className={styles.filters}>
-        <h3>Land model certification</h3>
+        <h3>Certification by behavior</h3>
         <label>
           Model
           <select value={embodiment} onChange={e => setEmbodiment(e.target.value)}>
@@ -269,7 +315,9 @@ function CertificationMatrix({rows, select}: {rows: BehaviorRow[]; select: (key:
               <tr key={model.name}>
                 <th scope="row">
                   {model.speciesName}
-                  <small>{model.embodiment}</small>
+                  <small>
+                    {habitats[habitatFor(model)]} · {model.embodiment}
+                  </small>
                 </th>
                 {Array.from(stages.keys(), id => {
                   const row = matches.find(r => r.model === model && r.stage.id === id);
@@ -331,9 +379,8 @@ export default function CertificationBoard() {
   const [selection, select] = useState<string | Study>('');
   const selected = rows.find(row => keyFor(row) === selection);
   const showLand = !habitat || habitat === 'land';
-  const tasks = rows.filter(
-    (row): row is BehaviorRow & {action: keyof typeof actions} => showLand && row.action !== null,
-  );
+  const visibleRows = rows.filter(row => !habitat || habitat === habitatFor(row.model));
+  const tasks = visibleRows.filter((row): row is BehaviorRow & {action: keyof typeof actions} => row.action !== null);
   const groups = new Map<string, Study[]>();
   for (const study of studies) {
     if (habitat && habitat !== study.habitat) continue;
@@ -374,8 +421,8 @@ export default function CertificationBoard() {
       <div role="status">
         {showLand && loading && <p>Checking published land results…</p>}
         {showLand && unavailable && <p>Some land results are unavailable. The board may be incomplete.</p>}
-        {showLand && !loading && !tasks.length && (
-          <p>No certification or review tasks are confirmed for land models with staged training yet.</p>
+        {visibleRows.length > 0 && !loading && !tasks.length && (
+          <p>There are no confirmed certification or review tasks for this selection.</p>
         )}
       </div>
       <ul className={styles.tasks} role="list" aria-labelledby="ready-to-contribute">
@@ -398,13 +445,14 @@ export default function CertificationBoard() {
           />
         ))}
       </ul>
-      {showLand && <CertificationMatrix rows={rows} select={select} />}
+      {visibleRows.some(row => row.model.workflow === 'swim') && (
+        <p>Open any swimming behavior to run a short PPO screen, including stages awaiting a prerequisite.</p>
+      )}
+      {visibleRows.length > 0 && <CertificationMatrix rows={visibleRows} select={select} />}
       {groups.size > 0 && (
         <section className={styles.studies} aria-labelledby="study-title">
           <h3 id="study-title">Independent PPO training and scripted trials</h3>
-          <p>
-            Train a policy for one behavior or repeat a scripted trial. These tasks have no certification requirements.
-          </p>
+          <p>Run a screen for any behavior or repeat a scripted trial. Neither counts toward certification.</p>
           {Array.from(groups.values(), group => (
             <div key={group[0].species} className={styles.group}>
               <h4>
@@ -416,7 +464,7 @@ export default function CertificationBoard() {
                   <button key={study.stage} type="button" aria-haspopup="dialog" onClick={() => select(study)}>
                     <span className="sr-only">{study.name} </span>
                     {study.title}
-                    <small>{studyLabels[study.status]}</small>
+                    <small>{studyLabel(study)}</small>
                   </button>
                 ))}
               </div>

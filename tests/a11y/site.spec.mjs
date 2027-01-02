@@ -447,26 +447,34 @@ test('Join in separates independent PPO training and scripted trials from certif
   const table = board.getByRole('table', {name: 'Certification by model and behavior'});
 
   await habitat.selectOption({label: 'Marine'});
-  await expect(table).not.toBeVisible();
+  await expect(table).toBeVisible();
+  await expect(table.getByRole('button')).toHaveCount(8);
+  await expect(table.getByRole('button', {name: /Blocked/})).toHaveCount(6);
+  await expect(studies).not.toBeVisible();
+  await expect(board).not.toContainText(/Arm curl|Fin strokes/);
   await expect(ready).toContainText('Nanaimoteuthis');
   await expect(ready).not.toContainText('Quetzalcoatlus');
-  await ready.getByRole('button', {name: /Keuppia/}).press('Enter');
+  await ready.getByRole('button', {name: /Train Hold.*Keuppia/}).press('Enter');
   const swimmer = page.getByRole('dialog', {name: /Keuppia/});
-  await swimmer.getByRole('combobox', {name: 'Behavior'}).selectOption({label: 'Follow direction'});
-  await expect(swimmer).toContainText('PPO training');
-  await expect(swimmer.getByRole('link', {name: 'Study guide'})).toHaveAttribute(
+  await expect(swimmer.locator('pre')).toContainText('RUN_KIND = "certify"');
+  await expect(swimmer.getByRole('link', {name: 'View simulations'})).toHaveAttribute(
     'href',
-    '/docs/models/keuppia_levante/anatomical#train-in-open-water',
+    '/animals/keuppia_levante/simulations#movements-hold',
   );
-  await expect(swimmer.locator('pre')).toContainText('follow_direction');
+  await swimmer.getByRole('combobox', {name: 'Run kind'}).selectOption('screen');
+  await expect(swimmer.locator('pre')).toContainText('RUN_KIND = "screen"');
+  await expect(swimmer.locator('pre')).toContainText('TOTAL_TIMESTEPS = 5120');
   await expect(swimmer.getByRole('link', {name: /Colab/})).toBeVisible();
   await expect(swimmer.getByRole('link', {name: /GitHub Actions/})).toHaveAttribute(
     'href',
     '/docs/getting-started/quick-start#train-with-github-actions',
   );
-  await swimmer.getByRole('combobox', {name: 'Behavior'}).selectOption({label: 'Arm curl'});
-  await expect(swimmer).toContainText('Scripted');
-  await expect(swimmer.getByRole('link', {name: /Colab|GitHub Actions/})).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await table.getByRole('button', {name: /Keuppia.*Recover/}).press('Enter');
+  await expect(swimmer).toContainText('Blocked');
+  await expect(swimmer.locator('pre')).toContainText('BEHAVIOR = "recover"');
+  await expect(swimmer.locator('pre')).toContainText('RUN_KIND = "screen"');
+  await expect(swimmer.getByRole('combobox')).toHaveCount(0);
   await expectNoOverflow(page);
   await page.keyboard.press('Escape');
 
@@ -522,7 +530,7 @@ test('Join in separates independent PPO training and scripted trials from certif
     select.value = 'marine';
     select.dispatchEvent(new Event('change', {bubbles: true}));
   });
-  await expect(studies).toContainText('Keuppia');
+  await expect(table).toContainText('Keuppia');
   await expect(board.getByRole('dialog')).toHaveCount(0);
 });
 
@@ -1441,8 +1449,9 @@ for (const [slug, label] of [
     await expect(page).toHaveURL(path + '/simulations#measurements');
     await expectSpeciesPages(page, slug, 'Simulations');
     await expect(panel.locator('#measurements')).toBeInViewport();
-    await expect(panel.getByText('Preview', {exact: true})).toBeVisible();
-    await expect(panel.getByText('Scripted study', {exact: true})).toBeVisible();
+    await expect(panel.getByRole('heading', {name: 'Open-water training'})).toBeVisible();
+    await expect(panel.locator('article[aria-labelledby^="movements-"]')).toHaveCount(4);
+    await expect(panel.locator('[data-status="scripted"]')).toHaveCount(0);
     await playAndStop();
   });
 }
